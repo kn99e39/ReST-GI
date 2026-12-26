@@ -8,7 +8,7 @@ import torch
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.transport.lobes import Columns, Mirror, Weigh, lobe, node_shares
+from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lobe, node_shares
 from coflo.transport.operator import AngularCompiler, RotationOperator
 from coflo.transport.readout import join_directions
 
@@ -35,6 +35,15 @@ def reflect(power, tint=None):
     return sample
 
 
+def coated(wi):
+    """A narrow lobe over a diffuse base."""
+    (a, wa, ok), n = reflect(4000)(wi), len(wi)
+    u = torch.rand(n, 3, dtype=wi.dtype, device=wi.device)
+    r, ph = torch.sqrt(u[:, 0]), 2 * math.pi * u[:, 1]
+    b, on = torch.stack((r * torch.cos(ph), r * torch.sin(ph), torch.sqrt(1 - u[:, 0])), -1), u[:, 2] < .5
+    return torch.where(on[:, None], a, b), wa, torch.where(on, ok, torch.ones_like(ok))
+
+
 def off(a, b):
     return float((a.double() - b.double()).norm() / b.double().norm())
 
@@ -45,7 +54,7 @@ class LobesTest(unittest.TestCase):
     def setUpClass(cls):
         torch.manual_seed(0)
         make = lambda f: RotationOperator(AngularCompiler(NZ, NPHI, AI, AO).compile([f], 1024, seed=1), NZ, NPHI)
-        cls.glossy, cls.mirror, cls.tinted = make(reflect(12)), make(reflect(4000)), make(reflect(4000, TINT))
+        cls.glossy, cls.mirror, cls.tinted, cls.coat = make(reflect(12)), make(reflect(4000)), make(reflect(4000, TINT)), make(coated)
         g = torch.Generator(device="cuda").manual_seed(4)
         cls.draw = staticmethod(lambda *size: torch.rand(size, generator=g, device="cuda"))
         cls.columns, cls.near, cls.near_tinted = lobe(cls.glossy, .02), lobe(cls.mirror, .02), lobe(cls.tinted, .02)
@@ -131,34 +140,47 @@ class LobesTest(unittest.TestCase):
             torch.testing.assert_close(part, torch.stack([product(1, 3), product(2, 4)]), rtol=1e-5, atol=1e-5)
 
     def test_a_reader_of_one_direction_gets_what_is_sent_there(self):
-        """The sums over the lists of a cell of outgoing directions (near, arranged), at the cells' corners and in every sector, against the operator."""
-        for op, rtol in ((self.columns, 1e-5), (Columns.uniform(NZ, NPHI, AO, AI), 1e-5), (self.near, .02), (self.near_tinted, .02)):
-            K, near = op.dense().float(), op.near
-            self.assertLess(near["length"], 600)                                # of 3136 incident nodes
-            self.assertEqual(near["colours"], 3 if op is self.near_tinted else 1)
-            x = self.draw(2, NB * AI * AI, 25, 3) ** 3
-            places = self.draw(30, 25)
-            weigh = Weigh(places.expand(2, -1, -1))
-            held = torch.empty((2, 30, op.stride, 4), device="cuda")
-            op.arranged(weigh, op.encode(x), held)
-            held = held[..., :3]
-            want = torch.einsum("coi,pikc,rk->proc", K, x, places)               # [patches, places, outgoing nodes, 3]
-            m = (math.pi * node_shares(NZ, NPHI, AO)).float()
-            first, code = near["first"].long(), near["of"].long()
-            node, turn, cells = code & 0xffff, code >> 16, len(first) - 1
-            cell = torch.repeat_interleave(torch.arange(cells, device="cuda"), torch.diff(first))
-            ring, i, j = torch.div(cell, (AO - 1) ** 2, rounding_mode="floor"), torch.div(cell % (AO - 1) ** 2, AO - 1, rounding_mode="floor"), cell % (AO - 1)
-            got, true = [], []
-            for sector in (0, 5, 15):
-                at = node + (turn + sector) % NPHI * torch.where(node < near["nodes"], AI * AI, near["columns"])
-                for corner, (a, b) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
-                    share = near["share"][:, :, corner].expand(-1, 3)
-                    sums = torch.zeros((cells, 2, 30, 3), device="cuda").index_add_(0, cell, share[:, None, None] * held[:, :, at].permute(2, 0, 1, 3))
-                    c = torch.arange(cells, device="cuda")
-                    r, u, v = torch.div(c, (AO - 1) ** 2, rounding_mode="floor"), torch.div(c % (AO - 1) ** 2, AO - 1, rounding_mode="floor") + a, c % (AO - 1) + b
-                    got.append(sums.permute(1, 2, 0, 3))
-                    true.append(want[:, :, (r * NPHI + sector) * AO * AO + u * AO + v] / m[r * AO * AO + u * AO + v][:, None])
-            self.assertLess(off(torch.cat(got, 2), torch.cat(true, 2)), rtol)
+        """Random places and directions through the lists of the operators (Senders, kernel read), several operators in one state, against the operators' outgoing nodes."""
+        ops = [self.columns, Columns.uniform(NZ, NPHI, AO, AI), self.near, self.near_tinted, lobe(self.coat, .02, most=0), Nodes(NZ, NPHI, 4, 6)]
+        self.assertGreater(ops[4].near["columns"], 0)                          # the base of the coat is no direction node
+        for op in ops[:5]:
+            self.assertLess(op.near["length"], 600)                             # of 3136 incident nodes
+            self.assertEqual(op.near["colours"], 3 if op is self.near_tinted else 1)
+        rows, n = 3, 6000
+        held = [self.draw(rows, op.leaving, 25, 3) ** 3 for op in ops]
+        numbers, sizes = torch.cat([z.reshape(-1, 3) for z in held]), [z.numel() for z in held]
+        rests, beside = [0] * (len(ops) * rows), ops[4].rest(held[4])
+        rests[4 * rows:5 * rows] = [r * beside[0].numel() for r in range(rows)]
+        senders, index = Senders(ops, self.columns.run), lambda v, t=torch.int32: torch.as_tensor(v, dtype=t, device="cuda")
+        starts = [sum(sizes[:k]) + r * sizes[k] // rows for k in range(len(ops)) for r in range(rows)]
+        volume = torch.tensor([.5, 1, 1, 1, .5], device="cuda") / 4
+        volume = (volume[:, None] * volume[None]).reshape(1, 25)
+        area = self.draw(len(ops) * rows) + .5
+        row, bins, q = (self.draw(n) * len(ops) * rows).int().contiguous(), (self.draw(n) * NB).int(), self.draw(n, 4)
+        row[:10] = -1                                                           # nothing is asked there
+        reads = self.columns.run.struct("Reads", row=row, bin=bins, q=q, op=index([k for k in range(len(ops)) for _ in range(rows)]), begins=index(starts, torch.int64), numbers=numbers,
+                                        rest=beside.contiguous(), rests=index(rests, torch.int64), per=1 / area, at_place=(1 / volume).contiguous(), S=5, own=0)
+        got = torch.full((n, 3), 7., device="cuda")
+        self.columns.run.read(n, senders.data, reads, got)
+        self.assertTrue(bool((got[:10] == 7).all()))
+        # the same from the outgoing nodes: bilinear in space and direction, a node's radiance is its flux over its measure
+        flux = torch.cat([op.table(z, torch.empty((rows, NB, 25, AO * AO, 3), device="cuda")) for op, z in zip(ops, held)])
+        measure = (math.pi * node_shares(NZ, NPHI, AO)).float().view(NZ, 1, -1).expand(-1, NPHI, -1).reshape(NB, 1, -1) * volume[..., None]
+        L = flux / measure[None, ..., None] / area[:, None, None, None, None]
+
+        def around(x, size):
+            low = (x * (size - 1)).long().clamp_max(size - 2)
+            return low, x * (size - 1) - low
+        (u, fu), (v, fv), (z, fz), (t, ft) = (around(q[:, k], size) for k, size in enumerate((5, 5, AO, AO)))
+        want = torch.zeros((n, 3), device="cuda")
+        for a in range(16):
+            i, j, k, m = a >> 3, a >> 2 & 1, a >> 1 & 1, a & 1
+            w = (fu if i else 1 - fu) * (fv if j else 1 - fv) * (fz if k else 1 - fz) * (ft if m else 1 - ft)
+            want += w[:, None] * L[row.clamp_min(0).long(), bins.long(), (u + i) * 5 + v + j, (z + k) * AO + t + m]
+        op_of = torch.div(row, rows, rounding_mode="floor")
+        for k, rtol in enumerate((1e-5, 1e-5, .02, .02, .02, 1e-5)):                 # (a mirror's lists leave out what is below its tolerance)
+            on = op_of == k
+            self.assertLess(off(got[on], want[on]), rtol)
 
 
 if __name__ == "__main__":

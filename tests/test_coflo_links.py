@@ -124,7 +124,10 @@ class LinkRelationTest(unittest.TestCase):
             within.append((int((r & s).sum()), counts["leaves_reevaluated"]))
             oa, ob = torch.argsort(rel.ent["key"]), torch.argsort(fresh.ent["key"])
             self.assertTrue(torch.equal(rel.ent["key"][oa], fresh.ent["key"][ob]))
-            torch.testing.assert_close(rel.ent["coef"][oa], fresh.ent["coef"][ob], rtol=2e-4, atol=1e-9)
+            kept, new = rel.ent["coef"][oa].double(), fresh.ent["coef"][ob].double()         # (a ray that grazes the bowl on its way from one place of it to another
+            other = (kept - new).abs() > 2e-4 * new + 1e-9                              # may be stopped at one pose of the bowl and pass at another, by rounding)
+            self.assertLess(int(other.sum()), 1e-3 * len(new))
+            self.assertLess(float((kept - new).abs().sum() / new.sum()), 2e-5)
         own = lambda rel: int(((car.patch_surface[rel.leaf[0]] == 2) & (car.patch_surface[rel.leaf[4]] == 2)).sum())
         self.assertGreater(own(rel), 100)
         self.assertEqual([k for k, _ in within], [within[0][0], 0, within[0][0], within[3][0]])
@@ -410,6 +413,41 @@ class LinkRelationTest(unittest.TestCase):
         torch.testing.assert_close(flux, flux.T, rtol=0, atol=.01 * float(rays.max()))
         light = 1 - traced.sum(1)                               # the rest sees the light panel, which is no surface of the carrier
         self.assertLess(float((open_share - light).abs().mean()), .004)
+
+    def test_links_between_uneven_patches_of_meshes_pass_on_the_light_that_there_is(self):
+        """A brick and a ring stand close together in a closed room: patches of the ring go around it, so that the corners of their cells say nothing of the surface. Against rays."""
+        from coflo.transport.link_coupling import scene_coupling
+        from coflo.transport.links import plane_patches
+        from coflo.transport.relations import form_factors
+        from coflo.physical.mesh_scene import MeshSceneAdapter
+        from tests.test_coflo_first_hit_renderer import block, room
+        ring = mi.Mesh("ring", 4 * 48, 8 * 48, has_vertex_normals=False)
+        a = np.arange(48) * 2 * np.pi / 48
+        circle = lambda r, z: np.stack((r * np.cos(a) + .3, r * np.sin(a) - .2, np.full(48, z)), 1)
+        x = np.concatenate((circle(.3, .05), circle(.3, .12), circle(.24, .12), circle(.24, .05)))
+        near = lambda k, i: 48 * (k % 4) + i % 48
+        faces = np.array([t for k in range(4) for i in range(48) for t in ((near(k, i), near(k, i + 1), near(k + 1, i + 1)), (near(k, i), near(k + 1, i + 1), near(k + 1, i)))])
+        p = mi.traverse(ring)
+        p["vertex_positions"], p["faces"] = mi.Float(x.reshape(-1).astype(np.float32)), mi.UInt32(faces.reshape(-1).astype(np.uint32))
+        p.update()
+        brick = block(mi.ScalarTransform4f.translate([.3, -.2, .25]) @ mi.ScalarTransform4f.scale([.08, .08, .1]))
+        adapter = MeshSceneAdapter(room((-.4, .35, .5), ring=ring, brick=brick), .4)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        loose = torch.tensor([s.kind == "mesh" for s in car.specs], device="cuda")[car.patch_surface] & ~plane_patches(car)
+        names = [s.shape_id for s in car.specs]
+        self.assertTrue(bool(loose[car.patch_surface == names.index("ring")].any()))
+        self.assertFalse(bool(loose[car.patch_surface == names.index("brick")].any()))             # its faces are parallelograms: patches of planes
+        F = scene_coupling(adapter, car, source=False, eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1).form_factors()[0].double()
+        rays = sum(form_factors(adapter, car, 1 << 13, seed)[0].double() for seed in range(4)) / 4
+        area = car.patch_area.double()
+        gain = lambda F: (F * area[:, None]).sum(0) / area                                          # of what a patch sends, how much arrives
+        self.assertLess(float(gain(F).max()), 1.1)                                                  # measured 1.026 (the noise of the rays: 1.115)
+        self.assertLess(float(F.sum(1).max()), 1.1)                                                 # 1.030
+        between = lambda F: torch.zeros((len(names),) * 2, dtype=torch.float64, device="cuda").index_put_((car.patch_surface[:, None].expand(car.NP, car.NP), car.patch_surface[None].expand(car.NP, car.NP)), area[:, None] * F, accumulate=True)
+        f, r = between(F), between(rays)
+        self.assertLess(float((f - r).abs().max() / r.max()), .04)                                  # .033 with these coarse links
+        ring = names.index("ring")
+        self.assertLess(float((f - r)[ring].abs().sum() / r[ring].sum()), .08)                      # .062, nearly all of it what the ring sees of itself
 
     def test_an_element_s_share_of_its_patch_follows_the_chart_s_area_density(self):
         car = mesh_carrier()

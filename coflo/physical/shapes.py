@@ -2,7 +2,8 @@
 
 In its frame a shape is the unit sphere, the box [-1, 1]^3, the rectangle [-1, 1]^2 at z = 0, or a mesh inside [-1, 1]^3. The frame stands
 still on the shape, so an edit changes the matrices that lead there and nothing else. The triangles of a mesh go to the ray tracing units
-once (ray_kernel.Mesh) and are kept with the carrier.
+once (ray_kernel.Mesh) and are kept with the carrier. All meshes together are one thing that a ray asks in the world (ray_kernel.Group),
+however many they are; it is made anew when one of them has moved.
 
 What an edit leaves as it was. Surfaces and shapes that have made the same rigid motion since the last update are one body; those that have not
 moved are one as well, body 0. What was found between the members of a body still holds, unless a shape of another body stood in the way or
@@ -13,7 +14,7 @@ stand (``Moves``).
 import torch
 
 from .cuda_kernel import upload
-from .ray_kernel import Mesh
+from .ray_kernel import Group, Mesh
 
 DT = torch.float64
 KINDS = ("sphere", "box", "rect", "mesh")           # as in shapes.cuh
@@ -56,12 +57,12 @@ class Shapes:
         self.dtype = torch.float64 if program.real == "double" else torch.float32
         self.fixed = [torch.as_tensor(m, dtype=DT).cpu() for m in fixed]
         frames = {b: mesh_frame(carrier, i) for b, (kind, i) in enumerate(self.shapes) if kind == "mesh"}
-        self.meshes = bool(frames)
+        self.meshes, self._meshed = Group(mesh for _, mesh in frames.values()) if frames else None, list(frames)
         self._onto = [frames[b][0] if b in frames else None for b in range(len(self.shapes))]
         self.into = torch.empty((len(self.shapes), 3, 4), dtype=DT)
-        ints = lambda x, dtype=torch.int32: upload(x, dtype) if x else None
+        ints = lambda x: upload(x, torch.int32) if x else None
         self.given = program.struct("Shapes", count=len(self.shapes), kind=ints([KINDS.index(kind) for kind, _ in self.shapes]), surface=ints([i for _, i in self.shapes]),
-                                    into=None, mesh=ints([frames[b][1].handle if b in frames else 0 for b in range(len(self.shapes))], torch.int64) if frames else None)
+                                    into=None, meshes=0)
         self._world, self._placed = None, set()
 
     def place(self, k, to_frame):
@@ -87,4 +88,9 @@ class Shapes:
                 self.into[b] = (m if self._onto[b] is None else self._onto[b] @ m)[:3]
         if first or any(by):
             self.given.set(into=upload(self.into, self.dtype))
+        if first and self.meshes or any(by[b] for b in self._meshed):
+            square = torch.eye(4, dtype=DT).repeat(len(self._meshed), 1, 1)
+            square[:, :3] = self.into[self._meshed]
+            self.meshes.place(torch.linalg.inv(square)[:, :3])
+            self.given.set(meshes=self.meshes.handle)
         return None if first else Moves(self.program, bodies, by, upload(before[None] @ torch.stack(back)[:, None], self.dtype))

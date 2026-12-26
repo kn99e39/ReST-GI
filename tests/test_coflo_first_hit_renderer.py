@@ -16,6 +16,8 @@ from coflo.rendering.first_hit import FirstHitRenderer, relation_holds_emitters
 from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.compose import coflo_total
 from coflo.transport.direct_source import DirectSource
+from coflo.transport.generator import GlobalGenerator
+from coflo.transport.kept_factors import KeptFactors
 from coflo.transport.link_coupling import scene_coupling
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
@@ -29,8 +31,8 @@ LINKS = dict(eps=1., max_level=5, vis_level=1, r0=1, eps_r=4., max_r=1)
 REST, MOVED = (-.3, .2, .45), (.35, -.1, .6)
 
 
-def room(ball, size=32):
-    """A closed 2 m room, grey everywhere, with a light panel under the ceiling and a ball; seen from inside."""
+def room(ball, size=32, **more):
+    """A closed 2 m room, grey everywhere, with a light panel under the ceiling and a ball; seen from inside. more: further shapes."""
     grey = dict(type="diffuse", reflectance=dict(type="rgb", value=[ALBEDO] * 3))
     wall = lambda m: dict(type="rectangle", to_world=m, bsdf=grey)
     return mi.load_dict(dict(
@@ -43,7 +45,12 @@ def room(ball, size=32):
                    bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[0, 0, 0])),
                    emitter=dict(type="area", radiance=dict(type="rgb", value=RADIANCE))),
         sensor=dict(type="perspective", fov=70, to_world=T.look_at(origin=[.1, -.9, 1.5], target=[0, .3, .5], up=[0, 0, 1]),
-                    film=dict(type="hdrfilm", width=size, height=size, rfilter=dict(type="box")))))
+                    film=dict(type="hdrfilm", width=size, height=size, rfilter=dict(type="box"))), **more))
+
+
+def block(to_world):
+    """A brick as a triangle mesh with vertex normals."""
+    return dict(type="cube", to_world=to_world @ T.scale([.2, .15, .25]), bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[ALBEDO] * 3)))
 
 
 def path_traced(scene, depth, spp=4096):
@@ -87,7 +94,7 @@ class FirstHitRendererTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             renderer.image(4, 7)
         seconds = renderer.update()
-        self.assertEqual(set(seconds), {"update", "source", "response", "coupling", "generator", "assemble"})
+        self.assertEqual(set(seconds), {"update", "geometry", "source", "response", "coupling", "generator", "assemble"})
         self.assertIsNone(renderer.chains)                                      # a room without delta events: no stage for them
         image, info = renderer.image(8, 7, reads=2)
         # the same calls by hand: split states, the source state from points of the surfaces
@@ -148,6 +155,50 @@ class FirstHitRendererTest(unittest.TestCase):
         a, _ = renderer.image(16, 5)
         b, _ = fresh.image(16, 5)
         self.assertLess(float((a - b).abs().mean() / b.mean()), 1e-3)
+
+    def test_a_mesh_is_edited_in_place_under_the_production_generator(self):
+        def rigid(degrees, shift):
+            m, (c, s) = np.eye(4), (math.cos(math.radians(degrees)), math.sin(math.radians(degrees)))
+            m[:3, :3] = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]]) @ np.array([[1., 0, 0], [0, .96, -.28], [0, .28, .96]])
+            m[:3, 3] = shift
+            return m
+        here, step = T.translate([.4, .3, .3]), rigid(35, [-.35, -.4, .1])
+
+        def parts(to_world):
+            scene = room(REST, block=block(to_world))
+            adapter = MeshSceneAdapter(scene, .5, sizes=dict(ball=.3, block=.2))
+            return scene, adapter, SurfaceCarrier(adapter.specs, device="cuda")
+        (scene, adapter, car), (_, moved_adapter, moved_car), (there, *_) = parts(here), parts(here), parts(T(step.tolist()) @ here)
+        group_scale = lambda patch, q: (torch.zeros_like(patch), torch.full((len(patch), 3), ALBEDO, dtype=torch.float64, device=patch.device))
+        ops = {0: AngularCompiler(car.nz, car.nphi, 7, 11).compile([DiffuseResponse(seed=1)], 64, seed=1)}
+        spatial = SpatialWeights(car, 7, 5, group_scale, per_node=64, seed=2, stratified=True)
+        torch.manual_seed(3)
+        net, local = GlobalGenerator().to("cuda").eval(), (torch.rand((car.NP, 16), device="cuda"), ((0., 0., 1.), 1.))
+        make = lambda adapter, car, **kw: FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, **kw)
+        exact, kept, new = make(adapter, car, factors=1e-9), make(adapter, car), make(adapter, car, factors=None)
+        self.assertIsInstance(kept.factors, KeptFactors)
+        self.assertIs(new.factors, net)
+        for r in (exact, kept, new):
+            r.update()
+        torch.testing.assert_close(exact.state.values, new.state.values, rtol=1e-4, atol=1e-5 * float(new.state.values.max()))
+        for pose in (rigid(80, [.1, 0, 0]), step):                              # from the loaded place each time
+            adapter.place(car, dict(block=pose))
+        # the scene is the one that is loaded there
+        g = torch.Generator(device="cuda").manual_seed(4)
+        o, d = torch.rand((20000, 3), generator=g, device="cuda") * 1.8 - torch.tensor([.9, .9, -.1], device="cuda"), torch.randn((20000, 3), generator=g, device="cuda")
+        d = d / d.norm(dim=1, keepdim=True)
+        hit = lambda s: s.ray_intersect(mi.Ray3f(mi.Point3f(*(mi.Float(v.contiguous()) for v in o.T)), mi.Vector3f(*(mi.Float(v.contiguous()) for v in d.T))))
+        a, b = hit(scene), hit(there)
+        near = lambda x, y: float(((x.torch() - y.torch()).abs() < 1e-3).float().mean())
+        self.assertGreater(near(a.t, b.t), .999)
+        self.assertGreater(min(near(a.sh_frame.n[k], b.sh_frame.n[k]) for k in range(3)), .999)
+        moved_adapter.place(moved_car, dict(block=step))                        # a renderer that is made there
+        fresh = make(moved_adapter, moved_car, factors=None)
+        for r in (exact, kept, fresh):
+            r.update()
+        off = lambda r: float((r.state.values - fresh.state.values).abs().sum() / fresh.state.values.abs().sum())
+        self.assertLess(off(exact), 1e-4)
+        self.assertLess(off(kept), 2e-2)
 
     def test_the_image_holds_every_order_once(self):
         scene, adapter, car, ops, spatial, net, local = self.parts(generator=no_global)

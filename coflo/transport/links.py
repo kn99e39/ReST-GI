@@ -10,10 +10,15 @@ the carrier's chart functions.
 The build has two stages.
   geometry leaves  candidate links (receiver element, sender element) are split until both elements are small as seen
                    from the other one. This depends only on the two surfaces and their relative pose.
-  entries          each geometry leaf gets its closed-form term (exact projected solid angle of the sender element)
-                   and the visible share of its segments, tested in closed form against the blockers whose bound its
-                   bundle can meet (splitting further while partly blocked). The entries of a leaf depend on the leaf
-                   and on those blockers only.
+  entries          each geometry leaf gets its closed-form term (exact projected solid angle of the sender element,
+                   as the centre of the receiver element sees it) and the visible share of its segments, tested in
+                   closed form against the blockers whose bound its bundle can meet (splitting further while partly
+                   blocked). The entries of a leaf depend on the leaf and on those blockers only. Where the receiver
+                   element is still too large for its centre to stand for it when its splits have come to their end
+                   (max_r), and the sender's whole patch is less than a quarter of it, the term is taken the other way round: the
+                   projected solid angle of the receiver element as the sender's centre sees it, times the ratio of
+                   their areas. A small object close above a large patch would otherwise send it many times its light.
+                   Where one of the elements is loose (below) the segments that test the visibility give the term as well.
 
 ``update`` after a rigid edit (``carrier.set_pose``) rebuilds the geometry leaves of the links that have a moved
 surface at one end, re-evaluates the other leaves whose bundle meets a moved surface's bound before or after the edit
@@ -25,6 +30,13 @@ the caller, tested in closed form. Mesh surfaces block with ``occluder`` (kernel
 that can meet a mesh's bound are tested against its triangles, also where the link starts or ends on that mesh (a mesh is
 not convex), with the part of a segment inside the reach of a curved end element left out, since the flat cell that stands
 for the element is not on the surface. Without it mesh surfaces do not block.
+
+Patches. One that is a parallelogram of a plane is its corner and its edges, on a mesh as anywhere (``plane_patches``). On
+the others of a mesh the cells of the chart do not stand for the surface: a patch may be a ring, or go around an edge, so that the four
+corners of a cell lie together or on either side of a hole. The elements of such a patch are called loose. The segments of a link with a
+loose element start and end at points of the surface, and the transfer is the mean over the segments that pass of the
+cosines at both ends over the squared distance (``joined``), with the direction between their mean ends. How far a loose
+element reaches is measured on its points.
 
 Element areas. An element's area is its patch's area times the share of the patch its chart cell holds
 (``Elements.share``): 4^-level on a chart that is uniform in area, the integral of the chart's area density on a
@@ -168,8 +180,48 @@ def rest_planes(car, p):
     return torch.stack((corner, at(1., 0.)[0] - corner, at(0., 1.)[0] - corner, n, t), 1)
 
 
+def plane_patches(car):
+    """[NP] bool: the patches that are a parallelogram of a plane, with an even chart and one frame: all of rectangles and boxes, and those of meshes that
+    are so. Found once: an edit does not change it."""
+    if "_plane_patches" not in car.__dict__:
+        dev, n = car.device, 8
+        plane = torch.tensor([f[1] == "rect" for f in car._faces], device=dev)[car.patch_face]
+        g = (torch.arange(n, dtype=DT, device=dev) + .5) / n
+        u, v = g.repeat_interleave(n), g.repeat(n)
+        for p in torch.nonzero(mesh_patches(car) & ~plane)[:, 0].split(1024):
+            x, nrm, t = (y.view(len(p), n * n, 3) for y in rest_frames(car, p.repeat_interleave(n * n), u.repeat(len(p)), v.repeat(len(p))))
+            a, b = (12 * n * n / (n * n - 1) * ((w - .5)[:, None] * x).mean(1) for w in (u, v))            # its edges, fitted
+            size = car.patch_area[p].to(DT).sqrt()
+            off = torch.linalg.norm(x - x.mean(1, keepdim=True) - (u - .5)[:, None] * a[:, None] - (v - .5)[:, None] * b[:, None], dim=-1).amax(1)
+            area = torch.linalg.norm(torch.linalg.cross(a, b), dim=-1)
+            alike = lambda y: ((y - y[:, :1]).abs().amax((1, 2)) < 1e-6)
+            plane[p] = (off < 1e-5 * size) & ((area / size ** 2 - 1).abs() < 1e-4) & alike(nrm) & alike(t)
+        car.__dict__["_plane_patches"] = plane
+    return car.__dict__["_plane_patches"]
+
+
+def mesh_patches(car):
+    """[NP] bool: the patches of the carrier's meshes."""
+    return torch.tensor([s.kind == "mesh" for s in car.specs], dtype=torch.bool, device=car.device)[car.patch_surface]
+
+
+def reaches(nodes, middles):
+    """[n, (4^(L + 1) - 1) / 3]: how far from its centre each element of n patches reaches, level by level: the largest distance to one of its points in
+    the tables. nodes [n, 2^L + 1, 2^L + 1, 3], middles [n, 2^L, 2^L, 3]: the points at the nodes of the finest cells and at their centres."""
+    n, m = nodes.shape[0], middles.shape[1]
+    out, l = [], 0
+    while 1 << l <= m:
+        k, step = 1 << l, m >> l
+        centre = nodes[:, step // 2::step, step // 2::step] if step > 1 else middles
+        of = nodes.unfold(1, step + 1, step).unfold(2, step + 1, step), middles.unfold(1, step, step).unfold(2, step, step)
+        out.append(torch.stack([torch.linalg.vector_norm(x - centre[..., None, None], dim=3).flatten(3).amax(3) for x in of]).amax(0).view(n, k * k))
+        l += 1
+    return torch.cat(out, 1)
+
+
 class Elements:
-    """Rest-frame tables of the chart cells of every patch, levels 0 .. L: centre, normal, tangent; cell corners."""
+    """Rest-frame tables of the chart cells of every patch, levels 0 .. L: centre, normal, tangent; cell corners; how far a cell's
+    surface reaches from its centre (radius)."""
 
     def __init__(self, car, L):
         dev, P = car.device, int(car.NP)
@@ -203,6 +255,8 @@ class Elements:
             self.cbase.append(self.cbase[-1] + P * (m + 1) ** 2)
         self.centre, self.normal, self.tangent, self.corner = (torch.cat(v) for v in (cen, nor, tan, cor))
         self.share = torch.cat(sha)                               # of the patch's area, per element
+        reach, m = reaches(grid[0], cen[-1].view(P, 1 << L, 1 << L, 3)), [4 ** l for l in range(L + 1)]
+        self.radius = torch.cat([x.reshape(-1) for x in reach.split(m, 1)])
         self.ebase = torch.tensor(self.ebase, device=dev)
         self.cbase = torch.tensor(self.cbase, device=dev)
 
@@ -285,7 +339,8 @@ class LinkRelation:
         self.obin = 2 * math.pi / self.NB
         self.surf = car.patch_surface
         self.area = car.patch_area.to(DT)
-        self.planar = torch.tensor([f[1] == "rect" for f in car._faces], device=dev)[car.patch_face]
+        self.planar = plane_patches(car)
+        self.loose = mesh_patches(car) & ~self.planar
         self.tab = tables or self._tables(max(max_level, vis_level + (int(cover_level) if exposure is not None else 0)))
         self.table_seconds = time.perf_counter() - t0
         g = (torch.arange(segments, dtype=DT, device=dev) + .5) / segments
@@ -539,6 +594,35 @@ class LinkRelation:
         return {k: (torch.cat(v) if v else torch.zeros((0, width[k]) if k in width else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
+    def _spots(self, p, l, i, j, at):
+        """Points of the surface with their frames ([n, segments, 3] each: point, normal, tangent) at the places ``at`` of elements. On a curved patch the
+        middle of the cell of the tables that holds the place, two levels under the element where they reach that far."""
+        n, S = len(p), len(at[0])
+        x, nrm, t = (torch.empty((n, S, 3), dtype=DT, device=p.device) for _ in range(3))
+        k = torch.nonzero(self.planar[p])[:, 0]
+        if len(k):
+            W = torch.stack(((1 - at[0]) * (1 - at[1]), (1 - at[0]) * at[1], at[0] * (1 - at[1]), at[0] * at[1]), -1)
+            x[k] = torch.einsum("qk,nkc->nqc", W, self._corners(p[k], l[k], i[k], j[k]))
+            _, a, b, _ = self._points(p[k], l[k], i[k], j[k], True)
+            nrm[k], t[k] = a[:, None], b[:, None]
+        k = torch.nonzero(~self.planar[p])[:, 0]
+        if len(k):
+            fine = (l[k] + 2).clamp_max(self.tab.L)
+            m = (torch.ones_like(fine) << (fine - l[k]))[:, None]
+            row = lambda y, f: (y[k][:, None] * m + (f[None] * m).long()).reshape(-1)
+            each = lambda y: y[:, None].expand(-1, S).reshape(-1)
+            a, b, c, _ = self._points(each(p[k]), each(fine), row(i, at[0]), row(j, at[1]), True)
+            x[k], nrm[k], t[k] = (y.view(len(k), S, 3) for y in (a, b, c))
+        return x, nrm, t
+
+    def _joined(self, a, b, areas):
+        """[n, segments]: the cosines at both ends of segments between spots over the squared distance, with the part of both areas that a segment stands
+        for added to that; 0 where the ends do not face each other."""
+        d = b[0] - a[0]
+        up, down, r2 = (d * a[1]).sum(-1), -(d * b[1]).sum(-1), (d * d).sum(-1)
+        w = up * down / (r2 * (r2 + (areas / (d.shape[1] * math.pi))[:, None])).clamp_min(1e-300)
+        return torch.where((up > 1e-9) & (down > 1e-9), w, torch.zeros_like(w))
+
     def _entries(self, c, own, out, first):
         rp, rl, ri, rj, sp, sl, si, sj = c
         x, nx, tx, bx = self._points(rp, rl, ri, rj, True)
@@ -547,7 +631,8 @@ class LinkRelation:
         d = y - x
         r2 = (d * d).sum(-1)
         rc, sc = self._corners(rp, rl, ri, rj), self._corners(sp, sl, si, sj)
-        rr, rs_ = torch.linalg.norm(rc - x[:, None], dim=-1).amax(1), torch.linalg.norm(sc - y[:, None], dim=-1).amax(1)
+        reach = lambda corners, at, p, *e: torch.where(self.loose[p], self.tab.radius[self.tab.index(p, *e)], torch.linalg.norm(corners - at[:, None], dim=-1).amax(1))
+        rr, rs_ = reach(rc, x, rp, rl, ri, rj), reach(sc, y, sp, sl, si, sj)
         near = self._bundle(x, d, rr, rs_)
         if first:                                                  # the geometry leaves themselves
             self.near[own] = near
@@ -556,37 +641,63 @@ class LinkRelation:
         if bool(self.mesh_blocker.any()):
             raise NotImplementedError("mesh blockers: use coflo.transport.links_kernels.KernelLinkRelation")
         near = near & (rs[:, None] != self.block_surface[None]) & (ss[:, None] != self.block_surface[None])
-        tau = torch.ones(len(rp), dtype=DT, device=x.device)
+        S = len(self._at_r[0])
+        vis = torch.ones((len(rp), S), dtype=torch.bool, device=x.device)          # the segments that pass
         m = torch.nonzero(near.any(1))[:, 0]
         covered = self._covered(c)
         if len(m):
-            xs = torch.einsum("qk,nkc->nqc", self.Wr, rc[m])
-            ds = torch.einsum("qk,nkc->nqc", self.Ws, sc[m]) - xs
-            vis = torch.ones(xs.shape[:2], dtype=torch.bool, device=x.device)
+            def ends(corners, W, at, p, *e):
+                x = torch.einsum("qk,nkc->nqc", W, corners[m])
+                k = torch.nonzero(self.loose[p[m]])[:, 0]
+                if len(k):
+                    x[k] = self._spots(p[m][k], *(y[m][k] for y in e), at)[0]
+                return x
+            xs = ends(rc, self.Wr, self._at_r, rp, rl, ri, rj)
+            ds = ends(sc, self.Ws, self._at_s, sp, sl, si, sj) - xs
             for b, (kind, _) in enumerate(self.blockers):                  # each blocker on the links that can meet it
                 q = torch.nonzero(near[m, b])[:, 0]
                 if len(q):
-                    vis[q] &= ~segment_hits(kind, self.inv[b], xs[q], ds[q])
-            if covered is not None:
-                vis &= ~covered[m]
-            tau[m] = vis.to(DT).mean(1)
+                    vis[m[q]] &= ~segment_hits(kind, self.inv[b], xs[q], ds[q])
         if covered is not None:
-            rest = torch.ones(len(rp), dtype=torch.bool, device=x.device)
-            rest[m] = False
-            tau = torch.where(rest, 1 - covered.to(DT).mean(1), tau)
+            vis &= ~covered
+        loose = torch.nonzero(self.loose[rp] | self.loose[sp])[:, 0]               # there the segments give the term
+        facing = torch.full((len(rp),), S, device=x.device)                        # those of a link that count
+        if len(loose):
+            a, b = self._spots(*(y[loose] for y in c[:4]), self._at_r), self._spots(*(y[loose] for y in c[4:]), self._at_s)
+            weight = self._joined(a, b, ar[loose] + as_[loose])
+            facing[loose] = (weight > 0).sum(1)
+            vis[loose] &= weight > 0
+            weight = weight * vis[loose]
+        tau = vis.to(DT).mean(1)
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
-        part = (tau > 0) & (tau < 1)
+        part = (tau > 0) & (vis.sum(1) < facing)
         deep_s, deep_r = self._vis_levels(c)
         can_s, can_r = sl < deep_s, rl < deep_r
         vs = part & can_s & ((oh_s >= oh_r) | ~can_r)
         vr = part & can_r & ~vs
         k = torch.nonzero(~(vs | vr) & (tau > 0))[:, 0]
         if len(k):
-            exact = polygon_projected(nx[k], sc[k][:, self.ring] - x[k, None])
-            kc = torch.nonzero(~self.planar[sp[k]])[:, 0]
-            if len(kc):
-                q = k[kc]
-                exact[kc] = self._curved(sp[q], sl[q], si[q], sj[q], x[q], nx[q], ny[q], as_[q])
+            place = torch.full((len(rp),), -1, dtype=torch.long, device=x.device)
+            place[loose] = torch.arange(len(loose), device=x.device)
+            term, q = torch.zeros(len(rp), dtype=DT, device=x.device), k[place[k] >= 0]
+            if len(q):                                                      # the light and the frames of links with a loose element
+                w, total = weight[place[q]], weight[place[q]].sum(1)
+                mean = lambda e: (w[..., None] * e[0][place[q]]).sum(1) / total[:, None]
+                top = (w * (1 - 1e-4 * torch.arange(S, dtype=DT, device=w.device))).argmax(1)
+                at = lambda e: e[place[q], top]
+                x[q], y[q] = mean(a), mean(b)
+                nx[q], tx[q], ny[q], ty[q] = at(a[1]), at(a[2]), at(b[1]), at(b[2])
+                bx[q], by[q] = torch.linalg.cross(nx[q], tx[q]), torch.linalg.cross(ny[q], ty[q])
+                d[q], tau[q] = y[q] - x[q], 1.
+                r2[q] = (d[q] * d[q]).sum(-1)
+                term[q] = as_[q] * total / S
+            exact = self._solid_angle(x[k], nx[k], sp[k], sl[k], si[k], sj[k], sc[k], ny[k])
+            back = torch.nonzero((4 * self.area[sp[k]] < ar[k]) & (oh_r[k] > self.eps_r * self.obin) & (place[k] < 0))[:, 0]
+            if len(back):
+                q = k[back]
+                above = ((d[q] * nx[q]).sum(-1) > 0) | ~self.planar[rp[q]]
+                exact[back] = self._solid_angle(y[q], ny[q], rp[q], rl[q], ri[q], rj[q], rc[q], nx[q]) * as_[q] / ar[q] * above
+            exact = torch.where(place[k] >= 0, term[k], exact)
             seen = exact > 1e-12
             k, exact = k[seen], exact[seen]
             self._emit(out, c[:, k], own[k], x[k], d[k], r2[k], as_[k], tx[k], bx[k], nx[k], ty[k], by[k], ny[k], tau[k], exact,
@@ -599,9 +710,17 @@ class LinkRelation:
                 kown.append(b)
         return (torch.cat(kids, 1), torch.cat(kown)) if kids else (None, None)
 
-    def _curved(self, sp, sl, si, sj, x, nx, ny, as_):
-        """Projected solid angle of curved sender elements: the element's chart cells as flat quadrilaterals, each one
-        counted where it faces the point and scaled to the area of the surface it stands for."""
+    def _solid_angle(self, x, nx, p, l, i, j, corners, n):
+        """Projected solid angle, at the points x with the normals nx, of the elements (p, l, i, j) with these corners and centre normals n."""
+        exact = polygon_projected(nx, corners[:, self.ring] - x[:, None])
+        k = torch.nonzero(~self.planar[p])[:, 0]
+        if len(k):
+            exact[k] = self._curved(p[k], l[k], i[k], j[k], x[k], nx[k], n[k])
+        return exact
+
+    def _curved(self, sp, sl, si, sj, x, nx, ny):
+        """The same of curved elements: the element's chart cells as flat quadrilaterals, each one counted where it faces
+        the point and scaled to the area of the surface it stands for."""
         total = torch.zeros(len(sp), dtype=DT, device=x.device)
         sub = (self.curve - sl).clamp(0, self.tab.L)                  # cells at level ``curve`` (the element itself beyond)
         for s in torch.unique(sub).tolist():

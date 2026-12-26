@@ -9,7 +9,7 @@ struct Shapes {
     int count;
     const int *kind, *surface;          // surface: the number of the carrier's surface that the shape is, or below 0
     const real *into;                   // [count, 3, 4]: from the world to its own frame
-    const long long *mesh;              // the handles of the meshes (ray_kernel.Mesh); null: meshes hide nothing
+    long long meshes;                   // all meshes together, for a ray in the world (ray_kernel.Group); 0: there are none
 };
 
 struct Moves {                          // what has moved since the last update (shapes.py)

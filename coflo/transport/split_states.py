@@ -53,7 +53,7 @@ from ..physical.cuda_kernel import on_host, upload
 from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
-from .lobes import Columns, Mirror, Weigh, lobe, node_shares
+from .lobes import Columns, Mirror, Senders, Weigh, lobe, node_shares
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
 from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_directions
@@ -155,11 +155,13 @@ class Landing:
     """Where light that arrives by direction on the lobed patches is gathered before it is brought to the numbers: ``row`` [lobed patches] (int32, -1:
     left out) in a buffer of ``count`` rows; ``jobs``: (part, its rows, rows of the buffer)."""
 
-    def __init__(self, split, skip):
-        """skip: patches (indices) that are left out."""
+    def __init__(self, split, skip, some=None):
+        """skip: patches (indices) that are left out. some: the only ones that take light."""
         takes = np.ones(len(split.lobed_patches), dtype=bool)
         if skip is not None and len(takes):
             takes[np.isin(on_host(split.lobed_patches), on_host(skip))] = False
+        if some is not None and len(takes):
+            takes &= np.isin(on_host(split.lobed_patches), on_host(some))
         row = np.where(takes, np.cumsum(takes) - 1, -1)
         self.count, self.row, self.jobs = int(takes.sum()), upload(row, torch.int32), []
         for k, part in enumerate(split.parts):
@@ -208,12 +210,12 @@ class StateSplit:
             self._lattices[key] = _SomePatches(self.carrier, self.lobed_patches if lobed else self.full_patches, spatial, angular)
         return self._lattices[key]
 
-    def landing(self, skip=None):
-        """The Landing without the patches ``skip`` (indices)."""
-        kept = self._landings.get(id(skip))
-        if kept is None or kept[0] is not skip:
-            kept = self._landings[id(skip)] = (skip, Landing(self, skip))
-        return kept[1]
+    def landing(self, skip=None, some=None):
+        """The Landing without the patches ``skip``, for ``some`` patches alone (indices; None: all). Kept for the lists that are asked for again."""
+        kept = self._landings.get((id(skip), id(some)))
+        if kept is None or kept[0] is not skip or kept[1] is not some:
+            kept = self._landings[id(skip), id(some)] = (skip, some, Landing(self, skip, some))
+        return kept[2]
 
     def sort(self, patches):
         """Where the flux of these patches is found: (places in the list, rows) of the flat ones, of the full ones, and of the lobed ones for every part that
@@ -332,10 +334,11 @@ class SplitField:
             for k in torch.arange(len(part), device=at.device).split(64):
                 z[k] += part.op.encode(x[at[k]].transpose(2, 3).reshape(len(k), NB * a * a, s * s, 3).float()).to(z.dtype)
 
-    def landing(self, skip=None):
-        """(light, Landing) for light that arrives by direction on the lobed patches without ``skip`` (indices): light [rows, NB a^2, s^2, 3], zeros;
-        or None where there are no such patches. take() brings it to the numbers."""
-        plan = self.split.landing(skip) if self.held else None
+    def landing(self, skip=None, some=None):
+        """(light, Landing) for light that arrives by direction on the lobed patches without ``skip``, or on ``some`` of them alone (indices): light [rows, NB a^2,
+        s^2, 3], zeros; or None where there are no such patches. take() brings it to the numbers. A patch takes 1.8 MB: a scene with thousands of them is
+        better done piece by piece."""
+        plan = self.split.landing(skip, some) if self.held else None
         if plan is None or not plan.count:
             return None
         s, a = self.nodes
@@ -669,36 +672,78 @@ class SplitReadout(MaterialReadout):
                 patches, (form, across) = self.row_patch[some], domain.forms
                 self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
                 first += len(some)
+        self._reader = None
 
     def respond(self, incident, operators=None):
         dev, per = self.carrier.device, self.S ** 2
-        numbers = [torch.zeros((len(lobe), lobe.op.leaving, per, 3), dtype=torch.float32, device=dev) if lobe.weigh is None                 # (a domain operator adds to it)
-                   else lobe.weigh(incident.held[lobe.part], torch.empty((len(lobe), lobe.op.leaving, per, 3), dtype=torch.float32, device=dev)) for lobe in self.lobes]
-        out = SplitReadField(self, torch.empty((len(self.flat_rows) * per + len(self.full_rows) * self.per, 3), dtype=torch.float32, device=dev), numbers)
+        numbers = torch.empty((self.sizes[2], 3), dtype=torch.float32, device=dev)
+        for lobe, z in zip(self.lobes, self._of_lobes(numbers)):
+            z.zero_() if lobe.weigh is None else lobe.weigh(incident.held[lobe.part], z)                          # (zeros: a domain operator adds to them)
+        out = SplitReadField(self, numbers=numbers)
         out.flat[:] = torch.einsum("oi,pic->poc", self.plain, incident.marginal(self.flat_patch)) * self.scale[:, None, :]
         if out.base is not None:
             out.base.values.zero_()
         return out
 
+    @property
+    def sizes(self):
+        """The rows of three floats that a read state has: of the flat rows, of those that domain operators write as direction nodes, of the numbers of the lobes; and of all full
+        rows written as direction nodes."""
+        per = self.S ** 2
+        return len(self.flat_rows) * per, len(self.domain) * self.per, sum(len(lobe) * lobe.op.leaving for lobe in self.lobes) * per, len(self.full_rows) * self.per
+
+    def _of_lobes(self, numbers):
+        """The numbers [n, 3] of all lobes, lobe by lobe: [rows, numbers, s^2, 3] each."""
+        per = self.S ** 2
+        return [v.view(len(lobe), lobe.op.leaving, per, 3) for v, lobe in zip(numbers.split([len(lobe) * lobe.op.leaving * per for lobe in self.lobes]), self.lobes)]
+
+    @property
+    def reader(self):
+        """What a read at single directions needs besides the numbers (kernel ``read`` of lobes.cu), made when a state is read that way first."""
+        if self._reader is None:
+            car, dev, program = self.carrier, self.carrier.device, self.lobes[0].op.run
+            senders, before, per = Senders([lobe.op for lobe in self.lobes], program), len(self.domain), self.S ** 2
+            op, begins, at = np.full(len(self.full_rows), -1), np.zeros(len(self.full_rows), np.int64), 0
+            rests, after, self.rests = np.zeros(len(self.full_rows), np.int64), 0, []                  # the numbers of the columns beside direction nodes
+            for k, lobe in enumerate(self.lobes):
+                rows = slice(lobe.first, lobe.first + len(lobe))
+                op[rows], begins[rows] = k, at + np.arange(len(lobe)) * lobe.op.leaving * per * 3
+                at += len(lobe) * lobe.op.leaving * per * 3
+                if lobe.op.near["nodes"] and lobe.op.near["columns"]:
+                    self.rests.append(k)
+                    rests[rows] = after + np.arange(len(lobe)) * lobe.op.near["columns"] * per * 3
+                    after += len(lobe) * lobe.op.near["columns"] * per * 3
+            patches = self.row_patch[self.full_rows]
+            ratio, volume = node_mass_ratio(car, self.S), _node_volume(self.lattice, dev).view(per, -1).sum(1)         # (the direction's shares of a node sum to one)
+            place = (1 / volume)[None].float() if ratio is None else (1 / volume)[None].float() * ratio[patches][:, :, None].expand(-1, -1, self.S).reshape(-1, per)
+            reads = program.struct("Reads", op=upload(op, torch.int32), begins=upload(begins, torch.int64), rests=upload(rests, torch.int64), per=(1 / car.patch_area[patches]).float(), at_place=place.contiguous(), S=self.S, own=int(ratio is not None))
+            count = np.array([len(lobe) for lobe in self.lobes], float)
+            self._reader = senders.data, reads, before, float((count * senders.length).sum() / count.sum())
+        return self._reader
+
     def field(self, values):
         return SplitReadField(self, values)
+
+    def _joined(self, lobe, z):
+        """The numbers of a lobe with the joins between patches, which are the same for every number: [rows, numbers, s^2, 3], a copy."""
+        n, numbers = z.shape[:2]
+        v = z.transpose(1, 2).reshape(n * self.S ** 2, numbers * 3)
+        lobe.joins.apply(v)
+        return v.view(n, self.S ** 2, numbers, 3).transpose(1, 2).contiguous()
+
+    def _at_poles(self, lobe, nodes):
+        """The joins at the poles of sphere faces turn the directions: they act on the direction nodes."""
+        for first, patches, present in lobe.blocks if lobe.joins.rings else ():
+            join_at_poles(nodes[first:first + len(patches)], self.carrier, (self.S, self.S, self.A, self.A), present)
+        return nodes
 
     def boundary(self, state, domain, poles=False):
         """[patches x NB s^2 a^2, 3]: the light that an outgoing state says a medium scatters, as the direction nodes of an assembled read state on its boundary, for a reader
         that takes an order from there. domain: the medium's operator, one whose numbers the states hold."""
         lobe = next(k for k in self.lobes if k.across is domain.forms[1])
         nodes = torch.empty((len(lobe), self.carrier.NB, self.S ** 2, self.A ** 2, 3), dtype=torch.float32, device=self.carrier.device)
-        return self._assembled(lobe, state.of(domain.forms[0]), nodes, poles).view(-1, 3)
-
-    def _assembled(self, lobe, z, nodes, poles):
-        """The direction nodes of a lobe from its numbers, with the joins between patches: they are the same for every number."""
-        n, numbers = z.shape[:2]
-        v = z.transpose(1, 2).reshape(n * self.S ** 2, numbers * 3)
-        lobe.joins.apply(v)
-        lobe.op.table(v.view(n, self.S ** 2, numbers, 3).transpose(1, 2).contiguous(), nodes)
-        for first, patches, present in lobe.blocks if poles and lobe.joins.rings else ():         # (the join at a pole turns the directions: it needs their nodes)
-            join_at_poles(nodes[first:first + len(patches)], self.carrier, (self.S, self.S, self.A, self.A), present)
-        return nodes
+        lobe.op.table(self._joined(lobe, state.of(domain.forms[0])), nodes)
+        return (self._at_poles(lobe, nodes) if poles else nodes).view(-1, 3)
 
     def nbytes(self):
         return (len(self.flat_rows) * self.S ** 2 + len(self.full_rows) * self.per) * 3 * 4
@@ -707,23 +752,32 @@ class SplitReadout(MaterialReadout):
 class SplitReadField:
     """A read state on split rows (SplitReadout), with the interface of MaterialField. ``values`` [n, 3]: the flat rows
     (s^2 nodes), then the full rows (NB x s^2 x a^2 nodes); ``base``: the rows of domain boundaries as a PatchField, where their operators
-    write. A state that comes from a response holds the numbers of its lobes (``numbers``) until it is assembled or read."""
+    write. A state that comes from a response holds the numbers of its lobes (``numbers``, one tensor a lobe), also when it is assembled. Their direction nodes, 2.3 MB a patch,
+    are written when somebody asks for ``values``, or reads so many points that it costs less than the lists of the numbers (coflo.transport.lobes)."""
 
     reads_material = True
     streamed = False
 
-    def __init__(self, readout, values, numbers=None):
+    def __init__(self, readout, values=None, numbers=None):
+        """values: a whole state, as ``values`` gave it; or numbers [n, 3]: those of all lobes behind each other (SplitReadout.sizes), and the rest is empty."""
         r = self.readout = readout
-        self.carrier, self._values, self.numbers = r.carrier, values, numbers
-        flat, domain, _ = values.split((len(r.flat_rows) * r.S ** 2, len(r.domain) * r.per, len(values) - len(r.flat_rows) * r.S ** 2 - len(r.domain) * r.per))
-        self.flat, self.full = flat.view(-1, r.S ** 2, 3), values[len(flat):]
-        self.base = PatchField(self.carrier, r.domain, r.S, r.A, values=domain, lattices=r.own) if len(domain) else None
-        self._nodes, self._across = None, {}
+        flat, domain, _, full = r.sizes
+        self.carrier, self._values, self._pool = r.carrier, values, numbers
+        self.numbers = None if numbers is None else r._of_lobes(numbers)
+        head = torch.empty((flat + domain, 3), dtype=numbers.dtype, device=numbers.device) if values is None else values[:flat + domain]
+        self._head, self.flat = head, head[:flat].view(-1, r.S ** 2, 3)
+        self.full = None if values is None else values[flat:]
+        self.base = PatchField(self.carrier, r.domain, r.S, r.A, values=head[flat:], lattices=r.own) if domain else None
+        self._nodes, self._across, self._polar, self._rest = None, {}, False, None
 
     @property
     def values(self):
         self._write()
         return self._values
+
+    @property
+    def dtype(self):
+        return self._head.dtype
 
     def _rows(self, lobe):
         """[rows, NB, s^2, a^2, 3]: the direction nodes of a lobe's rows."""
@@ -743,20 +797,29 @@ class SplitReadField:
 
     def _write(self):
         """The direction nodes of the lobes, where they are not there yet."""
-        for k, (lobe, z) in enumerate(zip(self.readout.lobes, self.numbers or ())):
+        r = self.readout
+        if self._values is None:
+            self._values = torch.empty((r.sizes[0] + r.sizes[3], 3), dtype=self._head.dtype, device=self._head.device)
+            self._values[:len(self._head)] = self._head
+            whole = SplitReadField(r, self._values)
+            self._head, self.flat, self.full, self.base = whole._head, whole.flat, whole.full, whole.base
+        for k, (lobe, z) in enumerate(zip(r.lobes, self.numbers or ())):
             nodes = self._rows(lobe)
             lobe.op.table(z, nodes)
             if k in self._across:
                 lobe.across.table(self._across[k], nodes, add=True)
-                car, a = self.carrier, self.readout.A
-                join_directions(nodes.view(-1, car.nz, car.nphi, self.readout.S ** 2, a, a, 3))
-        self.numbers, self._across = None, {}
+                car, a = self.carrier, r.A
+                join_directions(nodes.view(-1, car.nz, car.nphi, r.S ** 2, a, a, 3))
+            if self._polar:
+                r._at_poles(lobe, nodes)
+        self.numbers, self._pool, self._across, self._polar, self._rest = None, None, {}, False, None
 
     def blocks(self, device=None, copy=False):
         return [self.values if device is None else self.values.detach().to(device, copy=copy)]
 
     def nbytes(self):
-        return self._values.numel() * self._values.element_size()
+        """Of a state that is written as direction nodes."""
+        return self.readout.nbytes()
 
     def rows(self, patches):
         """As FunctionalField.rows for the patches' own rows with direction (what a domain operator writes)."""
@@ -765,17 +828,17 @@ class SplitReadField:
     def expose(self, exposure):
         """As MaterialField.expose."""
         r = self.readout
-        self._nodes = None
+        self._nodes = self._rest = None
         if len(self.flat):
             exposure.normalise(self.flat[:, None, :, None, :], r.s_in, r.S, patches=r.flat_patch)
-        for lobe, z in zip(r.lobes, self.numbers or [None] * len(r.lobes)):
-            exposure.normalise(self._rows(lobe) if z is None else z[:, :, :, None, :], r.s_in, r.S, patches=lobe.patches)
+        for k, lobe in enumerate(r.lobes):
+            exposure.normalise(self._rows(lobe) if self.numbers is None else self.numbers[k][:, :, :, None, :], r.s_in, r.S, patches=lobe.patches)
         return self
 
     def assemble(self, reconstruct=False, poles=False):
         """As MaterialField.assemble."""
         r, car = self.readout, self.carrier
-        self._nodes = None
+        self._nodes = self._rest = None
         r.flat_joins.apply(self.flat.view(-1, 3), poles, reconstruct)
         sizes = r.S, r.S, r.A, r.A
         if self.base is not None:                               # not made by a joined operator
@@ -784,14 +847,15 @@ class SplitReadField:
             assemble_values(self.base.values, car, sizes, patches=r.domain, reconstruct=reconstruct, poles=poles, directions=False, present=r.present)
         if self._across or (reconstruct and any(lobe.joins.edges for lobe in r.lobes)):          # (the reconstruction cuts single values off: it needs the direction nodes)
             self._write()
-        for k, lobe in enumerate(r.lobes):
+        if self.numbers is not None:                            # the joins between patches are the same for every number; those at a pole wait for the direction nodes
+            for lobe, z in zip(r.lobes, self.numbers):
+                z.copy_(r._joined(lobe, z))
+            self._polar = bool(poles)
+            return self
+        for lobe in r.lobes:
             nodes = self._rows(lobe)
-            if self.numbers is not None:
-                r._assembled(lobe, self.numbers[k], nodes, poles)
-                continue
             for first, patches, present in lobe.blocks:
                 assemble_values(nodes[first:first + len(patches)].reshape(-1, 3), car, sizes, patches=patches, reconstruct=reconstruct, poles=poles, directions=False, present=present)
-        self.numbers = None
         return self
 
     def _node_radiance(self):
@@ -803,7 +867,6 @@ class SplitReadField:
     def radiance(self, patch, bins, q, material=None):
         """As MaterialField.radiance."""
         r = self.readout
-        self._write()
         group, scale = r.group_scale(patch, q) if material is None else material
         row = patch
         if r.extra:
@@ -813,7 +876,7 @@ class SplitReadField:
         if r.unread is not None and bool((slot == NOBODY).any()):
             raise ValueError("a read on a patch the state was made without (SplitReadout, unread)")
         flat = slot >= 0
-        out = torch.empty((len(patch), 3), dtype=self.full.dtype, device=patch.device)
+        out = torch.empty((len(patch), 3), dtype=self.dtype, device=patch.device)
         if len(self.flat):
             at, w = hat_stencil(q[:, :2].to(torch.float32), r.S)
             table = self._node_radiance()
@@ -821,15 +884,38 @@ class SplitReadField:
             out[:] = torch.bmm(w[:, None, :], table[at])[:, 0]
         k = torch.nonzero(~flat)[:, 0]
         if len(k):
-            out[k] = self._lumped(-1 - slot[k], patch[k], bins[k], q[k])
+            out[k] = self._from_numbers(-1 - slot[k], patch[k], bins[k], q[k])
         scale = torch.where((group >= 0)[:, None], scale, torch.ones_like(scale))
         return out * scale.to(out.dtype)
+
+    def _from_numbers(self, row, patch, bins, q):
+        """The radiance of full rows from the numbers of their lobes, where that takes less than to write their direction nodes and to read those."""
+        r = self.readout
+        if self.numbers is not None and (self._across or self._polar and any(lobe.joins.rings for lobe in r.lobes)):
+            self._write()
+        if self.numbers is None or not r.lobes:
+            return self._lumped(row, patch, bins, q)
+        senders, reads, before, length = r.reader
+        if 2 * len(row) * length > r.sizes[3]:                  # (a number of four nodes takes about twice the time of a direction node; WL150)
+            self._write()
+            return self._lumped(row, patch, bins, q)
+        out = torch.zeros((len(row), 3), dtype=torch.float32, device=row.device)
+        if before:                                              # rows that a domain operator wrote
+            k = torch.nonzero(row < before)[:, 0]
+            if len(k):
+                out[k] = self._lumped(row[k], patch[k], bins[k], q[k]).float()
+        if self._rest is None and r.rests:
+            self._rest = torch.cat([r.lobes[k].op.rest(self.numbers[k]).reshape(-1, 3) for k in r.rests])
+        reads.set(rest=self._rest, row=torch.where(row < before, -1, row).int().contiguous(), bin=bins.int().contiguous(), q=q.float().contiguous(), numbers=self._pool)
+        self.readout.lobes[0].op.run.read(len(row), senders, reads, out)
+        reads.set(row=None, bin=None, q=None, numbers=None, rest=None)
+        return out
 
     def _lumped(self, row, patch, bins, q):
         """The lumped evaluator of FunctionalField.radiance with the moments of a full row."""
         car, lattice = self.carrier, self.readout.lattice
         node, weight = lattice.stencil(q)
-        values = self.full[((row * car.NB + bins) * lattice.per)[:, None] + node]
+        values = (self._head[self.readout.sizes[0]:] if self.full is None else self.full)[((row * car.NB + bins) * lattice.per)[:, None] + node]
         volume = _node_volume(lattice, car.device)[node]
         ratio = node_mass_ratio(car, lattice.sizes[0])
         share = weight / (volume * (car.patch_area[patch] * car.bin_projected[bins])[:, None])

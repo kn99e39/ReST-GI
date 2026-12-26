@@ -1,6 +1,6 @@
 // C on split states. mix: a matrix per patch on its spatial nodes or cells, the same for every direction; apply: what every entry of the
 // link relation adds to the incident state. See coupling_kernel.py.
-#include "../physical/kernel.cuh"
+#include "lobes.cuh"
 
 constexpr int NOBODY = -(1 << 30);          // split_states.NOBODY
 
@@ -18,13 +18,11 @@ struct Coupling {
     const int *own;                         // .. the row of a full patch among these, or -1
     const float *at_angle, *at_place;       // 1 / volume of a direction node [A^2]; of a spatial node of a full patch [n, S^2]
     const int *holds;                       // lobed ones [n + 1]: the first of its parts among ..
-    const int *part;                        // .. all of them: whose operator it is,
+    const int *part, *stride;               // .. all of them: whose operator it is (Senders), and how many numbers it has at a place
     const long long *begins;                // .. where its numbers begin in ``numbers`` [S^2 + wide_cells, stride] (lobes: arranged),
     const int *line;                        // .. and its row in ``table``, or -1
     const float *table;                     // radiance x area in the wide cells [.., NB, wide_cells, A^2, 3]
-    const float *numbers, *share;           // fours of floats. share: what a number gives at the corners of a cell of directions, colour after colour (lobes: near)
-    const int *first, *of;                  // the numbers that such a cell takes light from: of[first[cell]] ..
-    const int *lobes;                       // [operators, 7]: where its lists begin in ``first``, ``of`` and ``share``; its colours; its numbers: direction nodes, columns; nodes of a bin
+    const float *numbers;                   // fours of floats
     int many;                               // receiving cells of a flat patch
     const int *base, *span;                 // of the k-th of the others: its first cell, and its cells per direction bin
     int inner;                              // incident direction nodes (NB Ai^2)
@@ -45,36 +43,7 @@ FN float hat_mean(float lo, float hi, int k) {
     return ((b0 - a0) * (1 + .5f * (a0 + b0)) + (b1 - a1) * (1 - .5f * (a1 + b1))) / most(hi - lo, 1e-30f);
 }
 
-// The light that one part of a lobed patch sends in one direction from one place, for a unit of area: z, p where the direction lies in its bin. The
-// lists are those of the sector at azimuth 0; in another one the numbers are taken from as many sectors further.
-FN void glance(const Coupling &c, int part, int bin, const Between &z, const Between &p, bool wide, int place, const float *x, float *L) {
-    const int *m = c.lobes + 7 * c.part[part], ring = bin / c.NPHI, sector = bin % c.NPHI, nodes = m[4], columns = m[5], inner = m[6];
-    const int stride = nodes + c.NPHI * columns, *first = c.first + m[0] + (ring * (c.A - 1) + z.k) * (c.A - 1) + p.k, *of = c.of + m[1];
-    const float4 *share = (const float4 *)c.share + m[2], *held = (const float4 *)c.numbers + c.begins[part] + size_t(place) * stride;
-    const float w[4] = {z.weight(0) * p.weight(0), z.weight(0) * p.weight(1), z.weight(1) * p.weight(0), z.weight(1) * p.weight(1)};
-    const bool coloured = m[3] == 3;
-    for (int k = first[0], last = first[1]; k < last; ++k) {
-        const int node = of[k] & 0xffff, turned = (of[k] >> 16) + sector, turn = turned < c.NPHI ? turned : turned - c.NPHI;
-        const float4 *at = held + node + turn * (node < nodes ? inner : columns), a = share[coloured ? 3 * k : k];
-        float r, g, b;
-        if (wide) { const float4 s = at[0]; r = s.x; g = s.y; b = s.z; }
-        else {
-            const float4 s = at[0], t = at[stride], u = at[size_t(c.S) * stride], v = at[size_t(c.S + 1) * stride];
-            r = x[0] * s.x + x[1] * t.x + x[2] * u.x + x[3] * v.x;
-            g = x[0] * s.y + x[1] * t.y + x[2] * u.y + x[3] * v.y;
-            b = x[0] * s.z + x[1] * t.z + x[2] * u.z + x[3] * v.z;
-        }
-        const float red = w[0] * a.x + w[1] * a.y + w[2] * a.z + w[3] * a.w;
-        L[0] += red * r;
-        if (coloured) {
-            const float4 d = share[3 * k + 1], e = share[3 * k + 2];
-            L[1] += (w[0] * d.x + w[1] * d.y + w[2] * d.z + w[3] * d.w) * g;
-            L[2] += (w[0] * e.x + w[1] * e.y + w[2] * e.z + w[3] * e.w) * b;
-        } else { L[1] += red * g; L[2] += red * b; }
-    }
-}
-
-KERNEL apply(unsigned n, Coupling c) {
+KERNEL apply(unsigned n, Coupling c, Senders l) {
     LANE(n);
     const int *entry = c.rows + size_t(lane) * 12;
     const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
@@ -101,7 +70,19 @@ KERNEL apply(unsigned n, Coupling c) {
         if (lobed >= 0) {
             const float x[4] = {u.weight(0) * v.weight(0), u.weight(0) * v.weight(1), u.weight(1) * v.weight(0), u.weight(1) * v.weight(1)};
             for (int k = c.holds[lobed]; k < c.holds[lobed + 1]; ++k) {
-                if (!wide || c.line[k] < 0) { glance(c, k, sb, z, p, wide, wide ? SS + s.number : u.k * c.S + v.k, x, L); continue; }
+                if (!wide || c.line[k] < 0) {
+                    const int stride = c.stride[k];
+                    const float4 *held = (const float4 *)c.numbers + c.begins[k] + size_t(wide ? SS + s.number : u.k * c.S + v.k) * stride;
+                    glance(l, c.part[k], sb, z, p, [&](int number, float *y) {
+                        const float4 *at = held + number, a = at[0];
+                        if (wide) { y[0] = a.x; y[1] = a.y; y[2] = a.z; return; }
+                        const float4 b = at[stride], d = at[size_t(c.S) * stride], e = at[size_t(c.S + 1) * stride];
+                        y[0] = x[0] * a.x + x[1] * b.x + x[2] * d.x + x[3] * e.x;
+                        y[1] = x[0] * a.y + x[1] * b.y + x[2] * d.y + x[3] * e.y;
+                        y[2] = x[0] * a.z + x[1] * b.z + x[2] * d.z + x[3] * e.z;
+                    }, L);
+                    continue;
+                }
                 const float *at = c.table + ((size_t(c.line[k]) * c.NB + sb) * c.wide_cells + s.number) * AA * 3;
                 for (int a = 0; a < 4; ++a) take(L, z.weight(a >> 1) * p.weight(a & 1), at + ((z.k + (a >> 1)) * c.A + p.k + (a & 1)) * 3);
             }

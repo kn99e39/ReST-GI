@@ -35,7 +35,7 @@ import torch
 
 from ..physical.cuda_kernel import Program, on_host, upload
 from .link_coupling import _first_cell, cell_means, chart_cell_means, node_mass_ratio
-from .lobes import Columns, Mirror, Weigh
+from .lobes import Columns, Mirror, Senders, Weigh
 from .split_states import NOBODY, flat_radiance, run
 
 
@@ -68,35 +68,31 @@ class _Mix:
 
 class _Leaving:
     """How the lobed patches send, without those on which the state holds nothing (``dark``, [NP] bool or None): the parts of the state that are read, the lists of
-    their operators behind each other, and where the numbers of every patch lie. It holds no pose and nothing of a cover."""
+    their operators (``senders``, None without any), and where the numbers of every patch lie. It holds no pose and nothing of a cover."""
 
-    def __init__(self, split, dark, places):
+    def __init__(self, split, dark, places, program):
         """places: nodes and cells of a patch that are read, the wide cells last."""
         lobed, index = on_host(split.lobed_patches), lambda x: upload(x, torch.int32)
         lit = np.ones(len(lobed), dtype=bool) if dark is None else ~on_host(dark)[lobed]
         self.sends = split.slots if dark is None else torch.where(dark, NOBODY, split.slots).to(torch.int32)
-        self.parts, self.size, self.lines, near, about, held, lists = [], 0, 0, [], [], [], np.zeros(3, np.int64)     # parts: (part, its number, its rows, their lobed patches)
+        self.parts, self.size, self.lines, held = [], 0, 0, []                  # parts: (part, its number, its rows, their lobed patches)
         for k, part in enumerate(split.parts):
             on = np.flatnonzero(lit[part.at])
             if len(on):
-                m, size = part.op.near, places * part.op.stride
-                line = np.full(len(on), -1)
+                size, line = places * part.op.stride, np.full(len(on), -1)
                 if isinstance(part.op, Columns):
                     line = self.lines + np.arange(len(on))
                     self.lines += len(on)
-                held.append(np.stack((part.at[on], np.full(len(on), len(near)), self.size + np.arange(len(on)) * size, line)))
+                held.append(np.stack((part.at[on], np.full(len(on), len(self.parts)), self.size + np.arange(len(on)) * size, line, np.full(len(on), part.op.stride))))
                 self.size += len(on) * size
                 self.parts.append((part, k, run(on), upload(part.at[on], torch.long)))
-                near.append(m)
-                about.append([*lists, m["colours"], m["nodes"], m["columns"], m["inner"]])
-                lists += len(m["first"]), len(m["of"]), len(m["share"]) * m["colours"]
-        self.data = dict(holds=None, part=None, begins=None, line=None, lobes=None, first=None, of=None, share=None)
-        if near:
+        self.data, self.senders = dict(holds=None, part=None, stride=None, begins=None, line=None), None
+        if held:
             held = np.concatenate(held, 1)
             held = held[:, np.argsort(held[0], kind="stable")]
-            joined = lambda key: torch.cat([m[key].reshape(-1) for m in near])
             self.data = dict(holds=index(np.concatenate(([0], np.cumsum(np.bincount(held[0], minlength=len(lobed)))))), part=index(held[1]), begins=upload(held[2], torch.int64), line=index(held[3]),
-                             lobes=index(np.array(about).reshape(-1)), first=joined("first"), of=joined("of"), share=joined("share"))
+                             stride=index(held[4]))
+            self.senders = Senders([part.op for part, *_ in self.parts], program).data
 
 
 class SplitCoupling:
@@ -123,6 +119,7 @@ class SplitCoupling:
         self.data = self.program.struct("Coupling", NP=car.NP, NB=car.NB, NPHI=car.nphi, S=S, A=A, Ai=incident[1], wholes=len(full), area=car.patch_area.float(),
                                         projected=car.bin_projected.float(), levels=len(self.levels), wide_cells=self.wide,
                                         at_angle=(axis(A)[:, None] * axis(A)[None]).contiguous(), at_place=self.place, inner=car.NB * incident[1] ** 2)
+        self.nobody = self.program.struct("Senders", **dict.fromkeys(("lobes", "first", "of", "share", "sends", "waves", "circle")), sectors=car.nphi, A=A)       # (no lobed patch)
         self._kept, self._spread, self._left, self._steps = {}, {}, {}, {}
 
     def _means(self, levels, n):
@@ -154,7 +151,7 @@ class SplitCoupling:
         that are read)."""
         kept = self._left.get(id(dark))
         if kept is None or kept[0] is not dark:
-            kept = self._left[id(dark)] = (dark, _Leaving(self.split, dark, self.lobe_sent.shape[1]))
+            kept = self._left[id(dark)] = (dark, _Leaving(self.split, dark, self.lobe_sent.shape[1], self.program))
         out, (matrix, which) = kept[1], sent["lobed"]
         if self._steps.get("of") is not matrix:
             self._steps = dict(of=matrix)
@@ -281,7 +278,7 @@ class SplitCoupling:
         sent, n, m = t["sent"], len(split.flat_patches), len(split.full_patches)
         new, zeros = (lambda *size: make(size, dtype=torch.float32, device=dev) for make in (torch.empty, torch.zeros))
         flat = wide = bare = onto_flat = onto_full = onto_lobed = None
-        leaving = dict(sends=split.slots, holds=None, part=None, begins=None, line=None, lobes=None, first=None, of=None, share=None, numbers=None, table=None)
+        leaving, senders = dict(sends=split.slots, holds=None, part=None, stride=None, begins=None, line=None, numbers=None, table=None), None
         if n:
             flat, onto_flat = new(n, S * S + self.wide, 3), zeros(n, t["many"], 3)
             sent["flat"](outgoing.flat, flat)
@@ -293,11 +290,12 @@ class SplitCoupling:
                 bare = new(count, NB, S * S, A * A, 3)
                 step(outgoing.full.values, bare)
         if split.parts:
-            leaving.update(self._lobes(sent, outgoing))
+            more, senders = self._lobes(sent, outgoing)
+            leaving.update(more)
             onto_lobed = zeros(t["lobed_numbers"])
         self.data.set(rows=rows, inside=int(rel.car is C.car), takes=t["takes"], flat=flat, wide=wide, values=outgoing.full.values if m else None, bare=bare,
                       own=sent["own"], many=t["many"], base=t["base"], span=t["span"], onto_flat=onto_flat, onto_full=onto_full, onto_lobed=onto_lobed, **leaving)
-        self.program.apply(len(rows), self.data)
+        self.program.apply(len(rows), self.data, self.nobody if senders is None else senders)
         self.data.set(rows=None, flat=None, wide=None, values=None, bare=None, onto_flat=None, onto_full=None, onto_lobed=None, numbers=None, table=None)
         del flat, wide, bare, leaving
         if n:
@@ -313,7 +311,7 @@ class SplitCoupling:
 
     def _lobes(self, sent, outgoing):
         """What the kernel reads of the lobed patches: the numbers of their parts at the places that are read, and what those with few numbers send from the wide
-        cells."""
+        cells; and the lists of their operators."""
         out, weighs = self._leaving(sent, outgoing.dark)
         places, A, NB, first, line = self.lobe_sent.shape[1], self.nodes_out[1], self.coupling.car.NB, 0, 0
         new = lambda *size: torch.empty(size, dtype=torch.float32, device=self.coupling.car.device)
@@ -325,4 +323,4 @@ class SplitCoupling:
             if isinstance(part.op, Columns):
                 part.op.table(held[:, :, places - self.wide:].contiguous(), table[line:line + n], radiance=True)
                 line += n
-        return dict(out.data, sends=out.sends, numbers=numbers, table=table)
+        return dict(out.data, sends=out.sends, numbers=numbers, table=table), out.senders

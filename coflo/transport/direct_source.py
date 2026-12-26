@@ -138,14 +138,14 @@ class DirectSource:
             return incident
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         rest, fine = (None, ()) if len(adapter.spots) or self.rays == 1 else self._kinds(incident.split, unread)
-        landing = incident.landing(unread)
-        for part in self._arriving(adapter, seed, rest) if rest is None or len(rest) else ():
-            self._lay(incident, part, rest, 1, landing)
-        for some in fine:
-            for part in self._arriving(adapter, seed, some, self.rays):
-                self._lay(incident, part, some, self.rays, landing)
-        if landing is not None:
-            incident.take(landing)
+        pieces = [(rest, 1)] if rest is None or len(rest) else []
+        for some, rays in pieces + [(some, self.rays) for some in fine]:                                # (light by direction takes much room: a piece at a time)
+            landing = incident.landing(unread, some)
+            for part in self._arriving(adapter, seed, some, rays):
+                self._lay(incident, part, some, rays, landing)
+            if landing is not None:
+                incident.take(landing)
+            del landing
         return incident
 
     def _kinds(self, split, unread):

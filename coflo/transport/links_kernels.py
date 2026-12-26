@@ -37,8 +37,8 @@ other, a blocker is taken 1e-5 of its size smaller, so that segments that only t
 patches' corners and edges, are computed in double precision and rounded once, so an update meets the same numbers as a
 build from nothing.
 
-The surface data of the kernels (``Grids``): a patch of a plane is its corner, two edges and a frame; only curved patches
-(sphere, mesh) have tables of points.
+The surface data of the kernels (``Grids``): a patch that is a parallelogram of a plane is its corner, two edges and a frame; only the
+others (on spheres and meshes) have tables of points.
 """
 
 import time
@@ -49,14 +49,15 @@ import torch
 from ..physical.cuda_kernel import Program
 from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import Shapes
-from .links import DT, INSIDE, Elements, LinkRelation, rest_frames, rest_planes, rest_poses
+from .links import DT, INSIDE, Elements, LinkRelation, plane_patches, reaches, rest_frames, rest_planes, rest_poses
 
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
 TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high")        # what the kernels of an update count
 LANES = 1 << 23                         # root links of one launch (the display waits for it)
-SEERS, SHARE = 1 << 20, 1 << 24         # lanes of a round, and pairs that they share: how many there are is not known at its launch
+SEERS, SHARE = 1 << 20, 1 << 22         # lanes of a round, and pairs that they share: how many there are is not known at its launch. (Sixteen rays a pair:
+                                        # four times as many pairs held the GPU, and with it the display, for a fifth of a second)
 
 
 def unpack(code):
@@ -68,14 +69,14 @@ class Grids:
     """Rest-frame data of the patches, for elements of the levels 0 .. L. ``plane`` [NP, 5, 3]: corner, edges along u and
     v, normal and tangent of the flat patches. ``bent`` [curved patches, points, 3, 3]: point, normal and tangent of the curved ones
     at the nodes of the finest grid, which hold the corners of every level and the centres of all levels but the finest,
-    then at the centres of the finest cells."""
+    then at the centres of the finest cells. ``radius`` [curved patches, elements]: how far from its centre each element reaches."""
 
     def __init__(self, car, L, dtype=torch.float32):
         dev, P = car.device, int(car.NP)
         if L > 6 or P > 1 << 16:
             raise ValueError("element addresses hold levels up to 6 and 65,536 patches")
         self.L, self.P = L, P
-        self.flat = torch.tensor([f[1] == "rect" for f in car._faces], device=dev)[car.patch_face]
+        self.flat = plane_patches(car)
         p, c = torch.nonzero(self.flat)[:, 0], torch.nonzero(~self.flat)[:, 0]
         self.plane = torch.zeros((P, 5, 3), dtype=DT, device=dev)
         if len(p):
@@ -89,9 +90,12 @@ class Grids:
         u, v = (torch.cat(k) for k in zip(square(node), square(mid)))
         self.points = len(u)
         self.bent = torch.empty((len(c), self.points, 3, 3), dtype=dtype, device=dev)
+        self.radius = torch.empty((len(c), (4 ** (L + 1) - 1) // 3), dtype=dtype, device=dev)
         for k in torch.arange(len(c), device=dev).split(256):
             x = rest_frames(car, c[k].repeat_interleave(self.points), u.repeat(len(k)), v.repeat(len(k)))
             self.bent[k] = torch.stack(x, 1).view(len(k), self.points, 3, 3).to(dtype)
+            at = x[0].view(len(k), self.points, 3)
+            self.radius[k] = (reaches(at[:, :(m + 1) ** 2].reshape(-1, m + 1, m + 1, 3), at[:, (m + 1) ** 2:].reshape(-1, m, m, 3)) * (1 + 1e-6)).to(dtype)
         self.profile = None if getattr(car, "uniform_measure", True) else torch.cat(Elements._profiles(car, L), 1)     # [NP, 2^(L+1) - 1]
 
 
@@ -128,9 +132,9 @@ class KernelLinkRelation(LinkRelation):
         self._surface, self._bent_surface = index(self.surf), index(self.surf[T.curved])
         self.planes = torch.empty((self.P, 5, 3), dtype=self.dt, device=dev)       # at the present poses
         self.bent = torch.empty_like(T.bent) if len(T.curved) else None
-        on_mesh = torch.tensor([sp.kind == "mesh" for sp in car.specs], device=dev)[self.surf]
-        self._patches = new("Patches", NP=self.P, nz=car.nz, nphi=car.nphi, L=T.L, points=T.points, surface=self._surface, row=index(T.row), on_mesh=on_mesh,
-                            area=real(self.area), plane=self.planes, bent=self.bent, profile=real(T.profile), projected=real(car.bin_projected.view(car.nz, car.nphi)[:, 0]),
+        self._patches = new("Patches", NP=self.P, nz=car.nz, nphi=car.nphi, L=T.L, points=T.points, surface=self._surface, row=index(T.row), loose=self.loose.contiguous(),
+                            area=real(self.area), plane=self.planes, bent=self.bent, radius=T.radius if len(T.curved) else None, profile=real(T.profile),
+                            projected=real(car.bin_projected.view(car.nz, car.nphi)[:, 0]),
                             cover=None, exposed=None, covers=0, grid=0)
         flat, cosine, small, inside = self.margin
         self._rules = new("Rules", fine_s=self.eps * self.obin, fine_r=self.eps_r * self.obin, min_level=self.min_level, max_level=self.max_level, max_r=self.max_r,

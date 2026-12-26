@@ -58,13 +58,10 @@ KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool 
     up = (C.size[p] / norm(up)) * up;
     const vec from = carry(C.pose + 16 * s, x) + C.lift * up, way = C.reach * up;
     bool hit = false;
-    for (int b = 0; b < B.count && !hit; ++b) {
-        const int kind = B.kind[b];
-        if (kind != MESH && B.surface[b] == s) continue;                // a convex or flat surface covers nothing of itself
-        const vec o = carry(B.into + 12 * b, from), d = turn(B.into + 12 * b, way);
-        if (kind != MESH) hit = meets(kind, o, d, 0, 1);
-        else if (B.mesh && meets(BOX, o, d, 0, 1)) hit = !passes(B.mesh[b], o, d, 0, 1);
-    }
+    for (int b = 0; b < B.count && !hit; ++b)
+        if (B.kind[b] != MESH && B.surface[b] != s)                     // a convex or flat surface covers nothing of itself
+            hit = meets(B.kind[b], carry(B.into + 12 * b, from), turn(B.into + 12 * b, way), 0, 1);
+    if (!hit && B.meshes) hit = !passes(B.meshes, from, way, 0, 1);
     found[lane] = hit;
     if (hit) atomicAdd(count + k, 1);
     if (code && hit != (code[p] == -2 || (code[p] >= 0 && !exposed[size_t(code[p]) * grid * grid + cell]))) other[k] = 1;

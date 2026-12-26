@@ -52,6 +52,7 @@ from ..physical.stages import Stages
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
 from ..transport.direct_source import DirectSource
+from ..transport.kept_factors import KeptFactors, keeps_factors
 from ..transport.link_coupling import scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
@@ -72,11 +73,14 @@ def relation_holds_emitters(adapter):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
-        generator, local: the Global generator and the pose-free inputs of its factors
-        (coflo.transport.persistent_generator.LocalGeometry); the relation it reads is the coupling's.
+        generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
+        positions, a tuple, for a GlobalGenerator (coflo.training.global_training.patch_response_features; LinkCoupling.patch_geometry), a LocalGeometry
+        (coflo.transport.persistent_generator) for a PersistentGenerator; the relation it reads is the coupling's. generator None: the Single-flight state alone.
+        factors: the tolerance within which the factors of a GlobalGenerator are kept through an edit (coflo.transport.kept_factors; split states);
+        None: all are made at every build.
         links: settings of the link relation (coflo.transport.links.LinkRelation: eps, max_level, vis_level, r0,
         eps_r, max_r; its defaults when absent). lobes: per carrier surface the half-angle of its response lobe, by
         which scene_coupling refines the sender elements of surfaces with lobes narrower than a direction bin;
@@ -90,7 +94,7 @@ class FirstHitRenderer:
         (material) and an adapter with a Mitsuba scene, and is skipped without them.
         medium: domain operators on the state interface. launches, packets: the draws of a traced source and of the
         domain operators; they must be given for those, and nothing else is drawn. seed: also the points on the area
-        emitters that a source state from points asks.
+        emitters that a source state from points asks. rays: how many of them a point sees on patches that hold more than the flux (DirectSource).
         material: the state is the read state (coflo.transport.material_readout: group and scale of the read point
         applied at the read); False keeps the composition's outgoing state, which holds the material pattern of a
         surface at the resolution of its spatial lattice.
@@ -121,7 +125,8 @@ class FirstHitRenderer:
             source = "relation" if getattr(coupling, "has_sources", False) else "points"
         if source not in ("points", "relation", "traced"):
             raise ValueError("source must be 'points', 'relation' or 'traced'")
-        self.points = DirectSource(carrier) if source == "points" else None
+        self.points = DirectSource(carrier, rays=rays) if source == "points" else None
+        self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         if coupling is None:
             if source == "relation" and not relation_holds_emitters(adapter):
                 raise ValueError("the link relation does not hold every emitter of this scene")
@@ -131,7 +136,7 @@ class FirstHitRenderer:
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
                 from ..transport.exposure import scene_exposure
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
-            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, exposure=cover,
+            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover,
                                       **(links or {}))
         self.coupling = coupling
         if (medium is not None or source == "traced") and (launches is None or packets is None):
@@ -147,7 +152,7 @@ class FirstHitRenderer:
 
     def update(self):
         """Bring the relation to the carrier's current poses (when they changed) and rebuild the state. Returns the
-        seconds per kind of step: update (relation), source, response, coupling, generator, chains, assemble. The device
+        seconds per kind of step: update (relation), geometry (the generator's inputs), source, response, coupling, generator, chains, assemble. The device
         may still be at work then; reading the times waits for it (coflo.physical.stages.Stages)."""
         stages = Stages()
         if self._relation_revision != self.carrier.pose_revision:
@@ -158,9 +163,10 @@ class FirstHitRenderer:
             self.chains.revision = None
         self.state = None
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
+        geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
+        stages.lap("geometry")
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
-                                 packets=self.packets, seed=self.seed, generator=self.generator,
-                                 geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling,
+                                 packets=self.packets, seed=self.seed, generator=self.factors, geometry=geometry, medium=self.medium, coupling=self.coupling,
                                  read=self.read, chains=self.chains, states=self.states, source=points)
         stages.take(seconds)
         stages.start()

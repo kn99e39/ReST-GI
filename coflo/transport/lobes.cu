@@ -1,6 +1,6 @@
 // What a response tells apart of the light at a spatial node, and what it sends for it (lobes.py). A state holds these numbers for every
 // spatial node, colours innermost: [patches, numbers, nodes, 3].
-#include "../physical/kernel.cuh"
+#include "lobes.cuh"
 
 #ifndef NPHI
 #define NPHI 16                             // azimuth sectors of the direction bins
@@ -17,27 +17,48 @@ FN constexpr float wave(int k, bool sine) {
 }
 
 // The numbers of a state for a reader that goes through those of one place: matrix [jobs, rows, cols] on the cols spatial nodes, the same for every number. source
-// [jobs, numbers, cols, 3]; target [jobs, rows, stride, 4], from the first of the ``stride`` numbers on. All lanes of a warp are at one place, so a zero of the matrix
+// [jobs, numbers, cols, 3]; target [jobs, rows, stride, 4], from its number ``start`` on. All lanes of a warp are at one place, so a zero of the matrix
 // spares them the read.
-KERNEL arrange(unsigned n, const float *matrix, int rows, int cols, const float *source, int numbers, int stride, float *target) {
+KERNEL arrange(unsigned n, const float *matrix, int rows, int cols, const float *source, int numbers, int start, int stride, float *target) {
     LANE(n);
     const int number = lane % numbers, row = lane / numbers % rows, job = lane / numbers / rows;
     const float *weight = matrix + (size_t(job) * rows + row) * cols, *from = source + (size_t(job) * numbers + number) * cols * 3;
     float sum[3] = {0, 0, 0};
     for (int k = 0; k < cols; ++k) if (weight[k] != 0) take(sum, weight[k], from + k * 3);
-    ((float4 *)target)[(size_t(job) * rows + row) * stride + number] = {sum[0], sum[1], sum[2], 0};
+    ((float4 *)target)[(size_t(job) * rows + row) * stride + start + number] = {sum[0], sum[1], sum[2], 0};
 }
 
-// Columns [jobs, columns, rows, 3] as the azimuth sectors see them, turned by their own frequency, onto the numbers from ``first`` on of
-// arrange's target: sector after sector. partner: 1 at a cosine column (its sine column follows), -1 at a sine column, 0 at one that stands alone
-KERNEL turns(unsigned n, const int *frequency, const int *partner, int columns, int rows, const float *held, int first, int stride, float *target) {
+struct Reads {                              // directions at points of patches, and the numbers of a state that they are read from
+    const int *row, *bin;                   // of every read: the row of its patch in the state (< 0: none), the direction's bin
+    const float *q;                         // [n, 4]: the place on the patch and in the bin
+    const int *op;                          // of every row: its operator
+    const long long *begins;                // .. where its numbers begin in ``numbers`` [numbers, S^2, 3]
+    const float *numbers;
+    const float *rest;                      // the numbers of the columns that an operator of direction nodes has besides (Mirror.rest) ..
+    const long long *rests;                 // .. and where those of a row begin
+    const float *per, *at_place;            // 1 / area of a row's patch; 1 / volume of a spatial node, [S^2] for all or [rows, S^2]
+    int S, own;                             // spatial nodes along an axis; own: every row has its volumes
+};
+
+// The radiance of a state at points and directions, one a lane.
+KERNEL read(unsigned n, Senders l, Reads r, float *out) {
     LANE(n);
-    const int c = lane % columns, s = lane / columns % NPHI, row = lane / columns / NPHI % rows, job = lane / columns / NPHI / rows, other = partner[c];
-    const float *from = held + (size_t(job * columns + c) * rows + row) * 3, angle = 2 * float(PI) * (frequency[c] * s % NPHI) / NPHI;
-    float sum[3] = {0, 0, 0};
-    take(sum, cosf(angle), from);
-    if (other) take(sum, -other * sinf(angle), from + other * rows * 3);
-    ((float4 *)target)[size_t(job * rows + row) * stride + first + s * columns + c] = {sum[0], sum[1], sum[2], 0};
+    const int row = r.row[lane];
+    if (row < 0) return;
+    const float *q = r.q + size_t(lane) * 4;
+    const auto inside = [](float x) { return between(x, 0.f, 1.f); };
+    const Between u(inside(q[0]) * (r.S - 1), r.S), v(inside(q[1]) * (r.S - 1), r.S), z(inside(q[2]) * (l.A - 1), l.A), p(inside(q[3]) * (l.A - 1), l.A);
+    const int SS = r.S * r.S, node = u.k * r.S + v.k;
+    const float *place = r.at_place + (r.own ? size_t(row) * SS : 0) + node, *held = r.numbers + r.begins[row] + node * 3;
+    const float w[4] = {u.weight(0) * v.weight(0) * place[0], u.weight(0) * v.weight(1) * place[1], u.weight(1) * v.weight(0) * place[r.S], u.weight(1) * v.weight(1) * place[r.S + 1]};
+    float L[3] = {0, 0, 0};
+    const int nodes = l.lobes[9 * r.op[row] + 6];
+    const float *rest = nodes ? r.rest + r.rests[row] + node * 3 : nullptr;
+    glance(l, r.op[row], r.bin[lane], z, p, [&](int k, float *x) {
+        const float *a = nodes && k >= nodes ? rest + size_t(k - nodes) * SS * 3 : held + size_t(k) * SS * 3, *b = a + r.S * 3;
+        for (int c = 0; c < 3; ++c) x[c] = w[0] * a[c] + w[1] * a[c + 3] + w[2] * b[c] + w[3] * b[c + 3];
+    }, L);
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = L[c] * r.per[row];
 }
 
 struct Columns {

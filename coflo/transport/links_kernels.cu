@@ -9,8 +9,9 @@ struct Patches {
     int NP, nz, nphi;                   // patches; rings and sectors of the direction bins
     int L, points;                      // the finest level of the tables, and how many points they have of a curved patch
     const int *surface, *row;           // of a patch: its surface; its row in ``bent``, or -1 on a plane
-    const bool *on_mesh;
+    const bool *loose;                  // of a patch: on a mesh and no parallelogram, so that the cells of its chart do not stand for its surface
     const real *area, *plane, *bent;    // plane [NP, 5, 3]: corner, edges, normal, tangent; bent [.., points, 3, 3]: point, normal, tangent
+    const real *radius;                 // [.., elements]: how far from its centre a curved patch's element reaches, level by level
     const real *profile;                // null on uniform charts; else [NP, 2^(L + 1) - 1]: shares of the area, by level and column
     const real *projected;              // [nz]: projected solid angle of a bin of the ring
     const int *cover;                   // null without an exposure; else of a patch -1: exposed, -2: hidden, or its row in ``exposed``
@@ -48,10 +49,10 @@ FN int patch(unsigned code) { return (code >> 15) & 0xffff; }
 FN Place child(Place a, int q) { return {a.l + 1, a.i << 1 | q >> 1, a.j << 1 | (q & 1)}; }
 FN Place place(unsigned code) { return {int((code >> 12) & 7), int((code >> 6) & 63), int(code & 63)}; }
 
-struct Side { int p, surface, row, cover; real area; vec o, u, v, n, t; };      // one end of a link: its patch
+struct Side { int p, surface, row, cover; bool loose; real area; vec o, u, v, n, t; };      // one end of a link: its patch
 FN Side side(const Patches &P, int p) {
     const real *x = P.plane + p * 15;
-    return {p, P.surface[p], P.row[p], P.cover && p < P.covers ? P.cover[p] : -1, P.area[p], at(x), at(x + 3), at(x + 6), at(x + 9), at(x + 12)};
+    return {p, P.surface[p], P.row[p], P.cover && p < P.covers ? P.cover[p] : -1, P.loose[p], P.area[p], at(x), at(x + 3), at(x + 6), at(x + 9), at(x + 12)};
 }
 
 struct Cell { vec o, a, b, w; };        // corner, edges along u and v, twist (the corner opposite is o + a + b + w)
@@ -75,21 +76,32 @@ FN Element element(const Patches &P, const Side &q, Place a, bool whole = true) 
     return e;
 }
 
+// A point of a patch's surface with its frame, at the place (fu, fv) of an element. On a curved patch it is the middle of the cell of the tables that
+// holds the place, two levels under the element where they reach that far: a point of the surface, not of the flat cell that stands for the element
+struct Spot { vec x, n, t; };
+FN Spot spot(const Patches &P, const Side &q, Place a, real fu, real fv) {
+    if (q.row < 0) {
+        const real h = 1_r / (1 << a.l);
+        return {q.o + ((a.i + fu) * h) * q.u + ((a.j + fv) * h) * q.v, q.n, q.t};
+    }
+    const int l = least(a.l + 2, P.L), n = 1 << (l - a.l), i = a.i * n + int(fu * n), j = a.j * n + int(fv * n), N = (1 << P.L) + 1, step = 1 << (P.L - l);
+    const real *x = P.bent + (size_t(q.row) * P.points + (l < P.L ? (i * step + step / 2) * N + j * step + step / 2 : N * N + (i << P.L) + j)) * 9;
+    return {at(x), at(x + 3), at(x + 6)};
+}
+
 FN real share(const Patches &P, const Side &q, Place a) {       // of the patch's area
     const real h = 1_r / (1 << a.l);
     return P.profile ? h * P.profile[q.p * ((2 << P.L) - 1) + (1 << a.l) - 1 + a.i] : h * h;
 }
 
-// how far the element's corners are from a point of it
-FN real reach(const Cell &c, vec from) {
-    const vec o = c.o - from;
-    return most(most(norm(o), norm(o + c.a)), most(norm(o + c.b), norm(o + c.a + c.b + c.w)));
-}
+FN real radius(const Patches &P, const Side &q, Place a) { return P.radius[size_t(q.row) * (((4 << 2 * P.L) - 1) / 3) + ((1 << 2 * a.l) - 1) / 3 + (a.i << a.l) + a.j]; }
 
-// how far a point of the element can lie outside the hull of its corners: nothing on a plane; twice the way from the centre to the
-// corners' mean on a sphere (about the sagitta); on a mesh, whose surface between the corners is not known here, the reach of the element
-FN real bulge(const Patches &P, const Side &q, const Element &e) {
-    return q.row < 0 ? 0_r : P.on_mesh[q.p] ? reach(e.c, e.x) : 2 * norm(mean(e.c) - e.x);
+// A cell that holds an element, and how far a point of the element can lie outside the hull of the cell's corners: nothing on a plane; twice the way
+// from the centre to the corners' mean on a sphere (about the sagitta). A loose element is held by a ball around its centre
+struct Bound { Cell c; real more; };
+FN Bound bound(const Patches &P, const Side &q, const Element &e, Place a) {
+    if (q.loose) return {{e.x, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, radius(P, q, a)};
+    return {e.c, q.row < 0 ? 0_r : 2 * norm(mean(e.c) - e.x)};
 }
 
 // ------------------------------------------------------------------------------------------------- what stands in the way
@@ -113,71 +125,67 @@ FN bool beyond(real po, real pa, real pb, real pw, real pe, real qo, real qa, re
     return least(least(least(po, p1), least(p2, p3)) - pe, least(least(qo, q1), least(q2, q3)) - qe) >= half
         || most(most(most(po, p1), most(p2, p3)) + pe, most(most(qo, q1), most(q2, q3)) + qe) <= -half;
 }
-// whether one of the shape's face planes lies between it and the two elements (in its frame): no segment meets it then. bp, bq: bulges
-FN bool apart(const real *m, int kind, const Cell &p, const Cell &q, real bp, real bq) {
-    const real sx = norm({m[0], m[1], m[2]}), sy = norm({m[4], m[5], m[6]}), sz = norm({m[8], m[9], m[10]});
+// whether one of the shape's face planes lies between it and the two elements, in its frame, to which m leads: no segment meets it then
+FN bool apart(const real *m, int kind, const Bound &x, const Bound &y) {
+    const Cell p = turned(m, x.c), q = turned(m, y.c);
+    const real bp = x.more, bq = y.more, sx = norm({m[0], m[1], m[2]}), sy = norm({m[4], m[5], m[6]}), sz = norm({m[8], m[9], m[10]});
     return beyond(p.o.x, p.a.x, p.b.x, p.w.x, bp * sx, q.o.x, q.a.x, q.b.x, q.w.x, bq * sx, 1)
         || beyond(p.o.y, p.a.y, p.b.y, p.w.y, bp * sy, q.o.y, q.a.y, q.b.y, q.w.y, bq * sy, 1)
         || beyond(p.o.z, p.a.z, p.b.z, p.w.z, bp * sz, q.o.z, q.a.z, q.b.z, q.w.z, bq * sz, kind == RECT ? 0 : 1);
 }
 
-// the segments of a bundle that meet a shape of closed form, as a bit mask; the elements in the shape's frame
-FN unsigned stopped(const Rules &R, int kind, const Cell &p, const Cell &q, unsigned known = 0) {
+struct Pair { Side r, s; Place at_r, at_s; Element er, es; };             // the two ends of a link
+FN Pair pair(const Patches &P, int rp, Place at_r, int sp, Place at_s) {
+    const Side r = side(P, rp), s = side(P, sp);
+    return {r, s, at_r, at_s, element(P, r, at_r), element(P, s, at_s)};
+}
+
+// the segments of a bundle that meet a shape of closed form, to whose frame m leads, as a bit mask
+FN unsigned stopped(const Patches &P, const Rules &R, int kind, const real *m, const Pair &e, unsigned known = 0) {
+    const Cell p = turned(m, e.er.c), q = turned(m, e.es.c);
     for (int k = 0; k < R.side * R.side; ++k) {
         if (known >> k & 1) continue;
         const Segment g = segment(k, R.side);
-        const vec x = point(p, g.fu, g.fv);
-        if (meets(kind, x, point(q, g.gu, g.gv) - x, R.small, R.inside)) known |= 1u << k;
+        const vec x = e.r.loose ? carry(m, spot(P, e.r, e.at_r, g.fu, g.fv).x) : point(p, g.fu, g.fv), y = e.s.loose ? carry(m, spot(P, e.s, e.at_s, g.gu, g.gv).x) : point(q, g.gu, g.gv);
+        if (meets(kind, x, y - x, R.small, R.inside)) known |= 1u << k;
     }
     return known;
 }
 
 // the segments of a link that do not pass, as a bit mask: those that start or end on a covered point, and those that meet a blocker of closed form
-// (convex or flat: it hides none of its own links)
-FN unsigned blocked(const Patches &P, const Rules &R, const Shapes &B, const Side &r, const Side &s, const Element &er, const Element &es, Place at_r, Place at_s) {
+// (convex or flat: it hides none of its own links). out: those that are not asked
+FN unsigned blocked(const Patches &P, const Rules &R, const Shapes &B, const Pair &e, unsigned out) {
     const int S = R.side * R.side;
-    unsigned out = 0;
-    if (r.cover != -1 || s.cover != -1)
+    if (e.r.cover != -1 || e.s.cover != -1)
         for (int k = 0; k < S; ++k) {
             const Segment g = segment(k, R.side);
-            if (covered(P, r, at_r, g.fu, g.fv) || covered(P, s, at_s, g.gu, g.gv)) out |= 1u << k;
+            if (covered(P, e.r, e.at_r, g.fu, g.fv) || covered(P, e.s, e.at_s, g.gu, g.gv)) out |= 1u << k;
         }
-    const real br = bulge(P, r, er), bs = bulge(P, s, es);
+    const Bound x = bound(P, e.r, e.er, e.at_r), y = bound(P, e.s, e.es, e.at_s);
     for (int b = 0; b < B.count && out != (1u << S) - 1; ++b) {
         const int kind = B.kind[b], own = B.surface[b];
-        if (kind == MESH || own == r.surface || own == s.surface) continue;
+        if (kind == MESH || own == e.r.surface || own == e.s.surface) continue;
         const real *m = B.into + 12 * b;
-        const Cell p = turned(m, er.c), q = turned(m, es.c);
-        if (!apart(m, kind, p, q, br, bs)) out = stopped(R, kind, p, q, out);
+        if (!apart(m, kind, x, y)) out = stopped(P, R, kind, m, e, out);
     }
     return out;
 }
 
-// Meshes hide also what is on themselves. They are asked by rays, one mesh after the other: ``next`` is the first one from number b on that the
-// bundle comes near to (B.count: none). The cell of an element of a mesh is not on the surface: the part of a segment within the element's reach of
-// that end is left out
-struct Bundle { Cell p, q; vec size; real near_r, near_s; };    // in a mesh's frame; lengths in the world: that of the frame's axes, the reaches
-FN int next(const Patches &P, const Shapes &B, const Side &r, const Side &s, const Element &er, const Element &es, int b, Bundle &w) {
-    if (!B.mesh) return B.count;
-    for (; b < B.count; ++b) {
-        if (B.kind[b] != MESH) continue;
-        const real *m = B.into + 12 * b;
-        w.p = turned(m, er.c), w.q = turned(m, es.c);
-        if (apart(m, MESH, w.p, w.q, bulge(P, r, er), bulge(P, s, es))) continue;
-        w.size = {1 / norm({m[0], m[1], m[2]}), 1 / norm({m[4], m[5], m[6]}), 1 / norm({m[8], m[9], m[10]})};
-        w.near_r = r.row < 0 ? 0_r : reach(er.c, mean(er.c)), w.near_s = s.row < 0 ? 0_r : reach(es.c, mean(es.c));
-        break;
-    }
-    return b;
+// Meshes hide also what is on themselves. A ray a segment asks all of them (``hidden``), where the bundle comes near to one at all (``beside``). The
+// segments start and end on the surfaces themselves
+FN bool beside(const Patches &P, const Shapes &B, const Pair &e) {
+    const Bound x = bound(P, e.r, e.er, e.at_r), y = bound(P, e.s, e.es, e.at_s);
+    for (int b = 0; b < B.count && B.meshes; ++b)
+        if (B.kind[b] == MESH && !apart(B.into + 12 * b, MESH, x, y)) return true;
+    return false;
 }
-FN unsigned hidden(const Rules &R, unsigned long long mesh, const Bundle &w, unsigned known) {
+FN unsigned hidden(const Patches &P, const Rules &R, const Shapes &B, int rp, Place at_r, int sp, Place at_s, unsigned known) {
     for (int k = 0; k < R.side * R.side; ++k) {
         if (known >> k & 1) continue;
         const Segment g = segment(k, R.side);
-        const vec x = point(w.p, g.fu, g.fv), way = point(w.q, g.gu, g.gv) - x;
-        const real length = norm({way.x * w.size.x, way.y * w.size.y, way.z * w.size.z}), per = 1 / most(length, 1e-30_r);
-        const real from = (least(w.near_r, .45_r * length) + 1e-4_r) * per, to = 1 - (least(w.near_s, .45_r * length) + 1e-4_r) * per;
-        if (to > from && !passes(mesh, x, way, from, to)) known |= 1u << k;
+        const vec x = spot(P, side(P, rp), at_r, g.fu, g.fv).x, way = spot(P, side(P, sp), at_s, g.gu, g.gv).x - x;
+        const real rest = 1e-4_r / most(norm(way), 1e-30_r);
+        if (rest < .5_r && !passes(B.meshes, x, way, rest, 1 - rest)) known |= 1u << k;
     }
     return known;
 }
@@ -207,8 +215,8 @@ FN real polygon(vec n, const vec (&V)[4], real tolerance) {
     return fabs(total) * .5_r;
 }
 
-// projected solid angle of the sender element at the receiver's centre. A curved element is taken as its chart cells at level ``curve``, flat
-// quadrilaterals, each one counted where it faces the point and scaled to the area of the surface it stands for
+// projected solid angle of an element of patch s at the centre of another one. A curved element is taken as its chart cells at level ``curve``,
+// flat quadrilaterals, each one counted where it faces the point and scaled to the area of the surface it stands for
 FN real solid_angle(const Patches &P, const Rules &R, const Element &er, const Side &s, const Element &es, Place a) {
     if (s.row < 0) {
         const vec o = es.c.o - er.x, V[4] = {o, o + es.c.a, o + es.c.a + es.c.b + es.c.w, o + es.c.b};
@@ -226,25 +234,78 @@ FN real solid_angle(const Patches &P, const Rules &R, const Element &er, const S
     return total;
 }
 
+// How much of the sender element's radiance the receiver element takes, in closed form: the projected solid angle of the sender element as the receiver
+// element's centre sees it, whose light stands for that of the whole element. It does not where the element is too large for that as the sender sees
+// it and its splits have come to their end: a small thing close above the middle of a large patch would send the patch many times its own light.
+// There a sender whose whole patch is much smaller than the element asks from its own centre how much of its light the element takes. (Not the elements of a
+// larger patch: they share the view of the receiver's centre among them, so that their sum is exact there)
+FN real closed(const Patches &P, const Rules &R, const Pair &e) {
+    const vec d = e.es.x - e.er.x;
+    const real small = e.s.area * share(P, e.s, e.at_s), wide = e.r.area * share(P, e.r, e.at_r);
+    if (!(4 * e.s.area < wide && wide / (dot(d, d) + wide / PI) > R.fine_r)) return solid_angle(P, R, e.er, e.s, e.es, e.at_s);
+    return e.r.row < 0 && !(dot(d, e.er.n) > 0) ? 0_r : solid_angle(P, R, e.es, e.r, e.er, e.at_r) * (small / wide);
+}
+
+// The same where an element is loose, from the segments of the link: the mean over them of the cosines at both ends over the squared distance (times the
+// sender's area). To the squared distance comes the part of both areas that a segment stands for, over pi, so that a short one does not claim more
+// light than there is. 0: the two ends do not face each other
+FN real joined(const Rules &R, const Spot &x, const Spot &y, real areas) {
+    const vec d = y.x - x.x;
+    const real up = dot(d, x.n), down = -dot(d, y.n), r2 = dot(d, d);
+    return up > R.flat && down > R.flat ? up * down / (r2 * (r2 + areas / (R.side * R.side * PI))) : 0_r;
+}
+FN real areas(const Patches &P, const Pair &e) { return e.r.area * share(P, e.r, e.at_r) + e.s.area * share(P, e.s, e.at_s); }
+FN unsigned averted(const Patches &P, const Rules &R, const Pair &e) {        // the segments whose ends do not face each other
+    const real both = areas(P, e);
+    unsigned out = 0;
+    for (int k = 0; k < R.side * R.side; ++k) {
+        const Segment g = segment(k, R.side);
+        if (!(joined(R, spot(P, e.r, e.at_r, g.fu, g.fv), spot(P, e.s, e.at_s, g.gu, g.gv), both) > 0)) out |= 1u << k;
+    }
+    return out;
+}
+
 FN int bits(real x) { return __float_as_int(float(x)); }
 
-// The entries of a link: the closed-form term over the direction bins of the footprint, a box of the element's solid angle around its
-// direction in the (cos, azimuth) plane (links.LinkRelation._emit). The rows are counted first and taken at once.
-FN void write(const Patches &P, const Rules &R, const Links &l, const Side &r, const Side &s, const Element &er, const Element &es, Place at_r, Place at_s, real visible, int leaf) {
-    const real exact = solid_angle(P, R, er, s, es, at_s), G = exact * visible * share(P, r, at_r);
-    if (!(exact > 1e-12_r) || !(G > 0)) return;
+// The entries of a link: its term over the direction bins of the footprint, a box of the element's solid angle around its direction in the (cos,
+// azimuth) plane (links.LinkRelation._emit). The rows are counted first and taken at once. term: the closed form, times the visible share; of a link
+// with a loose element it is found here, from the segments that are not in ``out``; its direction is that between the mean ends of these segments, in the
+// frames at the ends of the one that carries most
+FN void write(const Patches &P, const Rules &R, const Links &l, const Pair &e, real term, unsigned out, int leaf) {
+    const real area = e.s.area * share(P, e.s, e.at_s);
+    Spot x = {e.er.x, e.er.n, e.er.t}, y = {e.es.x, e.es.n, e.es.t};
+    if (e.r.loose || e.s.loose) {
+        const real both = areas(P, e);
+        vec from = {0, 0, 0}, to = {0, 0, 0};
+        real sum = 0, top = 0;
+        for (int k = 0; k < R.side * R.side; ++k) {
+            if (out >> k & 1) continue;
+            const Segment g = segment(k, R.side);
+            const Spot a = spot(P, e.r, e.at_r, g.fu, g.fv), b = spot(P, e.s, e.at_s, g.gu, g.gv);
+            const real w = joined(R, a, b, both);
+            sum += w, from = from + w * a.x, to = to + w * b.x;
+            if (w * (1 - 1e-4_r * k) > top) top = w * (1 - 1e-4_r * k), x = a, y = b;           // (of equal ones the first)
+        }
+        if (!(sum > 0)) return;
+        x.x = 1 / sum * from, y.x = 1 / sum * to;
+        term = area * sum / (R.side * R.side);
+    }
+    const real G = term * share(P, e.r, e.at_r);
+    if (!(term > 1e-12_r) || !(G > 0)) return;
+    const Side &r = e.r, &s = e.s;
+    const Place at_r = e.at_r, at_s = e.at_s;
     const int nz = P.nz, nphi = P.nphi, NB = nz * nphi;
-    const vec bx = cross(er.n, er.t), by = cross(es.n, es.t), d = es.x - er.x;
-    const real area = s.area * share(P, s, at_s), r2 = dot(d, d);
+    const vec bx = cross(x.n, x.t), by = cross(y.n, y.t), d = y.x - x.x;
+    const real r2 = dot(d, d);
     const vec way = 1 / most(real(sqrt(r2)), 1e-30_r) * d;
-    const real cy = -dot(way, es.n), omega = most(cy, .05_r) * area / (r2 + area / PI);
+    const real cy = -dot(way, y.n), omega = most(cy, .05_r) * area / (r2 + area / PI);
     // the direction's place in the sender's bin (carrier.direction_coords of the direction away from the sender; 0 - x: along the normal, where
     // there is no azimuth, both numbers are +0)
-    const real zs = between(cy, 0_r, 1_r), ps = (real(atan2(0 - dot(way, by), 0 - dot(way, es.t))) + PI) / (2 * PI) * nphi;
+    const real zs = between(cy, 0_r, 1_r), ps = (real(atan2(0 - dot(way, by), 0 - dot(way, y.t))) + PI) / (2 * PI) * nphi;
     const int ring = between(int(zs * nz), 0, nz - 1), sector = between(int(floor(ps)), 0, nphi - 1);
     const real low = real(ring) / nz, high = real(ring + 1) / nz, zzs = between((zs * zs - low * low) / (high * high - low * low), 0_r, 1_r), pps = between(ps - sector, 0_r, 1_r);
     // the footprint, and the rings and sectors that it reaches
-    const real z = between(dot(way, er.n), 0_r, 1_r), phf = (real(atan2(dot(way, bx), dot(way, er.t))) + PI) / (2 * PI);
+    const real z = between(dot(way, x.n), 0_r, 1_r), phf = (real(atan2(dot(way, bx), dot(way, x.t))) + PI) / (2 * PI);
     const real ap = least(real(sqrt(omega)) / 2 / most(real(sqrt(most(1 - z * z, 0_r))), .05_r) / (2 * PI), real(nphi - 1) / (2 * nphi)), az = omega / (4 * ap * 2 * PI);
     const real lo = between(z - az, 0_r, 1_r), hi = between(z + az, 0_r, 1_r), whole = hi * hi - lo * lo;
     const int c0 = between(int(lo * nz), 0, nz - 1), c1 = between(int(hi * nz), 0, nz - 1), t0 = int(floor((phf - ap) * nphi)), t1 = int(floor((phf + ap) * nphi));
@@ -366,32 +427,31 @@ KERNEL see(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int fir
         const unsigned a = round ? from[0] : l.codes[2 * leaf], b = round ? from[1] : l.codes[2 * leaf + 1] & ~SPLIT;
         const int rp = patch(a), sp = patch(b);
         const Place at_r = place(a), at_s = place(b);
-        unsigned out = 0;
-        int mesh = B.count;
-        bool can_s, can_r;
+        unsigned averse = 0, out = (1u << S) - 1;                           // segments that count for nothing, and with them those that do not pass
+        real term = 0;
+        bool can_s, can_r, ask = false;
         Choice c;
-        Bundle w;
         {
-            const Side r = side(P, rp), s = side(P, sp);
-            const Element er = element(P, r, at_r), es = element(P, s, at_s);
-            c = choice(P, R, r, s, er, es, at_r, at_s, limit(R, r, s));
+            const Pair e = pair(P, rp, at_r, sp, at_s);
+            c = choice(P, R, e.r, e.s, e.er, e.es, at_r, at_s, limit(R, e.r, e.s));
             if (!round) c.leaf = true, c.split_r = c.split_s = false;
-            if (c.leaf) out = blocked(P, R, B, r, s, er, es, at_r, at_s), mesh = next(P, B, r, s, er, es, 0, w);
-            can_s = at_s.l < R.vis_level, can_r = at_r.l < R.vis_level + (r.cover != -1 ? R.cover_level : 0);
+            can_s = at_s.l < R.vis_level, can_r = at_r.l < R.vis_level + (e.r.cover != -1 ? R.cover_level : 0);
+            if (c.leaf) {
+                const bool loose = e.r.loose || e.s.loose;
+                if (loose) averse = averted(P, R, e);
+                else term = closed(P, R, e);
+                if (loose ? averse != out : term > 1e-12_r || can_s || can_r)               // (else no light passes)
+                    out = blocked(P, R, B, e, averse), ask = out != (1u << S) - 1 && beside(P, B, e);
+            }
         }
-        while (mesh < B.count && out != (1u << S) - 1) {                    // (what is alive across a ray is stored and loaded again: so the
-            out = hidden(R, B.mesh[mesh], w, out);                          // elements are made anew after it)
-            const Side r = side(P, rp), s = side(P, sp);
-            mesh = next(P, B, r, s, element(P, r, at_r), element(P, s, at_s), mesh + 1, w);
-        }
-        if (c.leaf) {
+        if (ask) out = hidden(P, R, B, rp, at_r, sp, at_s, out);
+        if (c.leaf) {                                                       // (what is alive across a ray is stored and loaded again: so the elements
             const int open = S - __popc(out);
-            if (open && open < S && (can_s || can_r)) {
+            if (open && open < S - __popc(averse) && (can_s || can_r)) {
                 c.split_s = can_s && (c.size_s >= c.size_r || !can_r);
                 c.split_r = !c.split_s;
-            } else if (open) {
-                const Side r = side(P, rp), s = side(P, sp);
-                write(P, R, l, r, s, element(P, r, at_r), element(P, s, at_s), at_r, at_s, real(open) / S, leaf);
+            } else if (open) {                                              // are made anew here)
+                write(P, R, l, pair(P, rp, at_r, sp, at_s), term * open / S, out, leaf);
             }
         }
         const bool split = c.split_r || c.split_s;
@@ -423,19 +483,17 @@ KERNEL find(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, const in
     else if (body != e.body[P.surface[sp]]) state = 2;
     else if (stamp && ((rp < P.covers && stamp[rp] > seen) || (sp < P.covers && stamp[sp] > seen))) state = 1;
     else {
-        const Side r = side(P, rp), s = side(P, sp);
-        const Element er = element(P, r, place(a)), es = element(P, s, place(b));
-        const real br = bulge(P, r, er), bs = bulge(P, s, es);
+        const Pair pq = pair(P, rp, place(a), sp, place(b));
+        const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
         for (int k = 0; k < B.count && !state; ++k) {
             if (e.by[k] == body) continue;
             const int kind = B.kind[k];
             unsigned met[2] = {0, 0};
             for (int now = 0; now < 2 && !state; ++now) {
                 const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
-                const Cell p = turned(m, er.c), q = turned(m, es.c);
-                if (apart(m, kind, p, q, br, bs)) continue;
+                if (apart(m, kind, x, y)) continue;
                 if ((b & SPLIT) || kind == MESH) state = 1;
-                else met[now] = stopped(R, kind, p, q);
+                else met[now] = stopped(P, R, kind, m, pq);
             }
             if (met[0] != met[1]) state = 1;
         }

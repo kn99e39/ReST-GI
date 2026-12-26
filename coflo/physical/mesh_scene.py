@@ -246,6 +246,31 @@ class MeshSceneAdapter:
     def reseed(self, value):
         """No stochastic material plugin."""
 
+    def place(self, carrier, poses):
+        """A rigid edit of the loaded scene and of its carrier in place. poses: {id of a mesh shape: [4, 4], the map from where the shape was loaded to where it
+        is to stand}. The vertices are moved on the device, from their loaded positions, so that no error adds up over a series of edits."""
+        mi, dr = self.mi, self.dr
+        if getattr(self, "_loaded", None) is None:
+            self._params, self._loaded = mi.traverse(self.scene), {}
+        params, normals = self._params, {}
+        for name, pose in poses.items():
+            keys = f"{name}.vertex_positions", f"{name}.vertex_normals"
+            if name not in self._loaded:
+                shaded = keys[1] in params and dr.width(params[keys[1]]) > 0
+                self._loaded[name] = (dr.unravel(mi.Point3f, mi.Float(params[keys[0]])), dr.unravel(mi.Normal3f, mi.Float(params[keys[1]])) if shaded else None)
+            at, n = self._loaded[name]
+            m = mi.Transform4f(np.asarray(pose, np.float64).reshape(4, 4))
+            params[keys[0]] = dr.ravel(m @ at)
+            if n is not None:
+                normals[keys[1]] = dr.ravel(m @ n)
+        params.update()
+        if normals:                                     # Mitsuba makes new normals for a mesh whose vertices moved: the asset's own ones go in after that
+            for key, n in normals.items():
+                params[key] = n
+            params.update()
+        for name, pose in poses.items():
+            carrier.set_pose(name, np.asarray(pose, np.float64).reshape(4, 4))
+
     def rays(self, seed, spp):
         mi, dr = self.mi, self.dr
         width, height = self.resolution

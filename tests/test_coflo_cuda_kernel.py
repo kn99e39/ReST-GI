@@ -152,12 +152,12 @@ class KernelTest(unittest.TestCase):
 
     # ------------------------------------------------------------------------------------------------ rays, shapes
     def test_a_kernel_with_rays_finds_what_a_mesh_stops(self):
-        from coflo.physical.ray_kernel import Mesh, ray_kernel
+        from coflo.physical.ray_kernel import Group, Mesh, ray_kernel
         program = self.source("rays.cu", '#include "shapes.cuh"\nKERNEL stops(unsigned n, const real* x, const real* d, Shapes shapes, bool* hit) {\n    LANE(n);\n'
-                                         '    hit[lane] = !passes(shapes.mesh[0], at(x + 3 * lane), at(d + 3 * lane), 0, 1);\n}\n')
+                                         '    hit[lane] = !passes(shapes.meshes, at(x + 3 * lane), at(d + 3 * lane), 0, 1);\n}\n')
         corner = torch.tensor([[0., 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], device="cuda")
         mesh = Mesh(corner[torch.tensor([[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]], device="cuda")])           # a tetrahedron
-        given = program.struct("Shapes", count=1, kind=None, surface=None, into=None, mesh=cuda(mesh.handle, dtype=torch.int64))
+        given = program.struct("Shapes", count=1, kind=None, surface=None, into=None, meshes=mesh.handle)
         gen = torch.Generator(device="cuda").manual_seed(1)
         x, y = (3 * torch.rand((5000, 3), device="cuda", generator=gen) - 1 for _ in range(2))
         hit = torch.empty(5000, dtype=torch.bool, device="cuda")
@@ -174,6 +174,22 @@ class KernelTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             ray_kernel(program, "stops")(5000, x, given, hit)
         self.assertIs(ray_kernel(program, "stops"), ray_kernel(program, "stops"))
+        # many meshes at their places are asked by one ray: it stops where one of them would stop it in its own frame
+        onto = torch.eye(4, dtype=torch.float64).repeat(3, 1, 1)
+        onto[:, :3, 3] = torch.tensor([[.5, 0, 0], [.5, 1, 0], [0, 0, -1.]])
+        onto[1, :3, :3] = torch.tensor([[0., -.5, 0], [.5, 0, 0], [0, 0, 1.5]])
+        group = Group([mesh] * 3)
+        for shift in (0., .25):                                                 # placed twice
+            onto[2, 0, 3] = shift
+            group.place(onto[:, :3])
+            ray_kernel(program, "stops")(5000, x, (y - x).contiguous(), given.set(meshes=group.handle), hit)
+            each = []
+            for back in torch.linalg.inv(onto).float().cuda():
+                one = torch.empty_like(hit)
+                ray_kernel(program, "stops")(5000, (x @ back[:3, :3].T + back[:3, 3]).contiguous(), ((y - x) @ back[:3, :3].T).contiguous(), given.set(meshes=mesh.handle), one)
+                each.append(one)
+            self.assertGreater(min(int(one.sum()) for one in each), 50)
+            self.assertLessEqual(int((hit != (each[0] | each[1] | each[2])).sum()), 2)
 
     def test_shapes_follow_the_poses_and_tell_what_has_moved(self):
         from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
