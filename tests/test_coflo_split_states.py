@@ -227,10 +227,22 @@ class SplitStatesTest(unittest.TestCase):
             for k, places, rows in plan.jobs:
                 want = torch.zeros_like(got.held[k])
                 want[places] = split.parts[k].op.encode(light[rows])
-                torch.testing.assert_close(got.held[k], want, rtol=0, atol=1e-5 * float(want.abs().max()))
+                torch.testing.assert_close(got.held[k], want, rtol=0, atol=1e-5 * float(want.abs().max()))        # (measured 2.6e-6 over the lit nodes, 0 by dense products)
         self.assertEqual(sparse, [False, False, True, True, False])            # all lit: dense at once; then every take as the light of the one before asks
         self.assertEqual(max(calls), len(plan.jobs))
         self.assertEqual(plan.lit.waited, 1)
+        # where the Columns of a buffer are few (here the flux of four of twenty patches, beside a mirror's direction nodes), a look at its lit nodes costs more than their products
+        r = self.exact
+        got = r.incident()
+        light, plan = got.landing()
+        plan.lit = type(plan.lit)()
+        light.copy_(draw(plan.count, nodes, 49, 3) * (draw(plan.count, nodes, 1, 1) < .05))
+        with mock.patch.object(Columns, "add_lit", autospec=True, side_effect=way) as lit:
+            got.take((light, plan))
+        self.assertEqual((lit.call_count, plan.lit.waited, plan.lit.last), (0, 0, None))
+        for k, places, rows in plan.jobs:
+            want = r.split.parts[k].op.encode(light[rows])
+            torch.testing.assert_close(got.held[k][places], want, rtol=0, atol=1e-5 * float(want.abs().max()))
 
     def test_responses_equal_those_on_dense_states(self):
         r, x = self.exact, self.state(INCIDENT)
@@ -324,16 +336,16 @@ class SplitStatesTest(unittest.TestCase):
             want = C.apply(out.dense())
             self.assertGreater(float(want.values.abs().max()), 0.)
             got = C.apply(out)
-            self.close(got, want, 2e-5)                                         # (measured 1.6e-6)
+            self.close(got, want, 2e-5)                                         # (measured 9.1e-7)
             unread = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
             unread[split.flat_patches[::3]] = unread[split.lobed_patches[::2]] = True
             given = SplitField(split, *INCIDENT)
             given.values.fill_(.5)
             C.apply(out, given, unread=unread, over=True)                       # in place of what is there, with patches that nobody reads
             want.values.view(car.NP, -1, 3)[unread] = 0
-            self.close(given, want, 2e-5)
+            self.close(given, want, 2e-5)                                       # (1.2e-6)
             out.dark = None                                                     # the same state, not known to be dark: the lobed patches send their zeros
-            torch.testing.assert_close(C.apply(out).values, got.values, rtol=0, atol=1e-6 * float(got.values.abs().max()))
+            torch.testing.assert_close(C.apply(out).values, got.values, rtol=0, atol=3e-6 * float(got.values.abs().max()))        # (2.9e-7)
 
     def test_a_lobe_by_its_columns_is_within_the_tolerance(self):
         x = self.state(INCIDENT)

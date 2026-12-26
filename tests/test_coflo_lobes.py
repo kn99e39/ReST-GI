@@ -187,7 +187,8 @@ class LobesTest(unittest.TestCase):
         x = self.draw(7, nodes, 49, 3) * (self.draw(7, nodes, 1, 1) < .1)
         lit, bound = lit_nodes(op.run, x), lobes.LIT_PRODUCTS
         try:
-            for some, rows, places in ((op, slice(0, 7), slice(1, 8)), (op, torch.tensor([4, 1, 5, 0, 6], device="cuda"), torch.tensor([0, 6, 2, 7, 3], device="cuda")), (flux, slice(0, 7), slice(1, 8))):
+            index = lambda *rows: torch.tensor(rows, device="cuda")
+            for some, rows, places in ((op, slice(0, 7), slice(1, 8)), (op, index(4, 1, 5, 0, 6), index(0, 6, 2, 7, 3)), (flux, slice(0, 7), slice(1, 8))):
                 got = []
                 for patches in (7, 2, 1):                                       # patches a launch
                     lobes.LIT_PRODUCTS = patches * -(-some.numbers // 32) * 32 * 147 * nodes
@@ -197,7 +198,7 @@ class LobesTest(unittest.TestCase):
                     got.append(z)
                 want = torch.zeros_like(got[0])
                 want[places] += some.encode(x[rows])
-                self.assertLess(off(got[0], want), 1e-6)                        # (measured 0)
+                self.assertLess(off(got[0], want), 1e-6)                        # (0 with the 56 numbers; 4e-7 with the one, which the dense product adds up in another order)
                 self.assertTrue(torch.equal(got[0], got[1]) and torch.equal(got[0], got[2]))
         finally:
             lobes.LIT_PRODUCTS = bound

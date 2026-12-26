@@ -8,7 +8,8 @@ Then some frames with torch told to report every operation that waits for the de
 After such a wait the device has nothing to do until the host has sent the next launch.
 
 Last, what the light that lands by direction on lobed patches (SplitField.landing, take) fills of its buffer [patches, direction nodes, spatial nodes, 3]: the share of the
-patches, of their direction bins, of their direction nodes and of all places that hold anything, for every caller."""
+patches, of their direction bins, of their direction nodes and of all places that hold anything, for every caller; and which way take brought it to the numbers of Columns
+(coflo.transport.lobes.LitShare): over the lit nodes, by dense products after a look at the lit nodes, or by dense products without a look, and how often the look waited for the device."""
 import collections
 import json
 import sys
@@ -116,19 +117,39 @@ def measured(self, landing):
     full = light != 0
     node = full.flatten(2).any(2)                                       # [rows, direction nodes]
     bins = node.view(len(light), self.carrier.NB, -1).any(2)
+    before = dict(way), plan.lit.waited, plan.lit.last
+    out = take(self, landing)
+    looked = plan.lit.last is not None and (way["looks"] > before[0]["looks"])
     filled[f"{who.filename.replace(chr(92), '/').split('/')[-1]} {who.name}"].append(
-        (len(light), float(node.any(1).float().mean()), float(bins.float().mean()), float(node.float().mean()), float(full.float().mean()), float(node.sum(1).max()), float(bins.sum(1).float().max())))
-    return take(self, landing)
+        (len(light), float(node.any(1).float().mean()), float(bins.float().mean()), float(node.float().mean()), float(full.float().mean()), float(node.sum(1).max()), float(bins.sum(1).float().max()),
+         float(way["lit"] > before[0]["lit"]), float(looked and way["lit"] == before[0]["lit"]), float(not looked), plan.lit.waited - before[1]))
+    return out
 
 
+import coflo.transport.lobes as LO
+way, add_lit, look = dict(lit=0, looks=0), LO.Columns.add_lit, LO.LitShare.__call__
+
+
+def counted_add(self, *a, **k):
+    way["lit"] += 1
+    return add_lit(self, *a, **k)
+
+
+def counted_look(self, place):
+    way["looks"] += 1
+    return look(self, place)
+
+
+LO.Columns.add_lit, LO.LitShare.__call__ = counted_add, counted_look
 SS.SplitField.take = measured
 for k in range(60, 60 + int(P["waits"])):
     room.place(path_of(k % 40, 40))
     R.update()
 print(f"\nlight that lands by direction on lobed patches, over {P['waits']} frames. caller: calls a frame; patches a call; share that holds anything of the patches, of their direction bins, of their direction nodes, "
-      "of all places; the most direction nodes and bins of a patch")
+      "of all places; the most direction nodes and bins of a patch; calls a frame that went over the lit nodes, by dense products after a look, by dense products without a look; looks a frame that waited for the device")
 for who, rows in filled.items():
     m = np.array(rows)
     w = m[:, 0] / m[:, 0].sum()
-    print(f"  {who:40s} {len(rows) / int(P['waits']):5.1f} {np.median(m[:, 0]):7.0f}   {m[:, 1] @ w:.3f} {m[:, 2] @ w:.4f} {m[:, 3] @ w:.4f} {m[:, 4] @ w:.5f}   {m[:, 5].max():.0f} {m[:, 6].max():.0f}")
+    print(f"  {who:40s} {len(rows) / int(P['waits']):5.1f} {np.median(m[:, 0]):7.0f}   {m[:, 1] @ w:.3f} {m[:, 2] @ w:.4f} {m[:, 3] @ w:.4f} {m[:, 4] @ w:.5f}   {m[:, 5].max():.0f} {m[:, 6].max():.0f}"
+          f"   {m[:, 7].sum() / int(P['waits']):.1f} {m[:, 8].sum() / int(P['waits']):.1f} {m[:, 9].sum() / int(P['waits']):.1f}   {m[:, 10].sum() / int(P['waits']):.1f}")
 dining.end()

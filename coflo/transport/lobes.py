@@ -108,7 +108,8 @@ def _from_modes(op, coefficients, table, out=None):
     return state if out is None else out.copy_(state)
 
 
-LIT_SHARE = .25                             # the share of lit direction nodes up to which a product over these alone takes less time than the dense one (see LitShare)
+LIT_SHARE = .3                              # the share of lit direction nodes up to which a product over these alone takes less time than the dense one (see LitShare)
+LIT_READS = 2                               # how often the dense products have to read a buffer of landed light for a look at its lit nodes to pay (see LitShare)
 LIT_PRODUCTS = 1 << 35                      # what one launch of the product over the lit nodes multiplies at most (see lit_step)
 
 
@@ -142,10 +143,15 @@ class LitShare:
     """The share of the direction nodes of a landing buffer that held light, for the choice between the two ways to bring it to the numbers of Columns.
 
     The product over the lit nodes alone (Columns.add_lit) takes a quarter of the dense product's time where 8 % of the nodes are lit, and three to four times as long
-    where all are (512 patches: 4.4 against 1.1 ms with up to 32 numbers, 29 against 9.5 ms with 300; even near a quarter to a third, hence LIT_SHARE). The count
-    that decides is on the device, and one who reads it waits for all the work that was sent before. So a buffer is taken by what the last look at light of the
-    same kind found (the one before of the same Landing: the light of a source or of the chains on the same patches, a frame earlier), which the device has told
-    since; only the first look waits. Both ways give the same numbers but for rounding, so a choice that is a frame late costs time and nothing else."""
+    where all are (512 patches, 0.88 GB of light: 4.4 against 1.1 ms with up to 32 numbers, 29 against 9.4 ms with 300; even at 35 % of the nodes with up to 32
+    numbers and at 45 % with 300, hence LIT_SHARE). The count that decides is on the device, and one who reads it waits for all the work that was sent before. So a
+    buffer is taken by what the last look at light of the same kind found (the one before of the same Landing: the light of a source or of the chains on the same
+    patches, a frame earlier), which the device has told since; only the first look waits. Both ways give the same numbers but for rounding, so a choice that is
+    a frame late costs time and nothing else.
+
+    A look reads the whole buffer once (1.1 ms for those 512 patches, with the list or without), which is what a dense product with up to 32 numbers takes on all
+    of them. So a buffer is looked at where the dense products would read it LIT_READS times or more (patches x numbers in tiles of 32, over the patches of the
+    buffer), and taken by dense products without a look otherwise, as before there was another way. Where a look says dense, the take costs that look more than it did."""
 
     def __init__(self):
         self.last, self.waited = None, 0            # the share that the look before found; how often a look waited for the device
@@ -347,13 +353,12 @@ class Columns:
     def add_lit(self, light, lit, rows, z, places):
         """z[places] += encode(light[rows]), from the lit direction nodes alone: light [.., direction nodes, rows of a patch, 3] with lit = lit_nodes(run, light); rows,
         places: a slice or indices, as many of the one as of the other; z [.., numbers, rows of a patch, 3], one piece of memory. The sum goes over the nodes in their
-        order, as the dense product's does. The cost goes with the lit nodes: 512 patches with 300 numbers take 9.5 ms as dense products (``add``); here 1.5 ms for
-        finding the lit nodes and 2.1 ms where 8 % of the nodes are lit, 29 ms where all are: the caller chooses (LitShare). A launch lasts at least as long as
+        order, as the dense product's does. The cost goes with the lit nodes: 512 patches with 300 numbers take 9.4 ms as dense products (``add``); here 1.1 ms for
+        finding the lit nodes and 2.2 ms where 8 % of the nodes are lit, 29 ms where all are: the caller chooses (LitShare). A launch lasts at least as long as
         its longest list: a patch with 2,000 lit nodes holds it for 0.3 ms; and no longer than lit_step allows.
 
-        A number is summed up node after node in single precision. Where the light is the same at very many nodes, as a one-number operator (``uniform``) sums it
-        up, the rounding of every step goes the same way: 2.2e-5 of the sum over all 3,136 nodes of light that is equal at each (the dense product: 1.1e-5), 8e-7
-        where the light varies. Light at more than LIT_SHARE of the nodes goes the dense way.
+        A number is summed up node after node in single precision (lobes.cu says what that is off by where a one-number operator sums up light that is the same
+        at every node: 7.2e-6 of the sum over the 30 % of the nodes that LIT_SHARE lets through, twice the dense product's rounding).
 
         Dining Room, the light of the sources and of the caustic chains on its lobed patches: the source and response stages of a frame 53.7 -> 33.4 ms, 14.6 -> 10.7
         with the small patches flat; WL150B."""

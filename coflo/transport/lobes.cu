@@ -60,6 +60,12 @@ struct Lit {
 // The numbers of that light: target[to, k] (+)= sum over the lit nodes d of columns[d, k] light[of, d], in the order of the nodes. A lane is one value of TILE numbers
 // of a job: it goes through the list of the job's lit nodes once, and what it reads of the light serves all its numbers. The lanes of a warp read what lies next to
 // each other (32 values of a node), and the same columns, four with one read (a read costs as much as some ten products: 1.4 -> 2.8 G products a ms where a patch is lit at 8 % of its nodes).
+//
+// A number is summed up node after node in single precision. Where neither the light nor the column changes from node to node (a one-number operator under light that is
+// the same from everywhere), every step rounds the same way: 7.2e-6 of the sum over 940 nodes and 2.2e-5 over all 3,136, twice what torch's dense product is off by; 8e-7
+// where either varies. Sums of 64 nodes at a time, added up then, are off by 5e-7, but the second set of 32 sums costs the lanes of an operator with more than 32
+// numbers a third of their speed (300 numbers, 3 % of the nodes lit, 512 patches: 1.04 -> 1.36 ms): left out. The caller sends light at more than 30 % of the nodes
+// through the dense product (SplitField.take, LIT_SHARE).
 constexpr int TILE = 32;
 KERNEL gather_lit(unsigned n, Lit l) {
     LANE(n);
