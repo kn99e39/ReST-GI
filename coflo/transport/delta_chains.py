@@ -59,6 +59,7 @@ from ..physical.interop import array, rng, to_dr3
 from ..physical.ray_kernel import ray_kernel
 from ..physical.response_sampling import scene_lobes
 from ..physical.tracing import absorption, among, dielectric_specs, facing
+from .links import rest_poses
 
 DT = torch.float64
 PROBE = 1e-3                                        # the start point's ray leaves this far above the surface
@@ -235,10 +236,7 @@ class DeltaChains:
         """_pieces() at the carrier's present poses."""
         pieces, car = self._pieces(), self.carrier
         if pieces is not None and getattr(self, "_piece_poses", None) != car.pose_revision:
-            poses = torch.zeros((len(car.specs), 4, 4), dtype=DT)
-            for i in self._piece_surfaces:
-                poses[i] = car._rest(i)[1].cpu()
-            pieces.set(pose=poses[:, :3].float().contiguous().to(car.device, non_blocking=True))
+            pieces.set(pose=rest_poses(car)[:, :3].float().contiguous())           # of all surfaces at once, as the links have them (one by one: 4 ms an edit in the Dining Room)
             self._piece_poses = car.pose_revision
         return pieces
 

@@ -6,6 +6,10 @@
     chains      the chains, both ways, ``seeds`` seeds each from the same start points: arrivals, flux through one event and through more (means, standard errors), the
                 flux per receiving patch and the maps' irradiance read at 4 x 4 points a patch (relative L2 against the noise between seeds of the former way), the
                 flux through more events by the surface that receives it, the pilot
+    events      the chains by the number of their events, both ways, ``seeds`` seeds each (many: no maps are made) with one allocation of the start points: the
+                arrivals and their flux through one event and through more, seed by seed (the difference of a seed's two traces, its standard error over the seeds
+                and over blocks of seeds), the flux through more events cut at the 99th percentile of Mitsuba's first trace, its mean logarithm, its quantiles;
+                the same by the surface that the chain starts on and by the surface that receives
     times       trace() and add() both ways, awaited as a whole (medians), and their steps awaited one by one; incident(); device memory
     walk        the kernels' walk taken apart: the start points with their light alone, the chains without the address of the arrivals, all of it; and the address
                 of the arrivals step by step (finding them, bringing those of a triangle together, the launch that addresses them)
@@ -110,7 +114,7 @@ def tensors(field):
 
 
 received = None
-if parts & {"source", "chains", "times"}:
+if parts & {"source", "chains", "times", "events"}:
     first = source(None, R.seed)
     received = first.received.clone()
 if "source" in parts:
@@ -196,6 +200,86 @@ if "chains" in parts:
           f" {N // 2} seeds against {N - N // 2} others: Mitsuba {pl['mitsuba_halves']:.4f}, kernels against Mitsuba {pl['kernels_against_mitsuba_halves']:.4f}; of all {N}: {pl['means']:.4f}")
     chains._settle = settle
     said["chains"] = dict(numbers, receiving=receiving, left=left, pilot=pl)
+    sys.stdout.flush()
+
+
+# ---------------------------------------------------------------------------------------------------- the chains by the number of their events
+if "events" in parts:
+    N, S, NP, dev = int(P["seeds"]), len(car.specs), int(car.NP), car.device
+    caught = []
+    catch = lambda f: lambda *args, **kw: (caught.append(f(*args, **kw)), caught[-1])[1]
+    own = {n: getattr(chains, n) for n in ("_pass", "_walk", "_reconstruct", "_keep")}
+    chains._pass, chains._walk, chains._reconstruct, chains._keep = catch(own["_pass"]), catch(own["_walk"]), (lambda *args: None), (lambda *args: None)
+    use(None)
+    start = car.patch_surface[chains.patches[chains._rows(chains._allocate(0, received)[0]).long()].long()].long()      # the surface of every start point (the allocation follows ``received`` alone)
+
+    def walked(scene, seed):
+        """The arrivals of a trace, all of them: the tensors that trace() hands to the maps (no maps are made)."""
+        del caught[:]
+        use(scene)
+        chains.trace(seed=seed, received=received)
+        rec = caught[0] if len(caught) == 1 else {k: torch.cat([c[k] for c in caught]) for k in caught[0]}
+        here = (rec["patch"] >= 0) & (rec["patch"] < NP)
+        more = here & (rec["events"] > 1)
+        return here & ~more, more, torch.where(here, rec["red"].double() + rec["green"].double() + rec["blue"].double(), 0.), car.patch_surface[rec["patch"].clamp(0, NP - 1).long()].long()
+
+    _, more, flux, _ = walked(None, 0)
+    cut = float(torch.quantile(flux[more], .99))
+    by = lambda index, weight: torch.zeros(S, dtype=torch.float64, device=dev).index_add_(0, index, weight)
+    HEAD = ("arrivals through one event", "arrivals through more events", "flux through one event", "flux through more events", "flux through more events, an arrival's cut at the 99th percentile",
+            "mean logarithm of an arrival's flux through more events")
+    TABLES = ("flux through more events by the surface that the chain starts on", "arrivals through more events by the surface that the chain starts on",
+              "flux through one event by the surface that the chain starts on", "flux through more events by the surface that receives")
+    rows, pooled = {k: [] for k in ("mitsuba", "kernels")}, {k: [] for k in ("mitsuba", "kernels")}
+    for seed in range(N):
+        for name, scene in (("mitsuba", None), ("kernels", ks)):
+            one, more, flux, onto = walked(scene, seed)
+            f1, f2 = flux * one, flux * more
+            head = torch.stack([one.sum().double(), more.sum().double(), f1.sum(), f2.sum(), f2.clamp(max=cut).sum(), torch.log(flux[more]).sum() / more.sum().clamp_min(1)])
+            rows[name].append(torch.cat([head, by(start, f2), by(start, more.double()), by(start, f1), by(onto, f2)]).cpu().numpy())
+            if seed < 8:
+                pooled[name].append(flux[more])
+            del one, more, flux, onto, f1, f2
+    for n, f in own.items():
+        setattr(chains, n, f)
+    M, K = (np.stack(rows[k]) for k in ("mitsuba", "kernels"))
+    blocks = 16 if N >= 64 else 0
+
+    def compared(m, k):
+        """Means, standard errors, and the difference seed by seed with its standard error over the seeds and over ``blocks`` blocks of seeds that follow each other."""
+        d, root = k - m, math.sqrt(N)
+        e = float(d.std(ddof=1) / root)
+        out = dict(mitsuba=float(m.mean()), mitsuba_error=float(m.std(ddof=1) / root), kernels=float(k.mean()), kernels_error=float(k.std(ddof=1) / root), difference=float(d.mean()), error=e,
+                   z=float(d.mean() / max(e, 1e-300)))
+        if blocks:
+            b = d[:N // blocks * blocks].reshape(blocks, -1).mean(1)
+            out["z_blocks"] = float(b.mean() / max(float(b.std(ddof=1) / math.sqrt(blocks)), 1e-300))
+        return out
+
+    numbers = dict(seeds=N, cut=cut)
+    print(f"[events] {N} seeds, one allocation of the start points for all; a seed's two traces are compared (kernels - Mitsuba), the standard error is that of the differences;"
+          f" the cut of an arrival's flux through more events: {cut:.4g}")
+    for j, name in enumerate(HEAD):
+        c = numbers[name] = compared(M[:, j], K[:, j])
+        relative = f"{c['difference'] / c['mitsuba']:+.3%}" if j < 5 else f"{c['difference']:+.4f}"
+        print(f"[events] {name}: Mitsuba {c['mitsuba']:.7g} +- {c['mitsuba_error']:.2g}, kernels {c['kernels']:.7g} +- {c['kernels_error']:.2g}; difference {relative}, {c['z']:+.1f} standard errors"
+              + (f" ({c['z_blocks']:+.1f} over {blocks} blocks of seeds)" if blocks else ""))
+    q = torch.tensor([.1, .5, .9, .99, .999], dtype=torch.float64, device=dev)
+    quantiles = {k: torch.cat([torch.quantile(torch.cat(v), q), torch.cat(v).max()[None]]).tolist() for k, v in pooled.items()}
+    numbers["quantiles"] = quantiles
+    print("[events] an arrival's flux through more events, the first 8 seeds together, at 10 %, 50 %, 90 %, 99 %, 99.9 % and the largest: "
+          + "; ".join(f"{k} " + " ".join(f"{x:.4g}" for x in v) for k, v in quantiles.items()))
+    for t, name in enumerate(TABLES):
+        m, k = (x[:, len(HEAD) + t * S:len(HEAD) + (t + 1) * S] for x in (M, K))
+        table = []
+        for i in np.argsort(-m.mean(0))[:10]:
+            if m[:, i].mean() > 0:
+                table.append(dict(compared(m[:, i], k[:, i]), surface=a.specs[i].shape_id))
+        numbers[name] = table
+        print(f"[events] {name}, the ten with most (Mitsuba's mean, the kernels' difference, its standard errors): "
+              + "; ".join(f"{r['surface']} {r['mitsuba']:.4g} {r['difference'] / r['mitsuba']:+.2%} ({r['z']:+.1f})" for r in table))
+    del pooled, start
+    said["events"] = numbers
     sys.stdout.flush()
 
 

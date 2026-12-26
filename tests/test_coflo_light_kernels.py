@@ -16,6 +16,7 @@ import mitsuba as mi
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
 from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.physical.interop import array, to_dr3                        # noqa: E402
 from coflo.physical import scene_kernel as sk                           # noqa: E402
 from coflo.physical.mesh_scene import MeshSceneAdapter                  # noqa: E402
 from coflo.transport.delta_chains import DeltaChains, chain_surfaces    # noqa: E402
@@ -162,6 +163,17 @@ def received_flux(adapter, car, scene):
     return DirectSource(car, scene=scene).add(adapter, SplitField(split, 7, 7), seed=0).received.clone()
 
 
+def start_points(chains, per=64, seed=5):
+    """Start points on the pieces of the chain patches at the present poses, ``per`` a patch from the same numbers at every call: the points [n, 3], and the
+    share of them from which a probe of Mitsuba's scene meets the patch's own surface."""
+    gen = torch.Generator(device="cuda").manual_seed(seed)
+    row = torch.arange(len(chains.patches), dtype=torch.int32, device="cuda").repeat_interleave(per)
+    u, v = (torch.rand(len(row), device="cuda", generator=gen) for _ in range(2))
+    p, n = chains._on_pieces(row, u, v)
+    _, own = chains._probe(to_dr3(p, mi.Point3f), to_dr3(n), mi.UInt32(array(mi.Int32, row)))
+    return p.clone(), int(dr.count(own)) / len(row)
+
+
 # ---------------------------------------------------------------------------------------------------- the tests
 @unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
 class LightKernelsTest(unittest.TestCase):
@@ -287,7 +299,13 @@ class LightKernelsTest(unittest.TestCase):
         kernels, former = self.chains(scene, a, car), self.chains(None, a, car)
         lights = DirectSource(car, scene=scene), DirectSource(car)
         before, light_before = traced(kernels, seeds, received_flux(a, car, scene)), source_states(lights[0], a, split, many)
+        at_first, standing = start_points(former)
+        self.assertGreater(standing, .999)                              # 1.0
         a.place(car, MOVES)
+        now, standing = start_points(former)                            # the start points went with their surface: a probe from each still meets it in Mitsuba's scene
+        self.assertGreater(standing, .999)                              # 1.0
+        moved = ((now - at_first).norm(dim=1) > .05).float().mean()
+        self.assertTrue(.2 < float(moved) < .8, float(moved))           # (those of the mirror moved, those of the steel did not: 0.56)
         received = received_flux(a, car, scene)
         new, old = traced(kernels, seeds, received), traced(former, seeds, received)
         d = chains_apart(old, new)
