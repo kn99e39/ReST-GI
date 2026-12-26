@@ -4,7 +4,7 @@
 constexpr unsigned SPLIT = 1u << 31;    // in a leaf's sender address: the leaf is split further for its visibility (links_kernels.SPLIT)
 constexpr unsigned ASKS = 1u << 30;     // in a pair's word (Links.mask): its segments are still to be traced. Bits 0 .. 24: the segments that do not pass; 25 .. 29: how many count at all
 constexpr int WIDTH = 12;               // numbers of an entry (links_kernels.COLUMNS)
-enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, QUEUE };         // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
+enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, ASKERS, QUEUE }; // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
 enum { KEEP, ANEW, DROP, EMPTY, OPEN, GIVEN };                                 // Links.state: what an edit asks of a leaf (find)
 enum { LOOKED, AS_NOW, AS_BEFORE, ALL_MESHES, OTHER, BY_BOX, WITHIN, AFRESH, ROUNDS = 8 };     // Links.census (links_kernels.CENSUS): what sift and confirm did, then of every round
 enum { PAIRS, ASKING, TRACED, STOPPED, WROTE, CUT, EACH };                       // these (links_kernels.EACH)
@@ -43,6 +43,7 @@ struct Links {
                                         // before the rays (those that do not count, start or end on a covered point or meet a shape of closed form), bits 16 .. 31 after them
     int *mask;                          // of the pairs that a launch of a round works on: their words (ASKS)
     real *term;                         // and their closed forms
+    int *asks;                          // those of them whose segments are to be traced (tally ASKERS: how many)
     int *census;                        // null, or counts for whoever wants to know what an update did
 };
 
@@ -240,22 +241,20 @@ FN unsigned hidden(const Patches &P, const Rules &R, const Shapes &B, int rp, Pl
 }
 // The same for a leaf between surfaces that stand, of which an edit has changed nothing but the place of meshes (M): what its segments met when they were last
 // traced (was) still holds for all meshes that stand. A segment that passed passes unless a moved mesh stops it now; one that was stopped is stopped unless a moved
-// mesh stopped it as it stood: only then all meshes are asked. The moved meshes alone are few and small: a ray that asks them costs a third of one that asks all
+// mesh stopped it as it stood: only then all meshes are asked. The moved meshes alone are few and small: a ray that asks them costs a third of one that asks all.
+// (The rays are traced at one place of the text, first those of all segments, then those that ask all meshes: lanes that stand at different places wait for each other)
 FN unsigned renewed(const Patches &P, const Rules &R, const Shapes &B, const Movers &M, int rp, Place at_r, int sp, Place at_s, unsigned asked, unsigned was, int *rays) {
-    unsigned out = 0;
-    for (int k = 0; k < R.side * R.side; ++k) {
-        if (!(asked >> k & 1)) continue;
-        if (!(was >> k & 1)) {
-            ++rays[0];
-            if (stops(P, R, M.now, rp, at_r, sp, at_s, k)) out |= 1u << k;
-            continue;
-        }
-        ++rays[1];
-        if (stops(P, R, M.before, rp, at_r, sp, at_s, k)) {
-            ++rays[2];
-            if (!stops(P, R, B.meshes, rp, at_r, sp, at_s, k)) continue;
-        }
-        out |= 1u << k;
+    const int S = R.side * R.side;
+    unsigned out = asked & was, doubt = 0;
+    for (int i = 0; i < 2 * S; ++i) {
+        const int k = i < S ? i : i - S;
+        const bool second = i >= S, stood = was >> k & 1;
+        if (!((second ? doubt : asked) >> k & 1)) continue;
+        ++rays[second ? 2 : stood];
+        const bool met = stops(P, R, second ? B.meshes : stood ? M.before : M.now, rp, at_r, sp, at_s, k);
+        if (second) out &= met ? ~0u : ~(1u << k);
+        else if (stood) doubt |= met ? 1u << k : 0u;
+        else out |= met ? 1u << k : 0u;
     }
     return out;
 }
@@ -591,18 +590,21 @@ KERNEL ask(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, int roun
         }
     }
     l.mask[lane] = word, l.term[lane] = term;
+    if (word & ASKS) l.asks[atomicAdd(l.tally + ASKERS, 1)] = lane;
 }
 
-// trace: the rays of the pairs that ask
-KERNEL trace(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int first) {
+// trace: the rays of the pairs that ask. listed: the lanes are those pairs and no others (Links.asks); else a lane a pair of the launch. A lane without a ray
+// between lanes that trace saves nothing: the lanes beside it are no sooner done
+KERNEL trace(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int first, int listed) {
     LANE(n);
-    if (int(first + lane) >= pairs(l, round)) return;
-    const unsigned word = l.mask[lane], all = (1u << R.side * R.side) - 1;
+    const int at = listed ? l.asks[lane] : int(lane);
+    if (first + at >= pairs(l, round)) return;
+    const unsigned word = l.mask[at], all = (1u << R.side * R.side) - 1;
     if (!(word & ASKS)) return;
-    const Item it = item(l, round, first + lane);
+    const Item it = item(l, round, first + at);
     int rays = 0;
     const unsigned out = hidden(P, R, B, patch(it.a), place(it.a), patch(it.b), place(it.b), word & all, rays);
-    l.mask[lane] = (word & ~all) | out;
+    l.mask[at] = (word & ~all) | out;
     count(l, ROUNDS + EACH * round + TRACED, rays), count(l, ROUNDS + EACH * round + STOPPED, __popc(out) - __popc(word & all));
 }
 

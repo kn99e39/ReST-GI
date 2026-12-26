@@ -86,8 +86,8 @@ for owner, names in WRAP:
             setattr(owner, name, timed(owner.__dict__[name], f"{owner.__name__}.{name}"))
 for cls, call in {Kernel: Kernel.__call__, RK.RayKernel: RK.RayKernel.__call__}.items():
     def launch(self, lanes, *a, call=call, kind="rays" if cls is RK.RayKernel else "kernel"):
-        rounds = self.name == "see" or self.name in ("ask", "trace", "settle") and isinstance(a[-2], int)
-        name = f"{kind} {self.name}" + (f" round {a[4]}" if self.name == "see" else f" round {min(a[-2], 1)}{'+' * (a[-2] > 0)}" if rounds else "")
+        r = a[4] if self.name == "see" else a[-3] if self.name == "trace" else a[-2] if self.name in ("ask", "settle") and isinstance(a[-2], int) else None     # the round
+        name = f"{kind} {self.name}" + ("" if r is None else f" round {r}" if self.name == "see" else f" round {min(r, 1)}{'+' * (r > 0)}")
         return timed(call, name)(self, lanes, *a)
     cls.__call__ = launch
 rel.census = True

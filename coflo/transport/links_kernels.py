@@ -75,13 +75,14 @@ from .links import DT, INSIDE, Elements, LinkRelation, plane_patches, reaches, r
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
-TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe")       # what the kernels of an update count
+TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe", "askers")     # what the kernels of an update count
 CENSUS = ("looked", "rays_now", "rays_before", "rays_all", "other", "by_box", "within", "rays_within")     # with ``census``: what sift and confirm did (leaves between surfaces that stand
 EACH = ("pairs", "asking", "rays", "stopped", "wrote", "split")         # that were asked segment by segment, their rays against the moved meshes as they stand, as they stood, and against all;
                                                                         # leaves set to be evaluated again by the other rules, of them by a mesh's box; leaves within moved bodies that were asked,
                                                                         # their rays), then of every round
 LANES = 1 << 23                         # root links of one launch (the display waits for it)
 SHARE = 1 << 22                         # pairs of one launch of a round (sixteen rays a pair: the display waits for them)
+LISTED = 1 << 18                        # from so many pairs on a launch of a round lists those that ask for rays, and the rays have a lane for each of these alone
 
 
 def unpack(code):
@@ -267,7 +268,7 @@ class KernelLinkRelation(LinkRelation):
         tally, given = torch.zeros(len(TALLY) + self.rounds + 1, dtype=torch.int32, device=dev), (self._patches, self._rules)
         census = torch.zeros(len(CENSUS) + len(EACH) * (self.rounds + 1), dtype=torch.int32, device=dev) if self.census else None
         L.set(rows=self.rows, count=self.count, state=index(self.rows), free=index(self.rows), todo=index(self.rows), maybe=index(self.rows), lost=index(self.count), tally=tally,
-              census=census, mask=None, term=None)
+              census=census, mask=None, term=None, asks=None)
 
         def room():
             if self.seen is not None and len(self.seen) < len(self.codes):
@@ -297,13 +298,16 @@ class KernelLinkRelation(LinkRelation):
                 room()
                 continue
             work = max(min(queue, SHARE), self.queued)
-            L.set(mask=index(work), term=torch.empty(work, dtype=self.dt, device=dev))
+            L.set(mask=index(work), term=torch.empty(work, dtype=self.dt, device=dev), asks=index(work))
+            askers = TALLY.index("askers")
             while queue and queue <= (self.queued if k else queue):                 # the rounds, as long as there are pairs
                 for first in range(0, queue, SHARE):
                     lanes = min(queue - first, SHARE)
+                    tally[askers] = 0
                     run.ask(lanes, *given, self.shapes.given, self._meshes, L, k, first)
                     if self._trace is not None:
-                        self._trace(lanes, *given, self.shapes.given, L, k, first)
+                        listed = lanes >= LISTED                                    # (waits for the device: how many pairs ask)
+                        self._trace(int(tally[askers]) if listed else lanes, *given, self.shapes.given, L, k, first, int(listed))
                     run.settle(lanes, *given, L, k, first)
                 told, k = tally.tolist(), k + 1
                 queue = told[len(TALLY) + k]
@@ -328,7 +332,7 @@ class KernelLinkRelation(LinkRelation):
             said = census.tolist()
             self.told = dict(zip(CENSUS, said), **{f"{name}_{r}": said[len(CENSUS) + len(EACH) * r + j] for r in range(k) for j, name in enumerate(EACH)}, maybe=n["maybe"], rounds=k)
         self.rows, self.count = leaves, entries
-        L.set(state=None, free=None, todo=None, maybe=None, lost=None, tally=None, census=None, mask=None, term=None)
+        L.set(state=None, free=None, todo=None, maybe=None, lost=None, tally=None, census=None, mask=None, term=None, asks=None)
         self._finish()
         return n
 
