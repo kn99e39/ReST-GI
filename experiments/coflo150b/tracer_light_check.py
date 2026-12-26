@@ -14,7 +14,8 @@
     walk        the kernels' walk taken apart: the start points with their light alone, the chains without the address of the arrivals, all of it; and the address
                 of the arrivals step by step (finding them, bringing those of a triangle together, the launch that addresses them)
     moving      add() and trace() both ways after every edit of the moving room, each awaited, with their steps: what an edit of the poses costs them
-    frame       frames of the moving room as profile_moving.py runs them (edit, state build, image, each awaited), with and without the kernel scene
+    frame       frames of the moving room as profile_moving.py runs them (edit, state build, image, each awaited), with and without the kernel scene;
+                apart=1: also with the kernel scene for the chains alone and for the source state alone
 
     small=0.04  the economy of the small patches (the second arm);  moved=7  the five groups stand at frame 7 of 40 (default 0: the poses of the scene's file);
     seeds=6;  frames=16
@@ -41,7 +42,7 @@ from train import DEFAULTS
 
 out_path = sys.argv[1]
 parts = {x for x in sys.argv[2:] if "=" not in x} or {"source", "chains", "times"}
-P = dict(dict(small=None, moved=0, seeds=6, frames=16), **{k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[2:] if "=" in s)})
+P = dict(dict(small=None, moved=0, seeds=6, frames=16, apart=0), **{k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[2:] if "=" in s)})
 said, wait = dict(settings=P, parts=sorted(parts)), torch.cuda.synchronize
 
 
@@ -430,8 +431,11 @@ if "moving" in parts:
 # ---------------------------------------------------------------------------------------------------- frames
 if "frame" in parts:
     F, frames = {}, int(P["frames"])
-    for name, scene in (("Mitsuba", None), ("kernels", ks), ("Mitsuba again", None), ("kernels again", ks)):
-        use(scene)
+    arms = [("Mitsuba", None, None), ("kernels", ks, ks), ("Mitsuba again", None, None), ("kernels again", ks, ks)]
+    if P["apart"]:
+        arms += [("kernels for the chains alone", ks, None), ("kernels for the source alone", None, ks), ("Mitsuba a third time", None, None), ("kernels a third time", ks, ks)]
+    for name, of_chains, of_points in arms:
+        chains.scene, points.scene = of_chains, of_points
         rows = []
         for k in range(-6, frames):
             wait(); t = [time.perf_counter()]
