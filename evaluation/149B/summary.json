@@ -1,0 +1,41 @@
+{
+ "status": "MEASURED",
+ "worklog": "docs/worklogs/149B_WORKLOG_WHAT_OF_A_STATE_AN_EDIT_LEAVES_AS_IT_IS.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_same_inputs_after_an_edit_of_an_object.png",
+  "02_change_of_every_quantity_patch_by_patch.png",
+  "03_tolerance_work_left_and_deviation_of_the_read_state.png",
+  "04_cost_of_the_steps_and_bounds_of_a_selective_recomposition.png",
+  "05_images_with_light_kept_within_a_tolerance_against_full_recomposition.png"
+ ],
+ "bounds_ms": {
+  "near": {
+   "ms": 48.74915006803349,
+   "ms_exact": 34.38688966967324,
+   "ms_tolerance": 29.35579651932047
+  },
+  "sss": {
+   "ms": 46.461549965897575,
+   "ms_exact": 36.426892802369665,
+   "ms_tolerance": 26.344760838570416
+  },
+  "area": {
+   "ms": 26.68730002187658,
+   "ms_exact": 19.33024066257949,
+   "ms_tolerance": 17.024866189268003
+  },
+  "glass": {
+   "ms": 26.18270000675693,
+   "ms_exact": 23.598168905591283,
+   "ms_tolerance": 22.75340539771942
+  }
+ },
+ "build_ms": {
+  "near": 41.280450008343905,
+  "sss": 41.92765000334475,
+  "area": 21.95064999978058,
+  "glass": 23.168250001617707
+ }
+}

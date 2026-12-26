@@ -58,7 +58,7 @@ def measure(run):
                 n["inputs"][s][k] = n["change"][s][k] = n["tolerance"][s][k] = {}
                 continue
             f = {"light at the source points (patches)": lambda r: r["inputs"]["patches"]["source"], "link entries": lambda r: 1 - r["inputs"]["entries"]["changed"],
-                 "link entries, sender's q too": lambda r: 1 - r["inputs"]["entries"]["changed"] - r["inputs"]["entries"]["changed_sender"], "all that a patch receives by E1 (patches)": lambda r: r["inputs"]["patches"]["E1"]}
+                 "link entries, sender's q too": lambda r: max(0., 1 - r["inputs"]["entries"]["changed"] - r["inputs"]["entries"]["changed_sender"]), "all that a patch receives by E1 (patches)": lambda r: r["inputs"]["patches"]["E1"]}
             if some[0]["inputs"]["chains"] is not None:
                 f["start points of the chains"] = lambda r: r["inputs"]["chains"]["same"]
             n["inputs"][s][k] = {name: top([g(r) for r in some]) for name, g in f.items()}
@@ -136,12 +136,13 @@ def tolerance_chart(n, out):
             x, y = [100 * v[key]["median"] for v in got.values()], [100 * v["R"]["max"] for v in got.values()]
             ax.plot(x, y, color=c, linewidth=2, zorder=2, label=label)
             ax.scatter(x, y, s=50, color=c, edgecolors="white", linewidths=1, zorder=3)
-        for t, v in got.items():
-            ax.annotate(f"{100 * float(t):g} %", (100 * v["patches"]["median"], 100 * v["R"]["max"]), textcoords="offset points", xytext=(-6, -14), ha="right", fontsize=9.5, color="#444444")
+        for t, (dx, dy, side) in {"0.001": (-7, -13, "right"), "0.01": (-8, -4, "right"), "0.1": (-8, 3, "right")}.items():         # the others lie between them in their order
+            ax.annotate(f"{100 * float(t):g} %", (100 * got[t]["patches"]["median"], 100 * got[t]["R"]["max"]), textcoords="offset points", xytext=(dx, dy), ha=side, fontsize=9.5, color="#444444")
         ax.set_yscale("log")
         ax.set_yticks((.001, .01, .1, 1), ("0.001", "0.01", "0.1", "1"))
         ax.minorticks_off()
-        ax.set_xlim(0, 100)
+        ax.set_xlim(-14, 100)
+        ax.set_xticks(range(0, 101, 20))
         ax.set_title(s, fontsize=13, loc="left")
         ax.set_xlabel("share still to be computed, %\n(median of the object edits)", color="#444444")
         bare(ax, "both")
@@ -226,7 +227,7 @@ def page(n, figures, commit):
          "<p>Patches whose outgoing light G has changed by no more than the tolerance send what they sent before. The change is read off the full recomposition, so this is the best that a choice of patches can do. Deviation of the read state R: relative L2 over all patches, the largest of the edits.</p>",
          "<h2>What the steps cost, and the bound</h2>", cost, "<h2>Images</h2>", images, "<p>256 x 256, 64 camera samples, draft state; against the state composed in full at the same pose.</p>"]
     text = {"01": "Share of the work of a step that has the same inputs after the edit of an object as before, bit for bit. Bars: median of the edits, lines: smallest to largest.", "02": "Relative change of every quantity on every patch after the edit of an object; means over the edits.",
-            "03": "What a tolerance leaves to be computed, and what the read state is off by. Labels: the tolerance.", "04": "Cost of the steps of a build after an edit, and what would be left of them if only the changed part were computed: exactly, and with 1 % tolerance on G.",
+            "03": "What a tolerance leaves to be computed, and what the read state is off by, for the tolerances 0.1, 0.3, 1, 3 and 10 % on G.", "04": "Cost of the steps of a build after an edit, and what would be left of them if only the changed part were computed: exactly, and with 1 % tolerance on G.",
             "05": "One edit a room: before, composed in full, and what images are off by if patches whose light has changed little, or none at all, send anew."}
     h += [f"<figure><img src='{x}'><figcaption><b>{x}</b>. {text[x[:2]]}</figcaption></figure>" for x in figures]
     return "\n".join(h + ["</body></html>"])

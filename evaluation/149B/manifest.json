@@ -1,0 +1,62 @@
+{
+ "worklog": "docs/worklogs/149B_WORKLOG_WHAT_OF_A_STATE_AN_EDIT_LEAVES_AS_IT_IS.md",
+ "status": "measurement, frozen questions, no criterion",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/, freeze commit e9973385",
+ "sources": "results/coflo149b/final/ (not tracked)",
+ "error_scale": "differences to the full recomposition, mean over RGB, +-1 % of each image's mean",
+ "raw": {
+  "chain.txt": "b7f943adb847de89e1833aca07236d40d80479c6ac5d95cf2093f5acfa79babf",
+  "cost_area.json": "e33de6bf891c0e3e691a27465b8e1649fce5c24166184c6c0626c4300a9e1dd2",
+  "cost_glass.json": "72d776da56f832e55432f76bb8461ad4dcfda4c6428d087976ecb88d59597a0f",
+  "cost_near.json": "9c3b357e12589296d4b785529ecd6a708739d5023d6f7fec2289509f35ef486b",
+  "cost_sss.json": "284c10b4c3a04b63d5c834e4ea1808104d20042ead6b2cc2ef3f496e7fdfa1b1",
+  "images_area.npz": "8b518201c8cd89bd445c1c3d3e50e312afc444d0127749e22439f4f7b158c5b3",
+  "images_glass.npz": "e2a2ba8c7e1467a6509695b27b565499cdfed16e05c71bdb8e3e5ef3945ecab3",
+  "images_near.npz": "552aa33acef20a36674700ccb8ac88f5ca0b2f061fad3acf342e5fab758391bb",
+  "images_sss.npz": "9a7017b87df623f904b3f25581340e9b6211d69d47b6bd6c78bb87e4d093dce7",
+  "parts_area.json": "43a5b2023f621b5dd76360542afc619a7decd849aa3c3d5ab70261d74b8d6c6b",
+  "parts_glass.json": "0d418b3dcfbad38633c2c6b34ce83b7ea2a5685ebe4384ebe9468852ea6efd24",
+  "parts_near.json": "9cf62f58f8a618bf0e043ed7754963a72d96b950c76af437c34728f2b2206c9c",
+  "parts_sss.json": "927be9fc57ec52266bc311cc4f4593772e0cba21e75aeb3d76b33244c69cfbc5"
+ },
+ "files": {
+  "01_same_inputs_after_an_edit_of_an_object.png": {
+   "sha256": "b417b4a8aa63b870004bc3298708e9d456795d79a111bf3c8bff6f5bb326d345",
+   "bytes": 53750
+  },
+  "02_change_of_every_quantity_patch_by_patch.png": {
+   "sha256": "d9f4564e245bd1a67050c1f10f5b28241ca27c39bf57fdf9557d87d8fff6c8c4",
+   "bytes": 93113
+  },
+  "03_tolerance_work_left_and_deviation_of_the_read_state.png": {
+   "sha256": "b29a30a973156bc6b6add6d683b89bd201c6994f525ea365867c0a28713122bd",
+   "bytes": 79904
+  },
+  "04_cost_of_the_steps_and_bounds_of_a_selective_recomposition.png": {
+   "sha256": "cbb877e1ec93c7511976c7a5ee59cd8ad3c6c9a9ccfa1624a155aec83616d379",
+   "bytes": 104433
+  },
+  "05_images_with_light_kept_within_a_tolerance_against_full_recomposition.png": {
+   "sha256": "1c55b1c894649d1bdd1371f7ea93e562855b4757f72c3a52a117e541b39340f8",
+   "bytes": 649080
+  },
+  "index.html": {
+   "sha256": "3f7dc7b94380605e862030cc7cafa32a6e8af06545b03464c6f73bb10de18102",
+   "bytes": 12596
+  },
+  "index.pdf": {
+   "sha256": "6d874ed9c8643e7df140802124d0c5bde5cd20e4e5c081150a42b8f78ddbe067",
+   "bytes": 1204305
+  },
+  "numbers.json": {
+   "sha256": "42694ff03d845f0bee7f4cae9d11d483fb1578fae0ee692af8e6ad6aaaa57762",
+   "bytes": 93839
+  },
+  "summary.json": {
+   "sha256": "3b23393ec57118fd9c66291499472c88f7195f6ace617744e7f9536e831cfdad",
+   "bytes": 1162
+  }
+ }
+}
