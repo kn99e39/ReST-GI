@@ -22,6 +22,12 @@ keeps its values.
 What belongs to the surfaces is made once per carrier: the points with their frames, in the rest frames of the surfaces, and the
 areas of the cells. The poses enter the kernel as matrices. A split state takes the light in kernels (direct_source.cu); a dense one on
 tensors, which is what the tests compare with.
+
+Who asks the light depends on the scene. A scene that kernels of this package can trace (coflo.physical.scene_kernel: its ``supported`` is the gate) is
+asked by one of them (direct_source.cu, ``arriving``), compiled once: the caller makes the KernelScene and hands it over (``scene``), so that the camera, the
+chains and this module share one. Any other scene, and an adapter that lists spots, is asked through Mitsuba in a kernel that Dr.Jit records at every
+launch. Points, numbers and densities are the same in both; the map from the numbers to a point of an emitter is the kernel scene's own, so the two
+agree as two estimates of one integral do (tests/test_coflo_light_kernels.py).
 """
 
 import math
@@ -34,6 +40,7 @@ import torch
 from ..physical.cuda_kernel import Program
 from ..physical.emission import direct_light
 from ..physical.interop import array
+from ..physical.ray_kernel import ray_kernel
 from .links import rest_frames, rest_poses
 
 DT = torch.float64
@@ -53,10 +60,16 @@ class _Pick:
 
 
 class DirectSource:
-    def __init__(self, carrier, side=36, rays=16, seed=0):
+    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None):
         """side: cells of a patch along u and v (a multiple of the state's node intervals, 6 for the incident lattice).
-        rays: points on the area emitters that a point of a patch sees that is not flat in a split state."""
+        rays: points on the area emitters that a point of a patch sees that is not flat in a split state.
+        scene: the caller's coflo.physical.scene_kernel.KernelScene of this carrier, where the scene is one that kernels can trace (scene_kernel.supported):
+        add() with its adapter then asks the light by a kernel of this module (see the module text). It is an attribute and may be set later. add() brings it
+        to the carrier's poses (KernelScene.follow)."""
+        if scene is not None and scene.carrier is not carrier:
+            raise ValueError("the kernel scene belongs to another carrier")
         car = self.car = carrier
+        self.scene = scene
         dev, P = car.device, int(car.NP)
         self.side, self.cells, self.rays = int(side), int(side) ** 2, int(rays)
         g = (torch.arange(self.side, dtype=DT, device=dev) + .5) / self.side
@@ -64,7 +77,11 @@ class DirectSource:
         self.uv = torch.stack((g[i], g[j]), -1).float()                                         # [cells, 2], u index first
         patch = torch.arange(P, device=dev).repeat_interleave(self.cells)
         x, n, t = rest_frames(car, patch, g[i].repeat(P), g[j].repeat(P))
-        numbers = lambda v: mi.Float(v.float().reshape(-1).contiguous())
+        self._tables = []                                                                       # points, area, along, shift as tensors: Dr.Jit's arrays are these
+
+        def numbers(v):
+            self._tables.append(v.float().reshape(-1).contiguous())
+            return mi.Float(self._tables[-1])
         self.points = numbers(torch.cat((x, n, t), 1))
         # the area of the cells: the chart's density varies along u only
         q = torch.full((P * self.side, 4), .5, dtype=DT, device=dev)
@@ -77,13 +94,17 @@ class DirectSource:
         self.along = numbers(torch.stack([torch.fmod(code.to(DT) * a, 1.) for a in GOLDEN], -1))
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         self.shift = numbers(torch.rand((P, 2), dtype=DT, device=dev, generator=gen))
-        self.surface = mi.UInt32(mi.Int32(car.patch_surface.to(torch.int32).contiguous()))
-        self.program, self._lists = Program(Path(__file__).with_suffix(".cu")), None
+        self._surface = car.patch_surface.to(torch.int32).contiguous()
+        self.surface = mi.UInt32(mi.Int32(self._surface))
+        self.program, self._lists, self._asked = Program(Path(__file__).with_suffix(".cu")), None, None
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
         """The light of the sources at the points of the patches (int32; default: all), one part for every spot, one for all emitters
         of the scene: flux (three tensors [n]), direction bin [n] and place in the bin (two), n = patches x cells x rays."""
+        if self.on_kernels(adapter):
+            yield self._ask(seed, patches, rays)
+            return
         car, F, U = self.car, mi.Float, mi.UInt32
         pose = F(rest_poses(car)[:, :3].float().reshape(-1).contiguous())
         lane = dr.arange(U, (int(car.NP) if patches is None else len(patches)) * self.cells * rays)
@@ -123,6 +144,33 @@ class DirectSource:
                    dr.clamp((z * z - low * low) / (high * high - low * low), 0., 1.), dr.clamp(turns - sector, 0., 1.))
             dr.eval(*out)
             yield [v.torch() for v in out]
+
+    def on_kernels(self, adapter):
+        """Whether the light of this adapter is asked by this module's kernel on the caller's kernel scene (``scene``): where there is one and the adapter lists no
+        spots (the kernels know the emitters of the Mitsuba scene, which an adapter's spots replace). Else through Mitsuba."""
+        if self.scene is None or len(adapter.spots):
+            return False
+        if self.scene.adapter is not adapter:
+            raise ValueError("the kernel scene belongs to another adapter")
+        return True
+
+    def _ask(self, seed, patches, rays):
+        """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters."""
+        car, run, scene = self.car, self.program, self.scene
+        scene.follow()
+        if self._asked is None:
+            frame, area, along, shift = self._tables
+            self._asked = run.struct("Points", frame=frame, area=area, along=along, shift=shift, surface=self._surface, pose=None, patches=None, side=self.side, rays=1,
+                                     nz=int(car.nz), nphi=int(car.nphi), turn=0., other=0.), None
+        points, revision = self._asked
+        if revision != car.pose_revision:
+            points.set(pose=rest_poses(car)[:, :3].float().contiguous())
+            self._asked = points, car.pose_revision
+        n = (int(car.NP) if patches is None else len(patches)) * self.cells * rays
+        points.set(patches=patches, rays=rays, turn=math.fmod(seed * SEEDS[0], 1.), other=math.fmod(seed * SEEDS[1], 1.))
+        out = [torch.empty(n, dtype=torch.int32 if k == 3 else torch.float32, device=car.device) for k in range(6)]
+        ray_kernel(run, "arriving")(n, scene.given(run), points, *out)
+        return out
 
     # ------------------------------------------------------------------------------------------------ the state
     def add(self, adapter, incident, seed=0, unread=None):

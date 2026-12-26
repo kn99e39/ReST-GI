@@ -1,5 +1,6 @@
 // The light that arrives at the points of the patches, onto a split incident state. See direct_source.py.
-#include "../physical/kernel.cuh"
+// ``arriving`` asks the light itself, on a scene that kernels can trace (coflo.physical.scene_kernel); it is launched with rays (coflo.physical.ray_kernel).
+#include "../physical/scene_kernel.cuh"
 
 struct Light {                              // at every point of the patches, ray after ray
     const float *red, *green, *blue;        // flux
@@ -80,4 +81,62 @@ KERNEL lay(unsigned n, Light l, State s) {
         take(sum[0], 1, f); take(sum[1], l.zz[at], f); take(sum[2], l.pp[at], f);
         for (int c = 0; c < 4; ++c) take(near[c], z.weight(c >> 1) * t.weight(c & 1), f);
     }
+}
+
+// ---------------------------------------------------------------------------------------------------- the light, asked on a scene of kernels
+struct Points {                             // the points of the patches (DirectSource)
+    const float *frame;                     // [patches, cells, 9]: point, normal and tangent, in the rest frame of the patch's surface
+    const float *area;                      // [patches, side]: the area of a cell, by its place along u
+    const float *along;                     // [cells, 2]: the numbers of a cell, for the point on an emitter
+    const float *shift;                     // [patches, 2]: .. and the shift of them for a patch
+    const int *surface;                     // [patches]: the surface of a patch
+    const float *pose;                      // [surfaces, 3, 4]: from the rest frames to the world
+    const int *patches;                     // the patches that are asked (null: all, in their order)
+    int side, rays;                         // side x side cells a patch, rays a point
+    int nz, nphi;                           // the direction bins of the carrier
+    float turn, other;                      // the seed's shift of the two numbers
+};
+
+constexpr float GOLDEN[2] = {.7548776662466927f, .5698402909980532f};     // direct_source.GOLDEN
+
+// The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
+// emitter with it, so that two numbers a point are enough, and their strata stay whole in a scene of one emitter.
+FN real once_more(const Scene &scene, real pick) {
+    for (int k = 0; k < scene.lights && k < 4096; ++k) {
+        const real chance = scene.glow[size_t(k) * tracer::G_COLUMNS + tracer::G_CHANCE];
+        if (pick < chance || k == scene.lights - 1) return chance > 0 ? between(pick / chance, 0_r, real(.99999994)) : pick;
+        pick -= chance;
+    }
+    return pick;
+}
+
+// DirectSource._arriving for the emitters of a scene: every ray of every point of the patches asks one direction towards the emitters (tracer::towards, with the
+// numbers of the recorded kernel) and whether anything is in the way. Flux = area of the cell / rays x radiance / density x cosine; the direction's bin and its place
+// in the bin (SurfaceCarrier.direction_coords). A ray that brings nothing has flux 0 and the bin 0.
+KERNEL arriving(unsigned n, Scene scene, Points P, float *red, float *green, float *blue, int *bin, float *zz, float *pp) {
+    LANE(n);
+    using namespace tracer;
+    const unsigned cells = P.side * P.side, point = lane / P.rays, ray = lane - point * P.rays, k = point / cells, cell = point - k * cells;
+    const int patch = P.patches ? P.patches[k] : int(k);
+    const float *f = P.frame + (size_t(patch) * cells + cell) * 9, *m = P.pose + size_t(P.surface[patch]) * 12;
+    red[lane] = green[lane] = blue[lane] = zz[lane] = pp[lane] = 0, bin[lane] = 0;
+    Surface x;                              // of the surface, what a shadow ray needs: the point and its side
+    x.p = carried(m, read3(f)), x.ng = turned(m, read3(f + 3));
+    const vec normal = x.ng, t = turned(m, read3(f + 6)), b = cross(normal, t);
+    float number[2];
+    for (int a = 0; a < 2; ++a) {
+        float at = P.along[cell * 2 + a] * P.rays + P.shift[size_t(patch) * 2 + a] + (a ? P.other : P.turn);
+        if (P.rays > 1) at += ray * GOLDEN[a];              // the numbers of one point follow each other
+        number[a] = fminf(at - floorf(at), 1 - 0x1p-24f);
+    }
+    const Lit lit = towards(scene, x.p, number[0], once_more(scene, number[0]), number[1]);
+    if (!(lit.pdf > 0)) return;
+    const real c = dot(lit.d, normal);
+    if (!(c > 0) || !reaches(scene, x, lit.d, lit.distance)) return;
+    const real flux = c * (P.area[size_t(patch) * P.side + cell / P.side] / P.rays) / lit.pdf;
+    const real z = least(c, 1_r), turns = (atan2(dot(lit.d, b), dot(lit.d, t)) + PI) / (2 * PI) * P.nphi;
+    const real ring = between(floor(z * P.nz), 0_r, real(P.nz - 1)), sector = between(floor(turns), 0_r, real(P.nphi - 1)), low = ring / P.nz, high = (ring + 1) / P.nz;
+    red[lane] = float(lit.L[0] * flux), green[lane] = float(lit.L[1] * flux), blue[lane] = float(lit.L[2] * flux);
+    bin[lane] = int(ring) * P.nphi + int(sector);
+    zz[lane] = float(between((z * z - low * low) / (high * high - low * low), 0_r, 1_r)), pp[lane] = float(between(turns - sector, 0_r, 1_r));
 }

@@ -4,7 +4,11 @@
 // grids lie one after the other in a buffer, the coarsest first, those of the next patch behind them; the cells (from one cell on) in
 // another. The kernels of a level run over patches x nodes, the patches with the finest grids first: how many have a level is on the
 // device, so there are lanes for as many as the number of arrivals allows, and those without a grid return.
-#include "../physical/kernel.cuh"
+//
+// The last part of the file is the pass that makes the arrivals on a scene that kernels can trace (coflo.physical.scene_kernel): ``walk`` and ``pilot``,
+// launched with rays (coflo.physical.ray_kernel).
+#include "../physical/scene_kernel.cuh"
+#include "../geometry/mesh_address.cuh"
 
 constexpr int COARSEST = 2, FINEST = 7;                 // delta_chains.COARSEST, FINEST
 constexpr long long NOBODY = 0x7fffffffffffffff;        // a cell without an arrival (delta_chains.NOBODY)
@@ -250,23 +254,25 @@ struct Pieces {
     const float *corners, *normal;          // [triangles, 3, 3], [triangles, 3], in the rest frames
     const float *pose;                      // [surfaces, 3, 4]: from the rest frames to the world
 };
-KERNEL starts(unsigned n, Pieces t, const int *row, const float *u, const float *v, float *point, float *normal) {
-    LANE(n);
-    const int r = row[lane];
+FN void on_pieces(const Pieces &t, int r, float u, float v, float *point, float *normal) {
     int lo = t.first[r], hi = t.last[r];
-    const float at = between(u[lane], 0.f, 1.f);
+    const float at = between(u, 0.f, 1.f);
     for (int step = 0; lo < hi && step < 32; ++step) {                  // the first triangle whose share ends beyond u
         const int mid = (lo + hi) >> 1;
         if (t.end[mid] > at) hi = mid; else lo = mid + 1;
     }
-    const float begin = lo > t.first[r] ? t.end[lo - 1] : 0.f, share = sqrt(between((at - begin) / most(t.end[lo] - begin, 1e-30f), 0.f, 1.f)), w = between(v[lane], 0.f, 1.f);
+    const float begin = lo > t.first[r] ? t.end[lo - 1] : 0.f, share = sqrt(between((at - begin) / most(t.end[lo] - begin, 1e-30f), 0.f, 1.f)), w = between(v, 0.f, 1.f);
     const float *c = t.corners + size_t(lo) * 9, *m = t.pose + size_t(t.surface[r]) * 12, *g = t.normal + size_t(lo) * 3, k[3] = {1 - share, w * share, (1 - w) * share};
     float x[3];
     for (int a = 0; a < 3; ++a) x[a] = k[0] * c[a] + k[1] * c[3 + a] + k[2] * c[6 + a];
     for (int a = 0; a < 3; ++a) {
-        point[size_t(lane) * 3 + a] = m[4 * a] * x[0] + m[4 * a + 1] * x[1] + m[4 * a + 2] * x[2] + m[4 * a + 3];
-        normal[size_t(lane) * 3 + a] = m[4 * a] * g[0] + m[4 * a + 1] * g[1] + m[4 * a + 2] * g[2];
+        point[a] = m[4 * a] * x[0] + m[4 * a + 1] * x[1] + m[4 * a + 2] * x[2] + m[4 * a + 3];
+        normal[a] = m[4 * a] * g[0] + m[4 * a + 1] * g[1] + m[4 * a + 2] * g[2];
     }
+}
+KERNEL starts(unsigned n, Pieces t, const int *row, const float *u, const float *v, float *point, float *normal) {
+    LANE(n);
+    on_pieces(t, row[lane], u[lane], v[lane], point + size_t(lane) * 3, normal + size_t(lane) * 3);
 }
 
 // The records onto the patches of a split incident state that are not flat. row: of a flat patch a number from 0 on, -1 - k for the k-th of the others: first
@@ -285,4 +291,158 @@ KERNEL project(unsigned n, Records r, int NP, int NB, int S, int A, int events, 
     for (int k = 0; k < 4; ++k) for (int l = 0; l < 4; ++l)
         give(cell + (((u.k + (k >> 1)) * S + v.k + (k & 1)) * along + ((z.k + (l >> 1)) * A + t.k + (l & 1)) * across) * 3,
              u.weight(k >> 1) * v.weight(k & 1) * z.weight(l >> 1) * t.weight(l & 1), f);
+}
+
+// ---------------------------------------------------------------------------------------------------- the pass on a scene of kernels
+// The pass that makes the arrivals (DeltaChains._pass) on a scene that kernels can trace (coflo.physical.scene_kernel; its conventions: scene_kernel.cuh). A start
+// point on a chain patch takes the light of the sources by one direction drawn towards them, and the scene's own materials carry it on from chain surface to chain
+// surface, in the direction of the light's travel, to the first surface off the chain. The start points are those of the recorded pass (the same numbers); the
+// directions towards the emitters and the events after the first are drawn by other maps and numbers than Mitsuba's, with the same densities.
+constexpr float PROBE = 1e-3f;              // delta_chains.PROBE
+
+struct Walk {
+    const int *first;                       // [patches]: the number of a chain patch's first start point
+    const float *area;                      // [patches]: the area that one of its start points stands for
+    const int *surface;                     // [patches]: its surface of the carrier
+    const int *step, *shift;                // the numbers of a start point (DeltaChains._numbers): [dims] steps and [patches, dims] shifts, 32 bits each
+    const bool *chain;                      // [surfaces of the carrier]: the chain surfaces
+    const float *point, *normal, *density;  // start points that are given lane by lane ([n, 3] each; null: from the pieces), and the chart's density there (null: 1)
+    int patches, dims;
+    int offset;                             // the number of the launch's first start point
+    int events;                             // of the longest chain
+    int charted;                            // whether the walk addresses its arrivals (else it leaves them with the patch -1, see ``arrive``)
+    unsigned seed;
+};
+
+struct Ends {                               // the arrays of Arrivals, to write
+    int NP;
+    int *patch, *bin, *events;
+    float *u, *v, *zz, *pp, *wx, *wy, *wz, *red, *green, *blue;
+    int *left;                              // [1]: the arrivals that are left without an address
+};
+
+// The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
+// emitter with it, so that two numbers a point are enough, and their strata stay whole in a scene of one emitter.
+FN real again(const Scene &scene, real pick) {
+    for (int k = 0; k < scene.lights && k < 4096; ++k) {
+        const real chance = scene.glow[size_t(k) * tracer::G_COLUMNS + tracer::G_CHANCE];
+        if (pick < chance || k == scene.lights - 1) return chance > 0 ? between(pick / chance, 0_r, real(.99999994)) : pick;
+        pick -= chance;
+    }
+    return pick;
+}
+
+// A start point of the chain patch ``row``, the index-th of that patch: its numbers x [dims]; the scene's surface there, seen from the patch's side (a ray from just
+// above the point has to meet the patch's own surface); and the light that arrives there straight from the sources, by one direction drawn towards them, shadow ray
+// included. True where light arrives: flux [3] is then radiance / density x cosine x the chart's density, and ``toward`` where it comes from.
+FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned lane, unsigned index, int row, float *x, tracer::Surface &y, vec &toward, float *flux) {
+    using namespace tracer;
+    for (int j = 0; j < w.dims; ++j) x[j] = fminf(float(index * unsigned(w.step[j]) + unsigned(w.shift[size_t(row) * w.dims + j])) * 0x1p-32f, 1 - 0x1p-24f);
+    float p[3], n[3], density = 1;
+    if (w.point) {
+        for (int a = 0; a < 3; ++a) p[a] = w.point[size_t(lane) * 3 + a], n[a] = w.normal[size_t(lane) * 3 + a];
+        if (w.density) density = w.density[lane];
+    } else
+        on_pieces(pieces, row, x[0], x[1], p, n);
+    const vec normal = read3(n), down = -1 * normal;
+    const Hit hit = nearest(scene.world, read3(p) + PROBE * normal, down, 0, 2 * PROBE);
+    if (hit.prim < 0) return false;
+    y = surface(scene, hit);
+    if (y.light >= 0 || y.surface != w.surface[row]) return false;
+    face(y, down);
+    const Lit lit = towards(scene, y.p, x[2], again(scene, x[2]), x[3]);
+    if (!(lit.pdf > 0) || !reaches(scene, y, lit.d, lit.distance)) return false;
+    const real scale = most(dot(y.ng, lit.d), 0_r) * density / lit.pdf;
+    for (int c = 0; c < 3; ++c) flux[c] = float(lit.L[c] * scale);
+    toward = lit.d;
+    return true;
+}
+
+// The record of a lane's arrival. Where the walk does not address (charted 0), or the charts' function leaves the hit to the carrier, the patch is -1 and the places of
+// the address hold what an address is made from: ``bin`` the surface, ``pp`` the bits of its triangle's number, (u, v, zz) the point (DeltaChains._settle).
+FN void arrive(const MeshCharts &charts, const Walk &w, const Ends &out, unsigned lane, const tracer::Surface &y, vec toward, int events, const float *flux) {
+    out.events[lane] = events;
+    out.wx[lane] = float(toward.x), out.wy[lane] = float(toward.y), out.wz[lane] = float(toward.z);
+    out.red[lane] = flux[0], out.green[lane] = flux[1], out.blue[lane] = flux[2];
+    atlas::Address a;
+    if (w.charted && atlas::located(charts, y.surface, y.prim, atlas::D3{y.p.x, y.p.y, y.p.z}, atlas::D3{toward.x, toward.y, toward.z}, a)) {
+        out.bin[lane] = int(a.bin);
+        out.u[lane] = float(a.q[0]), out.v[lane] = float(a.q[1]), out.zz[lane] = float(a.q[2]), out.pp[lane] = float(a.q[3]);
+        out.patch[lane] = int(a.patch);
+        return;
+    }
+    out.bin[lane] = y.surface, out.pp[lane] = __int_as_float(y.prim);
+    out.u[lane] = float(y.p.x), out.v[lane] = float(y.p.y), out.zz[lane] = float(y.p.z);
+    out.patch[lane] = -1;
+    if (w.charted) atomicAdd(out.left, 1);
+}
+
+// Every start point of a launch: its light, the chain of events, the arrival. A lane that arrives nowhere keeps the patch NP. The numbers of an event after the first
+// are tracer::uniform of (start point, event), so that a pass in several launches is the pass in one.
+KERNEL walk(unsigned n, Scene scene, MeshCharts charts, Pieces pieces, Walk w, Ends out) {
+    LANE(n);
+    using namespace tracer;
+    out.patch[lane] = out.NP;
+    const unsigned at = unsigned(w.offset) + lane;
+    int row = 0, above = w.patches;
+    while (above - row > 1) {                                           // the patch of the start point (``owners``)
+        const int k = (row + above) / 2;
+        if (w.first[k] <= int(at)) row = k; else above = k;
+    }
+    float x[7], flux[3];
+    Surface y;
+    vec toward;
+    if (!begun(scene, pieces, w, lane, at - unsigned(w.first[row]), row, x, y, toward, flux)) return;
+    for (int c = 0; c < 3; ++c) flux[c] *= w.area[row];
+    vec o = y.p, d = toward;
+    int events = 0;
+    for (int step = 0; step <= w.events; ++step) {
+        if (step) {
+            const Hit hit = nearest(scene.world, o, d, 0, FAR);
+            if (hit.prim < 0) return;
+            y = surface(scene, hit);
+            if (y.light >= 0) return;                                   // an emitter absorbs
+            face(y, d);
+            toward = -1 * d;
+        }
+        const vec wi = to_local(y, toward);
+        if (!(wi.z > real(1e-6)) || y.surface < 0) return;
+        if (!w.chain[y.surface]) {                                      // the first surface off the chain
+            if (step) arrive(charts, w, out, lane, y, toward, events, flux);
+            return;
+        }
+        if (events >= w.events) return;
+        const Scattered next = step ? sample(scene, y.material, y.u, y.v, wi, uniform(at, 3 * step, w.seed), uniform(at, 3 * step + 1, w.seed), uniform(at, 3 * step + 2, w.seed))
+                                    : sample(scene, y.material, y.u, y.v, wi, x[4], x[5], x[6]);
+        if (!(next.pdf > 0) || !(next.wo.z > real(1e-7))) return;
+        d = to_world(y, next.wo), o = leave(y, d);
+        for (int c = 0; c < 3; ++c) flux[c] *= next.weight[c];
+        ++events;
+        if (!(isfinite(flux[0]) && isfinite(flux[1]) && isfinite(flux[2])) || !(most(most(flux[0], flux[1]), flux[2]) > 0)) return;
+    }
+}
+
+// The arrivals that a walk left without an address, where the charts' function answers them: the records of a walk that addresses, to the bit. What it does not answer
+// stays as it is and is counted.
+KERNEL settle(unsigned n, MeshCharts charts, Ends out) {
+    LANE(n);
+    if (out.patch[lane] != -1) return;
+    atlas::Address a;
+    if (!atlas::located(charts, out.bin[lane], __float_as_int(out.pp[lane]), atlas::D3{out.u[lane], out.v[lane], out.zz[lane]}, atlas::D3{out.wx[lane], out.wy[lane], out.wz[lane]}, a)) {
+        atomicAdd(out.left, 1);
+        return;
+    }
+    out.bin[lane] = int(a.bin);
+    out.u[lane] = float(a.q[0]), out.v[lane] = float(a.q[1]), out.zz[lane] = float(a.q[2]), out.pp[lane] = float(a.q[3]);
+    out.patch[lane] = int(a.patch);
+}
+
+// the light that arrives from the sources at ``points`` start points a chain patch, RGB summed, a number each (DeltaChains._pilot)
+KERNEL pilot(unsigned n, Scene scene, Pieces pieces, Walk w, int points, float *light) {
+    LANE(n);
+    float x[7], flux[3];
+    tracer::Surface y;
+    vec toward;
+    const int row = lane / points;
+    light[lane] = begun(scene, pieces, w, lane, lane - row * points, row, x, y, toward, flux) ? flux[0] + flux[1] + flux[2] : 0;
 }
