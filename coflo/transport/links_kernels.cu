@@ -3,7 +3,7 @@
 
 constexpr unsigned SPLIT = 1u << 31;    // in a leaf's sender address: the leaf is split further for its visibility (links_kernels.SPLIT)
 constexpr int WIDTH = 12;               // numbers of an entry (links_kernels.COLUMNS)
-enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, QUEUE };         // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
+enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, QUEUE };         // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
 
 struct Patches {
     int NP, nz, nphi;                   // patches; rings and sectors of the direction bins
@@ -29,8 +29,8 @@ struct Rules {                          // LinkRelation's
 struct Links {
     int *codes, *data;                  // leaves [leaf_room, 2]: addresses of the two elements, -1 for an empty row; entries [entry_room, WIDTH]
     int rows, count, leaf_room, entry_room;     // rows of leaves and entries in use before the update, and the room there is
-    int *state, *free, *todo, *lost;    // of a leaf what the edit asks: 0 nothing, 1 evaluate again, 2 drop, 3 empty. Lists: rows for new
-    int *tally;                         // leaves, leaves to evaluate again, places of entries that go
+    int *state, *free, *todo, *lost;    // of a leaf what the edit asks: 0 nothing, 1 evaluate again, 2 drop, 3 empty (4: ``confirm`` decides). Lists: rows for
+    int *maybe, *tally;                 // new leaves, leaves to evaluate again, places of entries that go, leaves for ``confirm``
     int *even, *odd;                    // [queue_room, 3]: pairs of the even and the odd rounds (``see``): the addresses of the elements, the leaf
     int queue_room;
 };
@@ -188,6 +188,43 @@ FN unsigned hidden(const Patches &P, const Rules &R, const Shapes &B, int rp, Pl
         if (rest < .5_r && !passes(B.meshes, x, way, rest, 1 - rest)) known |= 1u << k;
     }
     return known;
+}
+
+// A link's segments as ``hidden`` traces them, in the world; and whether one of them meets the box of a mesh, to whose frame m leads: no other segment
+// can meet the mesh
+struct Segments { vec from[25], way[25]; };
+FN void segments(const Patches &P, const Rules &R, const Pair &e, Segments &s) {
+    for (int k = 0; k < R.side * R.side; ++k) {
+        const Segment g = segment(k, R.side);
+        s.from[k] = spot(P, e.r, e.at_r, g.fu, g.fv).x;
+        s.way[k] = spot(P, e.s, e.at_s, g.gu, g.gv).x - s.from[k];
+    }
+}
+// how far an element reaches from its centre at most
+FN real reach(const Element &e, const Bound &b) {
+    const vec o = b.c.o - e.x;
+    return most(most(norm(o), norm(o + b.c.a)), most(norm(o + b.c.b), norm(o + b.c.a + b.c.b + b.c.w))) + b.more;
+}
+// whether the segment from a to b comes within r (a length of the world) of the box of the frame to which m leads; the box is taken larger by r along its axes
+FN bool passing(const real *m, vec a, vec b, real r) {
+    const vec x = carry(m, a), d = turn(m, b - a);
+    const real h[3] = {1 + r * norm(at(m)), 1 + r * norm(at(m + 4)), 1 + r * norm(at(m + 8))}, xs[3] = {x.x, x.y, x.z}, ds[3] = {d.x, d.y, d.z};
+    real near = 0, far = 1;
+    for (int k = 0; k < 3; ++k) {
+        if (fabs(ds[k]) < 1e-30_r) {
+            if (fabs(xs[k]) > h[k]) return false;
+            continue;
+        }
+        const real t0 = (-h[k] - xs[k]) / ds[k], t1 = (h[k] - xs[k]) / ds[k];
+        near = most(near, least(t0, t1)), far = least(far, most(t0, t1));
+        if (near > far) return false;
+    }
+    return true;
+}
+FN bool crossing(const Rules &R, const real *m, const Segments &s) {
+    for (int k = 0; k < R.side * R.side; ++k)
+        if (meets(BOX, carry(m, s.from[k]), turn(m, s.way[k]), 0, 1)) return true;
+    return false;
 }
 
 // ------------------------------------------------------------------------------------------------- the entries of a link
@@ -470,8 +507,9 @@ KERNEL see(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int fir
 
 // What an edit asks of the leaves. Two surfaces that have not moved, or that have moved as one body, keep their places to each other, and their leaves;
 // between others the leaves are dropped. Of those that stay these are evaluated again: with a patch whose covered part has changed; for which a
-// blocker of another body meets other segments than before; or, where the leaf was split for its visibility or the blocker is a mesh, whose bundle the
-// blocker's bound can meet before or after the edit. All others keep their entries. stamp: null, or of a patch the exposure's version since which its
+// blocker of another body meets other segments than before; or one of whose segments meets the box of a mesh of another body before or after the edit
+// (these are listed here and decided by ``confirm``: few leaves need that work, and a lane that does it holds up the lanes beside it); or, where the
+// leaf was split for its visibility, whose bundle the blocker's bound can meet then. All others keep their entries. stamp: null, or of a patch the exposure's version since which its
 // cover is what it is; seen: the version at the last update
 KERNEL find(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, const int *stamp, int seen) {
     LANE(n);
@@ -485,6 +523,8 @@ KERNEL find(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, const in
     else {
         const Pair pq = pair(P, rp, place(a), sp, place(b));
         const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
+        const real wide = most(reach(pq.er, x), reach(pq.es, y));              // all segments lie within this of the one between the centres
+        bool maybe = false;
         for (int k = 0; k < B.count && !state; ++k) {
             if (e.by[k] == body) continue;
             const int kind = B.kind[k];
@@ -492,16 +532,43 @@ KERNEL find(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, const in
             for (int now = 0; now < 2 && !state; ++now) {
                 const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
                 if (apart(m, kind, x, y)) continue;
-                if ((b & SPLIT) || kind == MESH) state = 1;
+                if (b & SPLIT) state = 1;
+                else if (kind == MESH) maybe |= passing(m, pq.er.x, pq.es.x, wide);
                 else met[now] = stopped(P, R, kind, m, pq);
             }
             if (met[0] != met[1]) state = 1;
         }
+        if (!state && maybe) state = 4;
     }
     l.state[lane] = state;
     if (state == 1) l.todo[atomicAdd(l.tally + AGAIN, 1)] = lane;
     if (state == 2) atomicAdd(l.tally + GONE, 1), code[0] = code[1] = -1;
-    if (state >= 2) l.free[atomicAdd(l.tally + FREE, 1)] = lane;
+    if (state == 2 || state == 3) l.free[atomicAdd(l.tally + FREE, 1)] = lane;
+    if (state == 4) l.maybe[atomicAdd(l.tally + MAYBE, 1)] = lane;
+}
+
+// The leaves that ``find`` left open: one is evaluated again if one of its segments meets the box of a mesh of another body before or after the edit
+KERNEL confirm(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e) {
+    LANE(n);
+    if (int(lane) >= l.tally[MAYBE]) return;
+    const int leaf = l.maybe[lane];
+    const unsigned a = l.codes[2 * size_t(leaf)], b = l.codes[2 * size_t(leaf) + 1];
+    const int rp = patch(a), body = e.body[P.surface[rp]];
+    const Pair pq = pair(P, rp, place(a), patch(b), place(b));
+    const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
+    const real wide = most(reach(pq.er, x), reach(pq.es, y));
+    Segments traced;
+    segments(P, R, pq, traced);
+    int state = 0;
+    for (int k = 0; k < B.count && !state; ++k) {
+        if (e.by[k] == body || B.kind[k] != MESH) continue;
+        for (int now = 0; now < 2 && !state; ++now) {
+            const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
+            if (!apart(m, MESH, x, y) && passing(m, pq.er.x, pq.es.x, wide)) state = crossing(R, m, traced);
+        }
+    }
+    l.state[leaf] = state;
+    if (state) l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
 }
 
 // the places of the entries that go

@@ -11,7 +11,7 @@ is the way there. The kernels (links_kernels.cu, coflo.physical.cuda_kernel) are
   see        geometry leaves, new ones and those that have to be evaluated again -> entries. A launch is one round: it tests the
              segments of every pair against the blockers, and writes the pair's entries or, where it is seen in part, puts its
              four children into the queue of the next round
-  find       what an edit asks of the leaves there are (see below)
+  find       what an edit asks of the leaves there are (see below); confirm decides the leaves that need a look at their segments
 
 An update is a chain of launches that hand their lists on to each other on the GPU (Links); how long the lists are the host
 reads once, at the end. As many rounds are launched as the last update needed; when pairs are left the host goes on. When
@@ -21,8 +21,8 @@ What an edit leaves as it was. Surfaces and blockers that have made the same rig
 are all that have not moved (coflo.physical.shapes.Moves). Between two surfaces of a body no leaf changes, whatever the body did;
 between surfaces of different bodies the leaves are dropped and their root links followed anew. Of the leaves that stay those
 are evaluated again that end on a patch whose covered part has changed, for which a blocker of another body meets other
-segments than before the edit, or, where the leaf was split for its visibility or the blocker is a mesh, whose bundle the
-blocker's bound can meet before or after it. All other leaves keep their entries.
+segments than before the edit (a mesh: one of whose segments meets the box of the mesh before or after it), or, where the
+leaf was split for its visibility, whose bundle the blocker's bound can meet then. All other leaves keep their entries.
 
 Storage. An entry is a row of ``data``: twelve numbers of 32 bits (COLUMNS), of which ``row``, ``col``, ``coef``, ``cell``,
 ``sender`` and ``ang`` are views; the hat weights of a generator's gather are derived from them. A leaf is a pair of element
@@ -54,7 +54,7 @@ from .links import DT, INSIDE, Elements, LinkRelation, plane_patches, reaches, r
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
-TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high")        # what the kernels of an update count
+TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe")       # what the kernels of an update count
 LANES = 1 << 23                         # root links of one launch (the display waits for it)
 SEERS, SHARE = 1 << 20, 1 << 22         # lanes of a round, and pairs that they share: how many there are is not known at its launch. (Sixteen rays a pair:
                                         # four times as many pairs held the GPU, and with it the display, for a fifth of a second)
@@ -227,7 +227,7 @@ class KernelLinkRelation(LinkRelation):
         run, L, dev = self.program, self._links, self.car.device
         index = lambda n: torch.empty(n, dtype=torch.int32, device=dev)
         tally, given = torch.zeros(len(TALLY) + self.rounds + 1, dtype=torch.int32, device=dev), (self._patches, self._rules)
-        L.set(rows=self.rows, count=self.count, state=index(self.rows), free=index(self.rows), todo=index(self.rows), lost=index(self.count), tally=tally)
+        L.set(rows=self.rows, count=self.count, state=index(self.rows), free=index(self.rows), todo=index(self.rows), maybe=index(self.rows), lost=index(self.count), tally=tally)
 
         def room():
             L.set(codes=self.codes, data=self.data, leaf_room=len(self.codes), entry_room=len(self.data), even=index(3 * self.queued), odd=index(3 * self.queued), queue_room=self.queued)
@@ -235,6 +235,7 @@ class KernelLinkRelation(LinkRelation):
         room()
         if self.rows:
             run.find(self.rows, *given, self.shapes.given, L, moves.given, None if self.exposure is None else self.exposure.stamp, seen)
+            run.confirm(self.rows, *given, self.shapes.given, L, moves.given)
             run.lose(self.count, L)
         done, deep = 0, self.deep
         while True:
@@ -269,7 +270,7 @@ class KernelLinkRelation(LinkRelation):
             run.rest(gap, L, entries, high, mark)
             run.fill(gap, L, low, high)
         self.rows, self.count = leaves, entries
-        L.set(state=None, free=None, todo=None, lost=None, tally=None)
+        L.set(state=None, free=None, todo=None, maybe=None, lost=None, tally=None)
         self._finish()
         return n
 

@@ -459,7 +459,17 @@ class SurfaceCarrier:
     def address(self, surface, p, w, prim=None):
         """(surface, world point, direction away from surface) -> (patch, bin, q[n, 4], cos).
 
-        prim: triangle index of each hit (see ``locate``)."""
+        prim: triangle index of each hit (see ``locate``). Hits on meshes that name their triangle are answered by a kernel for all surfaces at once
+        (mesh_address), as far as its tables reach; the charts answer the rest (address_by_charts)."""
+        if prim is not None and w is not None and p.is_cuda:
+            from .mesh_address import mesh_address
+            fast = mesh_address(self)
+            if fast is not None:
+                return fast(surface, p, w, prim)
+        return self.address_by_charts(surface, p, w, prim)
+
+    def address_by_charts(self, surface, p, w, prim=None):
+        """address() by the charts of the surfaces, one after the other: the reference."""
         patch, up, vp, t, b, n = self.locate(surface, p, w, prim)
         bins, zz, pp, cos = self.direction_coords(w, t, b, n)
         return patch, bins, torch.stack((up, vp, zz, pp), -1), cos

@@ -55,7 +55,8 @@ from .links import rest_frames, rest_planes, rest_poses
 
 DT = torch.float64
 LIFT = 1e-3                             # x sqrt(patch area): how far above the surface what covers it is asked for
-LANES = 1 << 23                         # points of a kernel pass, and of the tables of points on meshes that are kept
+LANES = 1 << 23                         # points of a kernel pass
+KEPT = 1 << 29                          # bytes of the points on meshes that are kept for a grid
 
 
 def scene_exposure(adapter, carrier, **settings):
@@ -133,6 +134,22 @@ class ShapeCover:
         row[patches] = torch.arange(len(patches), dtype=torch.int32, device=dev)
         return row, out
 
+    def _points(self, G, some):
+        """_on_meshes for the patches of meshes among ``some``. The points stand in the rest frames, which no pose changes: what was computed for a patch is kept
+        (up to KEPT bytes a grid), so that an update asks the charts only for patches it has not met before."""
+        if G not in self._kept:
+            self._kept[G] = (torch.full((self.car.NP,), -1, dtype=torch.int32, device=self.car.device), torch.empty((0, G * G, 2, 3), dtype=torch.float32, device=self.car.device))
+        row, points = self._kept[G]
+        wanted = some[torch.isin(some, self.meshed)].long()
+        new = wanted[row[wanted] < 0]
+        if not len(new):
+            return row, points
+        if (len(points) + len(new)) * G * G * 24 > KEPT:
+            return self._on_meshes(G, wanted)
+        row[new] = torch.arange(len(points), len(points) + len(new), dtype=torch.int32, device=row.device)
+        self._kept[G] = (row, torch.cat((points, self._on_meshes(G, new)[1])))
+        return self._kept[G]
+
     def sample(self, patches, G, known=None):
         """The covered points of a G x G grid of cell midpoints (u index first) on each of these patches: ([n, G * G] bool on the device, their numbers, and
         whether they are others than in ``known``, an exposure's (code, e))."""
@@ -141,11 +158,9 @@ class ShapeCover:
         told = torch.zeros((2, n), dtype=torch.int32, device=dev)
         code, exposed = known or (None, None)
         which = upload(patches, torch.int32)
-        if n and len(self.meshed) * G * G <= LANES and G not in self._kept:
-            self._kept[G] = self._on_meshes(G, self.meshed)
         for k in range(0, n, step):
             some = which[k:k + step]
-            row, points = self._kept.get(G) or self._on_meshes(G, some[torch.isin(some, self.meshed)].long())
+            row, points = self._points(G, some)
             self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:])
         self.charts.set(row=None, points=None)
         count, other = told.cpu().numpy()

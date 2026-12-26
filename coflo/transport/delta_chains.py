@@ -41,11 +41,12 @@ from pathlib import Path
 
 import drjit as dr
 import mitsuba as mi
+import numpy as np
 import torch
 
 from ..physical.carrier_address import carrier_address
 from ..physical.carrier_points import carrier_points
-from ..physical.cuda_kernel import Program
+from ..physical.cuda_kernel import Program, on_host, upload
 from ..physical.emission import direct_light
 from ..physical.interop import array, rng, to_dr3
 from ..physical.response_sampling import scene_lobes
@@ -109,7 +110,7 @@ class DeltaChains:
         self.patches = torch.nonzero(self.unread)[:, 0]
         self.specs = tuple(torch.nonzero(self.surfaces)[:, 0].tolist())
         self.address = carrier_address(carrier)
-        self.revision, self._kept, self._maps = None, None, None
+        self.revision, self._kept, self._maps, self._lands = None, None, None, None
         self._shifts, self._masks, self._asked = {}, {}, (None, True)
         if not self.empty:
             self.program = Program(Path(__file__).with_suffix(".cu"))
@@ -167,12 +168,69 @@ class DeltaChains:
         return [dr.minimum(mi.Float(index * step + dr.gather(mi.UInt32, shift, row * dims + j)) * 2 ** -32, 1 - 2 ** -24)
                 for j, step in enumerate(_lattice(dims))]
 
+    def _pieces(self):
+        """The triangles that the chain patches consist of, for start points that are even in area without a chart's map: None, or (rows of the pieces and where each
+        begins and ends in the area of its patch, as row + share; corners [n, 3, 3] and normal [n, 3] in the rest frames; the surface of every chain patch; first and
+        last piece of every chain patch). None where a chain patch is not on a mesh whose chart keeps its pieces patch by patch."""
+        if not hasattr(self, "_piece_tables"):
+            car, dev, parts = self.carrier, self.carrier.device, []
+            surface, local = car.patch_surface[self.patches], self.patches - torch.tensor(car.face_base, device=dev)[car.patch_face[self.patches]]
+            able = all(i in car._charts and getattr(car._charts[i][0], "b_piece", None) is not None and hasattr(car._charts[i][0], "t_lift") for i in torch.unique(surface).tolist())
+            for i in torch.unique(surface).tolist() if able else ():
+                chart, rows = car._charts[i][0], torch.nonzero(surface == i)[:, 0]
+                g, back = local[rows] % chart.G, local[rows] >= chart.G
+                count = chart.p_cnt[g]
+                of = torch.repeat_interleave(torch.arange(len(rows), device=dev), count)                 # the chain patch (among ``rows``) of every piece
+                piece = chart.p_off[g][of] + torch.arange(len(of), device=dev) - torch.repeat_interleave(torch.cumsum(count, 0) - count, count)
+                corners = chart.t_lift[piece]
+                area = .5 * torch.linalg.norm(torch.linalg.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), dim=-1)
+                parts.append((rows[of], corners, torch.where(back[of][:, None], -chart.t_geo[piece], chart.t_geo[piece]), area))
+            self._piece_tables = None
+            if able and parts:
+                row, corners, normal, area = (torch.cat(x) for x in zip(*parts))
+                order = torch.argsort(row, stable=True)
+                row, corners, normal, area = row[order], corners[order], normal[order], area[order]
+                count = torch.bincount(row, minlength=len(self.patches))
+                first = torch.cumsum(count, 0) - count
+                whole = torch.zeros(len(self.patches), dtype=DT, device=dev).index_add_(0, row, area)
+                area = torch.where(whole[row] > 0, area, torch.ones_like(area))                           # a patch without area: its pieces alike
+                whole = torch.zeros(len(self.patches), dtype=DT, device=dev).index_add_(0, row, area)
+                run = torch.cumsum(area, 0)
+                before = run - area - (run - area)[first][row]
+                begin, end = row + before / whole[row], row + (before + area) / whole[row]
+                last = first + count - 1
+                end[last[count > 0]] = (torch.arange(len(count), device=dev)[count > 0] + 1).to(DT)       # the last piece of a patch ends where the patch does
+                if bool((count > 0).all()):
+                    self._piece_tables = (begin, end, corners, normal, surface, first, last)
+        return self._piece_tables
+
+    def _on_pieces(self, row, u, v):
+        """World point and normal of start points that are even in area on the chain patches ``row`` (torch): u picks the triangle of the patch by its share of the area,
+        and what is left of u, with v, the place in it."""
+        begin, end, corners, normal, surface, first, last = self._pieces()
+        car = self.carrier
+        if getattr(self, "_piece_poses", (None,))[0] != car.pose_revision:
+            poses = torch.zeros((len(car.specs), 4, 4), dtype=DT, device=car.device)
+            for i in torch.unique(surface).tolist():
+                poses[i] = car._rest(i)[1]
+            self._piece_poses = car.pose_revision, poses
+        target = row.to(DT) + u.to(DT).clamp(0, 1 - 1e-12)
+        k = torch.minimum(torch.maximum(torch.searchsorted(end, target, right=True), first[row]), last[row])
+        share = ((target - begin[k]) / (end[k] - begin[k]).clamp_min(1e-300)).clamp(0, 1).sqrt()
+        x = corners[k, 0] * (1 - share)[:, None] + corners[k, 1] * (v.to(DT) * share)[:, None] + corners[k, 2] * ((1 - v.to(DT)) * share)[:, None]
+        pose = self._piece_poses[1][surface[row]]
+        return torch.einsum("nij,nj->ni", pose[:, :3, :3], x) + pose[:, :3, 3], torch.einsum("nij,nj->ni", pose[:, :3, :3], normal[k])
+
     def _points(self, row, u, v):
         """Inside a kernel: world point and normal at (chain patch ``row``, u, v), and the area density of the chart there
-        (1. where it is uniform)."""
+        (1. where it is uniform). On mesh surfaces whose charts keep their pieces the points are even in area by the triangles themselves (_on_pieces),
+        not the chart's point at (u, v): the chart's map costs some dozens of tensor operations a surface, and nothing here needs it."""
         if self.points is not None:
             return (*self.points(row, u, v), 1.)
-        dr.eval(row, u, v)                                      # charts of mesh surfaces: from the carrier, in torch
+        dr.eval(row, u, v)                                      # charts of mesh surfaces: in torch
+        if self._pieces() is not None:
+            p, n = self._on_pieces(mi.Int32(row).torch().long(), u.torch(), v.torch())
+            return to_dr3(p.float(), mi.Point3f), to_dr3(n.float()), 1.
         patch = self.patches[mi.Int32(row).torch().long()]
         q = torch.full((len(patch), 4), .5, dtype=DT, device=patch.device)
         q[:, 0], q[:, 1] = u.torch(), v.torch()
@@ -222,7 +280,7 @@ class DeltaChains:
         """Trace the chains at the current poses and make the maps. received: [NP] the flux that every patch receives from the sources, where the
         caller knows it (DirectSource.add); else a pilot asks. Returns self."""
         seed = self.seed if seed is None else int(seed)
-        self.revision, self._kept, self._records, self._maps = self.carrier.pose_revision, None, None, None
+        self.revision, self._kept, self._records, self._maps, self._lands = self.carrier.pose_revision, None, None, None, None
         if self.empty:
             return self
         first, weight, row = self._allocate(seed * 1000003 + 17, received)
@@ -437,14 +495,16 @@ class DeltaChains:
         if split is not None and field.moments is None and field.nodes[0] == NODES and field.dtype == torch.float32 and events in (None, 1):
             onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]
             field.flat.add_(onto if patches is None else onto * patches[split.flat_patches][:, None, None])
-            landing = field.landing(self.patches)                                 # (no chain ends on a chain surface)
-            light, plan = (None, None) if landing is None else landing
-            if field.full is not None or landing is not None:
-                self.program.project(len(self._kept["patch"]), self.program.struct("Records", **self._kept), self.carrier.NP, self.carrier.NB, *field.nodes,
-                                     events or self.events, patches, split.slots, len(split.full_patches), None if field.full is None else field.full.values,
-                                     None if plan is None else plan.row, light)
-            if landing is not None:
-                field.take(landing)
+            records, full = self.program.struct("Records", **self._kept), None if field.full is None else field.full.values
+            plans = self._landings(split) if field.held else []
+            for k, plan in enumerate(plans or [None]):                            # the lobed patches some at a time: their light by direction takes 1.8 MB a patch
+                if plan is None and full is None:
+                    break
+                light = None if plan is None else torch.zeros((plan.count, self.carrier.NB * field.nodes[1] ** 2, field.nodes[0] ** 2, 3), dtype=torch.float32, device=field.values.device)
+                self.program.project(len(self._kept["patch"]), records, self.carrier.NP, self.carrier.NB, *field.nodes, events or self.events, patches, split.slots, len(split.full_patches),
+                                     None if k else full, None if plan is None else plan.row, light)
+                if plan is not None:
+                    field.take((light, plan))
             return field
         rec = self.records
         keep = torch.ones(len(rec["patch"]), dtype=torch.bool, device=rec["patch"].device)
@@ -457,6 +517,16 @@ class DeltaChains:
             r = rows[s:s + (1 << 20)]
             field.add(rec["patch"][r].long(), rec["bin"][r].long(), rec["q"][r].to(DT), rec["flux"][r])
         return field
+
+    def _landings(self, split, most=256):
+        """The Landings (coflo.transport.split_states) of the lobed patches that the kept records arrive on, ``most`` patches each; made once for a trace and a split."""
+        if self._lands is None or self._lands[0] is not split:
+            from .split_states import Landing
+            arrived = torch.unique(self._kept["patch"])
+            lobed = on_host(split.lobed_patches)
+            takers = lobed[np.isin(lobed, arrived.cpu().numpy())]                 # (no chain ends on a chain surface)
+            self._lands = split, [Landing(split, None, upload(takers[k:k + most], torch.long)) for k in range(0, len(takers), most)]
+        return self._lands[1]
 
     def flux(self, events=None):
         """RGB flux [W] that arrives at the surfaces off the chains (events: through chains of at most that many; beyond one from the
