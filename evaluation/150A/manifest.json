@@ -1,0 +1,47 @@
+{
+ "worklog": "docs/worklogs/150A_WORKLOG_THE_FRAME_OF_THE_MOVING_DINING_ROOM_FOUR_TIMES_FASTER.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/: commit c7324c9a, with ten uncommitted files of worklog 140A (results/coflo150/overlay_sha256.txt)",
+ "sources": "results/coflo150a/ and results/coflo150/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-25 % of each frame's image mean",
+ "files": {
+  "01_frame_time_by_stage_wl150_vs_now_vs_small_patches_flat.png": {
+   "sha256": "aa8abbf820d8dc04e1538b0512cff05c0566e150eb3b896e549bc2e2a0cf9969",
+   "bytes": 41030
+  },
+  "02_frame_time_by_stage_now_enlarged.png": {
+   "sha256": "eac729e98cbe04c7ed1b9b254057b86c68967a56e27c79fa91587b2848414a95",
+   "bytes": 34571
+  },
+  "03_three_frames_path_traced_vs_now_vs_small_patches_flat_with_error_maps.png": {
+   "sha256": "e67a5bb1aad9933cfa6e8ce18e40395fc66ffe16fae061b651c63b0587729658",
+   "bytes": 2474203
+  },
+  "04_error_by_samples_now_vs_small_patches_flat_vs_path_tracer.png": {
+   "sha256": "1fb913389bf2e706026034ee26be8d2ddaa3a14dd9b310526bea1c05c2c69807",
+   "bytes": 108308
+  },
+  "05_motion_now_beside_small_patches_flat_beside_path_traced.gif": {
+   "sha256": "46b26e6fc91117aa8d9a4ad995a971641f6b9d83b30e71da938c90ab3bace595",
+   "bytes": 10402988
+  },
+  "index.html": {
+   "sha256": "ca3b0b5b4eed81168fa17a6cda3569ed9d66e362f36da55005c25c4ce5143568",
+   "bytes": 10697
+  },
+  "index.pdf": {
+   "sha256": "33480b40fe4431b026c9ff61b98292496cfd97246b85fc4995284528c9f9deb3",
+   "bytes": 2573129
+  },
+  "numbers.json": {
+   "sha256": "809eeed3d10cd4fb304fb702c02bb357ac814d3f6314897fd8c5398fbf3a45e2",
+   "bytes": 67962
+  },
+  "summary.json": {
+   "sha256": "ebd7d2c707e142ebfb3fd85551fb60420228da511b2d8a6b0f837f14b905bb42",
+   "bytes": 6814
+  }
+ }
+}
