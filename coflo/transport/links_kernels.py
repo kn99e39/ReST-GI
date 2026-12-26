@@ -12,12 +12,13 @@ is the way there. The kernels (links_kernels.cu, coflo.physical.cuda_kernel) are
              pair against the blockers, and writes the pair's entries or, where it is seen in part, puts its four children into
              the queue of the next round. It is three kernels: ask (the pair's closed form and what stops its segments without a
              ray), trace (the rays) and settle (the entries or the children). The rays have a kernel to themselves because all
-             that a kernel with rays computes beside them is slow there
+             that a kernel with rays computes beside them is slow there, and in a large round lanes for the pairs that ask alone
+             (LISTED): a lane without a ray between lanes that trace does not let them finish sooner
   find       what an edit asks of the leaves there are (see below); confirm decides the leaves that need a look at their segments
 
 An update is a chain of launches that hand their lists on to each other on the GPU (Links). How long the lists are the host
 reads where a launch needs it: a launch of a kernel with rays has a lane for every item and no more (it waits for the device then,
-some six times an update). When the room for new rows was too small it makes more and repeats the chain from ``tree`` on.
+some eight times an update). When the room for new rows was too small it makes more and repeats the chain from ``tree`` on.
 
 What an edit leaves as it was. Surfaces and blockers that have made the same rigid motion since the last update are one body, and so
 are all that have not moved (coflo.physical.shapes.Moves). Between two surfaces of a body no leaf changes, whatever the body did;
