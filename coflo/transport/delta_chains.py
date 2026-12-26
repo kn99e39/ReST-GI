@@ -32,13 +32,14 @@ response at the point (``look_up``, inside the camera's kernel).
 
 The records belong to one set of poses: after an edit they are traced again. Who follows the rays depends on the scene. A scene that kernels of
 this package can trace (coflo.physical.scene_kernel: its ``supported`` is the gate) is walked by one of them (delta_chains.cu, ``walk``): start point,
-the light of the sources there, the events of the chain and the carrier's address of the arrival in one launch that is compiled once. The caller
+the light of the sources there and the events of the chain in one launch that is compiled once, the carrier's address of the arrivals in a second. The caller
 makes the KernelScene and hands it over (``scene``), so that the camera, the chains and the source state of a renderer share one. Any other scene, and
 one whose adapter lists spots or holds a dielectric chain surface, is walked by Mitsuba in a kernel that Dr.Jit records at every trace (``_pass``),
 with the scene's own plugins. The two draw the same start points; they differ in the maps from numbers to directions, not in what they estimate
 (tests/test_coflo_light_kernels.py). Everything after the walk is done by kernels in CUDA C++ (delta_chains.cu) whose sizes follow from the number of
-start points, which never changes. One number is read back: how many arrivals the walk left to the carrier's charts for their address (none in a
-scene whose surfaces off the chain are meshes with atlas charts and rectangles).
+start points, which never changes, but for the address of the arrivals, which runs over the arrivals alone. Two numbers are read back for it: how many
+start points arrived, and how many of them the kernels left to the carrier's charts for their address (none in a scene whose surfaces off the chain
+are meshes with atlas charts and rectangles).
 """
 
 import math
@@ -100,8 +101,6 @@ def _cells(level):
 
 
 class DeltaChains:
-    address_in_walk = True      # the walk on a kernel scene addresses its arrivals itself; False: a second kernel does, over the records (``settle``)
-
     def __init__(self, adapter, carrier, *, surfaces=None, min_lobe="bin", count=1 << 22, batch=1 << 22, events=8,
                  seed=0, picks=4, threshold=1.5, keep=1 << 20, scene=None):
         """surfaces: [len(specs)] bool, the chain surfaces (default: chain_surfaces with min_lobe).
@@ -436,7 +435,7 @@ class DeltaChains:
         if dims not in self._steps:
             self._steps[dims] = upload(np.array(_lattice(dims), dtype=np.uint32).view(np.int32), torch.int32)
         members = dict(first=None, area=None, surface=self._surface, step=self._steps[dims], shift=self._shift(dims, shifts), chain=self._chain, point=None, normal=None,
-                       density=None, patches=len(self.patches), dims=dims, offset=0, events=0, charted=0, seed=0)
+                       density=None, patches=len(self.patches), dims=dims, offset=0, events=0, seed=0)
         return self.program.struct("Walk", **dict(members, **more))
 
     def _given(self, row, index, dims, seed):
@@ -461,16 +460,14 @@ class DeltaChains:
 
     def _walk(self, first, weight, size, seed):
         """The pass on the kernel scene (delta_chains.cu, ``walk``), ``size`` start points a launch: the arrivals of all start points as tensors by name, as
-        _pass returns those of a batch. The walk addresses an arrival where the carrier's tables for kernels do (coflo.geometry.mesh_address: meshes with atlas
-        charts, rectangles); what is left goes to the carrier (_settle)."""
+        _pass returns those of a batch. The arrivals get their address in a launch of their own (``settle``), by the carrier's tables for kernels
+        (coflo.geometry.mesh_address: meshes with atlas charts, rectangles), those of one triangle side by side; what is left goes to the carrier (_settle)."""
         car, run, dev, scene = self.carrier, self.program, self.carrier.device, self.scene
         scene.follow()
         rec = {k: torch.empty(self.count, dtype=torch.int32 if k in ("patch", "bin", "events") else torch.float32, device=dev)
                for k in ("patch", "bin", "events", "u", "v", "zz", "pp", "wx", "wy", "wz", "red", "green", "blue")}
         left, fast, pieces = torch.zeros(1, dtype=torch.int32, device=dev), mesh_address(car), self._placed()
-        charts = self._blank("MeshCharts") if fast is None else fast.given_to(run)
-        course = self._course(7, seed * 1000003 + 29, first=first, area=weight, events=self.events, charted=int(fast is not None and self.address_in_walk),
-                              seed=(seed * 15485863 + 7) & 0xffffffff)
+        course = self._course(7, seed * 1000003 + 29, first=first, area=weight, events=self.events, seed=(seed * 15485863 + 7) & 0xffffffff)
         row, walk = None if pieces is not None else self._rows(first), ray_kernel(run, "walk")
         for c0 in range(0, self.count, size):
             n = min(size, self.count - c0)
@@ -478,17 +475,19 @@ class DeltaChains:
                 k = mi.UInt32(array(mi.Int32, row[c0:c0 + n]))
                 index = dr.arange(mi.UInt32, n) + dr.opaque(mi.UInt32, c0) - dr.gather(mi.UInt32, mi.UInt32(array(mi.Int32, first)), k)
                 course.set(**self._given(k, index, 7, seed * 1000003 + 29))
-            walk(n, scene.given(run), charts, self._blank("Pieces") if pieces is None else pieces, course.set(offset=c0),
+            walk(n, scene.given(run), self._blank("Pieces") if pieces is None else pieces, course.set(offset=c0),
                  run.struct("Ends", NP=car.NP, left=left, **{k: v[c0:c0 + n] for k, v in rec.items()}))
-        if fast is not None and not self.address_in_walk:
-            run.settle(self.count, charts, run.struct("Ends", NP=car.NP, left=left, **rec))
-        if fast is None or int(left):                                           # (the number waits for the device)
+        rows = torch.nonzero(rec["patch"] == -1)[:, 0]                          # the arrivals (their number waits for the device)
+        if fast is not None and len(rows):
+            rows = rows[torch.argsort((rec["bin"][rows].long() << 32) | rec["pp"][rows].view(torch.int32).long())]
+            run.settle(len(rows), fast.given_to(run), rows, run.struct("Ends", NP=car.NP, left=left, **rec))
+        if len(rows) and (fast is None or int(left)):                           # (.. and so does this one)
             self._settle(rec)
         return rec
 
     def _settle(self, rec):
         """The arrivals that the kernels left without an address (patch -1; the surface, its triangle and the point stand in the places of the address, see
-        ``arrive`` in delta_chains.cu): addressed by the carrier."""
+        ``arrive`` in delta_chains.cu): addressed by the carrier, as the recorded pass has them addressed."""
         rows = torch.nonzero(rec["patch"] < 0)[:, 0]
         if len(rows):
             f = lambda *ks: torch.stack([rec[k][rows] for k in ks], -1).to(DT)

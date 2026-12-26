@@ -6,7 +6,7 @@
 // device, so there are lanes for as many as the number of arrivals allows, and those without a grid return.
 //
 // The last part of the file is the pass that makes the arrivals on a scene that kernels can trace (coflo.physical.scene_kernel): ``walk`` and ``pilot``,
-// launched with rays (coflo.physical.ray_kernel).
+// launched with rays (coflo.physical.ray_kernel), and ``settle``, which gives the arrivals their address on the carrier.
 #include "../physical/scene_kernel.cuh"
 #include "../geometry/mesh_address.cuh"
 
@@ -310,7 +310,6 @@ struct Walk {
     int patches, dims;
     int offset;                             // the number of the launch's first start point
     int events;                             // of the longest chain
-    int charted;                            // whether the walk addresses its arrivals (else it leaves them with the patch -1, see ``arrive``)
     unsigned seed;
 };
 
@@ -318,7 +317,7 @@ struct Ends {                               // the arrays of Arrivals, to write
     int NP;
     int *patch, *bin, *events;
     float *u, *v, *zz, *pp, *wx, *wy, *wz, *red, *green, *blue;
-    int *left;                              // [1]: the arrivals that are left without an address
+    int *left;                              // [1]: the arrivals that ``settle`` leaves without an address
 };
 
 // The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
@@ -351,35 +350,29 @@ FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned 
     if (y.light >= 0 || y.surface != w.surface[row]) return false;
     face(y, down);
     const Lit lit = towards(scene, y.p, x[2], again(scene, x[2]), x[3]);
-    if (!(lit.pdf > 0) || !reaches(scene, y, lit.d, lit.distance)) return false;
-    const real scale = most(dot(y.ng, lit.d), 0_r) * density / lit.pdf;
+    const real cosine = dot(y.ng, lit.d);
+    if (!(lit.pdf > 0) || !(cosine > 0) || !reaches(scene, y, lit.d, lit.distance)) return false;      // (no ray is asked for light that comes from behind)
+    const real scale = cosine * density / lit.pdf;
     for (int c = 0; c < 3; ++c) flux[c] = float(lit.L[c] * scale);
     toward = lit.d;
     return true;
 }
 
-// The record of a lane's arrival. Where the walk does not address (charted 0), or the charts' function leaves the hit to the carrier, the patch is -1 and the places of
-// the address hold what an address is made from: ``bin`` the surface, ``pp`` the bits of its triangle's number, (u, v, zz) the point (DeltaChains._settle).
-FN void arrive(const MeshCharts &charts, const Walk &w, const Ends &out, unsigned lane, const tracer::Surface &y, vec toward, int events, const float *flux) {
+// The record of a lane's arrival, before it has its address: the patch is -1, and the places of the address hold what an address is made from: ``bin`` the surface,
+// ``pp`` the bits of its triangle's number, (u, v, zz) the point. The address is not asked here. It is arithmetic in double precision, a few arrivals among the lanes of
+// a walk would each hold up the lanes beside them (measured on the Dining Room: 10.5 ms for 975,000 arrivals of 4.2 million lanes, 7 ms over the arrivals alone).
+FN void arrive(const Ends &out, unsigned lane, const tracer::Surface &y, vec toward, int events, const float *flux) {
     out.events[lane] = events;
     out.wx[lane] = float(toward.x), out.wy[lane] = float(toward.y), out.wz[lane] = float(toward.z);
     out.red[lane] = flux[0], out.green[lane] = flux[1], out.blue[lane] = flux[2];
-    atlas::Address a;
-    if (w.charted && atlas::located(charts, y.surface, y.prim, atlas::D3{y.p.x, y.p.y, y.p.z}, atlas::D3{toward.x, toward.y, toward.z}, a)) {
-        out.bin[lane] = int(a.bin);
-        out.u[lane] = float(a.q[0]), out.v[lane] = float(a.q[1]), out.zz[lane] = float(a.q[2]), out.pp[lane] = float(a.q[3]);
-        out.patch[lane] = int(a.patch);
-        return;
-    }
     out.bin[lane] = y.surface, out.pp[lane] = __int_as_float(y.prim);
     out.u[lane] = float(y.p.x), out.v[lane] = float(y.p.y), out.zz[lane] = float(y.p.z);
     out.patch[lane] = -1;
-    if (w.charted) atomicAdd(out.left, 1);
 }
 
 // Every start point of a launch: its light, the chain of events, the arrival. A lane that arrives nowhere keeps the patch NP. The numbers of an event after the first
 // are tracer::uniform of (start point, event), so that a pass in several launches is the pass in one.
-KERNEL walk(unsigned n, Scene scene, MeshCharts charts, Pieces pieces, Walk w, Ends out) {
+KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ends out) {
     LANE(n);
     using namespace tracer;
     out.patch[lane] = out.NP;
@@ -408,7 +401,7 @@ KERNEL walk(unsigned n, Scene scene, MeshCharts charts, Pieces pieces, Walk w, E
         const vec wi = to_local(y, toward);
         if (!(wi.z > real(1e-6)) || y.surface < 0) return;
         if (!w.chain[y.surface]) {                                      // the first surface off the chain
-            if (step) arrive(charts, w, out, lane, y, toward, events, flux);
+            if (step) arrive(out, lane, y, toward, events, flux);
             return;
         }
         if (events >= w.events) return;
@@ -422,19 +415,20 @@ KERNEL walk(unsigned n, Scene scene, MeshCharts charts, Pieces pieces, Walk w, E
     }
 }
 
-// The arrivals that a walk left without an address, where the charts' function answers them: the records of a walk that addresses, to the bit. What it does not answer
-// stays as it is and is counted.
-KERNEL settle(unsigned n, MeshCharts charts, Ends out) {
+// The address of the arrivals of a walk, by the carrier's function for kernels (coflo.geometry.mesh_address: meshes with atlas charts, rectangles). rows: the records
+// that wait for one, each once, in any order. What the function leaves to the carrier stays as it is and is counted.
+KERNEL settle(unsigned n, MeshCharts charts, const long long *rows, Ends out) {
     LANE(n);
-    if (out.patch[lane] != -1) return;
+    const size_t at = rows[lane];
+    if (out.patch[at] != -1) return;
     atlas::Address a;
-    if (!atlas::located(charts, out.bin[lane], __float_as_int(out.pp[lane]), atlas::D3{out.u[lane], out.v[lane], out.zz[lane]}, atlas::D3{out.wx[lane], out.wy[lane], out.wz[lane]}, a)) {
+    if (!atlas::located(charts, out.bin[at], __float_as_int(out.pp[at]), atlas::D3{out.u[at], out.v[at], out.zz[at]}, atlas::D3{out.wx[at], out.wy[at], out.wz[at]}, a)) {
         atomicAdd(out.left, 1);
         return;
     }
-    out.bin[lane] = int(a.bin);
-    out.u[lane] = float(a.q[0]), out.v[lane] = float(a.q[1]), out.zz[lane] = float(a.q[2]), out.pp[lane] = float(a.q[3]);
-    out.patch[lane] = int(a.patch);
+    out.bin[at] = int(a.bin);
+    out.u[at] = float(a.q[0]), out.v[at] = float(a.q[1]), out.zz[at] = float(a.q[2]), out.pp[at] = float(a.q[3]);
+    out.patch[at] = int(a.patch);
 }
 
 // the light that arrives from the sources at ``points`` start points a chain patch, RGB summed, a number each (DeltaChains._pilot)
