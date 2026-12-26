@@ -9,6 +9,11 @@ generation program of an OptiX pipeline, so that the ray tracing units of the GP
 The source is the same; it is compiled once more, with RAYS defined. What a ray asks is given to it by a ``handle``: of a ``Mesh``, or of a
 ``Group``, many meshes at their places, for which it needs no more than one ray either.
 
+A kernel asks in two ways (kernel.cuh): ``passes(handle, o, d, from, to)``, whether nothing lies on o + s d, from < s < to; and
+``nearest(handle, o, d, from, to)``, the first triangle there: a ``Hit`` with the distance s, the triangle, the weights of its second and third
+corner at the point, and the number of the mesh in its group. A source that calls ``nearest`` anywhere gets a program for the hit and room for
+what it reports; one that does not is compiled as before.
+
 The scene's own ray test (Mitsuba, Dr.Jit) traces on the same units, but can only be reached from a kernel that is recorded in Python at
 every launch. What is needed to go around it is there: OptiX comes with the driver, and Dr.Jit's library hands out the context that it has made
 and the addresses of the OptiX functions. The structures below are those of its version of OptiX (mitsuba/render/optix_api.h in the
@@ -16,6 +21,7 @@ installed package; the driver keeps to the version it was asked for).
 """
 
 import ctypes
+import re
 import sys
 from ctypes import POINTER, Structure, byref, c_char_p, c_int, c_size_t, c_uint, c_void_p, sizeof
 from pathlib import Path
@@ -28,6 +34,8 @@ from .cuda_kernel import _compiled, _driver_call
 TRIANGLES, INSTANCES, BUILD, COMPACT, FAST, COMPACTED_SIZE = 0x2141, 0x2143, 0x2161, 2, 4, 0x2181      # of the build of a mesh, of a group
 RAYGEN, MISS, HIT = 0x2421, 0x2422, 0x2424                                        # kinds of programs
 FLAGS = 1 | 4 | 8                                                                  # of a ray: no any-hit program, ends at the first hit, no closest-hit program
+FIRST = 1                                                                          # of a ray that wants the first hit: no any-hit program
+REPORTED = 6                                                                       # numbers that come back from such a ray: none, distance, mesh, triangle, two weights
 
 
 def _structure(name, *fields):
@@ -108,23 +116,44 @@ def _bytes(n):
 
 
 def _built(given, flags, wanted=None):
-    """The structure that a ray goes through, for a BuildInput: (its memory, its handle). wanted: what the build shall tell of itself."""
+    """The structure that a ray goes through, for a BuildInput or an array of them: (its memory, its handle). wanted: what the build shall tell of itself."""
     options, sizes, handle = BuildOptions(flags, BUILD, 0, 0, 0., 0.), BufferSizes(), ctypes.c_ulonglong()
-    OPTIX("optixAccelComputeMemoryUsage", OPTIX.context, byref(options), byref(given), c_uint(1), byref(sizes))
+    inputs, count = (given, c_uint(len(given))) if isinstance(given, ctypes.Array) else (byref(given), c_uint(1))
+    OPTIX("optixAccelComputeMemoryUsage", OPTIX.context, byref(options), inputs, count, byref(sizes))
     room, scratch = _bytes(sizes.f0), _bytes(sizes.f1)
-    OPTIX("optixAccelBuild", OPTIX.context, _stream(), byref(options), byref(given), c_uint(1), c_void_p(scratch.data_ptr()), c_size_t(sizes.f1),
+    OPTIX("optixAccelBuild", OPTIX.context, _stream(), byref(options), inputs, count, c_void_p(scratch.data_ptr()), c_size_t(sizes.f1),
           c_void_p(room.data_ptr()), c_size_t(sizes.f0), byref(handle), None if wanted is None else byref(wanted), c_uint(wanted is not None))
     return room, handle
 
 
 class Mesh:
     """Triangles, from their corners [T, 3, 3], as the ray tracing units want them. ``handle`` names them in a kernel, as long as this object is
-    there."""
+    there. A hit names its triangle by its place in ``corners``.
 
-    def __init__(self, corners):
-        vertices = corners.to(torch.float32).reshape(-1, 3).contiguous()
-        given, size = BuildInput(TRIANGLES), torch.zeros(1, dtype=torch.int64, device="cuda")
-        given.of.triangles = Triangles((c_void_p * 1)(vertices.data_ptr()), len(vertices), 0x2121, 12, None, 0, 0, 0, None, (c_uint * 1)(1), 1, None, 0, 0, 0, 0)
+    Mesh(parts=[(vertices, faces, first), ..]) takes triangles as they lie in a scene's buffers, and several sets of them as one thing: vertices
+    [V, 3] float32 and faces [T, 3] int32 on the device, contiguous (views into larger buffers will do); a hit names the triangle k of a part as
+    first + k. small=False leaves out the pass that makes the structure small, which has to wait for the device: for one that is made anew while
+    frames run."""
+
+    def __init__(self, corners=None, *, parts=None, small=True):
+        if parts is None:
+            vertices = corners.to(torch.float32).reshape(-1, 3).contiguous()
+            parts = [(vertices, None, 0)]
+        kept, given = [], (BuildInput * len(parts))()
+        for one, (vertices, faces, first) in zip(given, parts):
+            if vertices.dtype != torch.float32 or not vertices.is_contiguous() or (faces is not None and (faces.dtype != torch.int32 or not faces.is_contiguous())):
+                raise TypeError("vertices are contiguous float32 [V, 3], faces contiguous int32 [T, 3]")
+            at, no_any_hit = (c_void_p * 1)(vertices.data_ptr()), (c_uint * 1)(1)
+            kept += [at, no_any_hit]                                                    # (the build reads them)
+            one.kind = TRIANGLES
+            one.of.triangles = Triangles(at, len(vertices), 0x2121, 12, None if faces is None else faces.data_ptr(), 0 if faces is None else len(faces),
+                                         0 if faces is None else 0x2103, 0 if faces is None else 12, None, no_any_hit, 1, None, 0, 0, int(first), 0)
+        self.parts = parts
+        if not small:
+            self.memory, handle = _built(given, FAST)
+            self.handle = handle.value
+            return
+        size = torch.zeros(1, dtype=torch.int64, device="cuda")
         room, handle = _built(given, COMPACT | FAST, EmittedProperty(size.data_ptr(), COMPACTED_SIZE))
         self.memory = _bytes(int(size))
         if len(self.memory) < len(room):
@@ -153,33 +182,68 @@ class Group:
 
 
 # ---------------------------------------------------------------------------------------------------- the source around a kernel
-def _trace():
-    """``passes``: the call that traces a ray, as the compiler of OptiX knows it: 32 numbers go in and out, of which one is used."""
+def _trace(hits=False):
+    """``passes``: the call that traces a ray, as the compiler of OptiX knows it: 32 numbers go in and out, of which one is used. hits: ``nearest``
+    as well, whose ray comes back with REPORTED numbers. A structure of several parts (Mesh(parts=)) has a record of the hit program for each;
+    these rays ask for the first one whatever the part (a step of 0 through the records)."""
     many = lambda a, b: ", ".join(f"%{k}" for k in range(a, b))
     out, into = ", ".join(f'"=r"(p[{k}])' for k in range(32)), ", ".join(f'"r"(p[{k}])' for k in range(32))
-    return f"""
+    text = f"""
 FN unsigned launch_index() {{ unsigned k; asm("call (%0), _optix_get_launch_index_x, ();" : "=r"(k) :); return k; }}
 FN bool passes(unsigned long long what, vec o, vec d, real from, real to) {{       // no triangle at o + s d, from < s < to
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
     asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
-        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FLAGS}), "r"(0), "r"(1), "r"(0), "r"(1), {into} :);
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FLAGS}), "r"(0), "r"({0 if hits else 1}), "r"(0), "r"(1), {into} :);
     return p[0] != 0;
+}}
+"""
+    if hits:
+        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to) {{       // the first triangle at o + s d, from < s < to
+    unsigned p[32] = {{}};
+    const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
+    asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FIRST}), "r"(0), "r"(0), "r"(0), "r"({REPORTED}), {into} :);
+    if (p[0]) return {{to, -1, -1, 0, 0}};
+    return {{real(__uint_as_float(p[1])), int(p[2]), int(p[3]), real(__uint_as_float(p[4])), real(__uint_as_float(p[5]))}};
+}}
+"""
+    return text
+
+
+def _reports():
+    """The program that runs at the first hit of a ray of ``nearest``: it hands back what the ray tracing units know of the hit."""
+    back = lambda k, x: f'asm volatile("call _optix_set_payload, (%0, %1);" : : "r"({k}), "r"({x}) :);'
+    return f"""
+extern "C" __global__ void __closesthit__nearest() {{
+    float t, u, v;
+    unsigned mesh, triangle;
+    asm volatile("call (%0), _optix_get_ray_tmax, ();" : "=f"(t) :);
+    asm volatile("call (%0), _optix_read_instance_id, ();" : "=r"(mesh) :);
+    asm volatile("call (%0), _optix_read_primitive_idx, ();" : "=r"(triangle) :);
+    asm volatile("call (%0, %1), _optix_get_triangle_barycentrics, ();" : "=f"(u), "=f"(v) :);
+    {back(1, "__float_as_uint(t)")} {back(2, "mesh")} {back(3, "triangle")} {back(4, "__float_as_uint(u)")} {back(5, "__float_as_uint(v)")}
 }}
 """
 
 
-def _around(program, name):
+def wants_hits(program):
+    """Whether a source calls ``nearest`` (kernel.cuh declares it; a call is every other mention outside the comments)."""
+    plain = re.sub(r"//[^\n]*|/\*.*?\*/", " ", program.text, flags=re.S)
+    return re.search(r"(?<!Hit )\bnearest\s*\(", plain) is not None
+
+
+def _around(program, name, hits=False):
     """The program's text with the kernel as a ray generation program, whose arguments are the launch's."""
     parameters = [" ".join(p.split()) for p in program.declared[name].split(",")]
     names = [p.replace("*", " ").split()[-1] for p in parameters]
-    head = program.text.replace("//RAYS", _trace(), 1)
+    head = program.text.replace("//RAYS", _trace(hits), 1)
     return f"""{head}
 struct Arguments {{ {' '.join(p + ';' for p in parameters)} }};
 extern "C" {{ __constant__ Arguments arguments; }}
 extern "C" __global__ void __raygen__{name}() {{ {name}({', '.join('arguments.' + n for n in names)}); }}
 extern "C" __global__ void __miss__nothing() {{ asm volatile("call _optix_set_payload, (%0, %1);" : : "r"(0), "r"(1) :); }}
-"""
+{_reports() if hits else ''}"""
 
 
 _kernels = {}
@@ -195,12 +259,13 @@ def ray_kernel(program, name):
 class RayKernel:
 
     def __init__(self, program, name):
-        self.name, self.members = name, program.members[name]
-        text = _compiled(_around(program, name), program.path.name, [*program.options, "-DRAYS", "-rdc=true"], "-arch=compute_70")
+        self.name, self.members, self.hits = name, program.members[name], wants_hits(program)
+        text = _compiled(_around(program, name, self.hits), program.path.name, [*program.options, "-DRAYS", "-rdc=true"], "-arch=compute_70")
         what = f"{program.path.name}, {name} with rays"
-        options = PipelineOptions(0, 1 | 2, 1, 2, 0, b"arguments", 1 << 31)             # a ray asks a mesh or a group, one number comes back, triangles
+        options = PipelineOptions(0, 1 | 2, REPORTED if self.hits else 1, 2, 0, b"arguments", 1 << 31)     # a ray asks a mesh or a group, one number comes back (or those of a hit), triangles
         module = _made("optixModuleCreateFromPTX", what, byref(ModuleOptions(0, 0, 0x2350, None, 0, 0, None)), byref(options), text, c_size_t(len(text) - 1))
-        descriptions = (GroupDescription * 3)(GroupDescription(RAYGEN, 0, module, f"__raygen__{name}".encode()), GroupDescription(MISS, 0, module, b"__miss__nothing"), GroupDescription(HIT))
+        at_hit = GroupDescription(HIT, 0, module, b"__closesthit__nearest") if self.hits else GroupDescription(HIT)
+        descriptions = (GroupDescription * 3)(GroupDescription(RAYGEN, 0, module, f"__raygen__{name}".encode()), GroupDescription(MISS, 0, module, b"__miss__nothing"), at_hit)
         groups = _made("optixProgramGroupCreate", what, descriptions, c_uint(3), byref(GroupOptions()), count=3)
         self.pipeline = _made("optixPipelineCreate", what, byref(options), byref(LinkOptions(1, 0x2350)), groups, c_uint(3))
         records = (ctypes.c_char * 96)()

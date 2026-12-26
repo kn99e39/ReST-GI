@@ -7,6 +7,10 @@ delta chains, in a frame whose kernels run a few milliseconds (WL150A). Here the
 path of its tables (_part, _triangle_patch, _coords_table, _frame_at) and, where they do not answer (a point off every piece, an interval where pieces
 overlap in the chart, a chart without tables), its sweep over the pieces of the patch (_coords_sweep). Handed back to it are triangles that lie in no
 chart, and the surfaces that are no meshes with an atlas chart.
+
+The same work is a function for other kernels (mesh_address.cuh, ``atlas::address``): one that traces a ray can address its hit where it stands,
+without a second launch over records of the hits. ``MeshAddress.given_to(program)`` is the charts for such a program; what its function does not
+answer (it says so) is the caller's to hand to ``SurfaceCarrier.address_by_charts``.
 """
 
 from pathlib import Path
@@ -67,9 +71,19 @@ class MeshAddress:
                      y_cnt=torch.long, y_piece=torch.long, x_key=torch.long, x_pos=torch.long, p_off=torch.long, p_cnt=torch.long, t_tri=torch.long, p_swap=torch.bool, x_ok=torch.bool)
         tables = {name: torch.cat([torch.zeros((1, x[0].shape[1]), dtype=x[0].dtype, device=dev), *(y.to(dev) for y in x)])[1 if sum(map(len, x)) else 0:].to(kinds.get(name, DT)).contiguous()
                   for name, x in parts.items()}                 # (a table without rows keeps one, so that it has a place)
-        self.given = self.program.struct("Charts", base=base.to(dev).contiguous(), pose=None, nz=int(carrier.nz), nphi=int(carrier.nphi), **tables)
+        self._members = dict(base=base.to(dev).contiguous(), nz=int(carrier.nz), nphi=int(carrier.nphi), **tables)
+        self.given, self._given = self.program.struct("MeshCharts", pose=None, **self._members), {}
         self._rest = torch.stack([carrier._charts[i][1].cpu() for i in self.surfaces])                   # from the rest frames to the frames that the poses move
         self._revision, self.answered = None, 0
+
+    def given_to(self, program):
+        """The charts at the carrier's present poses for a program that includes mesh_address.cuh: its MeshCharts. Ask again after an edit of the poses (the
+        structure is the same one, brought up to date)."""
+        if program not in self._given:
+            self._given[program] = program.struct("MeshCharts", pose=None, **self._members)
+            self._revision = None
+        self._pose()
+        return self._given[program]
 
     def _pose(self):
         car = self.car
@@ -77,7 +91,9 @@ class MeshAddress:
             pose = torch.zeros((len(car.specs), 2, 4, 4), dtype=DT)
             pose[self.surfaces, 0] = torch.stack([car.world[i][0] for i in self.surfaces]) @ self._rest
             pose[self.surfaces, 1] = torch.linalg.inv(pose[self.surfaces, 0])
-            self.given.set(pose=pose[:, :, :3].contiguous().to(car.device, non_blocking=True))
+            pose = pose[:, :, :3].contiguous().to(car.device, non_blocking=True)
+            for given in (self.given, *self._given.values()):
+                given.set(pose=pose)
             self._revision = car.pose_revision
 
     def __call__(self, surface, point, direction, prim):

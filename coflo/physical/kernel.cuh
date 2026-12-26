@@ -48,8 +48,15 @@ struct Between {                            // a place on an axis of n nodes: th
 FN void take(float *L, float w, const float *from) { for (int c = 0; c < 3; ++c) L[c] += w * from[c]; }
 FN void give(float *to, float w, const float *L) { for (int c = 0; c < 3; ++c) atomicAdd(to + c, w * L[c]); }
 
+struct Hit {                                // what a ray meets first (nearest): the point o + t d on a triangle
+    real t;
+    int instance, prim;                     // the mesh by its number in its group (-1: a mesh by itself), its triangle; prim < 0: the ray met nothing
+    real u, v;                              // the weights of the triangle's second and third corner at the point
+};
+
 #ifdef RAYS
 //RAYS
 #else
 FN bool passes(unsigned long long, vec, vec, real, real) { return true; }
+FN Hit nearest(unsigned long long, vec, vec, real, real to) { return {to, -1, -1, 0, 0}; }
 #endif
