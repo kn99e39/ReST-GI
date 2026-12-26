@@ -1,4 +1,4 @@
-"""frame_profile.py [key=value ..]: one frame of the moving Dining Room taken apart: every named step and every kernel awaited (so the sum is more than a frame that runs freely); ms a frame, own time and with what a step calls."""
+"""frame_profile.py [frames=N] [small=0.04] [links={..}]: one frame of the moving Dining Room taken apart: every named step and every kernel awaited (so the sum is more than a frame that runs freely); ms a frame, own time and with what a step calls."""
 import collections
 import json
 import sys
@@ -23,7 +23,7 @@ from coflo.physical.cuda_kernel import Kernel
 from coflo.transport.generator import GlobalGenerator
 from profile_moving import path_of
 
-P = dict(frames=6, links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1), **{k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[1:])})
+P = dict(frames=6, small=None, links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1), **{k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[1:])})
 wait, acc, stack = torch.cuda.synchronize, collections.defaultdict(lambda: [0, 0., 0.]), []
 
 
@@ -43,7 +43,7 @@ def timed(f, name):
 
 room = dining.Room(512, 512, .8, log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"])
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"], small=P["small"])
 
 
 def frame(k):
