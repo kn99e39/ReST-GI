@@ -80,40 +80,68 @@ def ray_sets(seed, bounces=3):
     return sets
 
 
+def names(k):
+    return ks.shape_ids[int(k)] if int(k) >= 0 else None
+
+
+def loose_tangents():
+    """Of every triangle of the kernels, whether its tangent is Mitsuba's choice for a normal (no texture coordinates, or ones that span no area): where such a
+    normal has no z, the choice turns over with a rounding, in Mitsuba as here."""
+    parts = ks.parts
+    mapped = (ks._shape[:, 1] & sk.MAPPED != 0)[parts.members["owner"].long().reshape(-1)]
+    t = parts.members["uv"].double()[parts.members["face"].long()]
+    e1, e2 = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+    det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    return ~mapped | (det.abs() <= 1e-6 * e1.norm(dim=1) * e2.norm(dim=1))
+
+
 def against(name, sets):
-    """The kernels' hits against Mitsuba's for sets of rays."""
-    total = dict(rays=0, hits=0, other_shape=0, other_triangle=0)
-    worst, where_worst = dict(distance=0., point=0., triangle_normal=0., shading_normal=0., tangent=0., uv=0.), {}
+    """The kernels' hits against Mitsuba's for sets of rays. Hits on triangle meshes and on Mitsuba's rectangles (which Mitsuba meets by a rule of its own, in the
+    rectangle's frame, and the kernels as two triangles) are told apart."""
+    total = dict(rays=0, hits=0, other_shape=0, same_distance=0, other_triangle=0, one_misses=0, other_tangent=0, other_tangent_loose=0)
+    keys = ("distance", "distance_relative", "point", "triangle_normal", "shading_normal", "tangent", "uv")
+    worst, where_worst, pairs = {kind: dict.fromkeys(keys, 0.) for kind in ("mesh", "rectangle")}, {"mesh": {}, "rectangle": {}}, {}
+    loose, first = loose_tangents(), torch.as_tensor(ks.parts.first_face, device="cuda")
     for o, d, si in sets:
         which, where = ks.meets(o, d)
         valid, shape, prim = si.is_valid().torch().bool(), ks.shape_of(si), mi.Int32(si.prim_index).torch()
-        same = (which[:, 0].long() == shape) & ((which[:, 1] == prim) | ~valid)
-        total["rays"] += len(o); total["hits"] += int(valid.sum()); total["other_shape"] += int((which[:, 0].long() != shape).sum())
-        total["other_triangle"] += int(((which[:, 0].long() == shape) & valid & (which[:, 1] != prim)).sum())
-        both, w, t = same & valid, where.double(), si.t.torch().double()
-        firm = (((which[:, 5] & sk.MAPPED) != 0) | (w[:, 6].abs() > 1e-4))                          # (see scene_kernel.cuh, tangent)
+        w, t = where.double(), si.t.torch().double()
+        other = which[:, 0].long() != shape
+        met = (which[:, 0] >= 0) & valid
+        total["rays"] += len(o); total["hits"] += int(valid.sum()); total["other_shape"] += int(other.sum()); total["one_misses"] += int((other & ~met).sum())
+        total["same_distance"] += int((other & met & ((w[:, 0] - t).abs() <= 1e-6 * t)).sum())          # two shapes in one place: either answer is right
+        total["other_triangle"] += int((~other & valid & (which[:, 1] != prim)).sum())
+        for i in torch.nonzero(other)[:2000, 0].tolist():
+            pairs[(names(which[i, 0]), names(shape[i]))] = pairs.get((names(which[i, 0]), names(shape[i])), 0) + 1
+        both = ~other & valid & (which[:, 1] == prim)
+        flat = (which[:, 5] & sk.QUAD) != 0
+        firm = ~loose[(first[which[:, 0].long().clamp_min(0)] + which[:, 1].clamp_min(0)).clamp_max(len(loose) - 1)] | (w[:, 6].abs() > 1e-4)
+        turned = both & ((w[:, 10:13] - to_torch3(si.sh_frame.s)).abs().max(1).values > 1e-3)
+        total["other_tangent"] += int(turned.sum()); total["other_tangent_loose"] += int((turned & ~firm).sum())
         uv = torch.stack((si.uv.x.torch(), si.uv.y.torch()), 1).double()
-        for key, ours, theirs, rows in (("distance", w[:, :1] / t[:, None].clamp_min(1e-6), torch.ones_like(t)[:, None], both), ("point", w[:, 1:4], to_torch3(si.p), both),
-                                        ("triangle_normal", w[:, 4:7], to_torch3(si.n), both), ("shading_normal", w[:, 7:10], to_torch3(si.sh_frame.n), both),
-                                        ("tangent", w[:, 10:13], to_torch3(si.sh_frame.s), both & firm), ("uv", w[:, 16:18], uv, both)):
-            e = torch.where(rows, (ours - theirs).abs().max(1).values, 0.)
-            if float(e.max()) > worst[key]:
-                worst[key], where_worst[key] = float(e.max()), ks.shape_ids[int(which[int(e.argmax()), 0])]
-        if total["other_shape"] and "shapes" not in where_worst:
-            k = torch.nonzero(which[:, 0].long() != shape)[:6, 0].tolist()
-            where_worst["shapes"] = [(ks.shape_ids[int(which[i, 0])] if int(which[i, 0]) >= 0 else None, ks.shape_ids[int(shape[i])] if int(shape[i]) >= 0 else None,
-                                      float(where[i, 0]), float(si.t.torch()[i])) for i in k]
-    say(name, f"{total['rays']:,} rays, {total['hits']:,} hits: another shape on {total['other_shape']}, another triangle of the same shape on {total['other_triangle']}"
-        f" (share {(total['other_shape'] + total['other_triangle']) / total['rays']:.2e}); largest differences where both agree: distance (relative) {worst['distance']:.1e},"
-        f" point {worst['point']:.1e}, normal of the triangle {worst['triangle_normal']:.1e}, shading normal {worst['shading_normal']:.1e}, tangent {worst['tangent']:.1e}, uv {worst['uv']:.1e};"
-        f" at {where_worst}", **total, **worst, where=where_worst)
+        far_enough = (t > 1e-2)[:, None]                                                                # (a relative difference of the distance is asked where the distance is one)
+        for kind, rows in (("mesh", both & ~flat), ("rectangle", both & flat)):
+            for key, ours, theirs, mask in (("distance", w[:, :1], t[:, None], None), ("distance_relative", torch.where(far_enough, w[:, :1] / t[:, None].clamp_min(1e-2), 1.), torch.ones_like(t)[:, None], None),
+                                            ("point", w[:, 1:4], to_torch3(si.p), None), ("triangle_normal", w[:, 4:7], to_torch3(si.n), None),
+                                            ("shading_normal", w[:, 7:10], to_torch3(si.sh_frame.n), None), ("tangent", w[:, 10:13], to_torch3(si.sh_frame.s), firm), ("uv", w[:, 16:18], uv, None)):
+                e = torch.where(rows if mask is None else rows & mask, (ours - theirs).abs().max(1).values, 0.)
+                if float(e.max()) > worst[kind][key]:
+                    worst[kind][key], where_worst[kind][key] = float(e.max()), names(which[int(e.argmax()), 0])
+    told = lambda kind: ", ".join(f"{key.replace('_', ' ')} {worst[kind][key]:.1e}" + (f" ({where_worst[kind][key]})" if key in where_worst[kind] else "") for key in keys)
+    say(name, f"{total['rays']:,} rays, {total['hits']:,} hits: another shape on {total['other_shape']} (of them {total['same_distance']} at the same distance to 1e-6: two shapes in one place, {total['one_misses']} where one"
+        f" of the two meets nothing; pairs (the kernels', Mitsuba's): {sorted(pairs.items(), key=lambda x: -x[1])[:6]}), another triangle of the same shape on {total['other_triangle']}; share of rays with another"
+        f" shape or triangle {(total['other_shape'] + total['other_triangle']) / total['rays']:.2e}, without those at the same distance {(total['other_shape'] - total['same_distance'] + total['other_triangle']) / total['rays']:.2e}."
+        f"\n   Largest differences where both name the same triangle, on meshes: {told('mesh')}.\n   On Mitsuba's rectangles: {told('rectangle')}."
+        f"\n   (The tangent differs by more than 1e-3 on {total['other_tangent']} hits, {total['other_tangent_loose']} of them on triangles without texture coordinates that span an area, where the normal's z is"
+        f" below 1e-4: there the tangent is Mitsuba's choice for the normal, which turns over with the sign of z. The largest differences above are without these.)",
+        **total, mesh=worst["mesh"], rectangle=worst["rectangle"], where=where_worst, pairs=[(*k, v) for k, v in pairs.items()])
 
 
 def shadows(name, sets, seed=3):
     """Whether ways are free, against Mitsuba's ray_test: segments from the points that rays left to the points where other rays landed, and the rays themselves cut
-    short at random."""
-    differ = count = free = 0
-    gen = torch.Generator(device="cuda").manual_seed(seed)
+    short at random. Where the two differ: what each meets first on the whole ray."""
+    differ = count = free = on_flat = 0
+    gen, grazing = torch.Generator(device="cuda").manual_seed(seed), []
     for o, d, si in sets[1:]:
         valid = si.is_valid().torch().bool()
         target = to_torch3(si.p)[valid]
@@ -124,11 +152,21 @@ def shadows(name, sets, seed=3):
         cases = [(o[:m], (way / length[:, None]).to(F32).contiguous(), (length * (1 - 1e-3)).to(F32).contiguous()),
                  (o, d, (si.t.torch().double().clamp_max(1e3) * (.5 + torch.rand(len(o), generator=gen, device="cuda", dtype=torch.float64))).to(F32).contiguous())]
         for origin, direction, reach in cases:
+            origin = origin.contiguous()
             ray = mi.Ray3f(to_dr3(origin, mi.Point3f), to_dr3(direction))
             ray.maxt = mi.Float(reach)
-            theirs, ours = ~a.scene.ray_test(ray).torch().bool(), ks.free_ways(origin.contiguous(), direction, reach)
+            theirs, ours = ~a.scene.ray_test(ray).torch().bool(), ks.free_ways(origin, direction, reach)
             differ += int((ours != theirs).sum()); count += len(ours); free += int(theirs.sum())
-    say(name, f"{count:,} segments, {free / count:.3f} of them free for Mitsuba: the kernels answer otherwise on {differ} (share {differ / count:.2e})", segments=count, free=free, differ=differ)
+            rows = torch.nonzero(ours != theirs)[:, 0]
+            if len(rows):
+                which, where = ks.meets(origin[rows].contiguous(), direction[rows].contiguous())
+                cosine = (direction[rows].double() * where[:, 4:7].double()).sum(1).abs()
+                flat = (which[:, 5] & sk.QUAD != 0) & (which[:, 0] >= 0)
+                on_flat += int(flat.sum())
+                grazing += ((where[:, 0].double() - reach[rows].double()).abs() * cosine)[flat].tolist()       # how far from the plane the segment ends
+    say(name, f"{count:,} segments, {free / count:.3f} of them free for Mitsuba: the kernels answer otherwise on {differ} (share {differ / count:.2e}); of these, {on_flat} are segments whose first"
+        f" obstacle is one of Mitsuba's rectangles" + (f", and that end at most {max(grazing):.1e} from its plane (median {float(np.median(grazing)):.1e}): short ones, and ones that run along it" if grazing else "")
+        + f"; others: {differ - on_flat}", segments=count, free=free, differ=differ, on_rectangles=on_flat, others=differ - on_flat, largest_gap=max(grazing) if grazing else None)
 
 
 sets = ray_sets(7) if parts & {"hits", "materials", "shadows", "time"} else None
@@ -210,7 +248,10 @@ if "follow" in parts:
         room.place(tuple(v))
         wait(); t0 = time.perf_counter(); ks.follow(); wait()
         one.append(1e3 * (time.perf_counter() - t0))
-    t0 = time.perf_counter(); plain = sk.KernelScene(a, car); wait(); made = 1e3 * (time.perf_counter() - t0)
+    a.place(car, {name: np.eye(4) for name in movers})                  # where everything was loaded: a scene that is made now has one structure for all shapes
+    ks.follow()
+    wait(); t0 = time.perf_counter(); plain = sk.KernelScene(a, car); wait(); made = 1e3 * (time.perf_counter() - t0)
+    alone = len(plain.loose)
     late = []
     for k in range(8):
         room.place(tuple(gen.random(5)))
@@ -218,8 +259,9 @@ if "follow" in parts:
         late.append(1e3 * (time.perf_counter() - t0))
     nothing = timed(lambda: ks.follow())
     say("follow", f"follow() after all five groups moved: median {np.median(took[2:]):.2f} ms, largest {max(took[2:]):.2f} ms (first two calls {took[0]:.2f}, {took[1]:.2f}); after one group moved: median"
-        f" {np.median(one):.2f} ms; when nothing moved: {1e3 * nothing:.1f} us; a KernelScene whose moving shapes were not named: made in {made:.1f} ms, its first follow() {late[0]:.2f} ms"
-        f" (a new structure of what still stands, and one for each of the {len(movers)} shapes), the later ones median {np.median(late[1:]):.2f} ms",
+        f" {np.median(one):.2f} ms; when nothing moved: {1e3 * nothing:.1f} us; a KernelScene whose moving shapes were not named: made in {made:.1f} ms, it has {alone} shapes with a structure of their own, its first follow()"
+        f" {late[0]:.2f} ms (a new structure of what still stands, and one for each of the {len(plain.loose) - alone} shapes that moved), the later ones median {np.median(late[1:]):.2f} ms",
+        unnamed_loose_before=alone, unnamed_loose_after=len(plain.loose),
         all_groups_ms=float(np.median(took[2:])), all_groups_largest_ms=float(max(took[2:])), one_group_ms=float(np.median(one)), nothing_ms=nothing, unnamed_first_ms=late[0],
         unnamed_later_ms=float(np.median(late[1:])), kernel_scene_ms=made)
     room.place((0., 0., 0., 0., 0.))
@@ -233,7 +275,15 @@ if "time" in parts:
     to = torch.nn.functional.normalize(torch.randn((n, 3), generator=torch.Generator(device="cuda").manual_seed(1), device="cuda"), dim=1).contiguous()
     out, free = torch.empty(n, dtype=F32, device="cuda"), torch.empty(n, dtype=torch.bool, device="cuda")
     far = torch.full((n,), 1e30, dtype=F32, device="cuda")
+    steps = []
+    for m in (n // 64, n // 16, n // 4):                                 # a launch of all rays only if the smaller ones say that it is short
+        steps.append((m, timed(lambda: ks._run("vertex", m, o, d, to, out), 3, 1)))
+        if steps[-1][1] * n / m > 60.:
+            say("time", f"not measured: {m:,} rays take {steps[-1][1]:.2f} ms in one launch, {n:,} would hold the device too long", steps=steps)
+            json.dump(said, open(out_path, "w"), indent=1)
+            dining.end(1)
     camera = timed(lambda: ks._run("vertex", n, o, d, to, out))
+    read = timed(lambda: (ks._run("vertex", n, o, d, to, out), float(out[n - 1])))       # (with a number of the result read on the host: the launch has been waited for)
     lit = float((out > 0).double().mean())
     camera_free = timed(lambda: ks._run("free_ways", n, o, d, far, free))
     so, sd = (torch.cat([s[k] for s in sets[1:]] * 6)[:n].contiguous() for k in (0, 1))
@@ -245,10 +295,11 @@ if "time" in parts:
         value = si.bsdf().eval(mi.BSDFContext(), si, si.to_local(to_dr3(to)), si.is_valid())
         dr.eval(value)
     mitsuba_camera, mitsuba_scattered = timed(lambda: by_mitsuba(o, d), 5, 2), timed(lambda: by_mitsuba(so, sd), 5, 2)
-    say("time", f"{n:,} rays in one launch, the first hit, the surface there and one evaluation of its material (median of 9, awaited): the camera's rays {camera:.2f} ms, rays scattered"
-        f" from the surfaces {scattered:.2f} ms ({lit:.2f} of the camera's lanes evaluate a material towards a lit side); only whether the way is free: {camera_free:.2f} ms and"
-        f" {scattered_free:.2f} ms; the same work by Mitsuba (ray_intersect and bsdf.eval, recorded by Dr.Jit at every launch): {mitsuba_camera:.1f} ms and {mitsuba_scattered:.1f} ms",
-        rays=n, camera_ms=camera, scattered_ms=scattered, camera_free_ms=camera_free, scattered_free_ms=scattered_free, mitsuba_camera_ms=mitsuba_camera, mitsuba_scattered_ms=mitsuba_scattered)
+    say("time", f"{n:,} rays in one launch, the first hit, the surface there and one evaluation of its material (median of 9, awaited): the camera's rays {camera:.2f} ms, ({read:.2f} ms with a number of"
+        f" the result read on the host), rays scattered from the surfaces {scattered:.2f} ms ({lit:.2f} of the camera's lanes evaluate a material towards a lit side); only whether the way is free: {camera_free:.2f} ms and"
+        f" {scattered_free:.2f} ms; the same work by Mitsuba (ray_intersect and bsdf.eval, recorded by Dr.Jit at every launch): {mitsuba_camera:.1f} ms and {mitsuba_scattered:.1f} ms;"
+        f" smaller launches of the camera's rays: {', '.join(f'{m:,} rays {t:.2f} ms' for m, t in steps)}", steps=steps,
+        rays=n, camera_read_ms=read, camera_ms=camera, scattered_ms=scattered, camera_free_ms=camera_free, scattered_free_ms=scattered_free, mitsuba_camera_ms=mitsuba_camera, mitsuba_scattered_ms=mitsuba_scattered)
     del o, d, to, out, free, far, so, sd
 
 if "address" in parts:
@@ -263,10 +314,23 @@ if "address" in parts:
     on, expected = two_launches()
     answered = patch[on] >= 0
     same = (patch[on] == expected[0]) & (bins[on] == expected[1])
-    one, two = timed(lambda: ks.addressed(o, d)), timed(two_launches)
+    left_flat = int(((hit[on, 0] >= 0) & ~answered & (ks._shape[ks.meets(o, d)[0][on, 0].long(), 1] & sk.QUAD != 0)).sum())
+
+    def one_launch():
+        patch, bins, q, cosine, hit = ks.addressed(o, d)
+        rest = torch.nonzero(patch == -2)[:, 0]
+        if len(rest):                                                   # what the kernel leaves: the carrier's charts, for the point of the hit (which the kernel would hand out with it; here from the rays)
+            which, where = last
+            patch[rest], bins[rest], q[rest], cosine[rest] = car.address_by_charts(hit[rest, 0].long(), where[rest, 1:4].double(), -d[rest].double(), hit[rest, 1].long())
+        return patch, bins, q, cosine
+    last = ks.meets(o, d)
+    whole = one_launch()
+    complete = bool(torch.equal(whole[0][on], expected[0])) and bool(torch.equal(whole[1][on], expected[1]))
+    one, two, with_rest = timed(lambda: ks.addressed(o, d)), timed(two_launches), timed(one_launch)
     say("address", f"{len(o):,} rays of the camera, {len(on):,} hits on carrier surfaces: the kernel that traces the ray addresses {int(answered.sum()):,} of them ({int((patch[on] == -2).sum())} left to"
-        f" the charts); the same patch and bin as the carrier's address of the hit on {int((same & answered).sum()):,}, largest difference of q {float((q[on] - expected[2])[answered].abs().max()):.1e};"
-        f" one launch {one:.2f} ms, against the hits and then SurfaceCarrier.address {two:.2f} ms", hits=len(on), answered=int(answered.sum()), same=int((same & answered).sum()), one_ms=one, two_ms=two)
+        f" the charts, {left_flat} of them on Mitsuba's rectangles, which have no chart of triangles); the same patch and bin as the carrier's address of the hit on {int((same & answered).sum()):,}, largest difference of q {float((q[on] - expected[2])[answered].abs().max()):.1e};"
+        f" one launch {one:.2f} ms, with the carrier's charts for what it leaves {with_rest:.2f} ms (then the same patch and bin on all hits: {complete}), against the hits and"
+        f" then SurfaceCarrier.address {two:.2f} ms", left_on_rectangles=left_flat, with_rest_ms=with_rest, complete=complete, hits=len(on), answered=int(answered.sum()), same=int((same & answered).sum()), one_ms=one, two_ms=two)
 
 if "direct" in parts:
     ray = a.rays(9, 1)[0]

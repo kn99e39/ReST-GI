@@ -57,6 +57,7 @@ FN real root(real x) { return sqrt(most(x, 0_r)); }
 FN vec read3(const float *x) { return {real(x[0]), real(x[1]), real(x[2])}; }
 FN vec unit(vec a) { return (1 / norm(a)) * a; }
 FN vec blend(vec a, real s, vec b) { return {fma(a.x, s, b.x), fma(a.y, s, b.y), fma(a.z, s, b.z)}; }       // a s + b
+FN vec across(vec a, vec b) { return {fma(a.y, b.z, -(a.z * b.y)), fma(a.z, b.x, -(a.x * b.z)), fma(a.x, b.y, -(a.y * b.x))}; }     // a x b, each difference rounded as Dr.Jit rounds it
 FN vec turned(const float *m, vec v) { return {m[0] * v.x + m[1] * v.y + m[2] * v.z, m[4] * v.x + m[5] * v.y + m[6] * v.z, m[8] * v.x + m[9] * v.y + m[10] * v.z}; }
 FN vec carried(const float *m, vec p) { return turned(m, p) + vec{real(m[3]), real(m[7]), real(m[11])}; }
 FN vec rotated(const float *m, vec v) { return {m[0] * v.x + m[1] * v.y + m[2] * v.z, m[3] * v.x + m[4] * v.y + m[5] * v.z, m[6] * v.x + m[7] * v.y + m[8] * v.z}; }      // by a [3, 3]
@@ -95,7 +96,7 @@ FN Surface surface(const Scene &scene, const Hit &hit) {
     x.prim = x.flags & QUAD ? 0 : hit.prim - row[S_FIRST];
     const real b1 = hit.u, b2 = hit.v, b0 = 1 - b1 - b2;
     const vec p0 = read3(scene.position + size_t(corner[0]) * 3), p1 = read3(scene.position + size_t(corner[1]) * 3), p2 = read3(scene.position + size_t(corner[2]) * 3);
-    const vec e1 = p1 - p0, e2 = p2 - p0, flat = unit(cross(e1, e2));
+    const vec e1 = p1 - p0, e2 = p2 - p0, flat = unit(across(e1, e2));
     vec up = flat;
     x.p = carried(m, blend(p0, b0, blend(p1, b1, b2 * p2)));
     x.ng = turned(m, flat);
