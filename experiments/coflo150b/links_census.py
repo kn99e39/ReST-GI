@@ -1,7 +1,9 @@
 """links_census.py [frames=4] [small=0.04] [one=1] [set={..}]: counts of the link relation of the moving Dining Room, for whoever works on it next.
 What an update makes anew that ends up as it was: of the leaves made anew at a frame (those between surfaces that moved against each other) the share that the relation held before the
 update between the same two elements, and of the leaves made anew the share whose entries are the same bit for bit, that have none before and after, and whose coefficients sum to the same
-within 1e-6 and within 1e-3; of the leaves that were evaluated again the share whose entries are others than before. Medians over the frames.
+within 1e-6 and within 1e-3; of the leaves that were evaluated again the share whose entries are others than before. Why a leaf made anew has no entry: none of its segments passes
+before a ray is traced (the two ends do not face each other, its closed form is nothing, or covers and shapes of closed form stop all), or the meshes stop all that were traced
+(KernelLinkRelation.seen). Medians over the frames.
 Where the leaves and the entries are: by the size of the receiving patch (classes of its area) and by the pairs of the material groups of the receiving and the sending patch."""
 import json
 import sys
@@ -81,8 +83,12 @@ for k in range(3, 3 + int(P["frames"])):
     n = min(len(before["codes"]), len(after["codes"]))                  # the leaves that stayed in their rows
     stayed = live[:n] & ~anew[:n] & was_live[:n] & (pair[:n] == was_pair[:n])
     other = stayed & ((after["hash"][:n] != before["hash"][:n]) | (after["count"][:n] != before["count"][:n]))
+    full = (1 << len(rel._at_r[0])) - 1
+    met = rel.seen[:rel.rows][new_rows].long() if rel.seen is not None else torch.zeros(len(new_rows), dtype=torch.long, device=car.device)
+    dark, stopped = (met & full) == full, ((met & full) != full) & (((met >> 16) & full) == full)
     rows.append(dict(anew=int(anew.sum()), there=int(there.sum()), same=int(same.sum()), none=int((same & (count == 0)).sum()), within6=int(within(1e-6).sum()), within3=int(within(1e-3).sum()),
-                     entries=int(count.sum()), entries_same=int(count[same].sum()), again=said["again"], other=int(other.sum()), stayed=int(stayed.sum())))
+                     entries=int(count.sum()), entries_same=int(count[same].sum()), again=said["again"], other=int(other.sum()), stayed=int(stayed.sum()),
+                     empty=int((count == 0).sum()), dark=int(dark.sum()), stopped=int(stopped.sum()), dark_before=int((dark & same).sum()), stopped_before=int((stopped & same).sum())))
     del before, after
 m = {name: float(np.median([r[name] for r in rows])) for name in rows[0]}
 share = lambda a, b: f"{100 * m[a] / max(m[b], 1):.2f} %"
@@ -90,6 +96,9 @@ print(f"an update, medians over {len(rows)} frames: {m['anew']:,.0f} leaves made
       f"of them; the same entries bit for bit: {share('same', 'anew')} of the leaves ({m['same']:,.0f}; of them without an entry before and after {m['none']:,.0f}; the others hold {share('entries_same', 'entries')} of the "
       f"new entries); coefficients that sum to the same within 1e-6: {share('within6', 'anew')}, within 1e-3: {share('within3', 'anew')}")
 print(f"   {m['again']:,.0f} leaves evaluated again, of the {m['stayed']:,.0f} that stayed {m['other']:,.0f} have other entries than before ({share('other', 'again')} of those evaluated again)")
+print(f"   of the leaves made anew {m['empty']:,.0f} have no entry ({share('empty', 'anew')}): of {m['dark']:,.0f} ({share('dark', 'anew')}) no segment passes before a ray is traced "
+      f"(they had no entry before the update either: {m['dark_before']:,.0f}), of {m['stopped']:,.0f} ({share('stopped', 'anew')}) the meshes stop every traced segment (no entry before either: "
+      f"{m['stopped_before']:,.0f}), {m['empty'] - m['dark'] - m['stopped']:,.0f} write none though a segment passes")
 
 live, rp, sp, _ = elements(rel.codes[:rel.rows])
 rp, sp = rp[live], sp[live]

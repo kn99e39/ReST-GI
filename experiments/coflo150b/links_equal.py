@@ -1,8 +1,9 @@
 """links_equal.py [at=[5,17,29]] [small=0.04] [one=1] [set={..}] [against={..}]: whether the link relation of the moving Dining Room, after an update a frame, is the one that a build
 from nothing gives at the same poses. At the frames ``at`` of the motion (profile_moving.path_of(k, 40)) a second relation is built with the arguments of the renderer's own and the two
-are compared: the number of entries, those that only one of them has, those whose numbers differ in a bit, and the flux between every two patches and every two surfaces as a share of the
-largest one. against: settings of the second relation in place of the first one's (links_equal.py set={"probe":4} against={"probe":0}: the rule with ``probe`` against the full rule).
+are compared: the number of entries, those that only one of them has (and between which surfaces they are), those whose numbers differ in a bit, and the flux between every two patches
+and every two surfaces as a share of the largest one. against: settings of the second relation in place of the first one's (links_equal.py set={"probe":4} against={"probe":0}: the rule with ``probe`` against the full rule).
 save="file.npz": the entries of the relation as it is built, by key, and nothing else; links_equal.py compare a.npz b.npz: two such files, of two states of the code, against each other."""
+import collections
 import json
 import sys
 import time
@@ -68,6 +69,14 @@ def compare(a, b, car):
     only_a, only_b = int((~torch.isin(sa, sb, assume_unique=False)).sum()), int((~torch.isin(sb, sa, assume_unique=False)).sum())
     twice = int((sa[1:] == sa[:-1]).sum())
     said = f"entries {len(ka):,} against {len(kb):,}; only in the updated one {only_a:,}, only in the built one {only_b:,} (keys that occur twice {twice})"
+    if 0 < only_a + only_b <= 10000:                                    # where the entries are that only one of them has
+        surface, top = a.car.patch_surface.tolist(), float(b.coef.abs().max())
+        names = lambda rel, rows: collections.Counter(f"{a.car.specs[surface[r]].shape_id} <- {a.car.specs[surface[s]].shape_id}" for r, s in zip(
+            torch.div(rel.row[rows], rel.NB, rounding_mode="floor").tolist(), torch.div(rel.col[rows], rel.NB, rounding_mode="floor").tolist()))
+        for which, rel, rows in (("updated", a, oa[~torch.isin(sa, sb)]), ("built", b, ob[~torch.isin(sb, sa)])):
+            if len(rows):
+                said += (f"; those only in the {which} one: " + ", ".join(f"{k} {n}" for k, n in names(rel, rows).most_common(8))
+                         + f", their largest coefficient {float(rel.coef[rows].abs().max()) / top:.1e} of the largest of all")
     if len(ka) == len(kb) and not only_a and not only_b:
         other = (a.data[:a.count][oa] != b.data[:b.count][ob])
         other[:, 4] = False                                             # (the row of the leaf that owns an entry is no property of the relation)

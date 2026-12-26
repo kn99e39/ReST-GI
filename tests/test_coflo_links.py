@@ -495,6 +495,38 @@ class LinkRelationTest(unittest.TestCase):
         self.assertTrue(ok, diff)
         self.assertTrue(same_entries(first, make())[0])
 
+    def test_a_round_whose_rays_have_lanes_for_the_asking_pairs_alone_gives_the_same_entries(self):
+        import coflo.transport.links_kernels as kernels
+        from tests.test_coflo_mesh_carrier import cube as cube_mesh, uv_sphere
+        spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
+        at = pose(.29, (-.23, .04, .61), about_z(.3))
+        car = SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                              spec("post", "mesh", pose(1., (.3, -.4, .9)), .3, mesh=uv_sphere(.3)), spec("cube", "mesh", at, .3, mesh=cube_mesh(1.))], device="cuda")
+        listed = kernels.LISTED
+
+        def with_lists(pairs, do):                                      # rounds of so many pairs and more list those that ask
+            kernels.LISTED = pairs
+            return do()
+
+        try:
+            build = lambda: KernelLinkRelation(car, occluder=True, angles=True, **CFG)
+            every, none = with_lists(1, build), with_lists(1 << 30, build)
+            every.census = True
+            ok, diff = same_entries(every, none)
+            self.assertTrue(ok, diff)
+            for motion in (pose(1., (.4, -.1, .5), about_z(.7)), pose(1., (-.3, .35, -.2), about_z(-.4))):
+                move(car, "cube", at, motion @ at)
+                at = motion @ at
+                with_lists(1, every.update), with_lists(1 << 30, none.update)
+                ok, diff = same_entries(every, none)
+                self.assertTrue(ok, diff)
+                told = every.told
+                self.assertGreater(told["rays_0"], 1000)
+                self.assertLess(told["asking_0"], told["pairs_0"])     # pairs without a ray stood between the others
+                self.assertGreater(sum(told[f"asking_{r}"] for r in range(1, told["rounds"])), 0)      # and the later rounds are listed as well
+        finally:
+            kernels.LISTED = listed
+
     def test_a_generator_gathers_for_any_patches(self):
         car = carrier()
         rel = KernelLinkRelation(car, free=("panel",), angles=True, ordered=True, **CFG)
