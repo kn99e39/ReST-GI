@@ -9,7 +9,8 @@ state of the trained generator, made as movie.py makes it.
                 the cameras read other surfaces), and a picture (kernel | Dr.Jit | difference of pixels x 8 | of blocks x 8); then both images against the path-traced frame of WL150
                 (results/coflo150/movie.npz: blocks and light, as report.l2)
     time        on moving frames, for 1 and 16 samples a pixel: the pass (trace_first) and the read of both cameras, every step awaited, medians; of the kernel camera also its launches
-                alone, what follows them, and the largest single launch. --reads: samples a pixel that leave a record (default: all), for both cameras
+                alone, what follows them, and the largest single launch. --reads: samples a pixel that leave a record (default: all), for both cameras. The cameras take the first place
+                after the state's update in turn, frame by frame (what comes first there takes longer, the read above all), and the medians of either place are told apart
 
 --small: the economy of FirstHitRenderer (the state's; the camera pass does not know it). Writes <out>/accuracy[_small].json, accuracy[_small]_blocks.npz, time[_small].json,
 frame<k>_<part>[_small].png. Run through
@@ -202,13 +203,13 @@ if "time" in parts:
     kc.KernelCamera._gather = marked
     said, WARM = dict(small=a.small, reads=a.reads, repeats=a.repeats, spp={}), 3
     for spp in (1, 16):
-        took = dict(kernel=dict(trace=[], launches=[], after=[], read=[], memory=[]), drjit=dict(trace=[], read=[], memory=[]), update=[])
+        took = dict(kernel=dict(trace=[], launches=[], after=[], read=[], memory=[], first=[]), drjit=dict(trace=[], read=[], memory=[], first=[]), update=[])
         records = {}
         for r in range(WARM + a.repeats):
             wait(); t1 = time.perf_counter()
             place(path_of(r, 40))
             took["update"].append(time.perf_counter() - t1)
-            for name in ("kernel", "drjit"):
+            for turn, name in enumerate(("kernel", "drjit") if r % 2 == 0 else ("drjit", "kernel")):       # either camera first in turn: what follows the state's update takes longer
                 wait(); held = torch.cuda.memory_allocated(); t1 = time.perf_counter()
                 camera = cameras(spp, 77 * r + spp)[name]()
                 base, rec = camera.trace_first(reads=a.reads)
@@ -216,23 +217,32 @@ if "time" in parts:
                 H = camera.read(rec, renderer.state)
                 image = base["EMIT"] + base["L1"] + H
                 wait(); t3 = time.perf_counter()
-                took[name]["trace"].append(t2 - t1), took[name]["read"].append(t3 - t2), took[name]["memory"].append((torch.cuda.memory_allocated() - held) / 1e9)
+                took[name]["trace"].append(t2 - t1), took[name]["read"].append(t3 - t2), took[name]["memory"].append((torch.cuda.memory_allocated() - held) / 1e6), took[name]["first"].append(turn == 0)
                 if name == "kernel":
                     took[name]["launches"].append(launched["at"] - t1), took[name]["after"].append(t2 - launched["at"])
                 records[name] = len(rec["pixel"])
                 del base, rec, H, image, camera
         ms = lambda x: float(1e3 * np.median(x[WARM:]))
         quartiles = lambda x: [float(1e3 * q) for q in np.percentile(x[WARM:], (25, 75))]
-        said["spp"][spp] = dict(records=records, update=ms(took["update"]), **{name: {k: ms(x) for k, x in took[name].items()} for name in ("kernel", "drjit")},
-                                quartiles={name: quartiles(took[name]["trace"]) for name in ("kernel", "drjit")})
+        turns = lambda name, key: [float(1e3 * np.median([x for x, f in zip(took[name][key][WARM:], took[name]["first"][WARM:]) if f == first])) for first in (True, False)]
+        said["spp"][spp] = dict(records=records, update=ms(took["update"]), **{name: {k: ms(x) for k, x in took[name].items() if k != "first"} for name in ("kernel", "drjit")},
+                                quartiles={name: quartiles(took[name]["trace"]) for name in ("kernel", "drjit")},
+                                turns={name: dict(trace=turns(name, "trace"), read=turns(name, "read")) for name in ("kernel", "drjit")},         # as the first camera after the state's update, as the second
+                                frames={name: dict(trace=[float(1e3 * x) for x in took[name]["trace"][WARM:]], read=[float(1e3 * x) for x in took[name]["read"][WARM:]]) for name in ("kernel", "drjit")})
         s = said["spp"][spp]
+        for name in ("kernel", "drjit"):
+            s[name]["memory"] /= 1e3                                        # MB
         print(f"{spp} sample(s) a pixel, {records['kernel']} / {records['drjit']} records, medians of {a.repeats} moving frames (ms): kernel camera pass {s['kernel']['trace']:.2f} "
               f"(launches {s['kernel']['launches']:.2f}, after them {s['kernel']['after']:.2f}), read {s['kernel']['read']:.2f}; Dr.Jit camera pass {s['drjit']['trace']:.2f}, read {s['drjit']['read']:.2f}; "
               f"the state's update {s['update']:.1f}; quartiles of the passes: kernel {s['quartiles']['kernel'][0]:.2f} .. {s['quartiles']['kernel'][1]:.2f}, Dr.Jit {s['quartiles']['drjit'][0]:.2f} .. "
               f"{s['quartiles']['drjit'][1]:.2f}; tensors of torch held after pass and read (MB): kernel {s['kernel']['memory']:.0f}, Dr.Jit {s['drjit']['memory']:.0f}", flush=True)
+        print("     as the first camera after the state's update / as the second: " + "; ".join(f"{label} pass {s['turns'][name]['trace'][0]:.2f} / {s['turns'][name]['trace'][1]:.2f}, read "
+              f"{s['turns'][name]['read'][0]:.2f} / {s['turns'][name]['read'][1]:.2f}" for name, label in (("kernel", "kernel"), ("drjit", "Dr.Jit"))), flush=True)
+        print("     the kernel camera's pass frame by frame: " + " ".join(f"{x:.1f}" for x in s["frames"]["kernel"]["trace"]), flush=True)
     # the largest single launch: the samples of a launch are bounded by LAUNCH
     camera = kc.KernelCamera(adapter, car, 16, 5, scene=scene, material=material, chains=renderer.chains if renderer._with_chains else None)
-    said["launch"] = dict(samples=camera.batch * min(camera.pixels, kc.LAUNCH), batch=camera.batch, launches_of_16=-(-16 // camera.batch) * -(-camera.pixels // kc.LAUNCH))
+    step = max(1, kc.LAUNCH // camera.batch)                                # pixels of a launch, as KernelCamera.trace_first takes them
+    said["launch"] = dict(samples=camera.batch * min(camera.pixels, step), batch=camera.batch, launches_of_16=-(-16 // camera.batch) * -(-camera.pixels // step))
     said["launch"]["ms"] = said["spp"][16]["kernel"]["launches"] / said["launch"]["launches_of_16"]
     print(f"a launch takes {said['launch']['samples']} samples at most ({camera.batch} a pixel): {said['launch']['launches_of_16']} launches for 16 samples a pixel, {said['launch']['ms']:.1f} ms each", flush=True)
     (out / f"time{tag}.json").write_text(json.dumps(said, indent=1), encoding="utf8")
