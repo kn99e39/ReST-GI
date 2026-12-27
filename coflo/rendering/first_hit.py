@@ -10,9 +10,9 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
                           (coflo.transport.split_states: a patch with a diffuse response keeps no direction), the points
                           at which the source state is asked (coflo.transport.direct_source); and the link relation among
                           the carrier's surfaces (coflo.transport.link_coupling.scene_coupling), geometry only
-  update()                after rigid edits of the carrier (SurfaceCarrier.set_pose, coflo.transport.links.move) and of
-                          the adapter's Mitsuba scene, whose rays must meet the objects at the same poses: the
-                          relation at the new poses, then the remaining outgoing state as one state,
+  update()                after rigid edits of the carrier (SurfaceCarrier.set_pose, coflo.transport.links.move) and, where
+                          Mitsuba traces the rays (see below), of the adapter's Mitsuba scene, whose rays must meet the
+                          objects at the same poses: the relation at the new poses, then the remaining outgoing state as one state,
 
                               q = S s,   E1 = C q,   E = generator(geometry, s),   G = S (E1 + E),   R = S (E1 + C G)
 
@@ -21,8 +21,21 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
                           it: the camera's next-event estimate, asked there. The last response is the read response of
                           coflo.transport.material_readout: R is read at the surface point itself, so the material
                           group and the scale of that point are applied at the read, not on the state's lattice
-  image()                 the camera-side first-hit pass (TransportCamera.trace_first: EMIT and L1, hits with a delta
-                          response continued physically) and the read of R at its records: image = EMIT + L1 + H
+  image()                 the camera-side first-hit pass (trace_first of a KernelCamera or a TransportCamera: EMIT and L1, hits
+                          with a delta response continued physically) and the read of R at its records: image = EMIT + L1 + H
+
+Who traces the rays through the scene (``tracer``). Three passes of a frame do: the camera, the delta chains and the source
+state. In a scene that the kernels of this package know entirely (coflo.physical.scene_kernel.supported: triangle meshes and
+rectangles, diffuse, rough plastic and rough conductor, area lights and an environment) all three run on one KernelScene, which
+update() brings to the carrier's poses once, and so does the exposure's ray test where it needs one (a scene with lights on
+meshes): nothing of Mitsuba runs in a frame, nor of Dr.Jit (but for the start points of the chains on chain surfaces that are no
+meshes in atlas charts, which the carrier's own charts place), and an edit may leave Mitsuba's scene where it is
+(``on_kernels``; MeshSceneAdapter.place, mitsuba=False). Every other scene goes the former way: Mitsuba traces, in kernels that
+Dr.Jit records at every launch, through the adapter's scene, which must stand at the carrier's poses. The renderer finds out by
+itself (``tracer="auto"``; ``untraced`` says why the kernels are not used). Both ways estimate the same numbers with other random
+draws: a state or an image of one is not the other's sample by sample. An emitter that is edited in the Mitsuba scene is seen by
+the next update() on either way (scene_kernel reads its tables again then, some tenths of a second); materials belong to the
+renderer (its responses are made of them), whose edit needs a new one.
 
 In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
 that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,
@@ -51,6 +64,8 @@ import math
 
 import torch
 
+from ..physical import scene_kernel
+from ..physical.mesh_scene import MeshSceneAdapter
 from ..physical.response_sampling import scene_lobes
 from ..physical.stages import Stages
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
@@ -62,6 +77,8 @@ from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
 from ..transport.split_states import SplitResponse, smallest_patches
+from .kernel_camera import KernelCamera
+from .kernel_camera import supported as camera_supported
 from .transport_camera import TransportCamera, pixel_count
 
 SAMPLES = 1 << 24               # camera samples of one kernel pass, at most
@@ -74,10 +91,22 @@ def relation_holds_emitters(adapter):
     return listed > 0 and (scene is None or len(scene.emitters()) == listed)
 
 
+def kernels_trace(adapter, carrier):
+    """(True, "") where the kernels can trace this adapter's scene for the renderer, else (False, why not): a MeshSceneAdapter whose responses are the scene's own
+    materials, no medium, no dielectric domain and no point lights of the adapter, a carrier on the GPU, and scene_kernel.supported."""
+    if not isinstance(adapter, MeshSceneAdapter) or getattr(adapter.bind, "__func__", None) is not MeshSceneAdapter.bind:
+        return False, "an adapter whose responses are not those of a loaded Mitsuba scene"
+    if adapter.medium is not None or len(adapter.spots) or getattr(adapter, "dielectric", None) is not None:
+        return False, "a medium, a dielectric domain or point lights"
+    if torch.device(carrier.device).type != "cuda":
+        return False, "a carrier that is not on the GPU"
+    return scene_kernel.supported(adapter)
+
+
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto"):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -109,8 +138,12 @@ class FirstHitRenderer:
         rotation and material, and a generator that starts from s); False: dense states.
         small: an economy that is off by default (split states): the smallest patches that together hold this share of the area of all patches keep the flux
         alone, whatever their response (coflo.transport.split_states.SplitResponse, small), and the links of a surface whose patches all do are no finer
-        than those of a diffuse one. The camera and the chains go on as the responses themselves say."""
+        than those of a diffuse one. The camera and the chains go on as the responses themselves say.
+        tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
+        scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
+        adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones)."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
+        self._take_tracer(tracer)
         self.generator, self.local, self.medium = generator, local, medium
         able = rotation and material and getattr(generator, "start", "s") == "s"
         if split and not able:
@@ -122,7 +155,7 @@ class FirstHitRenderer:
                                         small=None if small is None else smallest_patches(carrier, small))
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
-            settings = dict(events=GLOBAL_CHAIN) if generator is not None else {}
+            settings = dict(events=GLOBAL_CHAIN, scene=self.tracer) if generator is not None else dict(scene=self.tracer)
             self.chains = DeltaChains(adapter, carrier, **dict(settings, seed=seed, **(chains if isinstance(chains, dict) else {})))
             if self.chains.empty:
                 self.chains = None
@@ -135,7 +168,8 @@ class FirstHitRenderer:
             source = "relation" if getattr(coupling, "has_sources", False) else "points"
         if source not in ("points", "relation", "traced"):
             raise ValueError("source must be 'points', 'relation' or 'traced'")
-        self.points = DirectSource(carrier, rays=rays) if source == "points" else None
+        self.points = DirectSource(carrier, rays=rays, scene=self.tracer) if source == "points" else None
+        self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
         self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         if coupling is None:
             if source == "relation" and not relation_holds_emitters(adapter):
@@ -150,6 +184,7 @@ class FirstHitRenderer:
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
                 from ..transport.exposure import scene_exposure
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
+                self._ask_by_kernels(cover)
             coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover,
                                       **(links or {}))
         self.coupling = coupling
@@ -159,16 +194,84 @@ class FirstHitRenderer:
         self.state, self.seconds = None, None
         self._relation_revision, self._state_revision = carrier.pose_revision, None
 
+    def _take_tracer(self, asked):
+        """``tracer`` (the KernelScene, or None where Mitsuba traces) and ``untraced`` (then: why)."""
+        self.tracer, self.untraced, self._asked_by_kernels = None, "", None
+        if isinstance(asked, scene_kernel.KernelScene):
+            if asked.adapter is not self.adapter or asked.carrier is not self.carrier:
+                raise ValueError("the kernel scene belongs to another adapter or carrier")
+            self.tracer = asked
+        elif asked == "mitsuba":
+            self.untraced = "Mitsuba was asked for"
+        elif asked in ("auto", "kernels"):
+            ok, self.untraced = kernels_trace(self.adapter, self.carrier)
+            if ok:
+                self.tracer = scene_kernel.KernelScene(self.adapter, self.carrier)
+            elif asked == "kernels":
+                raise scene_kernel.Unsupported(self.untraced)
+        else:
+            raise ValueError("tracer must be 'auto', 'kernels', 'mitsuba' or a KernelScene")
+
+    def _follow(self):
+        """Brings the scene for kernels to the carrier's present poses, and to the emitters as they are."""
+        old = self.tracer
+        if old is None:
+            return
+        if old.lights_edited():
+            scene_kernel.forget(self.adapter)
+            ok, self.untraced = scene_kernel.supported(self.adapter)
+            self.tracer = scene_kernel.KernelScene(self.adapter, self.carrier, loose=[old.shape_ids[k] for k in old.loose]) if ok else None
+            for part in (self.chains, self.points):
+                if part is not None and part.scene is old:
+                    part.scene = self.tracer
+        else:
+            old.follow()
+
+    def _ask_by_kernels(self, cover):
+        """The ray test of an Exposure that asks the scene (coflo.transport.exposure, SceneCover: for scenes with shapes that are neither surfaces of the carrier nor
+        emitters that it knows) goes to the scene for kernels while there is one."""
+        from ..transport.exposure import SceneCover
+        if self.tracer is None or not isinstance(cover.sampler, SceneCover):
+            return
+        asked, real = cover.sampler.cover, lambda x: x.to(torch.float32).contiguous()
+
+        def test(point, direction, reach):
+            if self.tracer is None or not len(point):
+                return asked(point, direction, reach)
+            self.tracer.follow()
+            return ~self.tracer.free_ways(real(point), real(direction), real(reach))
+        cover.sampler.cover, self._asked_by_kernels = test, cover.sampler
+
+    @property
+    def on_kernels(self):
+        """Whether everything in a frame that traces rays through the scene runs on the kernels: an edit of the poses may then leave Mitsuba's scene behind
+        (MeshSceneAdapter.place, mitsuba=False). The camera is that of the renderer's own adapter."""
+        from ..transport.exposure import SceneCover
+        cover = getattr(getattr(self.coupling, "exposure", None), "sampler", None)
+        return (self.tracer is not None and not self._packets and (self.points is None or self.points.on_kernels(self.adapter)) and (self.chains is None or self.chains.on_kernels)
+                and (not isinstance(cover, SceneCover) or cover is self._asked_by_kernels) and self._by_kernels(self.adapter, self._material()))
+
+    def _by_kernels(self, adapter, material):
+        """Whether the camera's pass of this adapter runs on the kernels: of the renderer's adapter, or of another one of the same Mitsuba scene."""
+        return (self.tracer is not None and isinstance(adapter, MeshSceneAdapter) and adapter.mitsuba_scene is self.adapter.mitsuba_scene
+                and camera_supported(adapter, self.carrier, material)[0])
+
+    def _material(self):
+        """The material at the camera's hits, where the group_scale function of the spatial weights offers it."""
+        scale = getattr(self.spatial, "group_scale", None)
+        return getattr(getattr(scale, "__self__", scale), "at_hit", None) if self.read is not None else None
+
     @property
     def stale(self):
         """Whether the carrier was edited after the state was built (the state is then the stale-transport arm)."""
         return self.state is not None and self._state_revision != self.carrier.pose_revision
 
     def update(self):
-        """Bring the relation to the carrier's current poses (when they changed) and rebuild the state. Returns the
+        """Bring the relation (and the scene for kernels) to the carrier's current poses (when they changed) and rebuild the state. Returns the
         seconds per kind of step: update (relation), geometry (the generator's inputs), source, response, coupling, generator, chains, assemble. The device
         may still be at work then; reading the times waits for it (coflo.physical.stages.Stages)."""
         stages = Stages()
+        self._follow()
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update()
             self._relation_revision = self.carrier.pose_revision
@@ -200,8 +303,8 @@ class FirstHitRenderer:
     def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin"):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
-        adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene, whose
-        Mitsuba scene is at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
+        adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
+        Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
         max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass."""
         if self.state is None:
             raise RuntimeError("no state: call update() first")
@@ -210,14 +313,15 @@ class FirstHitRenderer:
             raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
         if batch is None:
             batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution)))
-        # the material at the camera's hits, where the group_scale function of the spatial weights offers it
-        scale = getattr(self.spatial, "group_scale", None)
-        material = getattr(getattr(scale, "__self__", scale), "at_hit", None) if self.read is not None else None
+        material = self._material()
+        self._follow()
         if self._with_chains and self.chains.revision != self.carrier.pose_revision:
             self.chains.trace()                         # a state from before an edit: the camera's part is up to date
-        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch, material=material,
-                                 chains=self.chains if self._with_chains else None)
-        stages = Stages()
+        stages, how = Stages(), dict(batch=batch, material=material, chains=self.chains if self._with_chains else None)
+        if self._by_kernels(adapter, material):
+            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, **how)
+        else:
+            camera = TransportCamera(adapter, self.carrier, spp, seed, **how)
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
         stages.lap("trace")
         H = camera.read(records, self.state)

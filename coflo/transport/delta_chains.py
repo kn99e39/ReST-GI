@@ -30,10 +30,16 @@ sampling noise (``_smooth``), so that sharp caustics stay sharp and faint light 
 irradiance bilinearly and a direction of arrival drawn from the arrivals of its cell, and applies the physical
 response at the point (``look_up``, inside the camera's kernel).
 
-The records belong to one set of poses: after an edit they are traced again. Following the rays is Dr.Jit's part, the responses along them
-are the scene's own. Everything after it is done by kernels in CUDA C++ (delta_chains.cu), and nothing is read back on the way: the sizes
-of all buffers and launches follow from the number of start points, which never changes. So trace() returns when the work is on its
-way, and the device can still be busy with what was launched before.
+The records belong to one set of poses: after an edit they are traced again. Who follows the rays depends on the scene. A scene that kernels of
+this package can trace (coflo.physical.scene_kernel: its ``supported`` is the gate) is walked by one of them (delta_chains.cu, ``walk``): start point,
+the light of the sources there and the events of the chain in one launch that is compiled once, the carrier's address of the arrivals in a second. The caller
+makes the KernelScene and hands it over (``scene``), so that the camera, the chains and the source state of a renderer share one. Any other scene, and
+one whose adapter lists spots or holds a dielectric chain surface, is walked by Mitsuba in a kernel that Dr.Jit records at every trace (``_pass``),
+with the scene's own plugins. The two draw the same start points; they differ in the maps from numbers to directions, not in what they estimate
+(tests/test_coflo_light_kernels.py). Everything after the walk is done by kernels in CUDA C++ (delta_chains.cu) whose sizes follow from the number of
+start points, which never changes, but for the address of the arrivals, which runs over the arrivals alone. Two numbers are read back for it: how many
+start points arrived, and how many of them the kernels left to the carrier's charts for their address (none in a scene whose surfaces off the chain
+are meshes with atlas charts and rectangles).
 """
 
 import math
@@ -44,13 +50,16 @@ import mitsuba as mi
 import numpy as np
 import torch
 
+from ..geometry.mesh_address import mesh_address
 from ..physical.carrier_address import carrier_address
 from ..physical.carrier_points import carrier_points
 from ..physical.cuda_kernel import Program, on_host, upload
 from ..physical.emission import direct_light
 from ..physical.interop import array, rng, to_dr3
+from ..physical.ray_kernel import ray_kernel
 from ..physical.response_sampling import scene_lobes
 from ..physical.tracing import absorption, among, dielectric_specs, facing
+from .links import rest_poses
 
 DT = torch.float64
 PROBE = 1e-3                                        # the start point's ray leaves this far above the surface
@@ -94,14 +103,19 @@ def _cells(level):
 
 class DeltaChains:
     def __init__(self, adapter, carrier, *, surfaces=None, min_lobe="bin", count=1 << 22, batch=1 << 22, events=8,
-                 seed=0, picks=4, threshold=1.5, keep=1 << 20):
+                 seed=0, picks=4, threshold=1.5, keep=1 << 20, scene=None):
         """surfaces: [len(specs)] bool, the chain surfaces (default: chain_surfaces with min_lobe).
         count: start points in all; batch: of one kernel pass. events: the longest chain (an excursion through a
         dielectric object is one event). picks: directions of arrival kept a cell. threshold: how many standard
         deviations the detail of a finer grid must stand out to be kept in full (see _smooth). keep: start points,
         about, whose arrivals stay as records for the projection on a state's lattice (``_keep``); the maps take the
-        arrivals of all. The adapter's scene must stand at the carrier's poses."""
-        self.adapter, self.carrier, self.min_lobe = adapter, carrier, min_lobe
+        arrivals of all. The adapter's scene must stand at the carrier's poses.
+        scene: the caller's coflo.physical.scene_kernel.KernelScene of this adapter and carrier, where the scene is one that kernels can trace
+        (scene_kernel.supported): the chains are then walked by a kernel of this module (see the module text, ``on_kernels``). It is an attribute and may
+        be set later. trace() brings it to the carrier's poses (KernelScene.follow)."""
+        if scene is not None and (scene.adapter is not adapter or scene.carrier is not carrier):
+            raise ValueError("the kernel scene belongs to another adapter or carrier")
+        self.adapter, self.carrier, self.min_lobe, self.scene = adapter, carrier, min_lobe, scene
         self.surfaces = chain_surfaces(adapter, carrier, min_lobe) if surfaces is None else surfaces.bool()
         self.count, self.batch, self.events, self.seed = int(count), int(batch), int(events), int(seed)
         self.picks, self.threshold, self.keep = int(picks), float(threshold), int(keep)
@@ -111,11 +125,13 @@ class DeltaChains:
         self.specs = tuple(torch.nonzero(self.surfaces)[:, 0].tolist())
         self.address = carrier_address(carrier)
         self.revision, self._kept, self._maps, self._lands = None, None, None, None
-        self._shifts, self._masks, self._asked = {}, {}, (None, True)
+        self._shifts, self._masks, self._asked, self._steps = {}, {}, (None, True), {}
         if not self.empty:
             self.program = Program(Path(__file__).with_suffix(".cu"))
             self.points = carrier_points(carrier, self.patches)                     # None: charts of mesh surfaces among them
-            self.surface = mi.UInt32(mi.Int32(carrier.patch_surface[self.patches].to(torch.int32).contiguous()))
+            self._surface = carrier.patch_surface[self.patches].to(torch.int32).contiguous()
+            self._chain = self.surfaces.to(carrier.device).contiguous()
+            self.surface = mi.UInt32(mi.Int32(self._surface))
             self.table = mi.UInt32(mi.Int32(torch.cat((self.surfaces, self.surfaces.new_zeros(1))).to(torch.int32)))
             self.opaque = bool(self.surfaces.sum() > len(self.diel))                # chain surfaces that are no dielectric boundaries
             self.areas = carrier.patch_area[self.patches].to(DT)
@@ -156,17 +172,28 @@ class DeltaChains:
         """True where the scene has no chain surface: there is nothing to trace or to read."""
         return len(self.patches) == 0
 
+    @property
+    def on_kernels(self):
+        """Whether the chains are walked by this module's kernel on the caller's kernel scene (``scene``). They are where there is one, the adapter lists no
+        spots (the kernels know the emitters of the Mitsuba scene, which the adapter's spots replace) and no chain surface is a dielectric boundary (a
+        scene with one is none that the kernels take). Else Mitsuba walks them."""
+        return self.scene is not None and not len(self.adapter.spots) and not self.diel
+
     # ------------------------------------------------------------------------------------------------ tracing
     def _numbers(self, row, index, dims, seed):
         """Inside a kernel: ``dims`` low-discrepancy numbers in [0, 1) a start point: point ``index`` of the chain patch
         ``row`` in an additive recurrence, shifted at random per patch."""
+        shift = mi.UInt32(mi.Int32(self._shift(dims, seed)))
+        return [dr.minimum(mi.Float(index * step + dr.gather(mi.UInt32, shift, row * dims + j)) * 2 ** -32, 1 - 2 ** -24)
+                for j, step in enumerate(_lattice(dims))]
+
+    def _shift(self, dims, seed):
+        """[chain patches x dims] int32: the shifts of the patches' numbers, 32 bits each, for a seed; the last one of every ``dims`` is kept."""
         if (dims, seed) not in self._shifts:
             gen = torch.Generator(device=self.patches.device).manual_seed(int(seed))
             shift = torch.randint(-(1 << 31), 1 << 31, (len(self.patches) * dims,), device=self.patches.device, generator=gen, dtype=torch.long)
-            self._shifts = {**{k: v for k, v in self._shifts.items() if k[0] != dims}, (dims, seed): mi.UInt32(mi.Int32(shift.to(torch.int32)))}
-        shift = self._shifts[dims, seed]
-        return [dr.minimum(mi.Float(index * step + dr.gather(mi.UInt32, shift, row * dims + j)) * 2 ** -32, 1 - 2 ** -24)
-                for j, step in enumerate(_lattice(dims))]
+            self._shifts = {**{k: v for k, v in self._shifts.items() if k[0] != dims}, (dims, seed): shift.to(torch.int32)}
+        return self._shifts[dims, seed]
 
     def _pieces(self):
         """The triangles that the chain patches consist of, for start points that are even in area without a chart's map: None, or the kernel's Pieces
@@ -205,15 +232,17 @@ class DeltaChains:
                                                              normal=normal.float().contiguous(), pose=None)
         return self._piece_tables
 
+    def _placed(self):
+        """_pieces() at the carrier's present poses."""
+        pieces, car = self._pieces(), self.carrier
+        if pieces is not None and getattr(self, "_piece_poses", None) != car.pose_revision:
+            pieces.set(pose=rest_poses(car)[:, :3].float().contiguous())           # of all surfaces at once, as the links have them (one by one: 4 ms an edit in the Dining Room)
+            self._piece_poses = car.pose_revision
+        return pieces
+
     def _on_pieces(self, row, u, v):
         """World point and normal ([n, 3] each) of start points that are even in area on the chain patches ``row`` (int32), from the numbers u, v."""
-        pieces, car = self._pieces(), self.carrier
-        if getattr(self, "_piece_poses", None) != car.pose_revision:
-            poses = torch.zeros((len(car.specs), 4, 4), dtype=DT)
-            for i in self._piece_surfaces:
-                poses[i] = car._rest(i)[1].cpu()
-            pieces.set(pose=poses[:, :3].float().contiguous().to(car.device, non_blocking=True))
-            self._piece_poses = car.pose_revision
+        pieces, car = self._placed(), self.carrier
         point, normal = (torch.empty((len(row), 3), dtype=torch.float32, device=car.device) for _ in range(2))
         self.program.starts(len(row), pieces, row.contiguous(), u.contiguous(), v.contiguous(), point, normal)
         return point, normal
@@ -228,14 +257,21 @@ class DeltaChains:
         if self._pieces() is not None:
             p, n = self._on_pieces(mi.Int32(row).torch(), u.torch(), v.torch())
             return to_dr3(p, mi.Point3f), to_dr3(n), 1.
-        patch = self.patches[mi.Int32(row).torch().long()]
+        p, n, density = self._by_charts(mi.Int32(row).torch(), u.torch(), v.torch())
+        return to_dr3(p, mi.Point3f), to_dr3(n), _float(density)
+
+    def _by_charts(self, row, u, v):
+        """World point, normal ([n, 3] each) and the chart's area density [n] at (chain patch ``row``, u, v), tensors, by the carrier's own charts."""
+        patch = self.patches[row.long()]
         q = torch.full((len(patch), 4), .5, dtype=DT, device=patch.device)
-        q[:, 0], q[:, 1] = u.torch(), v.torch()
+        q[:, 0], q[:, 1] = u, v
         p, n, _ = self.carrier.rays(patch, torch.zeros_like(patch), q)
-        return to_dr3(p, mi.Point3f), to_dr3(n), _float(self.carrier.chart_density(patch, q))
+        return p, n, self.carrier.chart_density(patch, q)
 
     def _pilot(self, seed):
         """[chain patches] the light that arrives on them from the sources, asked at PILOT points each: a mean irradiance."""
+        if self.on_kernels:
+            return self._piloted(seed)
         lane = dr.arange(mi.UInt32, len(self.patches) * PILOT)
         row = lane // PILOT
         x = self._numbers(row, lane - row * PILOT, 4, seed)
@@ -248,8 +284,7 @@ class DeltaChains:
 
     def _allocate(self, seed, received):
         """``count`` start points for the chain patches: nine tenths by the flux the patch receives from the sources, one tenth by its area, so
-        that a patch the pilot missed is still sampled. Returns the number of each patch's first one, the area that one stands for, and the
-        patch of every start point."""
+        that a patch the pilot missed is still sampled. Returns the number of each patch's first one and the area that one stands for."""
         P, area = len(self.patches), self.areas
         power = self._pilot(seed).to(DT) * area if received is None else received[self.patches].to(DT)
         total, even = power.sum(), area / area.sum()
@@ -257,9 +292,13 @@ class DeltaChains:
         least = min(16, self.count // P)
         ends = torch.round(torch.cumsum(share, 0) * (self.count - least * P)).long() + least * torch.arange(1, P + 1, device=area.device)
         number = torch.diff(ends, prepend=ends.new_zeros(1))                        # (the last end is ``count``: the shares sum to one)
-        first, row = (ends - number).to(torch.int32), torch.empty(self.count, dtype=torch.int32, device=area.device)
-        self.program.owners(self.count, first, P, row)
-        return first, (area / number.clamp_min(1)).float(), row
+        return (ends - number).to(torch.int32), (area / number.clamp_min(1)).float()
+
+    def _rows(self, first):
+        """[count] int32: the chain patch of every start point, from the number of each patch's first one."""
+        row = torch.empty(self.count, dtype=torch.int32, device=first.device)
+        self.program.owners(self.count, first, len(self.patches), row)
+        return row
 
     def _probe(self, p, n, row):
         """The scene's own surface interaction at points of the chain patches ``row``, seen from the patch's side, and
@@ -280,12 +319,16 @@ class DeltaChains:
         self.revision, self._kept, self._records, self._maps, self._lands = self.carrier.pose_revision, None, None, None, None
         if self.empty:
             return self
-        first, weight, row = self._allocate(seed * 1000003 + 17, received)
+        first, weight = self._allocate(seed * 1000003 + 17, received)
         # a pass of its own for the few points beyond a batch would cost what a full one does
         size = -(-self.count // max(1, round(self.count / self.batch)))
-        parts = [self._pass(row[c0:c0 + size], c0, first, weight, seed) for c0 in range(0, self.count, size)]
-        rec = {k: torch.cat([p[k] for p in parts]) if len(parts) > 1 else parts[0][k] for k in parts[0]}
-        del parts, row
+        if self.on_kernels:
+            rec = self._walk(first, weight, size, seed)
+        else:
+            row = self._rows(first)
+            parts = [self._pass(row[c0:c0 + size], c0, first, weight, seed) for c0 in range(0, self.count, size)]
+            rec = {k: torch.cat([p[k] for p in parts]) if len(parts) > 1 else parts[0][k] for k in parts[0]}
+            del parts, row
         arrivals = self.program.struct("Arrivals", NP=self.carrier.NP, **rec)
         self._reconstruct(arrivals, rec["patch"], seed)
         self._keep(arrivals)
@@ -383,6 +426,82 @@ class DeltaChains:
                 for j, name in enumerate(("u", "v", "zz", "pp")):
                     rec[name][rows] = q[:, j].float()
         return dict({k: rec[k] for k in ("patch", "bin", "events", "u", "v", "zz", "pp", "wx", "wy", "wz")}, red=rec["fr"], green=rec["fg"], blue=rec["fb"])
+
+    # ------------------------------------------------------------------------------------------------ the walk on a kernel scene
+    def _blank(self, name):
+        """A structure of the program with nothing in it, for a kernel that is told not to read it."""
+        return self.program.struct(name, **{k: None if m.pointer else 0 for k, m in self.program.structs[name].members.items()})
+
+    def _course(self, dims, shifts, **more):
+        """The kernels' Walk: what a start point is made from (its ``dims`` numbers, with the patches' shifts of the seed ``shifts``; the surfaces of the chain
+        patches; which surfaces are chain surfaces), and ``more`` of its members."""
+        if dims not in self._steps:
+            self._steps[dims] = upload(np.array(_lattice(dims), dtype=np.uint32).view(np.int32), torch.int32)
+        members = dict(first=None, area=None, surface=self._surface, step=self._steps[dims], shift=self._shift(dims, shifts), chain=self._chain, point=None, normal=None,
+                       density=None, patches=len(self.patches), dims=dims, offset=0, events=0, seed=0)
+        return self.program.struct("Walk", **dict(members, **more))
+
+    def _given(self, row, index, dims, seed):
+        """Start points by the carrier's own charts (_points), for a walk whose chain patches are not held as pieces: the members point, normal ([n, 3]) and
+        density ([n], or None for 1) of its Walk. row, index: Dr.Jit, the chain patch of every lane and its number among the start points of that patch."""
+        x = self._numbers(row, index, dims, seed)
+        if self.points is not None:                             # the carrier's points of flat and round surfaces, a recorded kernel
+            three = lambda v: torch.stack([v[k].torch() for k in range(3)], -1).contiguous()
+            p, n = self.points(row, x[0], x[1])
+            return dict(point=three(p), normal=three(n), density=None)
+        dr.eval(row, x[0], x[1])                                # charts of mesh surfaces: in torch, and the tensors go to the walk as they are
+        p, n, density = self._by_charts(mi.Int32(row).torch(), x[0].torch(), x[1].torch())
+        return dict(point=p.float().contiguous(), normal=n.float().contiguous(), density=density.float().contiguous())
+
+    def _piloted(self, seed):
+        """_pilot on the kernel scene (delta_chains.cu, ``pilot``)."""
+        n, run, scene = len(self.patches) * PILOT, self.program, self.scene
+        scene.follow()
+        course, pieces = self._course(4, seed), self._placed()
+        if pieces is None:
+            lane = dr.arange(mi.UInt32, n)
+            course.set(**self._given(lane // PILOT, lane - lane // PILOT * PILOT, 4, seed))
+        light = torch.empty(n, dtype=torch.float32, device=self.carrier.device)
+        ray_kernel(run, "pilot")(n, scene.given(run), self._blank("Pieces") if pieces is None else pieces, course, PILOT, light)
+        return light.view(-1, PILOT).mean(1)
+
+    def _walk(self, first, weight, size, seed):
+        """The pass on the kernel scene (delta_chains.cu, ``walk``), ``size`` start points a launch: the arrivals of all start points as tensors by name, as
+        _pass returns those of a batch. The arrivals get their address in a launch of their own (``settle``), by the carrier's tables for kernels
+        (coflo.geometry.mesh_address: meshes with atlas charts, rectangles), those of one triangle side by side; what is left goes to the carrier (_settle)."""
+        car, run, dev, scene = self.carrier, self.program, self.carrier.device, self.scene
+        scene.follow()
+        rec = {k: torch.empty(self.count, dtype=torch.int32 if k in ("patch", "bin", "events") else torch.float32, device=dev)
+               for k in ("patch", "bin", "events", "u", "v", "zz", "pp", "wx", "wy", "wz", "red", "green", "blue")}
+        left, fast, pieces = torch.zeros(1, dtype=torch.int32, device=dev), mesh_address(car), self._placed()
+        course = self._course(7, seed * 1000003 + 29, first=first, area=weight, events=self.events, seed=(seed * 15485863 + 7) & 0xffffffff)
+        row, walk = None if pieces is not None else self._rows(first), ray_kernel(run, "walk")
+        for c0 in range(0, self.count, size):
+            n = min(size, self.count - c0)
+            if pieces is None:
+                k = mi.UInt32(array(mi.Int32, row[c0:c0 + n]))
+                index = dr.arange(mi.UInt32, n) + dr.opaque(mi.UInt32, c0) - dr.gather(mi.UInt32, mi.UInt32(array(mi.Int32, first)), k)
+                course.set(**self._given(k, index, 7, seed * 1000003 + 29))
+            walk(n, scene.given(run), self._blank("Pieces") if pieces is None else pieces, course.set(offset=c0),
+                 run.struct("Ends", NP=car.NP, left=left, **{k: v[c0:c0 + n] for k, v in rec.items()}))
+        rows = torch.nonzero(rec["patch"] == -1)[:, 0]                          # the arrivals (their number waits for the device)
+        if fast is not None and len(rows):
+            rows = rows[torch.argsort((rec["bin"][rows].long() << 32) | rec["pp"][rows].view(torch.int32).long())]
+            run.settle(len(rows), fast.given_to(run), rows, run.struct("Ends", NP=car.NP, left=left, **rec))
+        if len(rows) and (fast is None or int(left)):                           # (.. and so does this one)
+            self._settle(rec)
+        return rec
+
+    def _settle(self, rec):
+        """The arrivals that the kernels left without an address (patch -1; the surface, its triangle and the point stand in the places of the address, see
+        ``arrive`` in delta_chains.cu): addressed by the carrier, as the recorded pass has them addressed."""
+        rows = torch.nonzero(rec["patch"] < 0)[:, 0]
+        if len(rows):
+            f = lambda *ks: torch.stack([rec[k][rows] for k in ks], -1).to(DT)
+            b, k, q, _ = self.carrier.address(rec["bin"][rows].long(), f("u", "v", "zz"), f("wx", "wy", "wz"), rec["pp"][rows].view(torch.int32).long())
+            rec["patch"][rows], rec["bin"][rows] = b.to(torch.int32), k.to(torch.int32)
+            for j, name in enumerate(("u", "v", "zz", "pp")):
+                rec[name][rows] = q[:, j].float()
 
     def _keep(self, arrivals):
         """The arrivals kept as records (``keep``): those of every k-th start point, with k times their flux. The start

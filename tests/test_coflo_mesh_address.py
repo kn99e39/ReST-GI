@@ -5,7 +5,8 @@ import unittest
 import numpy as np
 import torch
 
-from coflo.geometry.mesh_address import mesh_address
+from coflo.geometry.mesh import MeshData
+from coflo.geometry.mesh_address import BY_INTERVAL, BY_PATCH, BY_TABLES, mesh_address
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from tests.test_coflo_mesh_carrier import cube, rigid, sheet, uv_sphere
 
@@ -17,6 +18,17 @@ def carrier():
     bowl = sheet(10, 10, 1., 1., lambda x, y: .9 * ((x - .5) ** 2 + (y - .47) ** 2))
     return SurfaceCarrier([SurfaceSpec("floor", "rect", FLOOR, .5), SurfaceSpec("ball", "mesh", rigid(.3, (.1, 0., .9)), .3, uv_sphere(.35)),
                            SurfaceSpec("bowl", "mesh", rigid(-.2, (-.6, -.5, .31)), .3, bowl, True), SurfaceSpec("cube", "mesh", rigid(1.1, (.5, .4, .3)), .2, cube(.2))], device="cuda")
+
+
+def winding(columns=96, rows=4, over=.008):
+    """A ramp that winds a little more than once around, with texture coordinates that are its view from above: a chart in which its two ends lie over each other. The
+    vertices stand unevenly, so that edges of the one end cross edges of the other there."""
+    phi, r = np.meshgrid(np.linspace(0, 2 * math.pi * (1 + over), columns + 1), np.linspace(.6, 1., rows + 1), indexing="ij")
+    V = np.stack((r * np.cos(phi), r * np.sin(phi), .06 * phi), -1).reshape(-1, 3)
+    V[:, :2] += np.random.default_rng(2).uniform(-.012, .012, (len(V), 2))
+    at = lambda i, j: i * (rows + 1) + j
+    F = [t for i in range(columns) for j in range(rows) for t in ((at(i, j), at(i, j + 1), at(i + 1, j + 1)), (at(i, j), at(i + 1, j + 1), at(i + 1, j)))]
+    return MeshData(V, np.array(F), None, V[:, :2] * .5 + .5)
 
 
 def hits(car, n, seed):
@@ -69,6 +81,45 @@ class MeshAddressTest(unittest.TestCase):
             back = new[0][surface == 2] >= car.face_base[car._surface_faces[2][0]] + car._charts[2][0].G
             self.assertGreater(int(back.sum()), 5000)                                                   # both sides of the bowl were asked
             self.assertGreater(int((~back).sum()), 5000)
+
+    def test_where_a_chart_lies_over_itself_the_pieces_on_the_line_of_a_hit_give_its_address(self):
+        """The tables do not answer in intervals in which the pieces change their order. The sweep over the pieces that the line meets does, with the address that the
+        sweep over the whole patch gives and the charts' own."""
+        car = SurfaceCarrier([SurfaceSpec("floor", "rect", FLOOR, .5), SurfaceSpec("winding", "mesh", rigid(.4, (.1, .2, .3)), 2.5, winding(), True, partition="atlas")], device="cuda")
+        fast = mesh_address(car)
+        surface, prim, point, away = (x[5000:] for x in hits(car, 40000, 3))                            # (without the floor's points)
+        tables, interval, patch = (fast.by(first, surface, point, away, prim) for first in (BY_TABLES, BY_INTERVAL, BY_PATCH))
+        swept = tables[3] == BY_INTERVAL
+        self.assertGreater(int(swept.sum()), 200)                                                       # 517 of 40,000
+        self.assertEqual(int((tables[3] == BY_TABLES).sum() + swept.sum()), len(surface))               # none needs the whole patch
+        self.assertTrue(bool((interval[3] == BY_INTERVAL).all()) and bool((patch[3] == BY_PATCH).all()))
+        charts = car.address_by_charts(surface, point, away, prim)
+        for other in (tables, interval, charts):
+            self.assertTrue(torch.equal(other[0], patch[0]) and torch.equal(other[1], patch[1]))
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 9e-14, the interval 7e-16, the charts 1e-13
+        self.assertTrue(torch.equal(fast(surface, point, away, prim)[2], tables[2]))
+        # the loops of that sweep end after as many pieces as the patch has, whatever the lists say: a longer list is no list of these tables, and the patch is swept
+        count = fast._members["p_cnt"]
+        kept = count.clone()
+        try:
+            count.fill_(1)
+            cut = fast.by(BY_INTERVAL, surface, point, away, prim)[3]
+        finally:
+            count.copy_(kept)
+        self.assertTrue(bool((cut[swept] == BY_PATCH).all()))                                           # (there lie two layers on every line)
+        self.assertTrue(torch.equal(fast.by(BY_INTERVAL, surface, point, away, prim)[2], interval[2]))
+
+    def test_the_ways_to_a_section_agree_on_every_hit(self):
+        car = carrier()
+        fast = mesh_address(car)
+        surface, prim, point, away = hits(car, 20000, 7)
+        on_mesh = surface > 0
+        tables, interval, patch = (fast.by(first, surface, point, away, prim) for first in (BY_TABLES, BY_INTERVAL, BY_PATCH))
+        self.assertTrue(bool((patch[3][~on_mesh] == -1).all()))
+        for other in (tables, interval):
+            same = (other[0] == patch[0]) & (other[1] == patch[1])
+            self.assertTrue(bool(same.all()))
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)
 
     def test_hits_without_a_triangle_and_carriers_without_meshes_go_the_charts_way(self):
         car = carrier()

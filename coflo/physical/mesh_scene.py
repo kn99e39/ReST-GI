@@ -3,7 +3,8 @@
 ``surface_specs`` turns the shapes of an unchanged scene into carrier surfaces: triangle meshes become 'mesh'
 surfaces with their own vertices, faces and (where the scene shades smoothly) vertex normals; rectangles and
 spheres stay analytic primitives. The scene is not modified. Mitsuba keeps mesh vertices in world space, so
-the reference transform of a mesh surface is the identity and a later rigid edit is expressed relative to it.
+the reference transform of a mesh surface is the identity and a later rigid edit is expressed relative to it
+(``MeshSceneAdapter.place``).
 
 Which shapes are carrier surfaces is decided by what they do physically, not by their names:
   * a shape whose BSDF transmits (dielectrics) is not a reflecting carrier surface (reported as 'transmissive');
@@ -13,6 +14,7 @@ Which shapes are carrier surfaces is decided by what they do physically, not by 
     not closed (the back of a closed surface cannot be reached from outside it).
 """
 
+import weakref
 from dataclasses import dataclass
 
 import numpy as np
@@ -21,6 +23,15 @@ from ..geometry.mesh import MeshData, closed
 from ..geometry.surfaces import SurfaceSpec
 
 IDENTITY = ((1., 0., 0., 0.), (0., 1., 0., 0.), (0., 0., 1., 0.), (0., 0., 0., 1.))
+_stands = weakref.WeakKeyDictionary()           # a loaded scene -> where its meshes stand (_Stands): of the scene, so that every adapter of it knows
+
+
+class _Stands:
+    """Where the meshes of a loaded Mitsuba scene stand. loaded: {shape id: its vertices and normals as loaded}, of those that were moved; behind: {shape id: the
+    pose that an edit gave the carrier and Mitsuba's scene does not have}."""
+
+    def __init__(self):
+        self.loaded, self.behind = {}, {}
 
 
 @dataclass(frozen=True)
@@ -201,6 +212,10 @@ class MeshSceneAdapter:
     Every reflecting shape is a carrier surface (``surface_specs``); the physical response is the scene's own
     BSDF; the camera is the scene's sensor with a box pixel filter (rays are drawn uniformly inside each pixel)
     at the film's resolution, which need not be square.
+
+    ``scene`` is the Mitsuba scene, at the poses of the carrier. A rigid edit (``place``) can leave it behind, for a renderer whose passes run on the
+    scene for kernels (coflo.physical.scene_kernel) and need nothing of Mitsuba's; whatever asks for ``scene`` then gets an error in place of
+    a picture of the former poses, until ``catch_up``. ``mitsuba_scene`` is the same object wherever it stands: for its plugins, not for its rays.
     """
 
     medium = None
@@ -234,6 +249,26 @@ class MeshSceneAdapter:
             table[registry] = spec
         self._table = mi.UInt32(mi.Int32(table))
 
+    @property
+    def scene(self):
+        if self.behind:
+            raise RuntimeError(f"Mitsuba's scene does not stand at the carrier's poses: the last edits left it where it was (place(.., mitsuba=False) of {', '.join(sorted(self._stands.behind))}). "
+                               "What asks it for rays needs catch_up() first, or an edit with mitsuba=True")
+        return self.mitsuba_scene
+
+    @scene.setter
+    def scene(self, scene):
+        self.mitsuba_scene, self._params, self._stands = scene, None, _stands.setdefault(scene, _Stands())
+
+    @property
+    def behind(self):
+        """Whether Mitsuba's scene was left behind the carrier by an edit (place)."""
+        return bool(self._stands.behind)
+
+    @property
+    def _loaded(self):
+        return self._stands.loaded
+
     def shape_index(self, si):
         """Spec index of each hit (len(specs) for a miss and for shapes outside the carrier)."""
         mi, dr = self.mi, self.dr
@@ -246,12 +281,30 @@ class MeshSceneAdapter:
     def reseed(self, value):
         """No stochastic material plugin."""
 
-    def place(self, carrier, poses):
+    def place(self, carrier, poses, mitsuba=True):
         """A rigid edit of the loaded scene and of its carrier in place. poses: {id of a mesh shape: [4, 4], the map from where the shape was loaded to where it
-        is to stand}. The vertices are moved on the device, from their loaded positions, so that no error adds up over a series of edits."""
-        mi, dr = self.mi, self.dr
-        if getattr(self, "_loaded", None) is None:
-            self._params, self._loaded = mi.traverse(self.scene), {}
+        is to stand}. The vertices are moved on the device, from their loaded positions, so that no error adds up over a series of edits.
+        mitsuba: False moves the carrier alone. Mitsuba's scene then DOES NOT STAND AT THE CARRIER'S POSES: it stays where it was, and ``scene`` raises an error, until
+        catch_up() or an edit with mitsuba=True. For passes that run on the scene for kernels, which follows the carrier (FirstHitRenderer.on_kernels says
+        whether all of a renderer's do): moving the vertices, making the ray tracing structures of Mitsuba and its emitters' bounds anew took 8 ms of a frame of the Dining Room
+        (WL150B). A Mitsuba scene that the caller holds himself (to path trace it) is not guarded: ask ``behind``."""
+        poses = {name: np.array(pose, np.float64).reshape(4, 4) for name, pose in poses.items()}
+        for name in poses:
+            if name not in carrier.index or carrier.specs[carrier.index[name]].kind != "mesh":
+                raise KeyError(f"{name}: no mesh among the carrier's surfaces")
+        self._stands.behind.update(poses)
+        if mitsuba:
+            self.catch_up()
+        for name, pose in poses.items():
+            carrier.set_pose(name, pose)
+
+    def catch_up(self):
+        """Brings Mitsuba's scene to the poses that edits with mitsuba=False gave the carrier. Returns whether it was behind."""
+        mi, dr, poses = self.mi, self.dr, self._stands.behind
+        if not poses:
+            return False
+        if self._params is None:
+            self._params = mi.traverse(self.mitsuba_scene)
         params, normals = self._params, {}
         for name, pose in poses.items():
             keys = f"{name}.vertex_positions", f"{name}.vertex_normals"
@@ -259,7 +312,7 @@ class MeshSceneAdapter:
                 shaded = keys[1] in params and dr.width(params[keys[1]]) > 0
                 self._loaded[name] = (dr.unravel(mi.Point3f, mi.Float(params[keys[0]])), dr.unravel(mi.Normal3f, mi.Float(params[keys[1]])) if shaded else None)
             at, n = self._loaded[name]
-            m = mi.Transform4f(np.asarray(pose, np.float64).reshape(4, 4))
+            m = mi.Transform4f(pose)
             params[keys[0]] = dr.ravel(m @ at)
             if n is not None:
                 normals[keys[1]] = dr.ravel(m @ n)
@@ -268,8 +321,8 @@ class MeshSceneAdapter:
             for key, n in normals.items():
                 params[key] = n
             params.update()
-        for name, pose in poses.items():
-            carrier.set_pose(name, np.asarray(pose, np.float64).reshape(4, 4))
+        poses.clear()
+        return True
 
     def rays(self, seed, spp):
         mi, dr = self.mi, self.dr

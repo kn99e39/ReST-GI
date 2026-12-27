@@ -191,6 +191,80 @@ class KernelTest(unittest.TestCase):
             self.assertGreater(min(int(one.sum()) for one in each), 50)
             self.assertLessEqual(int((hit != (each[0] | each[1] | each[2])).sum()), 2)
 
+    def test_a_kernel_with_rays_finds_the_first_triangle_on_its_way(self):
+        from coflo.physical.ray_kernel import Group, Mesh, ray_kernel, wants_hits
+        program = self.source("nearest.cu", '#include "shapes.cuh"\nKERNEL first(unsigned n, const real* x, const real* d, long long what, float* t, int* which, float* weights, bool* free) {\n    LANE(n);\n'
+                                          '    const Hit hit = nearest(what, at(x + 3 * lane), at(d + 3 * lane), 0, 1);\n'
+                                          '    t[lane] = float(hit.t), which[2 * lane] = hit.instance, which[2 * lane + 1] = hit.prim, weights[2 * lane] = float(hit.u), weights[2 * lane + 1] = float(hit.v);\n'
+                                          '    free[lane] = passes(what, at(x + 3 * lane), at(d + 3 * lane), 0, 1);\n}\n')
+        self.assertTrue(wants_hits(program))
+        self.assertFalse(wants_hits(self.source("passes_only.cu", '#include "shapes.cuh"\nKERNEL stops(unsigned n, const real* x, const real* d, Shapes shapes, bool* hit) {\n    LANE(n);\n'
+                                                           '    hit[lane] = !passes(shapes.meshes, at(x + 3 * lane), at(d + 3 * lane), 0, 1);       // not the nearest( one\n}\n')))
+        corner = torch.tensor([[0., 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], device="cuda")
+        faces = torch.tensor([[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]], dtype=torch.int32, device="cuda")
+        n = 5000
+        gen = torch.Generator(device="cuda").manual_seed(2)
+        x, y = (3 * torch.rand((n, 3), device="cuda", generator=gen) - 1 for _ in range(2))
+        d = (y - x).contiguous()
+
+        def expected(triangles):
+            """(distance, triangle, weights) of the first of these triangles [T, 3, 3] on every segment, in double (Moeller and Trumbore); triangle -1: none."""
+            o, w, p = x.double()[:, None], d.double()[:, None], triangles.double()[None]
+            e1, e2 = p[:, :, 1] - p[:, :, 0], p[:, :, 2] - p[:, :, 0]
+            h = torch.linalg.cross(w.expand(-1, e2.shape[1], -1), e2.expand(n, -1, -1))
+            det = (e1 * h).sum(-1)
+            s = o - p[:, :, 0]
+            u = (s * h).sum(-1) / det
+            q = torch.linalg.cross(s, e1.expand(n, -1, -1))
+            v = (w * q).sum(-1) / det
+            t = (e2 * q).sum(-1) / det
+            ok = (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0) & (t < 1)
+            t = torch.where(ok, t, torch.full_like(t, 2.))
+            best = t.argmin(1)
+            row = torch.arange(n, device="cuda")
+            return t[row, best], torch.where(t[row, best] < 2, best, -1), torch.stack((u[row, best], v[row, best]), 1), t.sort(1).values
+
+        def asked(handle):
+            t, which, weights, free = torch.empty(n, device="cuda"), torch.empty((n, 2), dtype=torch.int32, device="cuda"), torch.empty((n, 2), device="cuda"), torch.empty(n, dtype=torch.bool, device="cuda")
+            ray_kernel(program, "first")(n, x, d, handle, t, which, weights, free)
+            return t.double(), which, weights.double(), free
+
+        def compare(got, triangles, instance, first=None):
+            t, which, weights, free = got
+            at, prim, uv, ordered = expected(triangles)
+            sure = (ordered[:, 1] - ordered[:, 0] > 1e-4) | (prim < 0)                      # (not at an edge that two triangles share, where either may answer)
+            self.assertGreater(int((sure & (prim >= 0)).sum()), 300)
+            wrong = sure & (which[:, 1] != (prim if first is None else torch.where(prim >= 0, first[prim.clamp_min(0)], -1)))
+            self.assertLessEqual(int(wrong.sum()), 2)                                       # (a segment that ends on a face)
+            same = sure & ~wrong & (prim >= 0)
+            torch.testing.assert_close(t[same], at[same], rtol=0, atol=1e-5)                # measured 5e-7
+            torch.testing.assert_close(weights[same], uv[same], rtol=0, atol=1e-5)          # measured 1e-6
+            if instance is not None:
+                self.assertTrue(bool((which[:, 0][same] == instance[prim[same]]).all()))
+            self.assertTrue(bool((t[sure & (prim < 0)] == 1).all()))                        # nothing on the way: the end of the segment
+            self.assertLessEqual(int((sure & (free != (prim < 0))).sum()), 2)               # passes() in the same source
+            return same
+
+        mesh = Mesh(corner[faces.long()])
+        same = compare(asked(mesh.handle), corner[faces.long()], None)
+        self.assertTrue(bool((asked(mesh.handle)[1][:, 0][same] == -1).all()))              # a mesh by itself has no number
+        # triangles as they lie in a scene's buffers: two parts of one mesh, each with its vertices and the number of its first triangle
+        other = (corner * .5 + torch.tensor([1.2, .2, .1], device="cuda")).contiguous()
+        joined = Mesh(parts=[(corner, faces[:3].contiguous(), 10), (other, faces, 20)])
+        triangles = torch.cat((corner[faces[:3].long()], other[faces.long()]))
+        compare(asked(joined.handle), triangles, None, first=torch.tensor([10, 11, 12, 20, 21, 22, 23], dtype=torch.int32, device="cuda"))
+        with self.assertRaises(TypeError):
+            Mesh(parts=[(corner.double(), faces, 0)])
+        # meshes at their places: the hit names the mesh by its number in the group
+        onto = torch.eye(4, dtype=torch.float64).repeat(3, 1, 1)
+        onto[:, :3, 3] = torch.tensor([[.5, 0, 0], [.5, 1, 0], [0, 0, -1.]])
+        onto[1, :3, :3] = torch.tensor([[0., -.5, 0], [.5, 0, 0], [0, 0, 1.5]])
+        group = Group([mesh, joined, mesh])
+        group.place(onto[:, :3])
+        placed = [torch.cat((c, torch.ones_like(c[..., :1])), -1).double() @ m[:3].T.cuda() for c, m in zip((corner[faces.long()], triangles, corner[faces.long()]), onto)]
+        compare(asked(group.handle), torch.cat(placed), torch.tensor([0] * 4 + [1] * 7 + [2] * 4, device="cuda"),
+                first=torch.tensor([0, 1, 2, 3, 10, 11, 12, 20, 21, 22, 23, 0, 1, 2, 3], dtype=torch.int32, device="cuda"))
+
     def test_shapes_follow_the_poses_and_tell_what_has_moved(self):
         from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
         from coflo.physical.shapes import Shapes

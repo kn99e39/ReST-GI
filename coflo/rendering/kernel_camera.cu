@@ -1,0 +1,236 @@
+// The camera's first-hit pass (coflo.rendering.kernel_camera): one lane follows one sample of a pixel from the lens to the point where the state is read, and
+// keeps what the camera owns of the light on the way. The estimator is that of TransportCamera's first-hit pass (transport_camera.py, which says who
+// owns which path); the scene is the one for kernels (scene_kernel.cuh), so no response here is a delta distribution:
+//
+//   EMIT  the emitter that the camera's ray meets, or the environment where it meets nothing
+//   L1    at every hit on the carrier the light that arrives straight from the emitters, by a direction drawn towards them; where the material has a glossy part
+//         also by the direction drawn from the material, the two with the weights of the power heuristic; and at the read point the light that the delta chains
+//         bring there (Glints: the maps of coflo.transport.delta_chains)
+//   read  at the first hit on a surface that is not a chain surface: one record, with the carrier's address of the point (mesh_address.cuh)
+//
+// A chain surface (View.narrow: a lobe narrower than a direction bin) continues the path by a direction drawn from its material. On any other surface with a
+// glossy part the path is read, and the drawn direction is followed to its next hit for the emitters alone.
+#include "../physical/scene_kernel.cuh"
+#include "../geometry/mesh_address.cuh"
+
+using namespace tracer;
+
+struct View {
+    const float *lens;              // [14]: the eye, the direction through the middle of the film (unit), the steps to its right and upper edge, the near and the far distance
+    const int *narrow;              // [surfaces]: whether the path goes on there; null: nowhere
+    const int *group;               // [surfaces, 2]: the material group of a surface, and whether the group's scale is the diffuse reflectance at the point; null: no materials in the records
+    int width, height, offset;      // of the film; the pixel of the launch's first lane
+    int first, per, spp, reads;     // a launch takes the samples first .. first + per - 1 of spp a pixel, one lane each, the lanes of a pixel side by side; the
+                                    // samples below ``reads`` leave a record
+    int depths;                     // hits at which a path may go on
+    int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences
+    unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
+    float share;                    // camera samples a record: spp / reads
+};
+
+struct Glints {                     // DeltaChains.tables: the light that delta chains bring to the patches
+    const int *has, *offset, *cells, *n;        // [patches]: whether a patch has a map, the first node and the first cell of its grid, its cells along an axis
+    const float *irradiance, *way;              // [nodes, 3]; [cells, picks, 3]: directions of arrival (world, away from the surface)
+    int picks;
+};
+
+struct Sums {
+    double *emit, *direct, *open;   // [pixels, 3] each: sums over the samples; every lane adds its own, atomically
+    int *left;                      // [1]: set where a record's address was left to the carrier
+};
+
+struct Records {                    // one row a record, in the order in which the lanes get to them: a lane takes the next row from the counter
+    int *count;                     // [1]: the rows that are taken
+    long long *surface, *prim, *pixel, *patch, *bin, *group;
+    float *point, *direction, *weight, *scale;
+    double *q;
+};
+
+enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
+enum { DEPTHS = 64 };               // bound of the loop of a lane
+
+struct Pair { float x, y; };
+
+// ---------------------------------------------------------------------------------------------------- numbers
+// Point ``index`` of a (0, 2)-sequence in base 2, scrambled by a pixel and a key: the first 2^k points of a pixel lie one in each of its 2^k strips and boxes
+// (van der Corput and Sobol', Mitsuba's radical_inverse_2 and sobol_2). which: one sequence for each thing that is drawn.
+FN unsigned reversed(unsigned x) {
+    x = (x >> 16) | (x << 16);
+    x = ((x & 0xff00ff00u) >> 8) | ((x & 0x00ff00ffu) << 8);
+    x = ((x & 0xf0f0f0f0u) >> 4) | ((x & 0x0f0f0f0fu) << 4);
+    x = ((x & 0xccccccccu) >> 2) | ((x & 0x33333333u) << 2);
+    return ((x & 0xaaaaaaaau) >> 1) | ((x & 0x55555555u) << 1);
+}
+FN Pair point(unsigned index, unsigned pixel, unsigned key, unsigned which) {
+    const unsigned a = mixed(pixel ^ mixed(key * 0x9e3779b9u + which)), first = reversed(index) ^ a;
+    unsigned second = mixed(a ^ 0x85ebca6bu);
+    for (unsigned v = 1u << 31; index; index >>= 1, v ^= v >> 1)
+        if (index & 1) second ^= v;
+    return {(first >> 8) * 0x1p-24f, (second >> 8) * 0x1p-24f};
+}
+
+// the power heuristic: the weight of a direction drawn with the density ``own`` that the other way draws with ``other``
+FN real share(real own, real other) {
+    const real ratio = other / most(own, real(1e-30));
+    return 1 / (1 + ratio * ratio);
+}
+
+// sum += beta w L, where that is a number
+FN void gain(float *sum, const float *beta, real w, const float *L) {
+    const float r = float(beta[0] * w * L[0]), g = float(beta[1] * w * L[1]), b = float(beta[2] * w * L[2]);
+    if (isfinite(r) && isfinite(g) && isfinite(b)) sum[0] += r, sum[1] += g, sum[2] += b;
+}
+
+// A direction from p towards the emitters by two numbers. The first one chooses the emitter and is used again within the emitter's share, as Mitsuba's
+// sample_emitter_direction does: two numbers that are stratified over the samples of a pixel then cover the emitters and their points together.
+FN Lit lit_by(const Scene &scene, vec p, real r1, real r2) {
+    real before = 0, chance = 1;
+    for (int k = 0; k < scene.lights && k < 4096; ++k) {
+        chance = scene.glow[size_t(k) * G_COLUMNS + G_CHANCE];
+        if (r1 < before + chance || k == scene.lights - 1) break;
+        before += chance;
+    }
+    return towards(scene, p, before + real(.5) * chance, chance > 0 ? between((r1 - before) / chance, 0_r, real(.99999994)) : r1, r2);
+}
+
+// The light of the source that reaches the point x of a patch through delta chains and leaves along wi (of x's frame): the irradiance of the patch's map at
+// (u, v), bilinear, with a direction of arrival drawn from those kept in its cell, times the response without the cosine (DeltaChains.look_up,
+// TransportCamera._chain_light).
+FN void glint(const Scene &scene, const Glints &G, const Surface &x, vec wi, long long patch, float u, float v, real pick, const float *beta, real weight, float *sum) {
+    if (!G.has[patch]) return;
+    const int n = G.n[patch], last = most(n, 1) - 1;
+    const float a = u * n, b = v * n;
+    const int i = between(int(a), 0, last), j = between(int(b), 0, last);
+    const float fx = a - i, fy = b - j;
+    const float *node = G.irradiance + 3 * (size_t(G.offset[patch]) + size_t(i) * (n + 1) + j), *next = node + 3 * size_t(n + 1);
+    const size_t cell = (size_t(G.cells[patch]) + size_t(i) * n + j) * G.picks + between(int(pick * G.picks), 0, G.picks - 1);
+    const vec arrival = to_local(x, unit(read3(G.way + 3 * cell)));
+    if (!(arrival.z > real(1e-3))) return;
+    float f[3], E[3];
+    eval(scene, x.material, x.u, x.v, wi, arrival, f);
+    for (int c = 0; c < 3; ++c) E[c] = ((1 - fx) * ((1 - fy) * node[c] + fy * node[3 + c]) + fx * ((1 - fy) * next[c] + fy * next[3 + c])) * f[c];
+    gain(sum, beta, weight / arrival.z, E);                 // (the irradiance holds the arrival's cosine, and so does f)
+}
+
+FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
+
+// sum += x, by a lane among others that add to the same sum
+FN void add(double *sum, const float *x) {
+    for (int c = 0; c < 3; ++c)
+        if (x[c] != 0) atomicAdd(sum + c, double(x[c]));
+}
+
+// ---------------------------------------------------------------------------------------------------- the pass
+KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints glints, Sums sums, Records records) {
+    LANE(n);
+    const unsigned pixel = unsigned(view.offset) + lane / unsigned(view.per);
+    const int number = view.first + int(lane % unsigned(view.per));         // of the sample, among those of its pixel
+    const vec eye = read3(view.lens), ahead = read3(view.lens + 3), right = read3(view.lens + 6), up = read3(view.lens + 9);
+    const real near = view.lens[12], far = view.lens[13];
+    float emit[3] = {0, 0, 0}, direct[3] = {0, 0, 0}, open = 0;
+    const unsigned id = pixel * unsigned(view.spp) + unsigned(number), index = unsigned(view.index + number);
+    const bool recorded = number < view.reads;
+    // the ray through a point of the pixel (a box filter), from the near distance on
+    const Pair place = point(index, pixel, view.key, 0);
+    const real fx = (real(pixel % unsigned(view.width)) + place.x) / view.width, fy = (real(pixel / unsigned(view.width)) + place.y) / view.height;
+    vec way = unit(ahead + (2 * fx - 1) * right + (1 - 2 * fy) * up);
+    const real cosine = dot(way, ahead);
+    vec o = eye + (near / cosine) * way;
+    real reach = (far - near) / cosine;
+    float beta[3] = {1, 1, 1};
+    bool own = true, part = false, ending = false;      // own: no scattering yet, an emitter met is the camera's; part: the direction was drawn from a material and shares
+    real part_pdf = 0;                                  // the emitters' light with the next-event estimate at its origin; ending: it is followed for that alone
+    vec part_from = eye;
+    for (int depth = 0; depth <= view.depths && depth < DEPTHS; ++depth) {
+        const Hit hit = nearest(scene.world, o, way, 0, reach);
+        float L[3];
+        reach = FAR;
+        if (hit.prim < 0) {
+            escaped(scene, way, L);
+            if (own) gain(emit, beta, 1, L);
+            if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way)), L);
+            break;
+        }
+        Surface x = surface(scene, hit);
+        if (x.light >= 0) {
+            emitted(scene, x, -1 * way, L);
+            if (own) gain(emit, beta, 1, L);
+            if (part) gain(direct, beta, share(part_pdf, towards_density(scene, x, part_from)), L);
+        }
+        if (ending) break;
+        face(x, way);
+        const vec back = -1 * way, wi = to_local(x, back);
+        if (x.surface < 0 || x.light >= 0 || !(wi.z > real(1e-6))) break;
+        const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < view.depths && glossy(scene, x.material), shared = narrow || coated;
+        const unsigned dimension = 8 * unsigned(depth);
+        // the light that comes straight from the emitters
+        const Pair to_light = depth ? Pair{uniform(id, dimension, view.seed), uniform(id, dimension + 1, view.seed)} : point(index, pixel, view.key, 1);
+        const Lit lit = lit_by(scene, x.p, to_light.x, to_light.y);
+        const vec to = to_local(x, lit.d);
+        if (lit.pdf > 0 && to.z > real(1e-7)) {
+            float f[3];
+            const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
+            if (f[0] + f[1] + f[2] > 0 && reaches(scene, x, lit.d, lit.distance)) {
+                for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
+                gain(direct, beta, (shared ? share(lit.pdf, other) : 1_r) / lit.pdf, f);
+            }
+        }
+        // the read point: its record, and the light that the chains bring there
+        if (!narrow && recorded) {
+            atlas::Address a;
+            const size_t slot = size_t(atomicAdd(records.count, 1));
+            const bool known = atlas::located(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{back.x, back.y, back.z}, a);
+            records.surface[slot] = x.surface, records.prim[slot] = x.prim, records.pixel[slot] = pixel;
+            put(records.point + 3 * slot, x.p), put(records.direction + 3 * slot, back);
+            for (int c = 0; c < 3; ++c) records.weight[3 * slot + c] = beta[c];
+            if (records.group) {
+                float scale[3] = {1, 1, 1};
+                records.group[slot] = view.group[2 * size_t(x.surface)];
+                if (view.group[2 * size_t(x.surface) + 1]) {
+                    diffuse_reflectance(scene, x.material, x.u, x.v, wi, scale);
+                    for (int c = 0; c < 3; ++c) scale[c] = most(scale[c], 1e-4f);
+                }
+                for (int c = 0; c < 3; ++c) records.scale[3 * slot + c] = scale[c];
+            }
+            records.patch[slot] = known ? a.patch : LEFT;
+            if (known) {
+                records.bin[slot] = a.bin;
+                for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
+                if (glints.has) glint(scene, glints, x, wi, a.patch, float(a.q[0]), float(a.q[1]), uniform(id, dimension + 2, view.seed), beta, view.share, direct);
+            } else
+                sums.left[0] = 1;
+        }
+        // on, by a direction drawn from the material
+        if (!shared) break;
+        if (depth == view.depths) {
+            open += 1;
+            break;
+        }
+        const Pair onward = depth ? Pair{uniform(id, dimension + 4, view.seed), uniform(id, dimension + 5, view.seed)} : point(index, pixel, view.key, 2);
+        const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, view.seed), onward.x, onward.y);
+        if (!(drawn.pdf > 0) || !(drawn.wo.z > real(1e-7))) break;
+        for (int c = 0; c < 3; ++c) beta[c] *= drawn.weight[c];
+        if (!(isfinite(beta[0]) && isfinite(beta[1]) && isfinite(beta[2]))) break;
+        way = to_world(x, drawn.wo), o = leave(x, way);
+        part = true, part_pdf = drawn.pdf, part_from = x.p, ending = coated, own = false;
+    }
+    const float opened[3] = {open, open, open};
+    add(sums.emit + 3 * size_t(pixel), emit), add(sums.direct + 3 * size_t(pixel), direct), add(sums.open + 3 * size_t(pixel), opened);
+}
+
+// The chains' light at read points whose address the carrier gave after the pass (rows of the records, which hold the addresses now): the ray from just above
+// the point finds the surface again, as TransportCamera._chain_light_open does. Several rows can belong to one pixel.
+KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, Sums sums, Records records, const long long *rows) {
+    LANE(n);
+    const size_t row = size_t(rows[lane]);
+    const vec back = read3(records.direction + 3 * row), way = -1 * back;
+    const Hit hit = nearest(scene.world, read3(records.point + 3 * row) + real(1e-3) * back, way, 0, FAR);
+    if (hit.prim < 0) return;
+    Surface x = surface(scene, hit);
+    face(x, way);
+    const vec wi = to_local(x, back);
+    if (x.surface != records.surface[row] || !(wi.z > real(1e-6))) return;
+    float sum[3] = {0, 0, 0};
+    glint(scene, glints, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
+    for (int c = 0; c < 3; ++c) atomicAdd(sums.direct + 3 * size_t(records.pixel[row]) + c, double(sum[c]));
+}

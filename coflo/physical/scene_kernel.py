@@ -1,0 +1,711 @@
+"""The scene of a mesh adapter for kernels that trace rays, without Mitsuba and without Dr.Jit while frames run.
+
+Three passes of a frame trace rays through the scene and ask its materials and emitters: the camera, the chains of narrow lobes, the light that
+arrives straight from the emitters. Mitsuba answers such questions in kernels that Dr.Jit 0.4 records in Python at every launch; kernels of this
+package's own (cuda_kernel, ray_kernel) are compiled once. For them the scene is here, as tables on the device and functions that read them
+(scene_kernel.cuh): the triangles of every shape with their normals and texture coordinates, the shapes at the present poses, the materials,
+textures and emitters.
+
+    ok, why = supported(adapter)                # the gate: what the kernels can answer as Mitsuba does; else the caller keeps Mitsuba's path
+    scene = KernelScene(adapter, carrier)       # once (set-up reads the loaded scene through Mitsuba)
+    given = scene.given(program)                # the kernels' ``Scene`` for a program whose source includes scene_kernel.cuh
+    ray_kernel(program, "name")(n, given, ..)   # a kernel that calls nearest(scene.world, ..), tracer::surface, tracer::eval, ..
+    scene.follow()                              # after carrier.set_pose / adapter.place: the shapes at the present poses, for every ``given``
+
+Mitsuba stays the loader and the reference: every table is made from what its plugins hold, and the gate measures each material and each
+environment against the plugin it stands for before it says yes.
+
+What is supported: scenes whose shapes are all triangle meshes or rectangles (which become two triangles), without media; materials diffuse, roughplastic and roughconductor (isotropic,
+Beckmann or GGX, constant roughness), each alone or in a twosided wrapper; reflectances that are one value or a bitmap (bilinear, repeated);
+emitters envmap, constant and area lights on meshes with a radiance that is one value or a bitmap. Smooth plastic, smooth conductor and
+dielectrics are not: their delta events need another interface than a density per solid angle.
+
+The poses. A shape that is a surface of the carrier stands where the carrier has it (carrier.world), every other shape where it was loaded. The
+triangles are kept as loaded, and a pose is the rigid motion from there. All shapes that never moved are one structure for the ray tracing units
+(a ray through a room of many nested boxes is faster through one structure than through one per shape); a shape that moves gets its own, once,
+and after that an edit costs the sorting of a few boxes. ``loose`` names shapes that will move, so that the first edit costs no more than the
+later ones.
+
+Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape; make a new KernelScene for those, after
+``forget(adapter)``. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes edits of the lights asks it.
+"""
+
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from .cuda_kernel import Program, upload
+from .ray_kernel import Group, Mesh, ray_kernel
+
+SHAPE = ("first", "flags", "material", "light", "surface")                      # scene_kernel.cuh: S_FIRST ..
+SMOOTH, MAPPED, TWO_SIDED, FLIPPED, QUAD = 1, 2, 4, 8, 16
+MATERIAL = ("kind", "flags", "diffuse", "specular")                             # M_KIND ..
+KINDS = ("diffuse", "plastic", "conductor")
+BOTH_SIDES, GGX, NONLINEAR = 1, 2, 4
+F_DIFFUSE, F_SPECULAR, F_ALPHA, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K, F_THROUGH, THROUGH = 0, 3, 6, 7, 8, 9, 10, 11, 14, 17, 64
+F_COLUMNS = F_THROUGH + THROUGH
+LIGHT = ("kind", "shape", "first", "triangles", "map")                          # L_KIND ..
+LIGHTS = ("envmap", "constant", "area")
+G_CHANCE, G_RADIANCE, G_AREA, G_COLUMNS = 0, 1, 4, 5
+AGREES = 2e-3                                   # the gate: a material or an environment answers as its plugin does within this (measured: 1e-5, the test)
+SOURCE = Path(__file__).with_suffix(".cu")
+
+
+class Unsupported(Exception):
+    """What of a scene the kernels cannot answer."""
+
+
+class Watch:
+    """Whether the values that plugins hold (each a SceneParameters of mi.traverse) were replaced since they were last looked at. A value of the device is known by
+    the number of its variable, so that looking asks the device nothing and records nothing; an edit puts another variable in its place. The values that were seen
+    are kept: no later one can take the number of one of them."""
+
+    def __init__(self, *params):
+        self.params = params
+        self.seen()
+
+    def _values(self):
+        return [params[key] for params in self.params for key in params.keys()]
+
+    def seen(self):
+        self._kept = self._values()
+        self._marks = [_mark(v) for v in self._kept]
+
+    def edited(self):
+        return [_mark(v) for v in self._values()] != self._marks
+
+
+def _mark(v):
+    index = getattr(v, "index", None)
+    if isinstance(index, int):
+        return index
+    if hasattr(v, "matrix"):
+        return _mark(v.matrix)
+    return tuple(_mark(x) for x in v) if hasattr(v, "__len__") and not isinstance(v, str) else v
+
+
+def scene_of(adapter):
+    """The Mitsuba scene of an adapter for its plugins, not for its rays: it may stand at other poses than the carrier (MeshSceneAdapter.place)."""
+    return adapter.mitsuba_scene if hasattr(adapter, "mitsuba_scene") else adapter.scene
+
+
+# ---------------------------------------------------------------------------------------------------- reading the plugins
+def _children(mi, node):
+    """{name: object} of the objects that a plugin holds (its nested BSDF, its textures)."""
+    class Collect(mi.TraversalCallback):
+        def __init__(self):
+            mi.TraversalCallback.__init__(self)
+            self.found = {}
+
+        def put_parameter(self, name, value, flags, cpptype=None):
+            pass
+
+        def put_object(self, name, child, flags):
+            self.found[name] = child
+    collect = Collect()
+    node.traverse(collect)
+    return collect.found
+
+
+def _numbers(x):
+    return np.array(x, dtype=np.float64).reshape(-1)
+
+
+def _matrix(transform, size):
+    """The matrix [size, size] of one of Mitsuba's transforms."""
+    m = np.array(transform.matrix, dtype=np.float64)
+    if m.size != size * size:
+        raise Unsupported("a transform that is not one matrix")
+    return m.reshape(size, size)
+
+
+def _kind(node):
+    return node.class_().name()
+
+
+def _said(node, name):
+    """What a plugin says of a property that it shows in no other way (its text: 'name = value')."""
+    found = re.search(rf"\b{name} = (\w+)", str(node))
+    if found is None:
+        raise Unsupported(f"{_kind(node)} does not say its {name}")
+    return found[1]
+
+
+class _Textures:
+    """The bitmaps of a scene, each once: their texels [H, W, 3] as Mitsuba holds them (linear), and the map from uv to their own coordinates."""
+
+    def __init__(self, mi):
+        self.mi, self.texels, self.mappings, self.known, self.kept = mi, [], [], {}, []
+
+    def colour(self, params, prefix, child, what):
+        """(RGB value, texture or -1) of a reflectance or radiance: one value everywhere, or a bitmap."""
+        mi = self.mi
+        if child is None:
+            return np.ones(3), -1
+        if f"{prefix}.value" in params.keys():
+            value = _numbers(params[f"{prefix}.value"])
+            if len(value) in (1, 3) and not child.is_spatially_varying():
+                return np.broadcast_to(value, 3).copy(), -1
+        if f"{prefix}.data" in params.keys() and f"{prefix}.to_uv" in params.keys():
+            data = np.array(params[f"{prefix}.data"], dtype=np.float32)
+            if data.ndim == 3 and data.shape[2] in (1, 3):
+                key = id(child)
+                if key not in self.known:
+                    self.known[key] = len(self.texels)
+                    self.texels.append(np.broadcast_to(data, (*data.shape[:2], 3)).copy())
+                    self.mappings.append(_matrix(params[f"{prefix}.to_uv"], 3)[:2])          # (u, v, 1) -> the texture's own coordinates
+                    self.kept.append(child)                                     # (so that its id stays its own)
+                return np.ones(3), self.known[key]
+        raise Unsupported(f"{what}: neither one value nor a bitmap ({_kind(child)})")
+
+
+_boundaries = {}
+
+
+def _rough_boundary(mi, dr, ggx, alpha, eta):
+    """What roughplastic keeps of its rough boundary (roughplastic.cpp, parameters_changed): the share of the light that goes through from 64 cosines,
+    and the mean reflectance from inside. Mitsuba computes them at load with microfacet.h's eval_transmittance and eval_reflectance, which Python cannot
+    call for arrays of the device; they are done here step by step as those two do them, with the distribution, the Fresnel term, the refraction
+    and the quadrature that Mitsuba offers, so that no number of the plugin is typed here."""
+    key = (bool(ggx), float(alpha), float(eta))
+    if key not in _boundaries:
+        distribution = mi.MicrofacetDistribution(mi.MicrofacetType.GGX if ggx else mi.MicrofacetType.Beckmann, float(alpha), True)
+        mu = dr.maximum(1e-6, dr.linspace(mi.Float, 0, 1, THROUGH))
+        wi = mi.Vector3f(dr.sqrt(1 - mu * mu), 0, mu)
+
+        def mean(index, through):
+            """Over the normals that each wi sees: the part that the boundary of the index lets through, or sends back."""
+            nodes, weights = mi.quad.gauss_legendre(32 if index > 1 else 128)
+            count = dr.width(nodes)
+            lane = dr.arange(mi.UInt32, THROUGH * count * count)
+            a, b = (lane // count) % count, lane % count
+            w = dr.gather(mi.Vector3f, wi, lane // (count * count))
+            m = distribution.sample(w, mi.Point2f(dr.fma(dr.gather(mi.Float, nodes, b), .5, .5), dr.fma(dr.gather(mi.Float, nodes, a), .5, .5)))[0]
+            f, cos_theta_t, _, eta_ti = mi.fresnel(dr.dot(w, m), mi.Float(float(index)))
+            if through:
+                wo = mi.refract(w, m, cos_theta_t, eta_ti)
+                part = dr.select(wo.z * w.z >= 0, 0, distribution.smith_g1(wo, m) * (1 - f))
+            else:
+                wo = mi.reflect(w, m)
+                part = dr.select((wo.z <= 0) | (w.z <= 0), 0, distribution.smith_g1(wo, m) * f)
+            each = np.array(part * dr.gather(mi.Float, weights, a) * dr.gather(mi.Float, weights, b), dtype=np.float64)
+            return each.reshape(THROUGH, count * count).sum(1).astype(np.float32) * np.float32(.25)
+        inside = np.float32(2) * (mean(1 / np.float32(eta), False) * np.array(wi.z, dtype=np.float32)).mean(dtype=np.float32)
+        _boundaries[key] = mean(float(eta), True), float(inside)
+    return _boundaries[key]
+
+
+def _material(mi, dr, bsdf, textures):
+    """A material row: (kind, flags, diffuse texture, specular texture), its numbers [F_COLUMNS]. The one place, with _emitters, where the kind of a
+    plugin is asked."""
+    name, inner, flags, prefix = bsdf.id() or _kind(bsdf), bsdf, 0, ""
+    params = mi.traverse(bsdf)
+    if _kind(bsdf) == "TwoSidedBRDF":
+        sides = _children(mi, bsdf)
+        if len({id(side) for side in sides.values()}) != 1:
+            raise Unsupported(f"{name}: a twosided material with two different sides")
+        inner, flags, prefix = sides["brdf_0"], BOTH_SIDES, "brdf_0."
+    kind, parts, matter = _kind(inner), _children(mi, inner), np.zeros(F_COLUMNS)
+    one = lambda key: float(_numbers(params[prefix + key])[0])
+    colour = lambda part: textures.colour(params, prefix + part, parts.get(part), f"{name}, {part}")
+    matter[F_SPECULAR:F_SPECULAR + 3], specular = 1., -1
+    if kind == "SmoothDiffuse":
+        matter[F_DIFFUSE:F_DIFFUSE + 3], diffuse = colour("reflectance")
+        return (KINDS.index("diffuse"), flags, diffuse, specular), matter
+    if kind not in ("RoughPlastic", "RoughConductor"):
+        raise Unsupported(f"{name}: a material of the kind {kind}")
+    ggx = {"beckmann": False, "ggx": True}.get(_said(inner, "distribution"))
+    if ggx is None:
+        raise Unsupported(f"{name}: the microfacet distribution {_said(inner, 'distribution')}")
+    flags |= GGX * ggx
+    if _said(inner, "sample_visible") in ("0", "false"):
+        raise Unsupported(f"{name}: directions drawn from all microfacet normals (sample_visible off), not from those that are seen")
+    if "specular_reflectance" in parts:
+        matter[F_SPECULAR:F_SPECULAR + 3], specular = colour("specular_reflectance")
+    if kind == "RoughPlastic":
+        matter[F_ALPHA], matter[F_ETA] = one("alpha"), one("eta")
+        matter[F_DIFFUSE:F_DIFFUSE + 3], diffuse = colour("diffuse_reflectance")
+        flags |= NONLINEAR * (int(_said(inner, "nonlinear")) != 0)
+        eta = np.float32(matter[F_ETA])
+        matter[F_INV_ETA_2] = np.float32(1) / (eta * eta)
+        matter[F_THROUGH:], matter[F_INSIDE] = _rough_boundary(mi, dr, ggx, matter[F_ALPHA], matter[F_ETA])
+        mean = lambda part: float(_numbers(parts[part].mean())[0]) if part in parts else 1.
+        matter[F_WEIGHT] = mean("specular_reflectance") / (mean("diffuse_reflectance") + mean("specular_reflectance"))
+        return (KINDS.index("plastic"), flags, diffuse, specular), matter
+    if "alpha" not in parts or f"{prefix}alpha.value" not in params.keys():
+        raise Unsupported(f"{name}: a roughness that is not one number (anisotropic, or a texture)")
+    matter[F_ALPHA] = one("alpha.value")
+    for at, part in ((F_N, "eta"), (F_K, "k")):
+        if f"{prefix}{part}.value" not in params.keys():
+            raise Unsupported(f"{name}: {part} is not one value")
+        matter[at:at + 3] = np.broadcast_to(_numbers(params[f"{prefix}{part}.value"]), 3)
+    return (KINDS.index("conductor"), flags, -1, specular), matter
+
+
+def _flipped(mi, dr, scene, probes):
+    """Of every shape, whether Mitsuba turns its normals over (the property flip_normals, which a loaded shape shows in no other way): the normal of
+    Mitsuba's surface interaction at the largest triangle against that of its corners. probes: of every shape (triangle, its middle, its normal)."""
+    prim, middle, normal = (np.array(x) for x in zip(*probes))
+    pi = dr.zeros(mi.PreliminaryIntersection3f, len(probes))
+    pi.t, pi.prim_uv, pi.prim_index, pi.shape = mi.Float(1.), mi.Point2f(1 / 3, 1 / 3), mi.UInt32(prim.astype(np.uint32)), scene.shapes_dr()
+    f32 = lambda x: mi.Float(np.ascontiguousarray(x, dtype=np.float32))
+    ray = mi.Ray3f(mi.Point3f(*(f32((middle + normal)[:, k]) for k in range(3))), mi.Vector3f(*(f32(-normal[:, k]) for k in range(3))))
+    got = np.array(pi.compute_surface_interaction(ray, mi.RayFlags.All).n, dtype=np.float64).reshape(-1, 3)
+    return (got * normal).sum(1) < 0
+
+
+def direction_pairs(n, alpha=None, seed=0, device="cuda"):
+    """n pairs of unit directions (wi, wo) in a shading frame, float32, for comparing materials: on both sides of the surface, uniform over the half
+    spaces, and, where a lobe of the roughness alpha is given, half of them with wo near the mirror image of wi, as close as the lobe is wide."""
+    gen = torch.Generator(device=device).manual_seed(int(seed))
+    rand = lambda *shape: torch.rand(shape, generator=gen, device=device, dtype=torch.float64)
+
+    def half_space(count):
+        z, phi = rand(count), 2 * math.pi * rand(count)
+        r = (1 - z * z).clamp_min(0).sqrt()
+        return torch.stack((r * torch.cos(phi), r * torch.sin(phi), z.clamp_min(1e-3)), 1)
+    wi, wo = half_space(n), half_space(n)
+    if alpha is not None:
+        slope = float(alpha) * 1.5 * torch.randn((n, 2), generator=gen, device=device, dtype=torch.float64)
+        m = torch.nn.functional.normalize(torch.cat((-slope, torch.ones_like(slope[:, :1])), 1), dim=1)
+        mirrored = 2 * (wi * m).sum(1, keepdim=True) * m - wi
+        near = (rand(n) < .5) & (mirrored[:, 2] > 1e-3)
+        wo = torch.where(near[:, None], mirrored, wo)
+    side = torch.ones((n, 3), dtype=torch.float64, device=device)
+    side[:, 2] = torch.where(rand(n) < .25, -1., 1.)                             # a quarter from behind: both below, as a material with two sides wants them
+    return tuple(torch.nn.functional.normalize(x * side, dim=1).to(torch.float32).contiguous() for x in (wi, wo))
+
+
+def plugin_response(adapter, bsdf, uv, wi, wo):
+    """Mitsuba's answers for a BSDF at texture coordinates uv [n, 2] and directions wi, wo [n, 3] of its frame (float32 tensors on the device):
+    (bsdf.eval [n, 3], bsdf.pdf [n], eval_diffuse_reflectance [n, 3]), float64. The reference of ``KernelScene.responses``."""
+    mi, dr = adapter.mi, adapter.dr
+    from .interop import to_dr3, to_torch_rgb
+    si = dr.zeros(mi.SurfaceInteraction3f, len(uv))
+    si.uv = mi.Point2f(mi.Float(uv[:, 0].contiguous()), mi.Float(uv[:, 1].contiguous()))
+    si.wi = to_dr3(wi)
+    to, context = to_dr3(wo), mi.BSDFContext()
+    return to_torch_rgb(bsdf.eval(context, si, to, True)), bsdf.pdf(context, si, to, True).torch().double(), to_torch_rgb(bsdf.eval_diffuse_reflectance(si, True))
+
+
+def plugin_sky(adapter, emitter, d):
+    """Mitsuba's answers for an environment emitter and unit directions d [n, 3] of rays that leave the scene: (radiance [n, 3], the density per solid
+    angle with which the emitter draws the direction [n]), float64."""
+    mi, dr = adapter.mi, adapter.dr
+    from .interop import to_dr3, to_torch_rgb
+    si, ds, at = dr.zeros(mi.SurfaceInteraction3f, len(d)), dr.zeros(mi.DirectionSample3f, len(d)), dr.zeros(mi.Interaction3f, len(d))
+    si.wi, ds.d = -to_dr3(d), to_dr3(d)
+    return to_torch_rgb(emitter.eval(si, True)), emitter.pdf_direction(at, ds, True).torch().double()
+
+
+class _Parts:
+    """What the kernels are given of an adapter's scene, but for the poses: the tables on the device. Made once an adapter (``supported``)."""
+
+    def __init__(self, adapter):
+        mi, dr, scene = adapter.mi, adapter.dr, scene_of(adapter)
+        self.adapter, why = adapter, []
+        self.program = Program(SOURCE)
+        textures, materials, self.bsdfs, self.material_ids, self.shape_ids, shapes = _Textures(mi), [], [], [], [], []
+        specs = {spec.shape_id: spec for spec in adapter.specs}
+        pointer = lambda kind, x: int(dr.reinterpret_array_v(mi.UInt32, kind(x))[0])
+        known, positions, normals, uvs, faces, self.registry, probes = {}, [], [], [], [], {}, []
+        # ------------------------------------------------ shapes and their materials
+        for shape in scene.shapes():
+            name = shape.id()
+            self.shape_ids.append(name)
+            self.registry[pointer(mi.ShapePtr, shape)] = len(self.shape_ids) - 1
+            try:
+                flat = _kind(shape) == "Rectangle"
+                if not shape.is_mesh() and not flat:
+                    raise Unsupported(f"{name}: a shape that is neither a triangle mesh nor a rectangle ({_kind(shape)})")
+                if shape.interior_medium() is not None or shape.exterior_medium() is not None:
+                    raise Unsupported(f"{name}: a shape with a medium")
+                bsdf = shape.bsdf()
+                if pointer(mi.BSDFPtr, bsdf) not in known:
+                    row = _material(mi, dr, bsdf, textures)
+                    known[pointer(mi.BSDFPtr, bsdf)] = len(materials)
+                    materials.append(row)
+                    self.bsdfs.append(bsdf)
+                    self.material_ids.append(bsdf.id())
+                # a surface of the carrier as it was loaded: its poses are the motions from there, and Mitsuba's shape may have been moved since
+                params, spec = mi.traverse(shape), specs.get(name)
+                if flat:                                                            # the square [-1, 1]^2 of its frame, as two triangles with its texture coordinates
+                    at = lambda m: (np.array([(-1., -1., 0., 1.), (1., -1., 0., 1.), (1., 1., 0., 1.), (-1., 1., 0., 1.)]) @ m.T)[:, :3]
+                    now = at(_matrix(params["to_world"], 4))
+                    V = now if spec is None else at(np.array(spec.to_world, np.float64).reshape(4, 4))
+                    F, N, T, smooth, mapped = np.array([(0, 1, 2), (0, 2, 3)]), np.zeros((4, 3)), np.array([(0., 0.), (1., 0.), (1., 1.), (0., 1.)]), False, True
+                else:
+                    now = _numbers(params["vertex_positions"]).reshape(-1, 3)
+                    V = now if spec is None else np.asarray(spec.mesh.vertices, np.float64)
+                    F = np.array(params["faces"], dtype=np.int64).reshape(-1, 3)
+                    smooth, mapped = bool(shape.has_vertex_normals()), bool(shape.has_vertex_texcoords())
+                    N = (_numbers(params["vertex_normals"]).reshape(-1, 3) if spec is None else np.asarray(spec.mesh.normals, np.float64)) if smooth else np.zeros_like(V)
+                    T = _numbers(params["vertex_texcoords"]).reshape(-1, 2) if mapped else np.zeros((len(V), 2))
+                    if len(N) != len(V) or len(T) != len(V) or not len(F):
+                        raise Unsupported(f"{name}: a mesh whose normals or texture coordinates are not one a vertex, or without triangles")
+                shapes.append(dict(material=known[pointer(mi.BSDFPtr, bsdf)], flags=SMOOTH * smooth | MAPPED * mapped | QUAD * flat, vertices=len(V), triangles=len(F), shape=shape))
+                positions.append(V), normals.append(N), uvs.append(T), faces.append(F)
+                corners = now[F]                                                    # (where the shape stands now)
+                across = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+                largest = int(np.argmax(np.linalg.norm(across, axis=1)))
+                probes.append((0 if flat else largest, corners[largest].mean(0), across[largest] / max(np.linalg.norm(across[largest]), 1e-300)))
+            except Unsupported as e:
+                why.append(str(e))
+        # ------------------------------------------------ emitters
+        if not why:
+            for s, flipped in zip(shapes, _flipped(mi, dr, scene, probes)):
+                s["flags"] |= FLIPPED * bool(flipped)
+        lights, glow, chance, self.emitters, self.sky = [], [], [], list(scene.emitters()), None
+        by_shape = {pointer(mi.EmitterPtr, s["shape"].emitter()): k for k, s in enumerate(shapes) if s["shape"].is_emitter()}
+        for k, emitter in enumerate(self.emitters):
+            try:
+                kind, params, parts, row = _kind(emitter), mi.traverse(emitter), _children(mi, emitter), np.zeros(G_COLUMNS)
+                row[G_CHANCE] = float(_numbers(scene.pdf_emitter(mi.UInt32(k)))[0])
+                if kind == "AreaLight" and pointer(mi.EmitterPtr, emitter) in by_shape:
+                    b = by_shape[pointer(mi.EmitterPtr, emitter)]
+                    row[G_RADIANCE:G_RADIANCE + 3], texture = textures.colour(params, "radiance", parts.get("radiance"), f"{emitter.id() or kind}, radiance")
+                    corners = positions[b][faces[b]]
+                    areas = .5 * np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
+                    row[G_AREA] = areas.sum()
+                    lights.append((LIGHTS.index("area"), b, sum(map(len, chance)), len(areas), texture))
+                    chance.append(np.cumsum(areas) / areas.sum())
+                    shapes[b]["light"] = k
+                elif kind == "ConstantBackgroundEmitter":
+                    row[G_RADIANCE:G_RADIANCE + 3], texture = textures.colour(params, "radiance", parts.get("radiance"), f"{emitter.id() or kind}, radiance")
+                    if texture >= 0:
+                        raise Unsupported("a constant environment with a bitmap")
+                    lights.append((LIGHTS.index("constant"), -1, 0, 0, -1))
+                    self.sky = k
+                elif kind == "EnvironmentMapEmitter":
+                    lights.append((LIGHTS.index("envmap"), -1, 0, 0, -1))
+                    self.sky, self._map = k, self._environment(mi, params)
+                else:
+                    raise Unsupported("an area light on a shape that the kernels do not have" if kind == "AreaLight" else f"an emitter of the kind {kind}")
+                glow.append(row)
+            except Unsupported as e:
+                why.append(str(e))
+        if why:
+            raise Unsupported("; ".join(dict.fromkeys(why)))
+        self.watch = Watch(*(mi.traverse(s["shape"]) for name, s in zip(self.shape_ids, shapes) if name not in specs), *(mi.traverse(e) for k, e in enumerate(self.emitters) if k == self.sky))
+        # ------------------------------------------------ the tables
+        ints = lambda x, width: upload(np.asarray(x, dtype=np.int64).reshape(-1, width), torch.int32) if len(x) else None
+        floats = lambda x: upload(np.ascontiguousarray(x, dtype=np.float32), torch.float32) if len(x) else None
+        self.first_vertex = np.concatenate(([0], np.cumsum([s["vertices"] for s in shapes]))).astype(np.int64)
+        self.first_face = np.concatenate(([0], np.cumsum([s["triangles"] for s in shapes]))).astype(np.int64)
+        self.local = ints(np.concatenate(faces), 3)                                 # the triangles by the vertices of their own shape, as the ray tracing units take them
+        self.positions = floats(np.concatenate(positions))
+        self.shapes = shapes
+        sizes = np.cumsum([0] + [t.shape[0] * t.shape[1] for t in textures.texels])
+        sky = getattr(self, "_map", None)
+        self.members = dict(
+            face=ints(np.concatenate([f + v for f, v in zip(faces, self.first_vertex)]), 3), owner=ints(np.repeat(np.arange(len(shapes)), [s["triangles"] for s in shapes]), 1),
+            position=self.positions, normal=floats(np.concatenate(normals)), uv=floats(np.concatenate(uvs)),
+            material=ints([row for row, _ in materials], len(MATERIAL)), matter=floats(np.stack([matter for _, matter in materials])),
+            texture=ints([(first, t.shape[1], t.shape[0]) for first, t in zip(sizes, textures.texels)], 3), mapping=floats(np.array(textures.mappings).reshape(-1, 6)),
+            texel=floats(np.concatenate([t.reshape(-1, 3) for t in textures.texels])) if textures.texels else None,
+            light=ints(lights, len(LIGHT)), glow=floats(np.array(glow).reshape(-1, G_COLUMNS)), chance=floats(np.concatenate(chance)) if chance else None,
+            sky=None if sky is None else floats(sky["data"]), sky_turn=None if sky is None else floats(sky["turn"]), sky_node=None if sky is None else floats(sky["node"]),
+            sky_row=None if sky is None else floats(sky["row"]), sky_cell=None if sky is None else floats(sky["cell"]),
+            lights=len(lights), sky_light=-1 if self.sky is None else self.sky, sky_width=0 if sky is None else sky["data"].shape[1], sky_height=0 if sky is None else sky["data"].shape[0],
+            sky_scale=1. if sky is None else sky["scale"])
+        self.textures = len(textures.texels)
+        self.measured = self._measure()
+
+    @staticmethod
+    def _environment(mi, params):
+        """The tables of an envmap: its texels [H, W + 1, 3] as Mitsuba holds them (the last column is the first again), its turn, and the density that
+        Mitsuba draws its directions with (envmap.cpp: the luminance by the sine of the polar angle at the nodes, bilinear between them)."""
+        data = np.array(params["data"], dtype=np.float32)[..., :3]
+        turn = _matrix(params["to_world"], 4)[:3, :3]
+        if np.abs(turn.T @ turn - np.eye(3)).max() > 1e-5:
+            raise Unsupported("an environment map whose to_world is more than a rotation")
+        H, W = data.shape[:2]
+        node = (data.astype(np.float64) @ np.array([0.212671, 0.715160, 0.072169])) * np.sin(np.arange(H) * (math.pi / (H - 1)))[:, None]
+        node[:, -1] = node[:, 0]
+        cell = .25 * (node[:-1, :-1] + node[:-1, 1:] + node[1:, :-1] + node[1:, 1:])
+        if not cell.sum() > 0:
+            raise Unsupported("an environment map without light")
+        row = cell.sum(1)
+        inside = np.cumsum(cell, 1) / np.where(row > 0, row, 1.)[:, None]
+        inside[row <= 0] = np.arange(1, W) / (W - 1)
+        return dict(data=data, turn=np.stack((turn, np.linalg.inv(turn))), node=node / cell.mean(), row=np.cumsum(row) / row.sum(), cell=inside, scale=float(_numbers(params["scale"])[0]))
+
+    def given(self, program, world=0):
+        return program.struct("Scene", world=world, pose=None, shape=None, **self.members)
+
+    def _measure(self):
+        """The gate's measurement: every material against its plugin at some thousand pairs of directions and texture coordinates, the environment
+        against its plugin at some thousand directions. Returns {name: largest difference by the size of the value}; raises Unsupported for a material above
+        AGREES, and for an environment that is above it in more than a hundredth of the directions or above a tenth of it in the mean."""
+        adapter, given, out, why = self.adapter, self.given(self.program), {}, []
+        n = 4096
+        gen = torch.Generator(device="cuda").manual_seed(11)
+        for k, bsdf in enumerate(self.bsdfs):
+            matter = self.members["matter"][k]
+            glossy = int(self.members["material"][k, 0]) != KINDS.index("diffuse")
+            wi, wo = direction_pairs(n, float(matter[F_ALPHA]) if glossy else None, seed=k)
+            uv = (3 * torch.rand((n, 2), generator=gen, device="cuda") - 1).contiguous()
+            value, density, reflectance = responses(self.program, given, torch.full((n,), k, dtype=torch.int32, device="cuda"), uv, wi, wo)
+            expected, pdf, colour = plugin_response(adapter, bsdf, uv, wi, wo)
+            off = lambda a, b, floor: float(((a - b).abs() / (b.abs() + floor)).max())
+            apart = max(off(value, expected, 1e-3 * float(expected.abs().mean()) + 1e-9), off(density, pdf, 1e-3 * float(pdf.abs().mean()) + 1e-9), off(reflectance, colour, 1e-3))
+            out[self.material_ids[k] or f"material {k}"] = apart
+            if not apart <= AGREES:
+                why.append(f"{self.material_ids[k] or 'a material'}: the kernels' material is {apart:.1e} off Mitsuba's (a texture that is not bilinear and repeated, or an option of the plugin that is not read)")
+        if self.sky is not None:
+            d = torch.nn.functional.normalize(torch.randn((n, 3), generator=gen, device="cuda"), dim=1).contiguous()
+            L, _ = skies(self.program, given, d)
+            expected, _ = plugin_sky(adapter, self.emitters[self.sky], d)
+            each = ((L - expected).abs() / (expected.abs() + 1e-3 * float(expected.abs().mean()) + 1e-9)).max(1).values
+            apart = out["environment"] = float(each.max())
+            # between a bright texel and a dark neighbour the last bits of a direction's place on the map show (1e-4 of a texel, measured): a few such directions
+            # are no reason to refuse a map, a difference everywhere is
+            if not (float(each.mean()) <= .1 * AGREES and float((each > AGREES).double().mean()) <= .01):
+                why.append(f"the environment: the kernels' radiance is {float(each.mean()):.1e} off Mitsuba's in the mean, {apart:.1e} at most")
+        if why:
+            raise Unsupported("; ".join(why))
+        return out
+
+
+def supported(adapter):
+    """(True, "") where the kernels of scene_kernel.cuh answer for the adapter's scene as Mitsuba does, else (False, why not): every shape, material,
+    texture and emitter that they do not know, and every material or environment whose answers they do not reproduce. A caller that gets False keeps
+    the path through Mitsuba. The work is done once an adapter (it reads the whole scene and measures its materials: a second or two)."""
+    kept = adapter.__dict__
+    if "_kernel_parts" not in kept:
+        try:
+            kept["_kernel_parts"] = _Parts(adapter)
+        except Unsupported as e:
+            kept["_kernel_parts"] = str(e)
+    return (False, kept["_kernel_parts"]) if isinstance(kept["_kernel_parts"], str) else (True, "")
+
+
+def forget(adapter):
+    """The tables of an adapter's scene are read again by whoever asks next: after an edit of its materials, textures or emitters."""
+    adapter.__dict__.pop("_kernel_parts", None)
+
+
+# ---------------------------------------------------------------------------------------------------- launches of the module's own kernels
+def _empty(n, *widths, dtype=torch.float32):
+    return [torch.empty((n, w) if w > 1 else n, dtype=dtype, device="cuda") for w in widths]
+
+
+def responses(program, given, material, uv, wi, wo):
+    """(f(wi, wo) cos(wo) [n, 3], the density of wo given wi [n], Mitsuba's diffuse reflectance [n, 3]) of material[lane] (int32) at uv, float64."""
+    value, density, reflectance = _empty(len(uv), 3, 1, 3)
+    program.responses(len(uv), given, material, uv, wi, wo, value, density, reflectance)
+    return value.double(), density.double(), reflectance.double()
+
+
+def skies(program, given, d):
+    """(radiance from outside the scene against the unit directions d [n, 3], the density with which a direction towards the emitters is d [n]), float64."""
+    L, density = _empty(len(d), 3, 1)
+    program.skies(len(d), given, d, L, density)
+    return L.double(), density.double()
+
+
+class KernelScene:
+    """The scene of an adapter at the poses of its carrier, for kernels. See the module text.
+
+    shape_ids, material_ids: the names of the shapes and of the materials by their numbers in the kernels; surface: of every shape the carrier's
+    surface that it is, or -1 (a tensor on the device); loose: the shapes that have a structure of their own."""
+
+    def __init__(self, adapter, carrier, loose=()):
+        ok, why = supported(adapter)
+        if not ok:
+            raise Unsupported(why)
+        parts = self.parts = adapter._kernel_parts
+        self.adapter, self.carrier, self.program = adapter, carrier, parts.program
+        self.shape_ids, self.material_ids, self.measured = parts.shape_ids, parts.material_ids, parts.measured
+        rows, self._loaded, self._rest, self._on_carrier = [], {}, {}, []
+        for k, (name, s) in enumerate(zip(self.shape_ids, parts.shapes)):
+            i = carrier.index.get(name, -1)
+            if i >= 0:
+                self._loaded[k] = torch.as_tensor(carrier.specs[i].to_world, dtype=torch.float64).reshape(4, 4).cpu()
+                self._rest[k] = torch.linalg.inv(self._loaded[k])
+                self._on_carrier.append((k, i))
+            two = i >= 0 and bool(getattr(carrier.specs[i], "two_sided", False))
+            rows.append((parts.first_face[k], s["flags"] | TWO_SIDED * two, s["material"], s.get("light", -1), i))
+        self.surface = upload(np.array([row[4] for row in rows]), torch.int32)
+        self._shape = upload(np.array(rows, dtype=np.int64), torch.int32)
+        self._poses = np.tile(np.eye(4, dtype=np.float64)[:3], (len(rows), 1, 1))
+        self.pose = torch.empty((len(rows), 3, 4), dtype=torch.float32, device="cuda")
+        self._seen, self._revision, self._given, self._kernels = {}, None, {}, {}
+        unknown = [name for name in loose if name not in self.shape_ids]
+        if unknown:
+            raise ValueError(f"no shapes of the scene: {unknown}")
+        self.loose, self._meshes, self._still = [], {}, None
+        self._read_poses()
+        self._structure([self.shape_ids.index(name) for name in loose] + [k for k in range(len(rows)) if not np.array_equal(self._poses[k], np.eye(4)[:3])], small=True)
+        self._place()
+
+    # ------------------------------------------------------------------------------------------------ poses
+    def _read_poses(self):
+        """Takes the carrier's present poses. Returns the shapes whose pose is another one than before."""
+        car, moved = self.carrier, []
+        for k, i in self._on_carrier:
+            world = car.world[i][0]
+            if self._seen.get(k) is world:
+                continue
+            self._seen[k] = world
+            pose = np.eye(4)[:3] if torch.equal(world, self._loaded[k]) else (world @ self._rest[k]).numpy()[:3]      # (where it was loaded: no motion, to the bit)
+            if not np.array_equal(pose, self._poses[k]):
+                self._poses[k] = pose
+                moved.append(k)
+        self._revision = car.pose_revision
+        return moved
+
+    def _part(self, k):
+        parts = self.parts
+        return (parts.positions[parts.first_vertex[k]:parts.first_vertex[k + 1]], parts.local[parts.first_face[k]:parts.first_face[k + 1]], int(parts.first_face[k]))
+
+    def _structure(self, more, small):
+        """Gives the shapes ``more`` structures of their own, and all that still share one a new one without them."""
+        self.loose = sorted(set(self.loose) | set(more))
+        for k in self.loose:
+            if k not in self._meshes:
+                self._meshes[k] = Mesh(parts=[self._part(k)], small=small)
+        still = [k for k in range(len(self.shape_ids)) if k not in self._meshes]
+        self._still = Mesh(parts=[self._part(k) for k in still], small=small) if still else None
+        self._group = Group(([self._still] if still else []) + [self._meshes[k] for k in self.loose])
+
+    def _place(self):
+        self.pose.copy_(torch.from_numpy(self._poses.astype(np.float32)))
+        rows = np.concatenate((np.eye(4)[None, :3] if self._still is not None else np.zeros((0, 3, 4)), self._poses[self.loose]))
+        self._group.place(rows)
+        for given in self._given.values():
+            given.set(world=self._group.handle)
+
+    def follow(self):
+        """Brings the shapes to the carrier's present poses, for every ``given``. Returns whether anything moved. Without Mitsuba and Dr.Jit: the matrices
+        of the moved shapes go to the device, and the boxes of the structures are sorted anew; a shape that moves for the first time and was not named
+        as ``loose`` costs one new structure of everything that still stands (some milliseconds), once."""
+        if self._revision == self.carrier.pose_revision:
+            return False
+        moved = self._read_poses()
+        if not moved:
+            return False
+        new = [k for k in moved if k not in self._meshes]
+        if new:
+            self._structure(new, small=False)
+        self._place()
+        return True
+
+    def lights_edited(self):
+        """Whether an emitter of the Mitsuba scene, or a shape that is no surface of the carrier (the emitting ones), holds other values than those that the tables were
+        read from. No pose of the carrier shows such an edit. It costs some microseconds an emitter."""
+        return self.parts.watch.edited()
+
+    # ------------------------------------------------------------------------------------------------ for kernels
+    @property
+    def handle(self):
+        """What a ray asks (``Scene.world``): holds until the next follow() that moves anything."""
+        return self._group.handle
+
+    def given(self, program=None):
+        """The kernels' ``Scene`` for a program whose source includes scene_kernel.cuh (default: the module's own). One for a program; follow() keeps it
+        up to date."""
+        program = self.program if program is None else program
+        if program not in self._given:
+            self._given[program] = program.struct("Scene", world=self._group.handle, pose=self.pose, shape=self._shape, **self.parts.members)
+        return self._given[program]
+
+    def _run(self, name, n, *args):
+        if name not in self._kernels:
+            self._kernels[name] = ray_kernel(self.program, name)
+        self._kernels[name](n, self.given(), *args)
+
+    # ------------------------------------------------------------------------------------------------ the module's own kernels (scene_kernel.cu)
+    def meets(self, o, d, far=1e30, oriented=False):
+        """What the rays from o along d [n, 3] (float32) meet first: which [n, 6] int32 (shape, triangle of the shape, material, light, carrier surface, flags;
+        all -1: nothing) and where [n, 20] float32 (distance, point, normal of the triangle, shading normal, tangents s and t, uv, the weights of the hit).
+        oriented: the surface as tracer::face leaves it for the ray (tracing.facing)."""
+        which, where = torch.empty((len(o), 6), dtype=torch.int32, device="cuda"), torch.empty((len(o), 20), dtype=torch.float32, device="cuda")
+        self._run("meets", len(o), o, d, far, int(oriented), which, where)
+        return which, where
+
+    def free_ways(self, o, d, far):
+        """Whether nothing lies on o + s d, 0 < s < far [n]."""
+        free = torch.empty(len(o), dtype=torch.bool, device="cuda")
+        self._run("free_ways", len(o), o, d, far, free)
+        return free
+
+    def direct(self, o, d, samples=1, seed=0):
+        """The light that the rays from o along the unit directions d see at their first hit without a further bounce [n, 3] (scene_kernel.cu, ``direct``)."""
+        L = torch.zeros((len(o), 3), dtype=torch.float32, device="cuda")
+        self._run("direct", len(o), o, d, samples, seed, L)
+        return L
+
+    def addressed(self, o, d):
+        """The carrier's address of the first hits of the rays, found in the kernel that traces them: (patch [n] (-1: no carrier surface; -2: left to
+        SurfaceCarrier.address_by_charts), direction bin [n], q [n, 4], cosine [n], (carrier surface, triangle) [n, 2])."""
+        from ..geometry.mesh_address import mesh_address
+        n, charts = len(o), mesh_address(self.carrier)
+        if charts is None:
+            raise Unsupported("a carrier without atlas charts with tables")
+        patch, bins = (torch.empty(n, dtype=torch.int64, device="cuda") for _ in range(2))
+        q, cosine, hit = torch.empty((n, 4), dtype=torch.float64, device="cuda"), torch.empty(n, dtype=torch.float64, device="cuda"), torch.empty((n, 2), dtype=torch.int32, device="cuda")
+        self._run("addressed", n, charts.given_to(self.program), o, d, patch, bins, q, cosine, hit)
+        return patch, bins, q, cosine, hit
+
+    def vertex(self, o, d, to):
+        """The work of a path's vertex for every ray, for its time: the hit, its surface, its material for the direction back and ``to`` [n, 3]; the sum of the value's channels [n]."""
+        out = torch.empty(len(o), dtype=torch.float32, device="cuda")
+        self._run("vertex", len(o), o, d, to, out)
+        return out
+
+    def found(self, o, d):
+        """What the rays from o along the unit directions d find of the emitters: (radiance towards o [n, 3], the density with which a direction drawn at o
+        towards the emitters is d [n]), float64."""
+        L, density = _empty(len(o), 3, 1)
+        self._run("found", len(o), o, d, L, density)
+        return L.double(), density.double()
+
+    def responses(self, material, uv, wi, wo):
+        """``responses`` of the module for this scene."""
+        return responses(self.program, self.given(), material, uv, wi, wo)
+
+    def scatters(self, material, uv, wi, r):
+        """Directions drawn from material[lane] at uv for wi with the numbers r [n, 3]: (wo [n, 3], weight [n, 3], density [n], from the glossy part [n])."""
+        wo, weight, density = _empty(len(uv), 3, 3, 1)
+        shiny = torch.empty(len(uv), dtype=torch.bool, device="cuda")
+        self.program.scatters(len(uv), self.given(), material, uv, wi, r, wo, weight, density, shiny)
+        return wo.double(), weight.double(), density.double(), shiny
+
+    def texels(self, texture, uv):
+        """A texture of the scene at uv [n, 2]: RGB [n, 3]."""
+        rgb, = _empty(len(uv), 3)
+        self.program.texels(len(uv), self.given(), texture, uv, rgb)
+        return rgb
+
+    def skies(self, d):
+        """``skies`` of the module for this scene."""
+        return skies(self.program, self.given(), d)
+
+    def glows(self, p, r):
+        """Directions drawn from the points p towards the emitters with the numbers r [n, 3]: (d [n, 3], radiance [n, 3], density [n], distance [n], light [n])."""
+        d, L, both = _empty(len(p), 3, 3, 2)
+        light = torch.empty(len(p), dtype=torch.int32, device="cuda")
+        self.program.glows(len(p), self.given(), p, r, d, L, both, light)
+        return d, L.double(), both[:, 0].double(), both[:, 1].double(), light
+
+    def numbers(self, n, dimension, seed, first=0):
+        """The random numbers of the lanes first .. first + n in a dimension, for a seed [n]."""
+        out, = _empty(n, 1)
+        self.program.numbers(n, first, dimension, seed, out)
+        return out
+
+    # ------------------------------------------------------------------------------------------------ against Mitsuba
+    def shape_of(self, si):
+        """The number that the kernels give the shape of every hit of Mitsuba (a tensor; -1 for a miss)."""
+        mi, dr = self.adapter.mi, self.adapter.dr
+        if getattr(self, "_table", None) is None:
+            table = torch.full((max(self.parts.registry) + 1,), -1, dtype=torch.int64)
+            for registry, k in self.parts.registry.items():
+                table[registry] = k
+            self._table = table.cuda()
+        registry = dr.reinterpret_array_v(mi.UInt32, si.shape).torch().long()
+        return torch.where(si.is_valid().torch().bool(), self._table[registry.clamp(0, len(self._table) - 1)], -1)

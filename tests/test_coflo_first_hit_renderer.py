@@ -12,6 +12,7 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 
 from coflo.geometry.surfaces import SurfaceCarrier
 from coflo.physical.mesh_scene import MeshSceneAdapter
+from coflo.physical.scene_kernel import Unsupported
 from coflo.rendering.first_hit import FirstHitRenderer, relation_holds_emitters
 from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.compose import coflo_total
@@ -96,6 +97,12 @@ class FirstHitRendererTest(unittest.TestCase):
         seconds = renderer.update()
         self.assertEqual(set(seconds), {"update", "geometry", "source", "response", "coupling", "generator", "assemble"})
         self.assertIsNone(renderer.chains)                                      # a room without delta events: no stage for them
+        # a room with a sphere is none that the kernels of the package trace: Mitsuba does, as before
+        self.assertIsNone(renderer.tracer)
+        self.assertIn("ball", renderer.untraced)
+        self.assertFalse(renderer.on_kernels)
+        with self.assertRaisesRegex(Unsupported, "ball"):
+            FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, tracer="kernels")
         image, info = renderer.image(8, 7, reads=2)
         # the same calls by hand: split states, the source state from points of the surfaces
         coupling = scene_coupling(adapter, car, source=False, ordered=True, **LINKS)
