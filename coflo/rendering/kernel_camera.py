@@ -54,8 +54,9 @@ length). Nothing is recorded or compiled per frame, and a new KernelCamera costs
 groups and to the program is kept with them.
 
 Limits: those of the scene for kernels (scene_kernel.supported), a carrier with at least one mesh in an atlas chart with tables, a sensor that is a pinhole
-camera (measured against the sensor's own rays, once an adapter: a moved sensor needs a new adapter), no point lights, no medium boundary, and material
-groups that come as tables (MaterialGroups.at_hit of coflo.physical.mesh_scene, or none).
+camera (measured against the sensor's own rays, once an adapter and again when a value of the sensor was replaced: a camera that moves by an edit of the
+sensor pays that measurement, through Mitsuba, at every place), no point lights, no medium boundary, and material groups that come as tables
+(MaterialGroups.at_hit of coflo.physical.mesh_scene, or none).
 """
 
 import math
@@ -67,7 +68,7 @@ import torch
 from ..geometry.mesh_address import mesh_address
 from ..physical.cuda_kernel import Program, upload
 from ..physical.ray_kernel import ray_kernel
-from ..physical.scene_kernel import Unsupported
+from ..physical.scene_kernel import Unsupported, Watch, scene_of
 from ..physical.scene_kernel import supported as scene_supported
 
 SOURCE = Path(__file__).with_suffix(".cu")
@@ -86,13 +87,14 @@ def pixel_count(resolution):
 
 def _lens(adapter):
     """[14] float32 on the device: the eye, the unit direction through the middle of the film, the steps to its right and its upper edge (a ray's direction is
-    ahead + x right + y up, x = 2u - 1, y = 1 - 2v), the near and the far distance. Kept with the adapter. The sensor's own rays are compared with it once:
-    a sensor that is no pinhole camera of this form (a thin lens, a film that is not centred) is refused."""
+    ahead + x right + y up, x = 2u - 1, y = 1 - 2v), the near and the far distance. Kept with the adapter for as long as no value of the sensor is replaced. The
+    sensor's own rays are compared with it once: a sensor that is no pinhole camera of this form (a thin lens, a film that is not centred) is refused."""
     kept = adapter.__dict__
-    if "_kernel_lens" not in kept:
+    if "_kernel_lens" not in kept or kept["_kernel_sensor"].edited():
         mi, sensor = adapter.mi, adapter.sensor
+        params = mi.traverse(sensor)
+        kept["_kernel_sensor"] = Watch(params)
         try:
-            params = mi.traverse(sensor)
             near, far = float(np.array(params["near_clip"]).reshape(-1)[0]), float(np.array(params["far_clip"]).reshape(-1)[0])
             eye, ahead, right, up = (np.asarray(x, np.float64).reshape(3) for x in adapter.pinhole())
             u, v = (x.reshape(-1) for x in np.meshgrid(np.linspace(.01, .99, 9), np.linspace(.01, .99, 9)))
@@ -164,7 +166,7 @@ class KernelCamera:
         ok, why = supported(adapter, carrier, material)
         if not ok:
             raise Unsupported(why)
-        if scene.carrier is not carrier or scene.adapter.scene is not adapter.scene:
+        if scene.carrier is not carrier or scene_of(scene.adapter) is not scene_of(adapter):
             raise ValueError("the scene for kernels belongs to another carrier or to another Mitsuba scene")
         self.a, self.car, self.spp, self.seed, self.scene = adapter, carrier, int(spp), int(seed), scene
         self.material = material

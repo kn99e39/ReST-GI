@@ -26,7 +26,8 @@ triangles are kept as loaded, and a pose is the rigid motion from there. All sha
 and after that an edit costs the sorting of a few boxes. ``loose`` names shapes that will move, so that the first edit costs no more than the
 later ones.
 
-Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape; make a new KernelScene for those.
+Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape; make a new KernelScene for those, after
+``forget(adapter)``. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes edits of the lights asks it.
 """
 
 import math
@@ -55,6 +56,40 @@ SOURCE = Path(__file__).with_suffix(".cu")
 
 class Unsupported(Exception):
     """What of a scene the kernels cannot answer."""
+
+
+class Watch:
+    """Whether the values that plugins hold (each a SceneParameters of mi.traverse) were replaced since they were last looked at. A value of the device is known by
+    the number of its variable, so that looking asks the device nothing and records nothing; an edit puts another variable in its place. The values that were seen
+    are kept: no later one can take the number of one of them."""
+
+    def __init__(self, *params):
+        self.params = params
+        self.seen()
+
+    def _values(self):
+        return [params[key] for params in self.params for key in params.keys()]
+
+    def seen(self):
+        self._kept = self._values()
+        self._marks = [_mark(v) for v in self._kept]
+
+    def edited(self):
+        return [_mark(v) for v in self._values()] != self._marks
+
+
+def _mark(v):
+    index = getattr(v, "index", None)
+    if isinstance(index, int):
+        return index
+    if hasattr(v, "matrix"):
+        return _mark(v.matrix)
+    return tuple(_mark(x) for x in v) if hasattr(v, "__len__") and not isinstance(v, str) else v
+
+
+def scene_of(adapter):
+    """The Mitsuba scene of an adapter for its plugins, not for its rays: it may stand at other poses than the carrier (MeshSceneAdapter.place)."""
+    return adapter.mitsuba_scene if hasattr(adapter, "mitsuba_scene") else adapter.scene
 
 
 # ---------------------------------------------------------------------------------------------------- reading the plugins
@@ -270,11 +305,11 @@ class _Parts:
     """What the kernels are given of an adapter's scene, but for the poses: the tables on the device. Made once an adapter (``supported``)."""
 
     def __init__(self, adapter):
-        mi, dr, scene = adapter.mi, adapter.dr, adapter.scene
+        mi, dr, scene = adapter.mi, adapter.dr, scene_of(adapter)
         self.adapter, why = adapter, []
         self.program = Program(SOURCE)
         textures, materials, self.bsdfs, self.material_ids, self.shape_ids, shapes = _Textures(mi), [], [], [], [], []
-        loaded = getattr(adapter, "_loaded", None) or {}
+        specs = {spec.shape_id: spec for spec in adapter.specs}
         pointer = lambda kind, x: int(dr.reinterpret_array_v(mi.UInt32, kind(x))[0])
         known, positions, normals, uvs, faces, self.registry, probes = {}, [], [], [], [], {}, []
         # ------------------------------------------------ shapes and their materials
@@ -295,17 +330,19 @@ class _Parts:
                     materials.append(row)
                     self.bsdfs.append(bsdf)
                     self.material_ids.append(bsdf.id())
-                params = mi.traverse(shape)
+                # a surface of the carrier as it was loaded: its poses are the motions from there, and Mitsuba's shape may have been moved since
+                params, spec = mi.traverse(shape), specs.get(name)
                 if flat:                                                            # the square [-1, 1]^2 of its frame, as two triangles with its texture coordinates
-                    V = now = (np.array([(-1., -1., 0., 1.), (1., -1., 0., 1.), (1., 1., 0., 1.), (-1., 1., 0., 1.)]) @ _matrix(params["to_world"], 4).T)[:, :3]
+                    at = lambda m: (np.array([(-1., -1., 0., 1.), (1., -1., 0., 1.), (1., 1., 0., 1.), (-1., 1., 0., 1.)]) @ m.T)[:, :3]
+                    now = at(_matrix(params["to_world"], 4))
+                    V = now if spec is None else at(np.array(spec.to_world, np.float64).reshape(4, 4))
                     F, N, T, smooth, mapped = np.array([(0, 1, 2), (0, 2, 3)]), np.zeros((4, 3)), np.array([(0., 0.), (1., 0.), (1., 1.), (0., 1.)]), False, True
                 else:
-                    at, n = loaded.get(name, (None, None))                       # a shape that adapter.place moved: as it was loaded
                     now = _numbers(params["vertex_positions"]).reshape(-1, 3)
-                    V = _numbers(dr.ravel(at)).reshape(-1, 3) if at is not None else now
+                    V = now if spec is None else np.asarray(spec.mesh.vertices, np.float64)
                     F = np.array(params["faces"], dtype=np.int64).reshape(-1, 3)
                     smooth, mapped = bool(shape.has_vertex_normals()), bool(shape.has_vertex_texcoords())
-                    N = (_numbers(dr.ravel(n)) if n is not None else _numbers(params["vertex_normals"])).reshape(-1, 3) if smooth else np.zeros_like(V)
+                    N = (_numbers(params["vertex_normals"]).reshape(-1, 3) if spec is None else np.asarray(spec.mesh.normals, np.float64)) if smooth else np.zeros_like(V)
                     T = _numbers(params["vertex_texcoords"]).reshape(-1, 2) if mapped else np.zeros((len(V), 2))
                     if len(N) != len(V) or len(T) != len(V) or not len(F):
                         raise Unsupported(f"{name}: a mesh whose normals or texture coordinates are not one a vertex, or without triangles")
@@ -352,6 +389,7 @@ class _Parts:
                 why.append(str(e))
         if why:
             raise Unsupported("; ".join(dict.fromkeys(why)))
+        self.watch = Watch(*(mi.traverse(s["shape"]) for name, s in zip(self.shape_ids, shapes) if name not in specs), *(mi.traverse(e) for k, e in enumerate(self.emitters) if k == self.sky))
         # ------------------------------------------------ the tables
         ints = lambda x, width: upload(np.asarray(x, dtype=np.int64).reshape(-1, width), torch.int32) if len(x) else None
         floats = lambda x: upload(np.ascontiguousarray(x, dtype=np.float32), torch.float32) if len(x) else None
@@ -443,6 +481,11 @@ def supported(adapter):
         except Unsupported as e:
             kept["_kernel_parts"] = str(e)
     return (False, kept["_kernel_parts"]) if isinstance(kept["_kernel_parts"], str) else (True, "")
+
+
+def forget(adapter):
+    """The tables of an adapter's scene are read again by whoever asks next: after an edit of its materials, textures or emitters."""
+    adapter.__dict__.pop("_kernel_parts", None)
 
 
 # ---------------------------------------------------------------------------------------------------- launches of the module's own kernels
@@ -550,6 +593,11 @@ class KernelScene:
             self._structure(new, small=False)
         self._place()
         return True
+
+    def lights_edited(self):
+        """Whether an emitter of the Mitsuba scene, or a shape that is no surface of the carrier (the emitting ones), holds other values than those that the tables were
+        read from. No pose of the carrier shows such an edit. It costs some microseconds an emitter."""
+        return self.parts.watch.edited()
 
     # ------------------------------------------------------------------------------------------------ for kernels
     @property
