@@ -96,7 +96,7 @@ class MeshAddressTest(unittest.TestCase):
         charts = car.address_by_charts(surface, point, away, prim)
         for other in (tables, interval, charts):
             self.assertTrue(torch.equal(other[0], patch[0]) and torch.equal(other[1], patch[1]))
-            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 9e-14, the interval 7e-16, the charts 1e-13
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 4e-13, the interval 6e-16, the charts 4e-13
         self.assertTrue(torch.equal(fast(surface, point, away, prim)[2], tables[2]))
         # the loops of that sweep end after as many pieces as the patch has, whatever the lists say: a longer list is no list of these tables, and the patch is swept
         count = fast._members["p_cnt"]
@@ -119,7 +119,7 @@ class MeshAddressTest(unittest.TestCase):
         for other in (tables, interval):
             same = (other[0] == patch[0]) & (other[1] == patch[1])
             self.assertTrue(bool(same.all()))
-            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 5e-14, the interval 6e-16
 
     def test_hits_without_a_triangle_and_carriers_without_meshes_go_the_charts_way(self):
         car = carrier()
