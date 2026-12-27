@@ -562,7 +562,8 @@ def forget(adapter):
 
 def renew(adapter):
     """``forget`` where a value of a material, a texture or an emitter was replaced since the tables were read (no launch, some microseconds a material): for whoever makes
-    something new of the scene. What has the former tables, a KernelScene, keeps them."""
+    something new of the scene. What has the former tables, a KernelScene, keeps them. (A scene that was refused stays refused until ``forget``: it was for the kinds of its
+    plugins, which no edit of a value changes, or for an answer that the kernels do not reproduce.)"""
     parts = adapter.__dict__.get("_kernel_parts")
     if isinstance(parts, _Parts) and (parts.watch.edited() or parts.watch_materials.edited()):
         forget(adapter)
