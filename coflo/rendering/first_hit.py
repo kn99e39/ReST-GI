@@ -34,8 +34,9 @@ meshes in atlas charts, which the carrier's own charts place), and an edit may l
 Dr.Jit records at every launch, through the adapter's scene, which must stand at the carrier's poses. The renderer finds out by
 itself (``tracer="auto"``; ``untraced`` says why the kernels are not used). Both ways estimate the same numbers with other random
 draws: a state or an image of one is not the other's sample by sample. An emitter that is edited in the Mitsuba scene is seen by
-the next update() on either way (scene_kernel reads its tables again then, some tenths of a second); materials belong to the
-renderer (its responses are made of them), whose edit needs a new one.
+the next update() on either way (scene_kernel reads its tables again then, some tenths of a second), and so is another sensor of
+the adapter by the next image(); materials belong to the renderer (its responses are made of them), whose edit needs a new one,
+which reads them anew.
 
 In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
 that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,
@@ -93,13 +94,14 @@ def relation_holds_emitters(adapter):
 
 def kernels_trace(adapter, carrier):
     """(True, "") where the kernels can trace this adapter's scene for the renderer, else (False, why not): a MeshSceneAdapter whose responses are the scene's own
-    materials, no medium, no dielectric domain and no point lights of the adapter, a carrier on the GPU, and scene_kernel.supported."""
+    materials, no medium, no dielectric domain and no point lights of the adapter, a carrier on the GPU, and scene_kernel.supported for the scene as it is now."""
     if not isinstance(adapter, MeshSceneAdapter) or getattr(adapter.bind, "__func__", None) is not MeshSceneAdapter.bind:
         return False, "an adapter whose responses are not those of a loaded Mitsuba scene"
     if adapter.medium is not None or len(adapter.spots) or getattr(adapter, "dielectric", None) is not None:
         return False, "a medium, a dielectric domain or point lights"
     if torch.device(carrier.device).type != "cuda":
         return False, "a carrier that is not on the GPU"
+    scene_kernel.renew(adapter)
     return scene_kernel.supported(adapter)
 
 
@@ -254,7 +256,7 @@ class FirstHitRenderer:
     def _by_kernels(self, adapter, material):
         """Whether the camera's pass of this adapter runs on the kernels: of the renderer's adapter, or of another one of the same Mitsuba scene."""
         return (self.tracer is not None and isinstance(adapter, MeshSceneAdapter) and adapter.mitsuba_scene is self.adapter.mitsuba_scene
-                and camera_supported(adapter, self.carrier, material)[0])
+                and camera_supported(adapter, self.carrier, material, self.tracer)[0])
 
     def _material(self):
         """The material at the camera's hits, where the group_scale function of the spatial weights offers it."""

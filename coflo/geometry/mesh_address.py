@@ -6,8 +6,14 @@ delta chains, in a frame whose kernels run a few milliseconds (WL150A). Here the
 (mesh_address.cu) finds the address of every hit that names its triangle, in the charts' own arithmetic. atlas.py stays the reference: the kernel follows the
 path of its tables (_part, _triangle_patch, _coords_table, _frame_at) and, where they do not answer (a point off every piece, an interval where pieces
 overlap in the chart, a chart without tables), its sweep over the pieces of the patch (_coords_sweep), first over those that the point's line meets, as the
-tables list them, and over all where there is no such list. Handed back to it are triangles that lie in no chart, and the surfaces that are no meshes with
-an atlas chart.
+tables list them, and over all where there is no such list. Handed back to it are triangles that lie in no chart, patches of more than SWEEP pieces that have
+to be swept whole, and the surfaces that are no meshes with an atlas chart.
+
+What a launch may cost. A hit that the tables answer costs the same whatever the mesh: four million take 7 ms. A sweep over a patch costs by its pieces: a chart
+without tables (AtlasChart.SECTION_ENTRIES: one mesh of 320,000 triangles in 300 patches has none) has every hit swept, and a thousand of them held the device for
+57 ms there, the time of the lane with a patch of 14,736 pieces. So a lane sweeps SWEEP pieces at most, and where there is a chart without tables a launch takes
+no more hits than go through STEPS pieces together, on the patches with the most. Kernels of other modules, whose launches are sized by what else they do, are not
+given such charts at all (``given_to``): they leave these hits to the carrier, whose address() is this module again.
 
 The same work is a function for other kernels (mesh_address.cuh, ``atlas::address``): one that traces a ray can address its hit where it stands,
 without a second launch over records of the hits. ``MeshAddress.given_to(program)`` is the charts for such a program; what its function does not
@@ -26,6 +32,9 @@ from .atlas import AtlasChart
 DT = torch.float64
 FLATS = 15              # mesh_address.cuh, R_IS ..: the numbers of a rectangle
 WAYS = BY_TABLES, BY_INTERVAL, BY_PATCH = 0, 1, 2       # mesh_address.cuh: the ways to the section at a point
+SWEEP = 2048            # pieces of a patch that a lane goes through one by one, at most (8 ms, by the 57 ms of 14,736)
+STEPS = 1 << 25         # .. that the lanes of a launch go through together, where a chart has no tables (24 ms, by 1.4e9 a second)
+LAUNCH = 1 << 22        # hits of a launch, at most
 BASES = ("HAS", "TRI", "SPLIT", "CHART", "F", "F_N", "PATCH", "Y", "Y_N", "YP", "PIECE", "XA", "XA_N", "X", "X_N", "XB", "K", "P", "PIECES", "G", "SMOOTH", "TWO", "TRIANGLES", "FIRST")
 # the tables of a chart by the kind of thing that their rows are, and how many numbers a row has
 TABLES = dict(TRI=(("s_off", 1), ("s_cnt", 1)), SPLIT=(("tri_x", 9), ("tri_ab", 6), ("tri_chart", 1)), CHART=(("c_lo", 2), ("c_cell", 2), ("c_n", 2)), F=(("f_key", 1), ("f_patch", 1)),
@@ -35,13 +44,16 @@ TABLES = dict(TRI=(("s_off", 1), ("s_cnt", 1)), SPLIT=(("tri_x", 9), ("tri_ab", 
 
 
 class MeshAddress:
-    """address(surface, point, direction, prim) of a carrier: the kernel for the hits on meshes whose charts have tables, the carrier's own way for the rest.
-    ``answered``: of the hits of the last call, how many the kernel answered."""
+    """address(surface, point, direction, prim) of a carrier: the kernel for the hits on meshes in atlas charts, the carrier's own way for the rest.
+    ``answered``: of the hits of the last call, how many the kernel answered; surfaces: the meshes in atlas charts, untabled: those of them whose charts have no tables;
+    launch: hits of a launch."""
 
     def __init__(self, carrier):
         self.car, dev = carrier, carrier.device
         charts = {i: chart for i, (chart, _) in carrier._charts.items() if isinstance(chart, AtlasChart) and chart.b_piece is not None}     # (its pieces lie patch by patch)
         self.surfaces = sorted(charts)
+        self.untabled = [i for i in self.surfaces if charts[i].x_key is None]
+        self.launch = min(LAUNCH, max(1, STEPS // min(SWEEP, max(int(charts[i].p_cnt.max()) for i in self.untabled)))) if self.untabled else LAUNCH
         if not self.surfaces or torch.device(dev).type != "cuda":
             self.program = None
             return
@@ -82,16 +94,20 @@ class MeshAddress:
             faces = carrier._surface_faces[i]                   # its front, and its back if it has two sides
             _, _, o, eu, ev, nu, nv = carrier._faces[faces[0]]
             flat[i] = torch.tensor([1., len(faces) > 1, nu, nv, carrier.face_base[faces[0]], carrier.face_base[faces[-1]], *o.tolist(), *eu.tolist(), *ev.tolist()], dtype=DT)
-        self._members = dict(base=base.to(dev).contiguous(), flat=flat.to(dev).contiguous(), nz=int(carrier.nz), nphi=int(carrier.nphi), **tables)
+        self._members = dict(base=base.to(dev).contiguous(), flat=flat.to(dev).contiguous(), nz=int(carrier.nz), nphi=int(carrier.nphi), sweep=SWEEP, **tables)
+        self._tabled = self._members["base"]                    # what other kernels are given: a chart without tables is none for them
+        if self.untabled:
+            self._tabled = self._tabled.clone()
+            self._tabled[self.untabled, BASES.index("HAS")] = 0
         self.given, self._given = self.program.struct("MeshCharts", pose=None, **self._members), {}
         self._rest = torch.stack([carrier._charts[i][1].cpu() for i in self.surfaces])                   # from the rest frames to the frames that the poses move
         self._revision, self.answered = None, 0
 
     def given_to(self, program):
         """The charts at the carrier's present poses for a program that includes mesh_address.cuh: its MeshCharts. Ask again after an edit of the poses (the
-        structure is the same one, brought up to date)."""
+        structure is the same one, brought up to date). Hits on the surfaces ``untabled`` are left to the carrier by it (see the module text)."""
         if program not in self._given:
-            self._given[program] = program.struct("MeshCharts", pose=None, **self._members)
+            self._given[program] = program.struct("MeshCharts", pose=None, **dict(self._members, base=self._tabled))
             self._revision = None
         self._pose()
         return self._given[program]
@@ -109,12 +125,18 @@ class MeshAddress:
                 given.set(pose=pose)
             self._revision = car.pose_revision
 
-    def __call__(self, surface, point, direction, prim):
-        car, n, dev = self.car, len(surface), surface.device
+    def _run(self, kernel, surface, point, direction, prim, out, *first):
+        """A kernel of the module over records of hits, ``launch`` of them at a time; out: the tensors it fills, a row a hit."""
         self._pose()
-        patch, bins = (torch.empty(n, dtype=torch.long, device=dev) for _ in range(2))
-        q, cosine, done = torch.empty((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=DT, device=dev), torch.zeros(n, dtype=torch.bool, device=dev)
-        self.program.address(n, self.given, surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous(), patch, bins, q, cosine, done)
+        given = surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous()
+        for s in range(0, len(surface), self.launch):
+            rows = slice(s, s + self.launch)
+            kernel(len(given[0][rows]), self.given, *first, *(x[rows] for x in given), *(x[rows] for x in out))
+        return out
+
+    def __call__(self, surface, point, direction, prim):
+        car, n = self.car, len(surface)
+        patch, bins, q, cosine, done = self.located(surface, point, direction, prim, self.program.address)
         rows = torch.nonzero(~done)[:, 0]                       # (waits for the kernel)
         self.answered = n - len(rows)
         if len(rows):
@@ -125,21 +147,16 @@ class MeshAddress:
         """The addresses that the kernel finds when it starts with the way number ``first`` (WAYS; an earlier one would answer most hits): (patch, bins, q, way [n], the
         way that answered, -1 for a hit that is left to the carrier). For comparing the ways."""
         n, dev = len(surface), surface.device
-        self._pose()
         patch, bins = (torch.zeros(n, dtype=torch.long, device=dev) for _ in range(2))
-        q, way = torch.zeros((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=torch.int32, device=dev)
-        self.program.address_by(n, self.given, int(first), surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous(), patch, bins, q, way)
-        return patch, bins, q, way
+        return self._run(self.program.address_by, surface, point, direction, prim, (patch, bins, torch.zeros((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=torch.int32, device=dev)), int(first))
 
-    def located(self, surface, point, direction, prim):
+    def located(self, surface, point, direction, prim, kernel=None):
         """The addresses of hits, the carrier's rectangles among them, by the kernel alone: (patch, bins, q, cosine, done); where ``done`` is False the hit is
-        left to ``SurfaceCarrier.address_by_charts`` and the other values mean nothing."""
+        left to ``SurfaceCarrier.address_by_charts`` and the other values mean nothing. kernel: another one of the module with these results (default: ``locate``)."""
         n, dev = len(surface), surface.device
-        self._pose()
         patch, bins = (torch.empty(n, dtype=torch.long, device=dev) for _ in range(2))
         q, cosine, done = torch.empty((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=DT, device=dev), torch.zeros(n, dtype=torch.bool, device=dev)
-        self.program.locate(n, self.given, surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous(), patch, bins, q, cosine, done)
-        return patch, bins, q, cosine, done
+        return self._run(kernel or self.program.locate, surface, point, direction, prim, (patch, bins, q, cosine, done))
 
 
 def mesh_address(carrier):

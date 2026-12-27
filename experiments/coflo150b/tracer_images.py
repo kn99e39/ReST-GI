@@ -1,9 +1,9 @@
-"""tracer_images.py render generator.pt out.npz [--way kernels|mitsuba] [--small 0.04] [--frames N] [--first K] [--count M] [--spp N] [--seed S]
+"""tracer_images.py render generator.pt out.npz [--way kernels|mitsuba] [--small 0.04] [--frames N] [--first K] [--count M] [--spp N] [--seed S] [--samples S]
 tracer_images.py picture kernels.npz mitsuba.npz traced.npz out.png [--at 0 16 32]
 
 render: the images of the moving Dining Room as experiments/coflo150/movie.py makes them (the same frames, seeds and keys, so that experiments/coflo150a/against_movie.py compares them), with
 the rays of the frame traced by this package's kernels while Mitsuba's scene is left behind (way kernels), or by Mitsuba (way mitsuba). --seed: of the renderer (the points on the emitters, the
-chains): two draws of one way tell the noise.
+chains); --samples: of the camera's samples. Two draws of one way tell what two draws of different ways may differ by.
 picture: three frames side by side: the kernels' image, the one through Mitsuba, the path-traced one; and below them their differences, in blocks of 8 x 8 pixels, on one scale."""
 import argparse
 import time
@@ -28,7 +28,7 @@ def render(a):
         R.update()
         n, x, y = max(1, a.spp // 16), 0., 0.
         for j in range(n):
-            image, info = R.image(min(16, a.spp), 1000 * k + j)
+            image, info = R.image(min(16, a.spp), 1000 * k + j + 500000 * a.samples)
             x, y = x + image / n, y + (info["EMIT"] + info["L1"]) / n
         got["ours"].append(shape(x)), got["camera"].append(shape(y)), got["v"].append(v)
     assert room.adapter.behind == (a.way == "kernels")
@@ -50,12 +50,12 @@ def picture(a):
         v = ours["v"][k]
         x, y, z = pick(ours, v, "ours"), pick(old, v, "ours"), pick(traced, v, "traced")
         level, scale = blocks(z).mean(), 1 / max(np.percentile(z, 99), 1e-9)
-        for ax, image, name in zip(axes[2 * i], (x, y, z), ("rays by the kernels, 64 samples", "rays by Mitsuba (former path), 64 samples", "path traced, 1,024 samples")):
-            ax.imshow(shown(image * scale)); ax.set_title(f"frame {k}: {name}\nmean light {image.mean():.5f}", fontsize=10)
+        for ax, image, name in zip(axes[2 * i], (x, y, z), ("kernels, 64 samples", "Mitsuba (former path), 64 samples", "path traced, 1,024 samples")):
+            ax.imshow(shown(image * scale)); ax.set_title(f"frame {k}: {name}\nmean light {image.mean():.5f}", fontsize=9)
         for ax, (p, q), name in zip(axes[2 * i + 1], ((x, z), (y, z), (x, y)), ("kernels - path traced", "Mitsuba - path traced", "kernels - Mitsuba")):
             d = (blocks(p) - blocks(q)) / level
             shade = ax.imshow(d, cmap="RdBu_r", vmin=-.3, vmax=.3, interpolation="nearest")
-            ax.set_title(f"{name}\nblocks of 8 x 8, relative L2 {np.linalg.norm(blocks(p) - blocks(q)) / np.linalg.norm(blocks(q)):.2%}", fontsize=10)
+            ax.set_title(f"{name}\nblocks of 8 x 8, relative L2 {np.linalg.norm(blocks(p) - blocks(q)) / np.linalg.norm(blocks(q)):.2%} (nothing cut)", fontsize=9)
     for ax in axes.flat:
         ax.set_xticks([]), ax.set_yticks([])
     fig.colorbar(shade, ax=axes[1::2].ravel().tolist(), shrink=.5, label="difference, in units of the frame's mean light")
@@ -76,6 +76,7 @@ def main():
     r.add_argument("--size", type=int, nargs=2, default=(512, 512))
     r.add_argument("--spp", type=int, default=64)
     r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--samples", type=int, default=0)
     p = sub.add_parser("picture")
     p.add_argument("kernels"), p.add_argument("mitsuba"), p.add_argument("traced"), p.add_argument("out")
     p.add_argument("--at", type=int, nargs="*", default=(0, 16, 32))

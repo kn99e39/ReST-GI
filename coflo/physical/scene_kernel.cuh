@@ -145,8 +145,8 @@ FN bool reaches(const Scene &scene, const Surface &x, vec d, real distance) {
 
 // ---------------------------------------------------------------------------------------------------- textures
 // A texture at (u, v), as Mitsuba's bitmap texture answers on a GPU (bilinear, repeated): the texture unit of the device keeps 21 bits of the
-// wrapped coordinate, rounds the place to 1 / 256 of a texel, and gives the four texels weights of 1 / 256 (measured on this hardware, see
-// scene_kernel.py). The texel k of an axis of n texels has its centre at (k + 1/2) / n; row 0 is the top row of the image.
+// wrapped coordinate, rounds the place to 1 / 256 of a texel, and gives the four texels weights of 1 / 256 (found on this hardware; the gate of scene_kernel.py
+// measures every texture against its plugin, tests/test_coflo_scene_kernel.py has it to 1e-6). The texel k of an axis of n texels has its centre at (k + 1/2) / n; row 0 is the top row of the image.
 FN void texture(const Scene &scene, int k, real u, real v, float *rgb) {
     const int *row = scene.texture + size_t(k) * T_COLUMNS;
     const float *m = scene.mapping + size_t(k) * 6;

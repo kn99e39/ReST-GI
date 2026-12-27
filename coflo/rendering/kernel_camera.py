@@ -3,11 +3,10 @@
 TransportCamera (transport_camera.py) runs the camera-side pass of the first-hit readout through Mitsuba, in kernels that Dr.Jit records in Python at every
 launch: 40 ms of a frame of the Dining Room for 512 x 512 pixels with one sample each, of which the rays and the materials are a fraction of a millisecond
 (WL150A, WL150B). KernelCamera is the same pass as one kernel in CUDA C++ (kernel_camera.cu), compiled once: nothing of Mitsuba or Dr.Jit runs in a frame. There
-the pass takes 7 to 12 ms by the frame (median 11), of which all but 2 ms are the carrier's address of some 13 read points (see "One lane" below), and 19 ms
-for 16 samples a pixel (TransportCamera: 40 and 53 ms).
+the pass takes 2 ms, and 13 ms for 16 samples a pixel (TransportCamera: 40 and 53 ms).
 
-    ok, why = supported(adapter, carrier, material)             # the gate; False: keep TransportCamera
     scene = KernelScene(adapter, carrier, loose=movers)         # once (coflo.physical.scene_kernel); scene.follow() after an edit of the poses
+    ok, why = supported(adapter, carrier, material, scene)      # the gate; False: keep TransportCamera
     camera = KernelCamera(adapter, carrier, spp, seed, scene=scene, material=material, chains=chains)
     base, records = camera.trace_first(max_delta=8, min_lobe="bin", reads=None)     # base: EMIT, L1, open (and medium_first, which is empty)
     H = camera.read(records, state)                                                 # image = EMIT + L1 + H
@@ -24,38 +23,40 @@ random numbers are not. What a scene that the kernels support leaves of it (no r
 
 The path is continued at chain surfaces: with ``chains`` their surfaces (DeltaChains.surfaces), else the surfaces whose lobe is narrower than min_lobe
 (coflo.physical.response_sampling.scene_lobes, measured once an adapter). It is read at its first hit on any other carrier surface. A path that is still on
-a chain surface after max_delta continuations is given up and counted in ``open``.
+a chain surface after max_delta continuations, or after DEPTHS - 1 = 63 of them, is given up and counted in ``open``.
 
 Which surfaces share their direct light with a drawn direction. TransportCamera marks the surfaces whose probe sends more than 2 % of the reflected flux near
 the mirror direction (scene_coats). Here it is every hit whose material has a part that is not diffuse (roughplastic, roughconductor): the weights of the two
 estimates sum to one for any choice, so the expectation is the same; no probe of the scene is needed, and a rough glossy surface costs one ray more.
 
-The samples of a pixel. Three pairs of numbers follow (0, 2)-sequences over the samples of a pixel, scrambled by pixel and key, as the two of TransportCamera
-do: the point of the pixel that the ray goes through, the point on the emitters at the first hit (its first number also chooses the emitter, as Mitsuba's
-sample_emitter_direction does), and the direction drawn from the material at the first hit. ``sequence`` continues them over several cameras, as in
+The samples of a pixel. Three pairs of numbers follow (0, 2)-sequences over the samples of a pixel, scrambled by pixel and key: the point of the pixel that the
+ray goes through (TransportCamera draws it at random), the point on the emitters at the first hit (its first number also chooses the emitter, as Mitsuba's
+sample_emitter_direction does), and the direction drawn from the material at the first hit. Each of the three takes the points of its sequence in an order of its
+own, or the three would go together sample by sample and a pixel would settle at a wrong value (kernel_camera.cu, ``shuffled``; the error of a pixel of one key
+falls as one over the root of the samples: tests/test_coflo_kernel_camera.py). ``sequence`` continues them over several cameras, as in
 TransportCamera. Every other number is tracer::uniform(pixel x spp + sample, the decision, seed).
 
 One lane is one sample, the lanes of a pixel side by side; a launch takes LAUNCH samples at most. A lane adds what it found to the sums of its pixel atomically:
 float terms in double sums, so the order of the lanes shows in the last bits at most. (Not one lane a pixel that takes its samples in turn: the time of a launch
-is that of its slowest lane, and the carrier's address of a few read points sweeps all pieces of their patch (atlas::address, where the tables of the chart do
-not answer): 13 of 250,651 points in the Dining Room, 5 to 10 ms for the slowest of a frame. Side by side they cost a launch the time of one, in turn their
-sum: 110 ms for 16 samples a pixel, against 19 ms. WL150B.)
+is that of its slowest lane, and the carrier's address of a few read points costs many times what it does for the others (atlas::address, where the sums in the
+tables of the chart do not answer: 13 of 250,651 points in the Dining Room). Side by side they cost a launch the time of one, in turn their sum.)
 
 The records. A sample below ``reads`` that reaches a read point leaves one record: surface, primitive, point, direction (towards the camera), weight (the
 throughput), pixel, the material group and scale of the point (``material``), and the carrier's address (patch, bin, q), found in the kernel that traces
 (coflo.geometry.mesh_address: meshes in atlas charts with tables, and rectangles). A hit that the kernel cannot address (a triangle that lies in no chart, a
-mesh with another partition) is addressed by the carrier after the pass and gets its chains' light from a second kernel. The records are returned as rows of
+mesh with another partition or without tables) is addressed by the carrier after the pass and gets its chains' light from a second kernel. The records are returned as rows of
 tensors in the format of TransportCamera.trace_first; the integers and q are int64 and float64 as there, points, directions, weights and scales float32. A lane
 takes the row of a record from a counter on the device, so the rows are in the order in which the lanes got there: the records of a pass are the same set at
 every run, their order is not (a sum over them, as read() makes, differs by its rounding).
 
 Waiting for the device: once in trace_first, where the number of the records is read from the counter (the host must know it: the rows are tensors of that
-length). Nothing is recorded or compiled per frame, and a new KernelCamera costs no work on the device: what belongs to the adapter (the lens), to the material
+length), and with it whether any was left to the carrier. Nothing is recorded or compiled per frame, and a new KernelCamera costs no work on the device: what belongs to the adapter (the lens), to the material
 groups and to the program is kept with them.
 
-Limits: those of the scene for kernels (scene_kernel.supported), a carrier with at least one mesh in an atlas chart with tables, a sensor that is a pinhole
-camera (measured against the sensor's own rays, once an adapter and again when a value of the sensor was replaced: a camera that moves by an edit of the
-sensor pays that measurement, through Mitsuba, at every place), no point lights, no medium boundary, and material groups that come as tables
+Limits: those of the scene for kernels (scene_kernel.supported), a carrier with at least one mesh in an atlas chart, the camera rays of MeshSceneAdapter (an
+adapter whose ``rays`` are its own is refused), a sensor that is a pinhole
+camera (measured against the sensor's own rays, once an adapter and again when the adapter has another sensor or a value of it was replaced: a camera that moves
+by an edit of the sensor pays that measurement, through Mitsuba, at every place), no point lights, no medium boundary, and material groups that come as tables
 (MaterialGroups.at_hit of coflo.physical.mesh_scene, or none).
 """
 
@@ -67,12 +68,13 @@ import torch
 
 from ..geometry.mesh_address import mesh_address
 from ..physical.cuda_kernel import Program, upload
+from ..physical.mesh_scene import MeshSceneAdapter
 from ..physical.ray_kernel import ray_kernel
 from ..physical.scene_kernel import Unsupported, Watch, scene_of
 from ..physical.scene_kernel import supported as scene_supported
 
 SOURCE = Path(__file__).with_suffix(".cu")
-LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 19 ms in the Dining Room)
+LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 13 ms in the Dining Room)
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 DT = torch.float64
@@ -87,13 +89,14 @@ def pixel_count(resolution):
 
 def _lens(adapter):
     """[14] float32 on the device: the eye, the unit direction through the middle of the film, the steps to its right and its upper edge (a ray's direction is
-    ahead + x right + y up, x = 2u - 1, y = 1 - 2v), the near and the far distance. Kept with the adapter for as long as no value of the sensor is replaced. The
-    sensor's own rays are compared with it once: a sensor that is no pinhole camera of this form (a thin lens, a film that is not centred) is refused."""
-    kept = adapter.__dict__
-    if "_kernel_lens" not in kept or kept["_kernel_sensor"].edited():
-        mi, sensor = adapter.mi, adapter.sensor
+    ahead + x right + y up, x = 2u - 1, y = 1 - 2v), the near and the far distance. Kept with the adapter for as long as it has the same sensor (and ``pinhole``, where
+    that was replaced) and no value of the sensor is replaced. The sensor's own rays are compared with it once: a sensor that is no pinhole camera of this form (a thin lens,
+    a film that is not centred) is refused."""
+    kept, sensor, own = adapter.__dict__, adapter.sensor, adapter.__dict__.get("pinhole")
+    if "_kernel_lens" not in kept or kept["_kernel_sensor"][0] is not sensor or kept["_kernel_sensor"][1] is not own or kept["_kernel_sensor"][2].edited():
+        mi = adapter.mi
         params = mi.traverse(sensor)
-        kept["_kernel_sensor"] = Watch(params)
+        kept["_kernel_sensor"] = sensor, own, Watch(params)
         try:
             near, far = float(np.array(params["near_clip"]).reshape(-1)[0]), float(np.array(params["far_clip"]).reshape(-1)[0])
             eye, ahead, right, up = (np.asarray(x, np.float64).reshape(3) for x in adapter.pinhole())
@@ -135,12 +138,16 @@ def _maps(chains):
     return chains.tables
 
 
-def supported(adapter, carrier, material=None):
+def supported(adapter, carrier, material=None, scene=None):
     """(True, "") where KernelCamera can take the place of TransportCamera's first-hit pass for this adapter, carrier and material function (see Limits in
-    the module text), else (False, why not). The work is done once and kept."""
-    ok, why = scene_supported(adapter)
-    if not ok:
-        return False, why
+    the module text), else (False, why not). The work is done once and kept. scene: the KernelScene that the camera is to trace; where it is one of the adapter's Mitsuba
+    scene, that scene is known to be one for kernels, and no tables are made for the adapter (another view of the scene would hold them a second time)."""
+    if scene is None or scene_of(scene.adapter) is not scene_of(adapter):
+        ok, why = scene_supported(adapter)
+        if not ok:
+            return False, why
+    if getattr(getattr(adapter, "rays", None), "__func__", None) is not MeshSceneAdapter.rays:
+        return False, "an adapter with camera rays of its own"
     if getattr(adapter, "medium", None) is not None or getattr(adapter, "spots", None) or getattr(adapter, "dielectric", None) is not None:
         return False, "a medium boundary, a dielectric domain or point lights"
     if mesh_address(carrier) is None:
@@ -163,7 +170,7 @@ class KernelCamera:
         records hold no material and a read state finds it from the addresses.
         chains: the DeltaChains of the scene at its current poses; the states that are read must be composed with the same chains.
         sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles."""
-        ok, why = supported(adapter, carrier, material)
+        ok, why = supported(adapter, carrier, material, scene)
         if not ok:
             raise Unsupported(why)
         if scene.carrier is not carrier or scene_of(scene.adapter) is not scene_of(adapter):
@@ -239,9 +246,9 @@ class KernelCamera:
         self.left = 0
         if not reads:
             return dict(nothing, on_medium=None, prim=None, count=reads, material=None, address=None, x1=dict(nothing))
-        rows = int(count)                                                       # here the number of records must be known on the host
+        rows, left = torch.cat((count, left)).tolist()                          # here the number of records must be known on the host
         rec = {k: None if v is None else v[:rows] for k, v in rec.items()}
-        if int(left):
+        if left:
             rest = torch.nonzero(rec["patch"] == LEFT)[:, 0]
             self.left = len(rest)
             patch, bins, q, _ = self.car.address(rec["surface"][rest], rec["point"][rest].to(DT), rec["direction"][rest].to(DT), rec["prim"][rest])

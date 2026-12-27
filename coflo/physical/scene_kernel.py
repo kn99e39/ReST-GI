@@ -12,13 +12,17 @@ textures and emitters.
     ray_kernel(program, "name")(n, given, ..)   # a kernel that calls nearest(scene.world, ..), tracer::surface, tracer::eval, ..
     scene.follow()                              # after carrier.set_pose / adapter.place: the shapes at the present poses, for every ``given``
 
-Mitsuba stays the loader and the reference: every table is made from what its plugins hold, and the gate measures each material and each
-environment against the plugin it stands for before it says yes.
+Mitsuba stays the loader and the reference: every table is made from what its plugins hold, and the gate measures each material, the
+environment and the radiance of each area light against the plugin it stands for before it says yes. Only where a surface of the carrier was loaded
+is taken from the carrier's own description (SurfaceSpec), since Mitsuba's shape may have been moved since: the two have to be the same corners at a
+rigid motion, triangle by triangle, else the scene is not supported (``_as_loaded``).
 
-What is supported: scenes whose shapes are all triangle meshes or rectangles (which become two triangles), without media; materials diffuse, roughplastic and roughconductor (isotropic,
+What is supported: scenes whose shapes are all triangle meshes or rectangles (which become two triangles), and are to the carrier what they are to
+Mitsuba (a cube that the carrier holds as a box is not), without media; materials diffuse, roughplastic and roughconductor (isotropic,
 Beckmann or GGX, constant roughness), each alone or in a twosided wrapper; reflectances that are one value or a bitmap (bilinear, repeated);
-emitters envmap, constant and area lights on meshes with a radiance that is one value or a bitmap. Smooth plastic, smooth conductor and
-dielectrics are not: their delta events need another interface than a density per solid angle.
+emitters envmap, constant and area lights on meshes with a radiance that is one value or a bitmap (bilinear, repeated). Smooth plastic, smooth conductor and
+dielectrics are not: their delta events need another interface than a density per solid angle. A scene that cannot be read at all is one that is
+not supported, with the error as the reason.
 
 The poses. A shape that is a surface of the carrier stands where the carrier has it (carrier.world), every other shape where it was loaded. The
 triangles are kept as loaded, and a pose is the rigid motion from there. All shapes that never moved are one structure for the ray tracing units
@@ -26,8 +30,9 @@ triangles are kept as loaded, and a pose is the rigid motion from there. All sha
 and after that an edit costs the sorting of a few boxes. ``loose`` names shapes that will move, so that the first edit costs no more than the
 later ones.
 
-Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape; make a new KernelScene for those, after
-``forget(adapter)``. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes edits of the lights asks it.
+Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape. A new KernelScene sees the first three (``renew``);
+for the last one call ``forget(adapter)`` before it is made. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes
+edits of the lights while it runs asks it.
 """
 
 import math
@@ -50,7 +55,9 @@ F_COLUMNS = F_THROUGH + THROUGH
 LIGHT = ("kind", "shape", "first", "triangles", "map")                          # L_KIND ..
 LIGHTS = ("envmap", "constant", "area")
 G_CHANCE, G_RADIANCE, G_AREA, G_COLUMNS = 0, 1, 4, 5
-AGREES = 2e-3                                   # the gate: a material or an environment answers as its plugin does within this (measured: 1e-5, the test)
+AGREES = 2e-3                                   # the gate: a material, an environment or a light answers as its plugin does within this (measured: 1e-5, the test)
+STANDS, RIGID = 2e-6, 1e-5                      # by the size of the coordinates: corners that Mitsuba loaded lie where the carrier's description has them, and, of a shape that was moved, on them after a rigid motion
+SQUARE = ((-1., -1., 0.), (1., -1., 0.), (1., 1., 0.), (-1., 1., 0.))           # the corners of Mitsuba's rectangle in its own frame
 SOURCE = Path(__file__).with_suffix(".cu")
 
 
@@ -61,14 +68,14 @@ class Unsupported(Exception):
 class Watch:
     """Whether the values that plugins hold (each a SceneParameters of mi.traverse) were replaced since they were last looked at. A value of the device is known by
     the number of its variable, so that looking asks the device nothing and records nothing; an edit puts another variable in its place. The values that were seen
-    are kept: no later one can take the number of one of them."""
+    are kept: no later one can take the number of one of them. without: the start of the names of values that are not looked at."""
 
-    def __init__(self, *params):
-        self.params = params
+    def __init__(self, *params, without=None):
+        self.params = [(p, [key for key in p.keys() if without is None or not key.startswith(without)]) for p in params]
         self.seen()
 
     def _values(self):
-        return [params[key] for params in self.params for key in params.keys()]
+        return [params[key] for params, keys in self.params for key in keys]
 
     def seen(self):
         self._kept = self._values()
@@ -257,6 +264,41 @@ def _flipped(mi, dr, scene, probes):
     return (got * normal).sum(1) < 0
 
 
+def _motion(a, b):
+    """The rotation R [3, 3] of the rigid motion that takes the points a to the points b [n, 3] (least squares: Kabsch), and the largest distance that it leaves."""
+    at, to = a.mean(0), b.mean(0)
+    U, _, V = np.linalg.svd((b - to).T @ (a - at))
+    R = U @ np.diag([1., 1., np.sign(np.linalg.det(U @ V))]) @ V
+    return R, float(np.linalg.norm((a - at) @ R.T + to - b, axis=1).max())
+
+
+def _as_loaded(name, flat, spec, now, faces, normals):
+    """(vertices, normals) of a shape where it was loaded, in the order that Mitsuba has them. The poses of a surface of the carrier are the motions from there. spec: the
+    carrier's description, the shape in a frame of its own and the matrix (to_world) from there to where it was loaded; None: no surface of the carrier, which stands. now,
+    faces, normals: the triangles as Mitsuba holds them, wherever its shape stands now. The two are compared corner by corner: loading a file can bring the vertices into another
+    order, the triangles stay what they are. A shape that stands where it was loaded keeps Mitsuba's numbers to the bit."""
+    if spec is None:
+        return now, normals
+    if spec.kind != ("rect" if flat else "mesh"):
+        raise Unsupported(f"{name}: a {'rectangle' if flat else 'triangle mesh'} that the carrier holds as a surface of the kind {spec.kind}")
+    points, triangles = (np.array(SQUARE), faces) if flat else (np.asarray(spec.mesh.vertices, np.float64).reshape(-1, 3), np.asarray(spec.mesh.faces, np.int64).reshape(-1, 3))
+    if len(triangles) != len(faces):
+        raise Unsupported(f"{name}: {len(faces)} triangles that the carrier holds as {len(triangles)}")
+    to_world = np.array(spec.to_world, np.float64).reshape(4, 4)
+    there, here = (points @ to_world[:3, :3].T + to_world[:3, 3])[triangles.reshape(-1)], now[faces.reshape(-1)]
+    size = max(np.abs(there).max(), np.abs(here).max())
+    if np.abs(there - here).max() <= STANDS * size:
+        return now, normals
+    turn, off = _motion(there, here)
+    if off > RIGID * size:
+        raise Unsupported(f"{name}: the carrier's surface is not this shape at a rigid motion, triangle by triangle ({off:.1e} off)")
+    if flat and np.linalg.norm(there[:, None] - here[None], axis=2).min(1).max() <= RIGID * size:
+        raise Unsupported(f"{name}: a rectangle whose edges the carrier counts in another order")       # (its texture would be turned with them)
+    vertices = now.copy()
+    vertices[faces.reshape(-1)] = there
+    return vertices, normals @ turn
+
+
 def direction_pairs(n, alpha=None, seed=0, device="cuda"):
     """n pairs of unit directions (wi, wo) in a shading frame, float32, for comparing materials: on both sides of the surface, uniform over the half
     spaces, and, where a lobe of the roughness alpha is given, half of them with wo near the mirror image of wi, as close as the lobe is wide."""
@@ -301,13 +343,30 @@ def plugin_sky(adapter, emitter, d):
     return to_torch_rgb(emitter.eval(si, True)), emitter.pdf_direction(at, ds, True).torch().double()
 
 
+def plugin_glow(adapter, emitter, uv):
+    """Mitsuba's radiance of an area light at texture coordinates uv [n, 2] (float32 on the device), towards its front: RGB [n, 3], float64."""
+    mi, dr = adapter.mi, adapter.dr
+    from .interop import to_torch_rgb
+    si = dr.zeros(mi.SurfaceInteraction3f, len(uv))
+    si.uv, si.wi = mi.Point2f(mi.Float(uv[:, 0].contiguous()), mi.Float(uv[:, 1].contiguous())), mi.Vector3f(0, 0, 1)
+    return to_torch_rgb(emitter.eval(si, True))
+
+
 class _Parts:
     """What the kernels are given of an adapter's scene, but for the poses: the tables on the device. Made once an adapter (``supported``)."""
 
     def __init__(self, adapter):
-        mi, dr, scene = adapter.mi, adapter.dr, scene_of(adapter)
-        self.adapter, why = adapter, []
-        self.program = Program(SOURCE)
+        self.adapter, self.program = adapter, Program(SOURCE)
+        try:
+            self._read(adapter)
+        except torch.cuda.OutOfMemoryError:
+            raise
+        except (ArithmeticError, AttributeError, LookupError, TypeError, ValueError, RuntimeError) as e:
+            raise Unsupported(f"the scene could not be read ({type(e).__name__}: {e})") from e
+        self.measured = self._measure()
+
+    def _read(self, adapter):
+        mi, dr, scene, why = adapter.mi, adapter.dr, scene_of(adapter), []
         textures, materials, self.bsdfs, self.material_ids, self.shape_ids, shapes = _Textures(mi), [], [], [], [], []
         specs = {spec.shape_id: spec for spec in adapter.specs}
         pointer = lambda kind, x: int(dr.reinterpret_array_v(mi.UInt32, kind(x))[0])
@@ -330,22 +389,20 @@ class _Parts:
                     materials.append(row)
                     self.bsdfs.append(bsdf)
                     self.material_ids.append(bsdf.id())
-                # a surface of the carrier as it was loaded: its poses are the motions from there, and Mitsuba's shape may have been moved since
-                params, spec = mi.traverse(shape), specs.get(name)
+                params = mi.traverse(shape)
                 if flat:                                                            # the square [-1, 1]^2 of its frame, as two triangles with its texture coordinates
-                    at = lambda m: (np.array([(-1., -1., 0., 1.), (1., -1., 0., 1.), (1., 1., 0., 1.), (-1., 1., 0., 1.)]) @ m.T)[:, :3]
-                    now = at(_matrix(params["to_world"], 4))
-                    V = now if spec is None else at(np.array(spec.to_world, np.float64).reshape(4, 4))
+                    m = _matrix(params["to_world"], 4)
+                    now = np.array(SQUARE) @ m[:3, :3].T + m[:3, 3]
                     F, N, T, smooth, mapped = np.array([(0, 1, 2), (0, 2, 3)]), np.zeros((4, 3)), np.array([(0., 0.), (1., 0.), (1., 1.), (0., 1.)]), False, True
                 else:
                     now = _numbers(params["vertex_positions"]).reshape(-1, 3)
-                    V = now if spec is None else np.asarray(spec.mesh.vertices, np.float64)
                     F = np.array(params["faces"], dtype=np.int64).reshape(-1, 3)
                     smooth, mapped = bool(shape.has_vertex_normals()), bool(shape.has_vertex_texcoords())
-                    N = (_numbers(params["vertex_normals"]).reshape(-1, 3) if spec is None else np.asarray(spec.mesh.normals, np.float64)) if smooth else np.zeros_like(V)
-                    T = _numbers(params["vertex_texcoords"]).reshape(-1, 2) if mapped else np.zeros((len(V), 2))
-                    if len(N) != len(V) or len(T) != len(V) or not len(F):
+                    N = _numbers(params["vertex_normals"]).reshape(-1, 3) if smooth else np.zeros_like(now)
+                    T = _numbers(params["vertex_texcoords"]).reshape(-1, 2) if mapped else np.zeros((len(now), 2))
+                    if len(N) != len(now) or len(T) != len(now) or not len(F):
                         raise Unsupported(f"{name}: a mesh whose normals or texture coordinates are not one a vertex, or without triangles")
+                V, N = _as_loaded(name, flat, specs.get(name), now, F, N)
                 shapes.append(dict(material=known[pointer(mi.BSDFPtr, bsdf)], flags=SMOOTH * smooth | MAPPED * mapped | QUAD * flat, vertices=len(V), triangles=len(F), shape=shape))
                 positions.append(V), normals.append(N), uvs.append(T), faces.append(F)
                 corners = now[F]                                                    # (where the shape stands now)
@@ -389,7 +446,9 @@ class _Parts:
                 why.append(str(e))
         if why:
             raise Unsupported("; ".join(dict.fromkeys(why)))
-        self.watch = Watch(*(mi.traverse(s["shape"]) for name, s in zip(self.shape_ids, shapes) if name not in specs), *(mi.traverse(e) for k, e in enumerate(self.emitters) if k == self.sky))
+        # (the material of a light is left out of the first: materials are the second's)
+        self.watch = Watch(*(mi.traverse(s["shape"]) for name, s in zip(self.shape_ids, shapes) if name not in specs), *(mi.traverse(e) for k, e in enumerate(self.emitters) if k == self.sky), without="bsdf.")
+        self.watch_materials = Watch(*(mi.traverse(bsdf) for bsdf in self.bsdfs))
         # ------------------------------------------------ the tables
         ints = lambda x, width: upload(np.asarray(x, dtype=np.int64).reshape(-1, width), torch.int32) if len(x) else None
         floats = lambda x: upload(np.ascontiguousarray(x, dtype=np.float32), torch.float32) if len(x) else None
@@ -412,7 +471,6 @@ class _Parts:
             lights=len(lights), sky_light=-1 if self.sky is None else self.sky, sky_width=0 if sky is None else sky["data"].shape[1], sky_height=0 if sky is None else sky["data"].shape[0],
             sky_scale=1. if sky is None else sky["scale"])
         self.textures = len(textures.texels)
-        self.measured = self._measure()
 
     @staticmethod
     def _environment(mi, params):
@@ -437,12 +495,14 @@ class _Parts:
         return program.struct("Scene", world=world, pose=None, shape=None, **self.members)
 
     def _measure(self):
-        """The gate's measurement: every material against its plugin at some thousand pairs of directions and texture coordinates, the environment
-        against its plugin at some thousand directions. Returns {name: largest difference by the size of the value}; raises Unsupported for a material above
-        AGREES, and for an environment that is above it in more than a hundredth of the directions or above a tenth of it in the mean."""
+        """The gate's measurement: every material against its plugin at some thousand pairs of directions and texture coordinates, the radiance of every area
+        light at such texture coordinates, the environment against its plugin at some thousand directions. Returns {name: largest difference by the size of the
+        value}; raises Unsupported for a material or an area light above AGREES, and for an environment that is above it in more than a hundredth of the directions or
+        above a tenth of it in the mean."""
         adapter, given, out, why = self.adapter, self.given(self.program), {}, []
         n = 4096
         gen = torch.Generator(device="cuda").manual_seed(11)
+        off = lambda a, b, floor: float(((a - b).abs() / (b.abs() + floor)).max())
         for k, bsdf in enumerate(self.bsdfs):
             matter = self.members["matter"][k]
             glossy = int(self.members["material"][k, 0]) != KINDS.index("diffuse")
@@ -450,11 +510,22 @@ class _Parts:
             uv = (3 * torch.rand((n, 2), generator=gen, device="cuda") - 1).contiguous()
             value, density, reflectance = responses(self.program, given, torch.full((n,), k, dtype=torch.int32, device="cuda"), uv, wi, wo)
             expected, pdf, colour = plugin_response(adapter, bsdf, uv, wi, wo)
-            off = lambda a, b, floor: float(((a - b).abs() / (b.abs() + floor)).max())
             apart = max(off(value, expected, 1e-3 * float(expected.abs().mean()) + 1e-9), off(density, pdf, 1e-3 * float(pdf.abs().mean()) + 1e-9), off(reflectance, colour, 1e-3))
             out[self.material_ids[k] or f"material {k}"] = apart
             if not apart <= AGREES:
                 why.append(f"{self.material_ids[k] or 'a material'}: the kernels' material is {apart:.1e} off Mitsuba's (a texture that is not bilinear and repeated, or an option of the plugin that is not read)")
+        for k, (kind, shape, _, _, texture) in enumerate(self.members["light"].tolist() if self.emitters else ()):
+            if LIGHTS[kind] != "area":
+                continue
+            uv, name = (3 * torch.rand((n, 2), generator=gen, device="cuda") - 1).contiguous(), self.shape_ids[shape]
+            radiance = self.members["glow"][k, G_RADIANCE:G_RADIANCE + 3].double().expand(n, 3)
+            if texture >= 0:
+                radiance, = _empty(n, 3)
+                self.program.texels(n, given, texture, uv, radiance)
+            expected = plugin_glow(adapter, self.emitters[k], uv)
+            apart = out[f"light {name}"] = off(radiance.double(), expected, 1e-3 * float(expected.abs().mean()) + 1e-9)
+            if not apart <= AGREES:
+                why.append(f"{name}: the radiance of the kernels' light is {apart:.1e} off Mitsuba's (a bitmap that is not bilinear and repeated)")
         if self.sky is not None:
             d = torch.nn.functional.normalize(torch.randn((n, 3), generator=gen, device="cuda"), dim=1).contiguous()
             L, _ = skies(self.program, given, d)
@@ -472,8 +543,9 @@ class _Parts:
 
 def supported(adapter):
     """(True, "") where the kernels of scene_kernel.cuh answer for the adapter's scene as Mitsuba does, else (False, why not): every shape, material,
-    texture and emitter that they do not know, and every material or environment whose answers they do not reproduce. A caller that gets False keeps
-    the path through Mitsuba. The work is done once an adapter (it reads the whole scene and measures its materials: a second or two)."""
+    texture and emitter that they do not know, and every material, light or environment whose answers they do not reproduce. A caller that gets False keeps
+    the path through Mitsuba. The work is done once an adapter (it reads the whole scene and measures its materials: a second or two); ``renew`` before it asks again
+    after an edit."""
     kept = adapter.__dict__
     if "_kernel_parts" not in kept:
         try:
@@ -484,8 +556,17 @@ def supported(adapter):
 
 
 def forget(adapter):
-    """The tables of an adapter's scene are read again by whoever asks next: after an edit of its materials, textures or emitters."""
+    """The tables of an adapter's scene are read again by whoever asks next."""
     adapter.__dict__.pop("_kernel_parts", None)
+
+
+def renew(adapter):
+    """``forget`` where a value of a material, a texture or an emitter was replaced since the tables were read (no launch, some microseconds a material): for whoever makes
+    something new of the scene. What has the former tables, a KernelScene, keeps them. (A scene that was refused stays refused until ``forget``: it was for the kinds of its
+    plugins, which no edit of a value changes, or for an answer that the kernels do not reproduce.)"""
+    parts = adapter.__dict__.get("_kernel_parts")
+    if isinstance(parts, _Parts) and (parts.watch.edited() or parts.watch_materials.edited()):
+        forget(adapter)
 
 
 # ---------------------------------------------------------------------------------------------------- launches of the module's own kernels
@@ -514,6 +595,7 @@ class KernelScene:
     surface that it is, or -1 (a tensor on the device); loose: the shapes that have a structure of their own."""
 
     def __init__(self, adapter, carrier, loose=()):
+        renew(adapter)
         ok, why = supported(adapter)
         if not ok:
             raise Unsupported(why)
@@ -573,7 +655,7 @@ class KernelScene:
         self._group = Group(([self._still] if still else []) + [self._meshes[k] for k in self.loose])
 
     def _place(self):
-        self.pose.copy_(torch.from_numpy(self._poses.astype(np.float32)))
+        self.pose.copy_(upload(self._poses, torch.float32))                         # (by way of the device: a copy from the host into a tensor waits for what runs)
         rows = np.concatenate((np.eye(4)[None, :3] if self._still is not None else np.zeros((0, 3, 4)), self._poses[self.loose]))
         self._group.place(rows)
         for given in self._given.values():

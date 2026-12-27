@@ -1,12 +1,16 @@
 """The address of hits on mesh surfaces by a kernel (coflo.geometry.mesh_address) against the charts' own (SurfaceCarrier.address_by_charts)."""
 import math
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
 
+from coflo.geometry import mesh_address as ma
+from coflo.geometry.atlas import AtlasChart
 from coflo.geometry.mesh import MeshData
-from coflo.geometry.mesh_address import BY_INTERVAL, BY_PATCH, BY_TABLES, mesh_address
+from coflo.geometry.mesh_address import BASES, BY_INTERVAL, BY_PATCH, BY_TABLES, mesh_address
+from coflo.physical.cuda_kernel import Program
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from tests.test_coflo_mesh_carrier import cube, rigid, sheet, uv_sphere
 
@@ -96,7 +100,7 @@ class MeshAddressTest(unittest.TestCase):
         charts = car.address_by_charts(surface, point, away, prim)
         for other in (tables, interval, charts):
             self.assertTrue(torch.equal(other[0], patch[0]) and torch.equal(other[1], patch[1]))
-            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 9e-14, the interval 7e-16, the charts 1e-13
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 4e-13, the interval 6e-16, the charts 4e-13
         self.assertTrue(torch.equal(fast(surface, point, away, prim)[2], tables[2]))
         # the loops of that sweep end after as many pieces as the patch has, whatever the lists say: a longer list is no list of these tables, and the patch is swept
         count = fast._members["p_cnt"]
@@ -119,7 +123,63 @@ class MeshAddressTest(unittest.TestCase):
         for other in (tables, interval):
             same = (other[0] == patch[0]) & (other[1] == patch[1])
             self.assertTrue(bool(same.all()))
-            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)
+            torch.testing.assert_close(other[2], patch[2], rtol=0, atol=1e-11)                          # the tables 5e-14, the interval 6e-16
+
+    def test_a_chart_without_tables_is_swept_a_bounded_number_of_hits_at_a_time_and_is_none_for_other_kernels(self):
+        """A mesh with very many triangles a patch has no tables of its sections, and every hit on it sweeps its patch: one launch over four million hits would hold the
+        device for seconds. The launches of the module are sized by the pieces of the patches; kernels that address the hits of their own rays leave such a surface to the
+        carrier; and a patch with more pieces than SWEEP is left to the charts, by every kernel."""
+        whole = carrier()                                                                               # with tables: what the addresses are
+        self.assertEqual((mesh_address(whole).untabled, mesh_address(whole).launch), ([], ma.LAUNCH))
+        self.assertIs(mesh_address(whole)._tabled, mesh_address(whole)._members["base"])
+        sections, made = AtlasChart._sections, []
+
+        def none_for_the_ball(chart):                                                                   # as above SECTION_ENTRIES
+            made.append(chart)
+            with mock.patch.object(AtlasChart, "SECTION_ENTRIES", 0 if len(made) == 1 else AtlasChart.SECTION_ENTRIES):
+                sections(chart)
+        with mock.patch.object(AtlasChart, "_sections", none_for_the_ball):
+            car = carrier()
+        self.assertEqual([chart.x_key is None for chart in made], [True, False, False])
+        pieces = int(made[0].p_cnt.max())
+        surface, prim, point, away = hits(car, 20000, 7)
+        expected, on_ball, on_mesh = whole.address(surface, point, away, prim), surface == 1, surface > 0
+        with mock.patch.object(ma, "STEPS", 5000 * pieces):
+            fast = mesh_address(car)
+        self.assertEqual((fast.untabled, fast.launch), ([1], 5000))
+        lanes = []
+
+        class Counting:
+            def __getattr__(self, name):
+                return lambda n, *given: (lanes.append(n), getattr(program, name)(n, *given))
+        program, fast.program = fast.program, Counting()
+        try:
+            got, answered = car.address(surface, point, away, prim), fast.answered
+            way = fast.by(BY_TABLES, surface, point, away, prim)[3]
+        finally:
+            fast.program = program
+        self.assertEqual((max(lanes), sum(lanes)), (5000, 2 * len(surface)))
+        self.assertGreater(answered, .999 * int(on_mesh.sum()))
+        self.assertTrue(torch.equal(got[0], expected[0]) and torch.equal(got[1], expected[1]))
+        torch.testing.assert_close(got[2], expected[2], rtol=0, atol=1e-11)
+        self.assertEqual(set(way[on_ball].unique().tolist()) - {-1}, {BY_PATCH})
+        self.assertNotIn(BY_PATCH, way[on_mesh & ~on_ball].unique().tolist())
+        # what another kernel is given: the ball is no surface of it, the others are
+        base = fast.given_to(Program(ma.__file__.replace(".py", ".cu"), COMPARED=1))._given["base"]
+        self.assertEqual(base[:, BASES.index("HAS")].tolist(), [0, 0, 1, 1])
+        self.assertEqual(fast._members["base"][:, BASES.index("HAS")].tolist(), [0, 1, 1, 1])
+        # no lane goes through a patch of more than SWEEP pieces: such hits are the charts'
+        counts = made[0].p_cnt[(expected[0][on_ball] - car.face_base[car._surface_faces[1][0]]) % made[0].G]
+        limit = int(counts.median())
+        fast.given.set(sweep=limit)
+        try:
+            again, left = car.address(surface, point, away, prim), answered - fast.answered
+        finally:
+            fast.given.set(sweep=ma.SWEEP)
+        self.assertEqual(left, int((counts > limit).sum()))
+        self.assertGreater(left, 1000)
+        self.assertTrue(torch.equal(again[0], expected[0]))
+        torch.testing.assert_close(again[2], expected[2], rtol=0, atol=1e-7)
 
     def test_hits_without_a_triangle_and_carriers_without_meshes_go_the_charts_way(self):
         car = carrier()
