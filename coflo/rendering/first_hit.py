@@ -28,13 +28,14 @@ Who traces the rays through the scene (``tracer``). Three passes of a frame do: 
 state. In a scene that the kernels of this package know entirely (coflo.physical.scene_kernel.supported: triangle meshes and
 rectangles, diffuse, rough plastic and rough conductor, area lights and an environment) all three run on one KernelScene, which
 update() brings to the carrier's poses once, and so does the exposure's ray test where it needs one (a scene with lights on
-meshes): nothing of Mitsuba or Dr.Jit runs in a frame, and an edit may leave Mitsuba's scene where it is (``on_kernels``;
-MeshSceneAdapter.place, mitsuba=False). Every other scene goes the former way: Mitsuba
-traces, in kernels that Dr.Jit records at every launch, through the adapter's scene, which must stand at the carrier's
-poses. The renderer finds out by itself (``tracer="auto"``; ``untraced`` says why the kernels are not used). Both ways estimate the same
-numbers with other random draws: a state or an image of one is not the other's sample by sample. An emitter that is edited in the
-Mitsuba scene is seen by the next update() on either way (scene_kernel reads its tables again then, some tenths of a second);
-materials belong to the renderer (its responses are made of them), whose edit needs a new one.
+meshes): nothing of Mitsuba runs in a frame, nor of Dr.Jit (but for the start points of the chains on chain surfaces that are no
+meshes in atlas charts, which the carrier's own charts place), and an edit may leave Mitsuba's scene where it is
+(``on_kernels``; MeshSceneAdapter.place, mitsuba=False). Every other scene goes the former way: Mitsuba traces, in kernels that
+Dr.Jit records at every launch, through the adapter's scene, which must stand at the carrier's poses. The renderer finds out by
+itself (``tracer="auto"``; ``untraced`` says why the kernels are not used). Both ways estimate the same numbers with other random
+draws: a state or an image of one is not the other's sample by sample. An emitter that is edited in the Mitsuba scene is seen by
+the next update() on either way (scene_kernel reads its tables again then, some tenths of a second); materials belong to the
+renderer (its responses are made of them), whose edit needs a new one.
 
 In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
 that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,

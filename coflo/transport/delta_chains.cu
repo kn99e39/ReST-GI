@@ -360,7 +360,7 @@ FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned 
 
 // The record of a lane's arrival, before it has its address: the patch is -1, and the places of the address hold what an address is made from: ``bin`` the surface,
 // ``pp`` the bits of its triangle's number, (u, v, zz) the point. The address is not asked here. It is arithmetic in double precision, a few arrivals among the lanes of
-// a walk would each hold up the lanes beside them (measured on the Dining Room: 10.5 ms for 975,000 arrivals of 4.2 million lanes, 7 ms over the arrivals alone).
+// a walk would each hold up the lanes beside them; a launch over the arrivals alone (``settle``) takes 1.4 ms for the 975,000 of 4.2 million lanes in the Dining Room.
 FN void arrive(const Ends &out, unsigned lane, const tracer::Surface &y, vec toward, int events, const float *flux) {
     out.events[lane] = events;
     out.wx[lane] = float(toward.x), out.wy[lane] = float(toward.y), out.wz[lane] = float(toward.z);
