@@ -1,6 +1,7 @@
 """Kernels in CUDA C++ compiled at run time (coflo.physical.cuda_kernel), the ones that trace rays (ray_kernel), the shapes they are given
 (shapes), and the times of stages on the device (stages)."""
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -190,6 +191,25 @@ class KernelTest(unittest.TestCase):
                 each.append(one)
             self.assertGreater(min(int(one.sum()) for one in each), 50)
             self.assertLessEqual(int((hit != (each[0] | each[1] | each[2])).sum()), 2)
+
+    def test_no_ray_asks_for_a_record_that_the_pipeline_does_not_have(self):
+        """A pipeline has one record of the hit program; a mesh of several parts would have a ray step to the records after it, were its step not 0. The rays of ``passes``
+        run no hit program, so that nothing showed where they stepped on (WL150B, review)."""
+        from coflo.physical.ray_kernel import Mesh, _trace, ray_kernel
+        for hits in (False, True):
+            asked = re.findall(r'"r"\(255\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\)', _trace(hits))          # after the mask: flags, the first record, the step, the miss program
+            self.assertEqual(len(asked), 1 + hits)
+            for flags, first, step, miss in asked:
+                self.assertEqual((first, step, miss), ("0", "0", "0"))
+        program = self.source("parts.cu", '#include "shapes.cuh"\nKERNEL ways(unsigned n, const real* x, const real* d, long long what, bool* free) {\n    LANE(n);\n'
+                                          '    free[lane] = passes(what, at(x + 3 * lane), at(d + 3 * lane), 0, 1);\n}\n')
+        corner, face = torch.tensor([[0., 0, 0], [1, 0, 0], [0, 1, 0]], device="cuda"), torch.tensor([[0, 1, 2]], dtype=torch.int32, device="cuda")
+        row = Mesh(parts=[((corner + torch.tensor([2. * k, 0, 0], device="cuda")).contiguous(), face, k) for k in range(12)])             # twelve triangles in a row, a part each
+        x = torch.tensor([[k + .25, .25, -.5] for k in range(24)], device="cuda")
+        free = torch.empty(24, dtype=torch.bool, device="cuda")
+        self.assertEqual(ray_kernel(program, "ways").table.f7, 1)                          # its records of the hit program
+        ray_kernel(program, "ways")(24, x, cuda([0., 0., 1.]).expand(24, 3).contiguous(), row.handle, free)
+        self.assertEqual(free.tolist(), [False, True] * 12)
 
     def test_a_kernel_with_rays_finds_the_first_triangle_on_its_way(self):
         from coflo.physical.ray_kernel import Group, Mesh, ray_kernel, wants_hits

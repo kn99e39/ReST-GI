@@ -184,8 +184,8 @@ class Group:
 # ---------------------------------------------------------------------------------------------------- the source around a kernel
 def _trace(hits=False):
     """``passes``: the call that traces a ray, as the compiler of OptiX knows it: 32 numbers go in and out, of which one is used. hits: ``nearest``
-    as well, whose ray comes back with REPORTED numbers. A structure of several parts (Mesh(parts=)) has a record of the hit program for each;
-    these rays ask for the first one whatever the part (a step of 0 through the records)."""
+    as well, whose ray comes back with REPORTED numbers. A pipeline has one record of the hit program (RayKernel), and a structure can have several
+    parts (Mesh(parts=)): the rays of both kinds ask for the first record whatever the part (a step of 0 through the records), with a hit program or without."""
     many = lambda a, b: ", ".join(f"%{k}" for k in range(a, b))
     out, into = ", ".join(f'"=r"(p[{k}])' for k in range(32)), ", ".join(f'"r"(p[{k}])' for k in range(32))
     text = f"""
@@ -194,7 +194,7 @@ FN bool passes(unsigned long long what, vec o, vec d, real from, real to) {{    
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
     asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
-        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FLAGS}), "r"(0), "r"({0 if hits else 1}), "r"(0), "r"(1), {into} :);
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FLAGS}), "r"(0), "r"(0), "r"(0), "r"(1), {into} :);
     return p[0] != 0;
 }}
 """

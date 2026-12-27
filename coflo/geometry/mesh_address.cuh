@@ -21,6 +21,7 @@ struct MeshCharts {
     const bool *p_swap, *x_ok;
     const double *flat;                 // [surfaces, FLATS]: the carrier's rectangles
     int nz, nphi;
+    int sweep;                          // the most pieces of a patch that a lane goes through one by one (BY_PATCH); a hit on a patch of more is left to the carrier
 };
 
 namespace atlas {
@@ -81,8 +82,8 @@ struct Address {
 enum { BY_TABLES, BY_INTERVAL, BY_PATCH };
 
 // surface: the carrier's surface; prim: the triangle of its mesh; point: of the world; w: the unit direction away from the surface -> SurfaceCarrier.address.
-// false: the hit is left to the carrier (a surface without a chart with tables, a triangle that lies in no chart). way: the first way to try (for comparisons; the last
-// one answers always).
+// false: the hit is left to the carrier (a surface without a chart with tables, a triangle that lies in no chart, a patch of more than C.sweep pieces where only the last way is
+// left: a lane holds the device for some 4 ms every thousand pieces). way: the first way to try (for comparisons).
 FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Address &out, int way = BY_TABLES) {
     const long long *B = C.base + size_t(surface) * BASES;
     if (!B[HAS]) return false;
@@ -201,6 +202,7 @@ FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Addr
     out.way = way <= BY_TABLES && from_tables() ? BY_TABLES : way <= BY_INTERVAL && from_interval() ? BY_INTERVAL : BY_PATCH;
     // .. or from all pieces of the patch (_coords_sweep): the nearest piece of the split triangle, and what the line of constant a meets before it
     if (out.way == BY_PATCH) {
+        if (C.p_cnt[B[PATCH] + g] > C.sweep) return false;
         const long long begin = C.p_off[B[PATCH] + g], end = begin + C.p_cnt[B[PATCH] + g];
         double best = 1e300, total = 0, lo_j = 0, hi_j = 0;
         j = begin;

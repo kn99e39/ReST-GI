@@ -22,7 +22,7 @@ struct View {
     int width, height, offset;      // of the film; the pixel of the launch's first lane
     int first, per, spp, reads;     // a launch takes the samples first .. first + per - 1 of spp a pixel, one lane each, the lanes of a pixel side by side; the
                                     // samples below ``reads`` leave a record
-    int depths;                     // hits at which a path may go on
+    int depths;                     // hits at which a path may go on (DEPTHS - 1 at most count)
     int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences
     unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
     float share;                    // camera samples a record: spp / reads
@@ -47,13 +47,15 @@ struct Records {                    // one row a record, in the order in which t
 };
 
 enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
-enum { DEPTHS = 64 };               // bound of the loop of a lane
+enum { DEPTHS = 64 };               // bound of the loop of a lane: its hits
 
 struct Pair { float x, y; };
 
 // ---------------------------------------------------------------------------------------------------- numbers
 // Point ``index`` of a (0, 2)-sequence in base 2, scrambled by a pixel and a key: the first 2^k points of a pixel lie one in each of its 2^k strips and boxes
-// (van der Corput and Sobol', Mitsuba's radical_inverse_2 and sobol_2). which: one sequence for each thing that is drawn.
+// (van der Corput and Sobol', Mitsuba's radical_inverse_2 and sobol_2). which: one sequence for each thing that is drawn. The sequences take their points in
+// orders of their own (``shuffled``): a scrambling by itself shifts the points of a pixel all alike, so that the place in the pixel would tell the point on the
+// emitters, and the mean over the samples of one key would be that over a surface in the space of the numbers, however many they are.
 FN unsigned reversed(unsigned x) {
     x = (x >> 16) | (x << 16);
     x = ((x & 0xff00ff00u) >> 8) | ((x & 0x00ff00ffu) << 8);
@@ -61,8 +63,17 @@ FN unsigned reversed(unsigned x) {
     x = ((x & 0xccccccccu) >> 2) | ((x & 0x33333333u) << 2);
     return ((x & 0xaaaaaaaau) >> 1) | ((x & 0x55555555u) << 1);
 }
+// The place of a sample in another order of the samples, which keeps the samples of every block k 2^m .. (k + 1) 2^m - 1 together in one such block: Owen's scrambling
+// of the digits by a hash (Laine and Karras 2011, with the constants of Burley 2020)
+FN unsigned shuffled(unsigned index, unsigned seed) {
+    unsigned x = reversed(index) + seed;
+    x ^= x * 0x6c50b47cu, x ^= x * 0xb82f1e52u, x ^= x * 0xc7afe638u, x ^= x * 0x8d22f6e6u;
+    return reversed(x);
+}
 FN Pair point(unsigned index, unsigned pixel, unsigned key, unsigned which) {
-    const unsigned a = mixed(pixel ^ mixed(key * 0x9e3779b9u + which)), first = reversed(index) ^ a;
+    const unsigned a = mixed(pixel ^ mixed(key * 0x9e3779b9u + which));
+    index = shuffled(index, mixed(a ^ 0x51ed27u));
+    const unsigned first = reversed(index) ^ a;
     unsigned second = mixed(a ^ 0x85ebca6bu);
     for (unsigned v = 1u << 31; index; index >>= 1, v ^= v >> 1)
         if (index & 1) second ^= v;
@@ -141,7 +152,8 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
     bool own = true, part = false, ending = false;      // own: no scattering yet, an emitter met is the camera's; part: the direction was drawn from a material and shares
     real part_pdf = 0;                                  // the emitters' light with the next-event estimate at its origin; ending: it is followed for that alone
     vec part_from = eye;
-    for (int depth = 0; depth <= view.depths && depth < DEPTHS; ++depth) {
+    const int depths = least(view.depths, DEPTHS - 1);
+    for (int depth = 0; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
         float L[3];
         reach = FAR;
@@ -161,7 +173,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         face(x, way);
         const vec back = -1 * way, wi = to_local(x, back);
         if (x.surface < 0 || x.light >= 0 || !(wi.z > real(1e-6))) break;
-        const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < view.depths && glossy(scene, x.material), shared = narrow || coated;
+        const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);
         // the light that comes straight from the emitters
         const Pair to_light = depth ? Pair{uniform(id, dimension, view.seed), uniform(id, dimension + 1, view.seed)} : point(index, pixel, view.key, 1);
@@ -202,7 +214,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         }
         // on, by a direction drawn from the material
         if (!shared) break;
-        if (depth == view.depths) {
+        if (depth == depths) {
             open += 1;
             break;
         }

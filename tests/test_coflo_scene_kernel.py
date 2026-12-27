@@ -5,7 +5,9 @@ import math
 import shutil
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import torch
@@ -16,7 +18,8 @@ import mitsuba as mi
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.geometry.mesh import MeshData                                # noqa: E402
+from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec         # noqa: E402
 from coflo.physical import scene_kernel as sk                           # noqa: E402
 from coflo.physical.cuda_kernel import Program                          # noqa: E402
 from coflo.physical.interop import to_dr3, to_torch3, to_torch_rgb      # noqa: E402
@@ -168,6 +171,18 @@ def direct_by_mitsuba(scene, o, d, samples, passes, seed):
     for _ in range(passes):
         total += to_torch_rgb(integrator.sample(scene, sampler, ray, None, True)[0])
     return total / passes
+
+
+def off_mitsuba(scene, kernels, n=40000, seed=5):
+    """Of random rays through the scene: the share that meets another shape than Mitsuba's ray, or the same one elsewhere; and, over the hits on the same triangle, the largest
+    differences of the shading normal and of the texture coordinates."""
+    o, d = rays(scene, n, seed)
+    si, (which, where) = seen(scene, o, d), kernels.meets(o, d)
+    same, valid = which[:, 0].long() == kernels.shape_of(si), si.is_valid().torch().bool()
+    elsewhere = ~same | (valid & ((where[:, 0] - si.t.torch()).abs() > 1e-3))
+    rows = valid & ~elsewhere & (which[:, 1] == mi.Int32(si.prim_index).torch())
+    uv = torch.stack((si.uv.x.torch(), si.uv.y.torch()), 1)
+    return float(elsewhere.double().mean()), float((where[rows, 7:10].double() - to_torch3(si.sh_frame.n)[rows]).abs().max()), float((where[rows, 16:18] - uv[rows]).abs().max())
 
 
 def linear(srgb):
@@ -711,6 +726,10 @@ class SceneKernelTest(unittest.TestCase):
                 (dict(two=part(bsdf=dict(type="twosided", id="two faced", bsdf_0=grey, bsdf_1=dict(type="diffuse", reflectance=dict(type="rgb", value=[.1, .1, .1]))))), ["two faced", "two different sides"]),
                 (dict(orb=dict(type="sphere", radius=.2, center=[0, 0, 3], bsdf=grey), glass=part(bsdf=dict(type="dielectric", id="window"))), ["orb", "window"]),
                 (dict(orb=dict(type="sphere", radius=.2, center=[0, 0, 3], bsdf=grey, emitter=dict(type="area", radiance=dict(type="rgb", value=[1., 1., 1.])))), ["orb", "area light"]),
+                # pictures that Mitsuba reads in another way than the kernels: of a material, and of the radiance of a light (22 % and 31 % off)
+                (dict(card=part(bsdf=dict(type="diffuse", id="card", reflectance=dict(type="bitmap", bitmap=mi.Bitmap(pictures()[1]), raw=True, filter_type="nearest")))), ["card", "bilinear and repeated"]),
+                *((dict(sign=dict(type="obj", filename=str(Path(folder) / "sign.obj"), face_normals=True, bsdf=grey, emitter=dict(type="area", radiance=dict(type="bitmap", bitmap=mi.Bitmap(pictures()[2]), raw=True, **how)))),
+                   ["sign", "radiance", "bilinear and repeated"]) for how in (dict(filter_type="nearest"), dict(wrap_mode="clamp"), dict(wrap_mode="mirror"))),
             )
             for more, words in cases:
                 scene, adapter, carrier = made(folder, more=more)
@@ -727,6 +746,20 @@ class SceneKernelTest(unittest.TestCase):
                 gc.collect()
         finally:
             shutil.rmtree(folder, ignore_errors=True)
+
+    def test_a_scene_that_cannot_be_read_is_one_that_is_not_supported(self):
+        """Whatever a plugin that nobody thought of does to the reading: the caller keeps Mitsuba's path, and the reason names the error. What fails in a kernel is an error."""
+        view = MeshSceneAdapter(self.scene, .5, mesh=dict(partition="atlas"))
+        with mock.patch.object(sk, "_material", side_effect=KeyError("a strange plugin")):
+            ok, why = sk.supported(view)
+        self.assertFalse(ok)
+        self.assertIn("KeyError: 'a strange plugin'", why)
+        sk.forget(view)
+        with mock.patch.object(sk, "responses", side_effect=RuntimeError("a launch that failed")), self.assertRaisesRegex(RuntimeError, "a launch"):
+            sk.supported(view)
+        self.assertEqual(sk.supported(view), (True, ""))
+        self.assertEqual({name for name in view._kernel_parts.measured if name.startswith("light ")}, {"light lamp", "light sign"})
+        self.assertLess(max(view._kernel_parts.measured[name] for name in ("light lamp", "light sign")), 1e-4)               # 1e-6
 
     def test_a_kernel_of_another_source_is_given_the_scene(self):
         """The example of the interface's description: a source of its own that includes scene_kernel.cuh, compiled with rays, launched with the scene."""
@@ -792,6 +825,128 @@ class SkiesOfOtherKindsTest(unittest.TestCase):
                 self.assertLess(float((noise / theirs[rows].mean(0)).max()), .01)
                 del scene, adapter, carrier, ks
                 gc.collect()
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+class OneSceneAtATime(unittest.TestCase):
+    """Tests that load scenes of their own. The scene goes with the test (its adapter and its tables hold each other): in a kernel of Dr.Jit 0.4 the lights of another one that is
+    still there turn the rays off, see SkiesOfOtherKindsTest."""
+
+    def tearDown(self):
+        gc.collect()
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class EditedMaterialTest(OneSceneAtATime):
+    def test_a_new_kernel_scene_has_the_materials_as_they_are_and_an_older_one_keeps_its_own(self):
+        folder = tempfile.mkdtemp()
+        try:
+            scene, adapter, carrier = made(folder)
+            old, params = sk.KernelScene(adapter, carrier), mi.traverse(scene)
+            diffuse = lambda ks, name: ks.parts.members["matter"][int(ks._shape[ks.shape_ids.index(name), 2]), :3].tolist()
+            self.assertIs(sk.KernelScene(adapter, carrier).parts, old.parts)                            # nothing was edited: the tables are made once
+            picture = np.array(params["ball.bsdf.diffuse_reflectance.data"])
+            params["pearl.bsdf.brdf_0.diffuse_reflectance.value"] = mi.Color3f(.9, .8, .7)
+            params["box.bsdf.reflectance.value"] = mi.Color3f(.05, .06, .07)                            # (the lamp's material too)
+            params["ball.bsdf.diffuse_reflectance.data"] = mi.TensorXf(picture * .5)
+            params.update()
+            self.assertFalse(old.lights_edited())                                                       # no light was
+            new = sk.KernelScene(adapter, carrier)
+            np.testing.assert_allclose((*diffuse(old, "pearl"), *diffuse(old, "box")), (.1, .3, .6, .7, .6, .4), atol=1e-6)
+            np.testing.assert_allclose((*diffuse(new, "pearl"), *diffuse(new, "box")), (.9, .8, .7, .05, .06, .07), atol=1e-6)
+            n = 20000
+            gen = torch.Generator(device="cuda").manual_seed(3)
+            wi, wo = sk.direction_pairs(n, None, seed=2)
+            uv = torch.rand((n, 2), generator=gen, device="cuda")
+            for name in ("ball", "pearl", "box"):
+                k = int(new._shape[new.shape_ids.index(name), 2])
+                expected = sk.plugin_response(adapter, new.parts.bsdfs[k], uv, wi, wo)[0]
+                value = {what: ks.responses(torch.full((n,), k, dtype=torch.int32, device="cuda"), uv, wi, wo)[0] for what, ks in (("new", new), ("old", old))}
+                floor = 1e-3 * float(expected[expected.sum(1) > 0].mean())
+                self.assertLess(apart(value["new"], expected, floor), 1e-4, name)
+                self.assertGreater(apart(value["old"], expected, floor), .3, name)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class OwnFramesTest(OneSceneAtATime):
+    """Surfaces that the carrier describes in frames of their own (SurfaceSpec.to_world), which the scene of a mesh adapter gets from whoever replaces ``adapter.specs``."""
+
+    @staticmethod
+    def rigid(angle, shift):
+        c, s, m = math.cos(angle), math.sin(angle), np.eye(4)
+        m[:3, :3] = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]]) @ np.array([[1., 0, 0], [0, .8, -.6], [0, .6, .8]])
+        m[:3, 3] = shift
+        return m
+
+    def test_shapes_whose_surfaces_have_frames_of_their_own_stand_where_mitsuba_has_them(self):
+        """At rest, after edits, and when the kernel scene is made after an edit. The surfaces' vertices are numbered in another order than Mitsuba's as well, as they are when
+        a file is loaded that shares its vertices otherwise."""
+        folder = tempfile.mkdtemp()
+        try:
+            scene, adapter, _ = made(folder)
+            frames, specs, gen = {name: self.rigid(.4 + k, (.3 * k, -.2, .5)) for k, name in enumerate(("box", "ball", "wing"))}, [], np.random.default_rng(3)
+            for spec in adapter.specs:
+                if spec.shape_id in frames:
+                    m, mesh = frames[spec.shape_id], spec.mesh
+                    order = gen.permutation(len(mesh.vertices))                                         # vertex k of the surface is vertex order[k] of Mitsuba's mesh
+                    place = np.argsort(order)
+                    spec = replace(spec, to_world=tuple(map(tuple, m)), mesh=MeshData(((mesh.vertices - m[:3, 3]) @ m[:3, :3])[order], place[mesh.faces],
+                                                                                      None if mesh.normals is None else (mesh.normals @ m[:3, :3])[order], None if mesh.uv is None else mesh.uv[order]))
+                specs.append(spec)
+            adapter.specs = specs
+            carrier = SurfaceCarrier(specs, device="cuda")
+            ks = sk.KernelScene(adapter, carrier)
+            step = np.eye(4)
+            step[:3, 3] = (.25, .3, .2)
+            edits = (None, dict(box=step), dict(ball=self.rigid(.3, (.2, .5, .1)), wing=step @ step), dict(box=np.eye(4)))
+            for edit in edits:
+                if edit is not None:
+                    adapter.place(carrier, edit)                                                        # poses as motions from where the shapes were loaded, whatever the surface's own frame
+                    ks.follow()
+                sk.forget(adapter)
+                for kernels in (ks, sk.KernelScene(adapter, carrier)):
+                    elsewhere, normal, uv = off_mitsuba(scene, kernels)
+                    print(f"after {None if edit is None else list(edit)}: {elsewhere:.5f} of the rays elsewhere, normals {normal:.1e}, uv {uv:.1e} off")
+                    self.assertLess(elsewhere, 1e-3)                                                    # 0 to 1e-4; 0.35 of them without the frames
+                    self.assertLess(normal, 1e-4)
+                    self.assertLess(uv, 1e-3)
+            # the carrier's address of a hit is that of the surface
+            o, d = rays(scene, 40000, 7)
+            patch, bins, q, cosine, hit = ks.addressed(o, d)
+            on = patch >= 0
+            self.assertGreater(int(on.sum()), 20000)
+            back = carrier.rays(patch[on], bins[on], q[on])[0]
+            self.assertLess(float((back - ks.meets(o, d)[1][on, 1:4].double()).norm(dim=1).max()), 1e-3)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+    def test_a_shape_that_the_carrier_holds_as_something_else_is_refused(self):
+        """A cube of the scene that the carrier holds as a box (the fixtures of WL142), a mesh of other triangles, one that is bent, a rectangle that is turned within itself."""
+        folder = tempfile.mkdtemp()
+        try:
+            scene, adapter, _ = made(folder)
+            kept = adapter.specs
+            spec = {s.shape_id: s for s in kept}
+            box, wall = spec["box"], np.array(spec["wall"].to_world, np.float64).reshape(4, 4)
+            matrix = np.diag([.35, .3, .4, 1.])
+            matrix[:3, 3] = (.9, .3, .41)
+            quarter = np.array([[0., -1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+            for other, words in ((SurfaceSpec("box", "box", tuple(map(tuple, matrix)), .5), ["box", "kind box"]), (replace(box, mesh=MeshData(box.mesh.vertices, box.mesh.faces[:10])), ["box", "12 triangles", "10"]),
+                                 (replace(box, mesh=MeshData(box.mesh.vertices * np.array([1., 1., 1.1]), box.mesh.faces)), ["box", "rigid motion"]), (replace(box, mesh=MeshData(box.mesh.vertices, box.mesh.faces[::-1].copy())), ["box", "rigid motion"]),
+                                 (replace(spec["wall"], to_world=tuple(map(tuple, wall @ np.diag([-1., -1., 1., 1.])))), ["wall", "another order"]), (replace(spec["wall"], to_world=tuple(map(tuple, wall @ quarter))), ["wall"])):
+                adapter.specs = [other if s.shape_id == other.shape_id else s for s in kept]
+                sk.forget(adapter)
+                ok, why = sk.supported(adapter)
+                print(why)
+                self.assertFalse(ok)
+                for word in words:
+                    self.assertIn(word, why)
+            adapter.specs = kept
+            sk.forget(adapter)
+            self.assertEqual(sk.supported(adapter), (True, ""))
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 

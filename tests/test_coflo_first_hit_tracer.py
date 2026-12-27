@@ -18,7 +18,7 @@ import mitsuba as mi
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec         # noqa: E402
 from coflo.physical import scene_kernel as sk                           # noqa: E402
 from coflo.physical.interop import to_dr3                               # noqa: E402
 from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: E402
@@ -107,8 +107,51 @@ class FirstHitTracerTest(unittest.TestCase):
         with mock.patch.object(fh, "KernelCamera", wraps=fh.KernelCamera) as KC, mock.patch.object(fh, "TransportCamera", wraps=fh.TransportCamera) as TC:
             self.assertEqual(cameras(R), (1, 0))
             self.assertEqual(cameras(R, adapter=other), (2, 0))
+            self.assertNotIn("_kernel_parts", other.__dict__)                                           # .. which needs no tables of the scene of its own
             self.assertEqual(cameras(R, adapter=loaded), (2, 1))
             self.assertEqual(cameras(S), (2, 2))
+
+    def test_a_scene_with_a_shape_that_the_carrier_holds_as_something_else_keeps_mitsuba(self):
+        """A cube of the scene that the carrier holds as a box (the fixtures of WL142): the renderer is made and says why it does not take the kernels."""
+        a = MeshSceneAdapter(self.scene, .5, mesh=dict(partition="atlas"))
+        box = np.diag([.35, .3, .4, 1.])
+        box[:3, 3] = (.9, .3, .41)
+        a.specs = [SurfaceSpec("box", "box", tuple(map(tuple, box)), .5) if s.shape_id == "box" else s for s in a.specs]
+        car = SurfaceCarrier(a.specs, device="cuda")
+        groups = MaterialGroups(a, car)
+        spatial = SpatialWeights(car, 7, 5, groups.group_scale, per_node=16, seed=2, stratified=True)
+        R = fh.FirstHitRenderer(a, car, self.operators, spatial, None, None, links=LINKS)
+        self.assertIsNone(R.tracer)
+        self.assertIn("box: a triangle mesh that the carrier holds as a surface of the kind box", R.untraced)
+        R.update()
+        self.assertGreater(float(R.image(1, 0)[0].mean()), 0.)
+        with self.assertRaisesRegex(sk.Unsupported, "kind box"):
+            fh.FirstHitRenderer(a, car, self.operators, spatial, None, None, links=LINKS, tracer="kernels")
+
+    def test_a_new_renderer_has_the_materials_as_they_are(self):
+        """A material belongs to the renderer: after its edit the one there is keeps what it was made of, and a new one of the same adapter has the new value, in the camera as well."""
+        params, key = mi.traverse(self.scene), "pearl.bsdf.brdf_0.diffuse_reflectance.value"
+        color = mi.Color3f(params[key])
+        light = lambda renderer: torch.stack([(renderer.update(), renderer.image(32, 50 + k)[1]["L1"].sum(1))[1] for k in range(6)])
+        before = light(self.ours)
+        params[key] = mi.Color3f(.9, .9, .9)
+        params.update()
+        try:
+            torch.testing.assert_close(light(self.ours), before, rtol=1e-6, atol=1e-9)
+            new, old = self.renderer(), self.renderer(tracer="mitsuba")
+            self.assertIsNot(new.tracer.parts, self.ours.tracer.parts)
+            x, y = light(new), light(old)
+            ray, _ = self.adapter.rays(1, 1)
+            on = self.adapter.shape_index(self.scene.ray_intersect(ray)).torch() == [s.shape_id for s in self.adapter.specs].index("pearl")
+            self.assertGreater(int(on.sum()), 30)
+            a, b, c = (float(v[:, on].mean()) for v in (x, y, before))
+            z = float(apart(x[:, on].mean(1), y[:, on].mean(1)))
+            print(f"L1 on the pearl: {a:.4f} with the new renderer, {b:.4f} through Mitsuba (z {z:+.2f}), {c:.4f} before the edit")
+            self.assertLess(abs(z), 4.5)
+            self.assertGreater(a, 1.3 * c)
+        finally:
+            params[key] = color
+            params.update()
 
     def test_an_adapter_with_responses_of_its_own_keeps_mitsuba(self):
         class Other(MeshSceneAdapter):
@@ -219,6 +262,16 @@ class FirstHitTracerTest(unittest.TestCase):
             self.assertLess(apart_(turned, other), .1)
             self.assertGreater(apart_(first["L1"], other), .3)
             torch.testing.assert_close(kc._lens(self.adapter), kc._lens(MeshSceneAdapter(self.scene, .5, mesh=dict(partition="atlas"))))
+            # another sensor in the place of the first
+            kept, self.adapter.sensor = self.adapter.sensor, mi.load_dict(dict(type="perspective", fov=45, to_world=mi.ScalarTransform4f.look_at(origin=[.4, -4.2, 1.9], target=[-.4, 0, .8], up=[0, 0, 1]),
+                                                                               film=dict(type="hdrfilm", width=96, height=64, rfilter=dict(type="box"))))
+            try:
+                new, there = R.image(16, 5)[1]["L1"], S.image(16, 5)[1]["L1"]
+            finally:
+                self.adapter.sensor = kept
+            print(f"another sensor: blocks of L1 {apart_(new, there):.3f} off Mitsuba's, {apart_(turned, there):.3f} off with the former one")
+            self.assertLess(apart_(new, there), .1)
+            self.assertGreater(apart_(turned, there), .3)
         finally:
             params[key], sensor["to_world"] = color, here
             params.update(), sensor.update()

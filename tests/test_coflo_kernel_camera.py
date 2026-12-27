@@ -256,6 +256,76 @@ class KernelCameraTest(unittest.TestCase):
         torch.testing.assert_close((halves[0] + halves[1]) / 2, whole, rtol=1e-9, atol=1e-12)
         self.assertGreater(float((halves[0] - halves[1]).abs().max()), 1e-3)
 
+    def test_a_pixel_settles_with_the_samples_of_one_key(self):
+        """The scatter of a pixel between keys falls as one over the root of the samples of a key, for the direct light and for the read state on the chain surfaces, also where the
+        samples come from cameras that follow each other in one sequence. (With the three pairs of a sample's numbers in one order it stood still from 256 samples on, at a
+        quarter of the image's level: every key settled at a value of its own. A comparison of passes by their scatter, as above, does not see that.)"""
+        keys, chain = 8, torch.isin(self.seen, torch.tensor([self.names.index(name) - 1 for name in ("mirror", "plate")], device="cuda"))
+
+        def scatter(make, spp, part, rows=slice(None), **how):
+            x = passes(make, keys, spp, self.renderer.state if part == "H" else None, **how)[0][part][:, rows]
+            return float(x.var(0).mean().sqrt() / x.mean())
+        plain = lambda spp, seed: self.kernel(spp, seed, chains=None)
+        few, many = (scatter(plain, spp, "L1", reads=0) for spp in (256, 4096))
+        print(f"L1: {few:.4f} of the mean at 256 samples of a key, {many:.4f} at 4096: {many / few:.3f}")
+        self.assertLess(many, .35 * few)                                                                # .25 (independent samples: .25); .88 before the pairs had orders of their own
+        few, many = (scatter(self.kernel, spp, "H", chain) for spp in (32, 512))
+        print(f"H on the chain surfaces: {few:.4f} at 32, {many:.4f} at 512: {many / few:.3f}")
+        self.assertLess(many, .35 * few)
+
+        def continued(key):
+            """EMIT and L1 of 4096 samples of one key, taken by sixteen cameras one after the other."""
+            parts = [self.kernel(256, 1000 * key + j, chains=None, sequence=(key, 256 * j)).trace_first(reads=0)[0] for j in range(16)]
+            return [sum(p[k].sum(1) for p in parts) / 16 for k in ("EMIT", "L1")]
+        emit, direct = (torch.stack(x) for x in zip(*(continued(100 + k) for k in range(keys))))
+        whole = passes(plain, keys, 4096, reads=0)[0]
+        torch.testing.assert_close(emit, whole["EMIT"], rtol=1e-9, atol=1e-12)                          # the same points of the pixels
+        level = lambda x: float(x.var(0).mean().sqrt() / x.mean())
+        print(f"L1 of 4096 samples from sixteen cameras: {level(direct):.4f}, from one: {level(whole['L1']):.4f}")
+        self.assertLess(level(direct), 1.3 * level(whole["L1"]))
+
+    def test_a_path_that_the_bound_of_a_lane_ends_is_counted_as_open(self):
+        """Two mirrors that face each other, with more continuations allowed than a lane follows: the paths that are still between them are given up, and said to be."""
+        T = mi.ScalarTransform4f
+        steel = dict(type="roughconductor", distribution="ggx", alpha=.001, material="none")
+        cube = lambda m, bsdf, **more: dict(type="cube", to_world=m, bsdf=bsdf, **more)
+        scene = mi.load_dict(dict(type="scene", low=cube(T.translate([0, 0, -1.1]) @ T.scale([2, 2, .1]), steel), high=cube(T.translate([0, 0, 1.1]) @ T.scale([2, 2, .1]), steel),
+                                  lamp=cube(T.translate([5, 0, 0]) @ T.scale([.1, 1, 1]), dict(type="diffuse"), emitter=dict(type="area", radiance=dict(type="rgb", value=[1., 1., 1.]))),
+                                  sensor=dict(type="perspective", fov=4, to_world=T.look_at(origin=[0, 0, 0], target=[0, 0, -1], up=[0, 1, 0]), film=dict(type="hdrfilm", width=32, height=32, rfilter=dict(type="box")))))
+        a = MeshSceneAdapter(scene, .5, mesh=dict(partition="atlas"))
+        car = SurfaceCarrier(a.specs, device="cuda")
+        kernels = sk.KernelScene(a, car)
+        given_up = {depth: float(kc.KernelCamera(a, car, 16, 1, scene=kernels).trace_first(max_delta=depth, reads=0)[0]["open"].mean()) for depth in (8, 62, 63, 64, 100)}
+        print("share of the samples that are given up, by max_delta:", given_up)
+        self.assertGreater(given_up[8], .99)
+        self.assertGreater(given_up[62], given_up[63] - 1e-9)
+        self.assertGreater(given_up[63], .1)                                                            # .17
+        self.assertEqual(given_up[64], given_up[63])                                                    # 0 before they were counted
+        self.assertEqual(given_up[100], given_up[63])
+
+    def test_another_sensor_is_seen_and_camera_rays_of_an_adapter_s_own_are_refused(self):
+        a, car = MeshSceneAdapter(self.scene, .5, mesh=dict(partition="atlas")), self.carrier
+        camera = lambda: kc.KernelCamera(a, car, 8, 3, scene=self.kernels, material=self.groups.at_hit).trace_first(reads=0)[0]["EMIT"]
+        first, kept = camera(), a.sensor
+        self.assertTrue(torch.equal(first, camera()))
+        lens = a._kernel_lens
+        a.sensor = mi.load_dict(dict(type="perspective", fov=40, to_world=mi.ScalarTransform4f.look_at(origin=[.4, -4.2, 1.9], target=[-.4, 0, .8], up=[0, 0, 1]),
+                                     film=dict(type="hdrfilm", width=96, height=64, rfilter=dict(type="box"))))
+        other = camera()
+        self.assertGreater(float((lens - a._kernel_lens).abs().max()), .1)
+        self.assertGreater(float((other - first).abs().sum() / first.abs().sum()), .3)
+        a.sensor = kept
+        self.assertTrue(torch.equal(first, camera()))
+        eye, ahead, right, up = a.pinhole()
+        a.pinhole = lambda: (eye, ahead, 1.1 * right, up)                                               # no pinhole camera of this sensor
+        self.assertIn("pinhole camera", kc.supported(a, car, scene=self.kernels)[1])
+        del a.pinhole
+        self.assertEqual(kc.supported(a, car, scene=self.kernels), (True, ""))
+        rays, a.rays = a.rays, lambda seed, spp: rays(seed, spp)
+        ok, why = kc.supported(a, car, scene=self.kernels)
+        self.assertFalse(ok)
+        self.assertIn("camera rays of its own", why)
+
     def test_what_the_camera_cannot_take_is_refused_with_the_reason(self):
         a, car = self.adapter, self.carrier
         ok, why = kc.supported(a, car, lambda si, index, active: None)
