@@ -39,7 +39,7 @@ with the scene's own plugins. The two draw the same start points; they differ in
 (tests/test_coflo_light_kernels.py). Everything after the walk is done by kernels in CUDA C++ (delta_chains.cu) whose sizes follow from the number of
 start points, which never changes, but for the address of the arrivals, which runs over the arrivals alone. Two numbers are read back for it: how many
 start points arrived, and how many of them the kernels left to the carrier's charts for their address (none in a scene whose surfaces off the chain
-are meshes with atlas charts and rectangles).
+are meshes in atlas charts with tables and rectangles).
 """
 
 import math
