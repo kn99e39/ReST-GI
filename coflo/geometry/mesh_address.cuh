@@ -1,6 +1,8 @@
 // The address of a hit on a mesh surface in its atlas chart, as a function for kernels: AtlasChart.locate for hits that name their triangle. See
 // mesh_address.py, whose kernel (mesh_address.cu) is this function for every lane. The arithmetic is the chart's own (double), and the steps are those of
-// atlas.py, which stays the reference: the tables of its sections where they answer, else its sweep over the pieces of the patch.
+// atlas.py, which stays the reference: the tables of its sections where they answer, else its sweep over the pieces of the patch. Between the two stands a sweep
+// over the pieces that the line through the point meets, which the same tables list: the time of a launch is that of its slowest lane, and where 250,000 camera
+// hits of the Dining Room were answered by the tables in 0.4 ms, 13 that swept patches of up to 2,000 pieces took the launch to 5 ms (WL150B).
 //
 //     atlas::Address a;                                                   // in a kernel that has the hit of a ray: MeshAddress.given_to(program) is its MeshCharts
 //     if (atlas::address(charts, surface, prim, atlas::D3{p.x, p.y, p.z}, atlas::D3{w.x, w.y, w.z}, a)) .. a.patch, a.bin, a.q, a.cosine
@@ -71,11 +73,17 @@ struct Address {
     long long patch, bin;               // the carrier's patch and direction bin
     double q[4];                        // (u, v) on the patch, and where the direction lies in its bin (zz, pp)
     double cosine;                      // of the direction against the normal of the addressed side
+    int way;                            // which way the section at the point was found (on a mesh)
 };
 
+// The ways to the section at a point, in the order in which they are tried: the sums that the chart's tables hold for the interval of the point's line; the pieces that
+// the line meets, one by one, as the tables list them; all pieces of the patch.
+enum { BY_TABLES, BY_INTERVAL, BY_PATCH };
+
 // surface: the carrier's surface; prim: the triangle of its mesh; point: of the world; w: the unit direction away from the surface -> SurfaceCarrier.address.
-// false: the hit is left to the carrier (a surface without a chart with tables, a triangle that lies in no chart).
-FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Address &out) {
+// false: the hit is left to the carrier (a surface without a chart with tables, a triangle that lies in no chart). way: the first way to try (for comparisons; the last
+// one answers always).
+FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Address &out, int way = BY_TABLES) {
     const long long *B = C.base + size_t(surface) * BASES;
     if (!B[HAS]) return false;
     const double *m = C.pose + size_t(surface) * 24;
@@ -150,8 +158,49 @@ FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Addr
         v = between((before + inner) / total, 0., 1.);
         return true;
     };
+    // .. or from the pieces that the line of constant a meets. They are the entries of its interval in the same tables, in the order of the pieces: this is the sweep below
+    // without the pieces that add nothing to it. For intervals in which pieces overlap in the chart, points off every piece and triangles with more than 16 pieces in
+    // the patch. A list that is longer than the patch has pieces is not one of these tables: the sweep below, which no table bounds but the patch's own number, answers then
+    const auto from_interval = [&]() {
+        if (!B[X_N]) return false;
+        const long long pieces = C.p_cnt[B[PATCH] + g], *y_key = C.y_key + B[Y], ykey = pr * B[P] + g, yp = lower(y_key, B[Y_N], ykey);
+        if (y_key[yp] != ykey) return false;
+        const long long off = C.y_off[B[Y] + yp], count = C.y_cnt[B[Y] + yp];
+        if (count < 1 || count > pieces) return false;
+        double best = 0, lo_j = 0, hi_j = 0;
+        for (long long k = 0; k < count; ++k) {                         // the nearest piece of the split triangle
+            const long long c = C.y_piece[B[YP] + off + k];
+            const Section s = section(C.t_ab + (B[PIECE] + c) * 6, a, top);
+            const double d = off_piece(c, s);
+            if (k == 0 || d < best) best = d, j = c, lo_j = s.lo, hi_j = s.hi;
+        }
+        long long lo = C.x_off[B[PATCH] + g], hi = lo + C.x_cnt[B[PATCH] + g] - 2;
+        if (hi < lo) return false;
+        const double *x_a = C.x_a + B[XA];
+        for (int step = 0; lo < hi && step < 64; ++step) {
+            const long long mid = (lo + hi + 1) >> 1;
+            if (x_a[mid] <= a) lo = mid; else hi = mid - 1;
+        }
+        const double a0 = x_a[lo], a1 = x_a[least(lo + 1, B[XA_N] - 1)];
+        if (!(a0 < a1 && a0 <= a && a <= a1)) return false;             // a line outside the patch
+        const long long *x_key = C.x_key + B[X], from = lower(x_key, B[X_N], lo * B[PIECES]);
+        const double mid_j = .5 * (lo_j + hi_j);
+        double total = 0, before = 0;
+        for (long long k = 0; from + k < B[X_N] && x_key[from + k] / B[PIECES] == lo; ++k) {
+            if (k == pieces) return false;
+            const long long c = x_key[from + k] - lo * B[PIECES];
+            const Section s = section(C.t_ab + (B[PIECE] + c) * 6, a, top);
+            const double mid = .5 * (s.lo + s.hi), length = C.t_rho[B[PIECE] + c] * s.length;
+            total += length;
+            if (mid < mid_j || (mid == mid_j && c < j)) before += length;
+        }
+        const double inner = C.t_rho[B[PIECE] + j] * least(most(b - lo_j, 0.), hi_j - lo_j);
+        v = total > 0 ? between((before + inner) / most(total, 1e-300), 0., 1.) : .5;
+        return true;
+    };
+    out.way = way <= BY_TABLES && from_tables() ? BY_TABLES : way <= BY_INTERVAL && from_interval() ? BY_INTERVAL : BY_PATCH;
     // .. or from all pieces of the patch (_coords_sweep): the nearest piece of the split triangle, and what the line of constant a meets before it
-    if (!from_tables()) {
+    if (out.way == BY_PATCH) {
         const long long begin = C.p_off[B[PATCH] + g], end = begin + C.p_cnt[B[PATCH] + g];
         double best = 1e300, total = 0, lo_j = 0, hi_j = 0;
         j = begin;
@@ -235,6 +284,7 @@ FN bool rectangle(const MeshCharts &C, int surface, D3 point, D3 w, Address &out
     out.patch = (long long)R[back ? R_BACK : R_FRONT] + iu + nu * iv;
     out.bin = ring * C.nphi + sector;
     out.cosine = z;
+    out.way = BY_TABLES;
     return true;
 }
 

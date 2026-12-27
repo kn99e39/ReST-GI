@@ -5,8 +5,9 @@ a surface, whatever the number of hits. A scene of 53 meshes spent 0.3 s on ever
 delta chains, in a frame whose kernels run a few milliseconds (WL150A). Here the charts of all mesh surfaces lie in one set of tables, and a kernel
 (mesh_address.cu) finds the address of every hit that names its triangle, in the charts' own arithmetic. atlas.py stays the reference: the kernel follows the
 path of its tables (_part, _triangle_patch, _coords_table, _frame_at) and, where they do not answer (a point off every piece, an interval where pieces
-overlap in the chart, a chart without tables), its sweep over the pieces of the patch (_coords_sweep). Handed back to it are triangles that lie in no
-chart, and the surfaces that are no meshes with an atlas chart.
+overlap in the chart, a chart without tables), its sweep over the pieces of the patch (_coords_sweep), first over those that the point's line meets, as the
+tables list them, and over all where there is no such list. Handed back to it are triangles that lie in no chart, and the surfaces that are no meshes with
+an atlas chart.
 
 The same work is a function for other kernels (mesh_address.cuh, ``atlas::address``): one that traces a ray can address its hit where it stands,
 without a second launch over records of the hits. ``MeshAddress.given_to(program)`` is the charts for such a program; what its function does not
@@ -24,6 +25,7 @@ from .atlas import AtlasChart
 
 DT = torch.float64
 FLATS = 15              # mesh_address.cuh, R_IS ..: the numbers of a rectangle
+WAYS = BY_TABLES, BY_INTERVAL, BY_PATCH = 0, 1, 2       # mesh_address.cuh: the ways to the section at a point
 BASES = ("HAS", "TRI", "SPLIT", "CHART", "F", "F_N", "PATCH", "Y", "Y_N", "YP", "PIECE", "XA", "XA_N", "X", "X_N", "XB", "K", "P", "PIECES", "G", "SMOOTH", "TWO", "TRIANGLES", "FIRST")
 # the tables of a chart by the kind of thing that their rows are, and how many numbers a row has
 TABLES = dict(TRI=(("s_off", 1), ("s_cnt", 1)), SPLIT=(("tri_x", 9), ("tri_ab", 6), ("tri_chart", 1)), CHART=(("c_lo", 2), ("c_cell", 2), ("c_n", 2)), F=(("f_key", 1), ("f_patch", 1)),
@@ -119,6 +121,15 @@ class MeshAddress:
             patch[rows], bins[rows], q[rows], cosine[rows] = car.address_by_charts(surface[rows], point[rows], direction[rows], prim[rows])
         return patch, bins, q, cosine
 
+    def by(self, first, surface, point, direction, prim):
+        """The addresses that the kernel finds when it starts with the way number ``first`` (WAYS; an earlier one would answer most hits): (patch, bins, q, way [n], the
+        way that answered, -1 for a hit that is left to the carrier). For comparing the ways."""
+        n, dev = len(surface), surface.device
+        self._pose()
+        patch, bins = (torch.zeros(n, dtype=torch.long, device=dev) for _ in range(2))
+        q, way = torch.zeros((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=torch.int32, device=dev)
+        self.program.address_by(n, self.given, int(first), surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous(), patch, bins, q, way)
+        return patch, bins, q, way
 
     def located(self, surface, point, direction, prim):
         """The addresses of hits, the carrier's rectangles among them, by the kernel alone: (patch, bins, q, cosine, done); where ``done`` is False the hit is
