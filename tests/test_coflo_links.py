@@ -422,13 +422,15 @@ class LinkRelationTest(unittest.TestCase):
         rel = KernelLinkRelation(car, free=("panel",), angles=True, ordered=False, **CFG)
         moved = pose(.3, (.1, -.3, .45), about_z(.6))
         for old, new in ((CUBE, moved), (moved, CUBE), (CUBE, moved)):
-            rel.codes, rel.data = rel.codes[:rel.rows].clone(), rel.data[:rel.count].clone()     # not a row to spare
+            rel.codes, rel.data = rel.codes[:rel.rows].clone(), rel.data[:rel.count].clone()     # not a row to spare,
+            rel.queued = 10                                                                      # and a queue that holds no whole number of fours: what is in it was not all written
             before = rel.rows, rel.count
             move(car, "cube", old, new)
             counts = rel.update()
             self.assertEqual((counts["leaves"], counts["entries"]), (int((rel.codes[:rel.rows, 0] != -1).sum()), rel.count))
             fresh = KernelLinkRelation(car, free=("panel",), angles=True, ordered=False, **CFG)
             self.assertEqual((counts["leaves"], counts["entries"]), (fresh.stats["leaves"], fresh.stats["entries"]))
+            self.assertGreater(rel.queued, 100)                                                  # (the leaves that are seen in part need more)
             ok, diff = same_entries(rel, fresh)
             self.assertTrue(ok, diff)
         self.assertGreater(rel.rows + rel.count, sum(before))                                   # more rows than before, in room that was made

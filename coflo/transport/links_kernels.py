@@ -36,10 +36,11 @@ has moved, and relations with more than sixteen segments a link, take the test b
 when one of its segments meets the box of a mesh of another body before or after the edit.
 
 What is kept within a body that moved are the numbers of an earlier pose. They are those of a build from nothing but for the rounding of
-the body's motion: the last digits of a coefficient, and the answer of a segment that grazes a mesh of the body itself (on the Dining Room some
-hundred segments of the lamps, of 19 M leaves). Such a leaf is marked (CARRIED) until it is evaluated again. When its body stands, what is
-kept of its segments is that of the earlier pose as well, so it takes the test by the boxes then, not that by its segments, and has the numbers of
-the present pose as soon as something moves near it.
+the body's motion: the last digits of a coefficient, and the answer of a segment that grazes a mesh of the body itself (on the moving Dining
+Room, at the seven frames that were looked at, at most 2,180 of 19 M leaves are kept so, with some two hundred such segments, and only entries within
+two lamps differ from a build's). Such a leaf is marked (CARRIED) until it is evaluated again. When its body stands, what is kept of its segments is that of
+the earlier pose as well, so it takes the test by the boxes then, not that by its segments, and has the numbers of the present pose as soon as
+something moves near it.
 
 ``within`` (off by default) asks the segments of the leaves within a moved body as well, against all meshes, and keeps a leaf whose
 segments meet what they met. In a room whose walls are one mesh the test by boxes evaluates every such leaf again at every edit,
