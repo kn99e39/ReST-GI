@@ -1,0 +1,51 @@
+{
+ "worklog": "docs/worklogs/150B_WORKLOG_THE_MOVING_DINING_ROOM_WITH_A_TRACER_OF_OUR_OWN.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-27",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/: commit b7eaf657, with ten uncommitted files of worklog 140A (results/coflo150/overlay_sha256.txt)",
+ "sources": "results/coflo150b/, results/coflo150a/ and results/coflo150/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-25 % of each frame's image mean",
+ "files": {
+  "01_frame_time_by_stage_wl150a_vs_now_both_arms.png": {
+   "sha256": "cc1893cb603af15bacaa8187ca087512d2457a7d3a7cf4fb46dc86f6b41392b7",
+   "bytes": 52311
+  },
+  "02_frame_time_after_each_merged_step.png": {
+   "sha256": "8f5aca1f4e3870e2513fcbc3c61d0bd35be04934bc7fc75666eacda80e0bea5c",
+   "bytes": 32307
+  },
+  "03_three_frames_path_traced_vs_now_vs_small_patches_flat_with_error_maps.png": {
+   "sha256": "77d693469b4024bd36557ddb1fee2d13903529acb46f4e2e309cda58954062dc",
+   "bytes": 2476606
+  },
+  "04_error_by_samples_now_vs_small_patches_flat_vs_path_tracer.png": {
+   "sha256": "98ead5b151287c92f4b22569fbd8db930421ee3e832c7ee98287821bce6fca9c",
+   "bytes": 108117
+  },
+  "05_error_by_frame_time_ours_vs_path_tracer.png": {
+   "sha256": "5c524588937117535789909441099df57bcdd13d41f93eff29fab6735de33fdf",
+   "bytes": 74815
+  },
+  "06_motion_now_beside_small_patches_flat_beside_path_traced.gif": {
+   "sha256": "0618ec7322e80c46d5757050ed497babe9e7b54bbf25f11c3fc742d8b0eee0ef",
+   "bytes": 10395544
+  },
+  "index.html": {
+   "sha256": "5eabacf292990b52e5967f53f18f59daceead2d6a6016b05f95458cf397643f7",
+   "bytes": 12667
+  },
+  "index.pdf": {
+   "sha256": "bd3a51206d52da295957e600a9a0aeb554b55dbeaab5dfbb0f5339623da77630",
+   "bytes": 2699043
+  },
+  "numbers.json": {
+   "sha256": "47cfe44324d5f1a5a8e510b60213bbada335ea94ca3d89ef83ef74dd8bb5e643",
+   "bytes": 95034
+  },
+  "summary.json": {
+   "sha256": "6a073b0e9d574be7e109f02e25a49110a5b10cc02395e545057efe68fcd88a29",
+   "bytes": 8991
+  }
+ }
+}

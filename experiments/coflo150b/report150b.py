@@ -59,6 +59,7 @@ def measure(run, before, first):
                            between={q: float(np.median([l2(f(movies[a], i), f(was[a], i))[q] for i in range(len(old["ours"]))])) for q in ("pixels", "blocks", "light")}) for a in ARMS}
     n["small_against_exact"] = {q: float(np.median([l2(f(movies["small"], i), f(movies["exact"], i))[q] for i in range(len(old["ours"]))])) for q in ("pixels", "blocks", "light")}
     n["equal"] = {a: json.loads((run / "final" / f"equal_{a}.json").read_text(encoding="utf8")) for a in ARMS}
+    n["equal_time"] = {a: json.loads((run / "final" / f"equal_time_{a}.json").read_text(encoding="utf8")) for a in ARMS}
     n["rooms"] = rooms(run / "final" / "rooms")
     lines = (run / "final" / "tests.txt").read_text(encoding="utf8").splitlines()
     n["tests"] = lines[0]
@@ -108,6 +109,36 @@ def steps_chart(n, out):
     plt.close(fig)
 
 
+def over_time(n, arm, who, q):
+    d = n["equal_time"][arm]
+    return [(d["ms"][who][s], 100 * float(np.mean([r[who][s][q] for r in d["rows"]])), int(s)) for s in d["ms"][who]]
+
+
+def time_chart(n, out):
+    fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+    lines = (("exact", "ours", "#257de0", "ours, as it is"), ("small", "ours", "#f47230", "ours, smallest patches flat"), ("exact", "traced", "#444444", "path tracer"))
+    for ax, q, name in zip(axes, ("median", "blocks"), ("median absolute error of a pixel (% of the image mean)", "relative L2 error of 8 x 8 blocks (%)")):
+        for arm, who, c, text in lines:
+            p = over_time(n, arm, who, q)
+            ax.plot([x for x, *_ in p], [y for _, y, _ in p], color=c, linewidth=2, marker="o", markersize=7, label=text)
+            for x, y, s in p if who == "ours" else [v for v in p if v[2] in (1, 4, 16, 32, 64)]:
+                ax.annotate(str(s), (x, y), xytext=(5, 6), textcoords="offset points", fontsize=9.5, color="#444444")
+        ax.set_yscale("log")
+        ax.set_xlim(0, None)
+        ax.set_xlabel("ms a frame, the edit of the scene included (numbers at the points: samples a pixel)", color="#444444")
+        ax.set_ylabel(name, color="#444444")
+        ax.grid(color="#e6e6e6")
+        ax.minorticks_off()
+        t = [v for v in (1, 2, 5, 10, 20, 50, 100, 200) if ax.get_ylim()[0] <= v <= ax.get_ylim()[1]]
+        ax.set_yticks(t, [str(v) for v in t])
+        for k in ("top", "right"):
+            ax.spines[k].set_visible(False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False, fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, .93))
+    fig.savefig(out, dpi=110)
+    plt.close(fig)
+
+
 def page(n, figures, commit):
     P, F = n["profiles"], n["frames"]
     e, s = (P[a]["all_512_1"]["now"] for a in ARMS)
@@ -135,6 +166,9 @@ def page(n, figures, commit):
     samples = table(["Error of one image against 8,192 path-traced samples, mean of three frames (%)", "median pixel", "relative L2, pixels", "relative L2, 8 x 8 blocks"],
                     [[f"{name}, {k} sample{'' if k == '1' else 's'}", f"{equal(arm, who, k, 'median'):.1f}", f"{equal(arm, who, k, 'l2'):.1f}", f"{equal(arm, who, k, 'blocks'):.2f}"]
                      for arm, who, name in (("exact", "ours", "now"), ("small", "ours", "now, smallest patches flat"), ("exact", "traced", "path tracer")) for k in n["equal"][arm][0][who]])
+    timed = table(["Time and error of one frame, 512 x 512, the edit of the scene included (medians of ten; errors: mean of three frames, %)", "ms", "median pixel", "8 x 8 blocks"],
+                  [[f"{name}, {s} sample{'' if s == 1 else 's'}", f"{x:.0f}", f"{y:.1f}", f"{z:.2f}"] for arm, who, name in (("small", "ours", "ours, smallest patches flat"), ("exact", "ours", "ours, as it is"), ("exact", "traced", "path tracer"))
+                   for (x, y, s), (_, z, _) in zip(over_time(n, arm, who, "median"), over_time(n, arm, who, "blocks"))])
     R = n["rooms"]
     play = table(["Rooms of the Playground, WL150A / now", *R], [
         ["build after an edit, median (ms)", *("{wl150a:.1f} / {wl150b:.1f}".format(**r["ms"]) for r in R.values())], ["draft image against path tracing, rms (%)", *(f"{r['image']['wl150a']['rms_pct']:.2f} / {r['image']['wl150b']['rms_pct']:.2f}" for r in R.values())],
@@ -160,9 +194,10 @@ def page(n, figures, commit):
          "<h2>Is it the same light?</h2>", light, samples,
          f"<p>Against WL150A's images of the same frames the present ones differ by {F['exact']['between']['blocks']:.2f} % (blocks, median; light {F['exact']['between']['light']:+.2f} %) as it is and {F['small']['between']['blocks']:.2f} % with the economy: the tracer draws other samples. "
          f"With the economy against without: {n['small_against_exact']['blocks']:.2f} %.</p>",
+         "<h2>Against the path tracer in the same time</h2>", timed,
          "<h2>The rooms of the Playground with this code</h2>", play, f"<p>{n['tests']}</p>"]
     text = {"01": "Where the time of a frame goes: WL150A and now, as it is and with the smallest patches flat.", "02": "The frame after each of the three steps, in the order in which they were merged.",
-            "03": "Three frames of the motion: path traced, now, now with the smallest patches flat, and the differences on one scale.", "04": "Error by samples a pixel.", "05": "The motion (48 frames)."}
+            "03": "Three frames of the motion: path traced, now, now with the smallest patches flat, and the differences on one scale.", "04": "Error by samples a pixel.", "05": "Error by the time of a frame.", "06": "The motion (48 frames)."}
     return "\n".join(h + [f"<figure><img src='{f}'><figcaption><b>{f}</b>. {text[f[:2]]}</figcaption></figure>" for f in figures] + ["</body></html>"])
 
 
@@ -177,12 +212,13 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     n, old, movies = measure(run, Path(a.before), Path(a.first))
     figures = ["01_frame_time_by_stage_wl150a_vs_now_both_arms.png", "02_frame_time_after_each_merged_step.png", "03_three_frames_path_traced_vs_now_vs_small_patches_flat_with_error_maps.png",
-               "04_error_by_samples_now_vs_small_patches_flat_vs_path_tracer.png", "05_motion_now_beside_small_patches_flat_beside_path_traced.gif"]
+               "04_error_by_samples_now_vs_small_patches_flat_vs_path_tracer.png", "05_error_by_frame_time_ours_vs_path_tracer.png", "06_motion_now_beside_small_patches_flat_beside_path_traced.gif"]
     stages_chart(n, out / figures[0])
     steps_chart(n, out / figures[1])
     A.images(old, movies, out / figures[2])
     A.equal_chart(n, out / figures[3])
-    A.video(old, movies, out / figures[4])
+    time_chart(n, out / figures[4])
+    A.video(old, movies, out / figures[5])
     (out / "numbers.json").write_text(json.dumps(n, indent=1), encoding="utf8")
     (out / "index.html").write_text(page(n, figures, a.commit), encoding="utf8")
     print_pdf(out / "index.html", out / "index.pdf")
