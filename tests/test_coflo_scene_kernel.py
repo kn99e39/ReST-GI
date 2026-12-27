@@ -796,5 +796,36 @@ class SkiesOfOtherKindsTest(unittest.TestCase):
             shutil.rmtree(folder, ignore_errors=True)
 
 
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class HandMovedTest(unittest.TestCase):
+    def test_shapes_that_were_moved_before_the_kernel_scene_was_made_stand_where_the_carrier_has_them(self):
+        """The tables hold a surface of the carrier as it was loaded, also where Mitsuba's mesh and rectangle were moved by hand before: a pose is applied to them once."""
+        folder = tempfile.mkdtemp()
+        try:
+            scene, adapter, carrier = made(folder)
+            params, m = mi.traverse(scene), np.eye(4)
+            m[:3, 3] = (.3, .45, .4)
+            V = np.array(params["box.vertex_positions"], np.float64).reshape(-1, 3) + m[:3, 3]
+            params["box.vertex_positions"] = mi.Float(V.reshape(-1).astype(np.float32))
+            wall = np.array(params["wall.to_world"].matrix, np.float64).reshape(4, 4)
+            params["wall.to_world"] = mi.Transform4f(m @ wall)
+            params.update()
+            carrier.set_pose("box", m), carrier.set_pose("wall", m @ wall)
+            kernels = sk.KernelScene(adapter, carrier)
+            o, d = rays(scene, 40000, 5)
+            si = scene.ray_intersect(mi.Ray3f(to_dr3(o, mi.Point3f), to_dr3(d)))
+            t, shape = si.t.torch().clamp_max(100.), kernels.shape_of(si)
+            which, where = kernels.meets(o, d)
+            for name in ("box", "wall"):
+                on = shape == kernels.shape_ids.index(name)
+                self.assertGreater(int(on.sum()), 200, name)
+                self.assertGreater(float((which[on, 0] == shape[on]).double().mean()), .999, name)
+                self.assertLess(float((where[on, 0] - t[on]).abs().median()), 1e-5, name)
+            self.assertLess(float(((where[:, 0].clamp_max(100.) - t).abs() > 1e-3).double().mean()), 1e-3)
+            del si, scene, adapter, carrier, kernels, params
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

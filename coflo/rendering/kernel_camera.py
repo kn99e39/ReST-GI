@@ -168,7 +168,7 @@ class KernelCamera:
             raise Unsupported(why)
         if scene.carrier is not carrier or scene_of(scene.adapter) is not scene_of(adapter):
             raise ValueError("the scene for kernels belongs to another carrier or to another Mitsuba scene")
-        self.a, self.car, self.spp, self.seed, self.scene = adapter, carrier, int(spp), int(seed), scene
+        self.a, self.car, self.spp, self.seed, self.scene, self.lens = adapter, carrier, int(spp), int(seed), scene, adapter._kernel_lens       # (looked at by supported)
         self.material = material
         self.chains = None if chains is None or chains.empty else chains
         self.sequence = (int(seed), 0) if sequence is None else (int(sequence[0]), int(sequence[1]))
@@ -215,7 +215,7 @@ class KernelCamera:
         tables = _maps(chains)
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
-        view = program.struct("View", lens=_lens(self.a), narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
+        view = program.struct("View", lens=self.lens, narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
                               depths=int(max_delta), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, share=self.spp / reads if reads else 0.)
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
         records = program.struct("Records", count=count, **rec)

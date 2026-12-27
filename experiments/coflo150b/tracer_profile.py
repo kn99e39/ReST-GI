@@ -1,4 +1,4 @@
-"""tracer_profile.py generator.pt|none out.json [ways ..] [--frames N] [--size W H] [--spp N] [--set key=value ..] [--apart N] [--proof]: the moving Dining Room by stage, with the rays of a
+"""tracer_profile.py generator.pt|none out.json [ways ..] [--frames N] [--size W H] [--spp N] [--set key=value ..] [--keep] [--apart N] [--proof]: the moving Dining Room by stage, with the rays of a
 frame traced by this package's kernels (coflo.physical.scene_kernel) and by Mitsuba through Dr.Jit, on the same room, renderer and frames as experiments/coflo150/profile_moving.py.
 
 ways (each runs through all the frames; default: kernels mitsuba)
@@ -7,8 +7,11 @@ ways (each runs through all the frames; default: kernels mitsuba)
     camera, chains, source      this one of the three on the kernels, the others through Mitsuba
     kernels+scene               all three on the kernels, and Mitsuba's scene follows as well: what leaving it behind is worth
 A way that is named twice runs twice. As in profile_moving: every frame all five groups stand somewhere else; the edit, the state build and the image are awaited each; ten frames before the
-first that counts; the path tracer of Mitsuba with the same samples a pixel on every frame, timed apart (on the kernels' way Mitsuba's scene is brought up for it, outside of the frame's time).
+first that counts. Mitsuba's path tracer renders the same frames with the same samples a pixel after them, in a loop of its own: what Dr.Jit keeps of the device's memory for it would take
+part in the frames (the state build empties torch's cache where the device has less than 3 GB left, compose._trim: as it is, one or two gigabytes more in Dr.Jit's hands make the difference of
+a frame that takes its memory from the driver anew, 30 to 40 ms). For the same reason every way begins with both caches empty.
 
+--keep       torch keeps its cache whatever the device has left (compose._trim does nothing): what that economy costs a frame; no part of the package as it is
 --apart N    beside the frames: N frames of every way with every named step and every kernel awaited (the method of experiments/coflo150a/frame_profile.py): own time and with what a step calls
 --proof      beside the frames: of one frame of every way the launches that Dr.Jit made (its kernel history), the calls into drjit and mitsuba (cProfile), and where the host waited for the
              device (torch's sync debug mode)"""
@@ -31,6 +34,7 @@ from profile_moving import path_of
 from train import DEFAULTS
 
 from coflo.physical import scene_kernel as sk
+from coflo.physical.interop import release_device_memory
 
 WARM, WAYS = 10, ("kernels", "mitsuba", "camera", "chains", "source", "kernels+scene")
 wait = torch.cuda.synchronize
@@ -56,28 +60,28 @@ class Ways:
 
 
 # ---------------------------------------------------------------------------------------------------- the frames
-def frames(ways, way, a, integrator, told):
+def frames(ways, way, a, told):
     ways.take(way)
+    ways.room.adapter.catch_up()
     R, rows, free = ways.R, [], []
+    release_device_memory()
     torch.cuda.reset_peak_memory_stats()
     for k in range(-WARM, a.frames):
         v = path_of(k, a.frames)
-        retries = torch.cuda.memory_stats().get("num_alloc_retries", 0)
+        before = torch.cuda.memory_stats()
         wait(); t = [time.perf_counter()]
         ways.place(v); wait(); t.append(time.perf_counter())
         stages = R.update(); wait(); t.append(time.perf_counter())
         image, info = R.image(a.spp, 1000 + max(k, 0)); wait(); t.append(time.perf_counter())
         ms = [1e3 * (y - x) for x, y in zip(t, t[1:])]
-        retries = torch.cuda.memory_stats().get("num_alloc_retries", 0) - retries
-        ways.room.adapter.catch_up(); dr.sync_thread(); wait(); t = time.perf_counter()
-        dr.eval(mi.render(ways.room.scene, integrator=integrator, spp=a.spp, seed=max(k, 0))); dr.sync_thread(); wait()
-        traced = 1e3 * (time.perf_counter() - t)
+        after = torch.cuda.memory_stats()
+        segments = {key: after[f"segment.all.{key}"] - before[f"segment.all.{key}"] for key in ("allocated", "freed")}
         if k >= 0:
             free.append(torch.cuda.mem_get_info()[0] / 1e9)
-            rows.append(dict(frame=k, edit=ms[0], build=ms[1], image=ms[2], total=sum(ms), path_traced=traced, links=told["links"][0], retries=retries, light=float(image.mean()),
+            rows.append(dict(frame=k, edit=ms[0], build=ms[1], image=ms[2], total=sum(ms), links=told["links"][0], segments=segments["allocated"], segments_freed=segments["freed"], reserved_gb=after["reserved_bytes.all.current"] / 1e9, light=float(image.mean()),
                              stages={n: 1e3 * s for n, s in stages.items()}, camera={n: 1e3 * s for n, s in info["seconds"].items()}))
     med = lambda f: median([f(r) for r in rows])
-    d = dict(way=way, **{k: med(lambda r: r[k]) for k in ("total", "edit", "build", "image", "path_traced", "retries")}, quartiles=[float(q) for q in np.percentile([r["total"] for r in rows], (25, 75))],
+    d = dict(way=way, **{k: med(lambda r: r[k]) for k in ("total", "edit", "build", "image", "segments", "segments_freed")}, quartiles=[float(q) for q in np.percentile([r["total"] for r in rows], (25, 75))],
              slowest=max(r["total"] for r in rows), light=float(np.mean([r["light"] for r in rows])), stages={k: med(lambda r: r["stages"].get(k, 0.)) for k in rows[-1]["stages"]},
              camera={k: med(lambda r: r["camera"].get(k, 0.)) for k in rows[-1]["camera"]}, torch_gb=torch.cuda.max_memory_reserved() / 1e9, torch_used_gb=torch.cuda.max_memory_allocated() / 1e9,
              device_free_gb=min(free), rows=rows)
@@ -86,9 +90,21 @@ def frames(ways, way, a, integrator, told):
 
 
 def show(d):
-    print(f"[{d['way']}] {d['total']:.1f} ms a frame (quartiles {d['quartiles'][0]:.1f}, {d['quartiles'][1]:.1f}): edit {d['edit']:.2f}, build {d['build']:.1f}, image {d['image']:.2f}; path tracer {d['path_traced']:.1f}")
+    print(f"[{d['way']}] {d['total']:.1f} ms a frame (quartiles {d['quartiles'][0]:.1f}, {d['quartiles'][1]:.1f}): edit {d['edit']:.2f}, build {d['build']:.1f}, image {d['image']:.2f}")
     print("    stages: " + ", ".join(f"{k} {v:.1f}" for k, v in d["stages"].items()) + "; camera: " + ", ".join(f"{k} {v:.2f}" for k, v in d["camera"].items())
-          + f"; memory: torch {d['torch_gb']:.2f} GB reserved, {d['torch_used_gb']:.2f} used, device free {d['device_free_gb']:.2f}; allocations that had to be tried again, a frame: {d['retries']:.0f}", flush=True)
+          + f"; memory: torch {d['torch_gb']:.2f} GB reserved, {d['torch_used_gb']:.2f} used, device free {d['device_free_gb']:.2f}; pieces of memory that torch took from the driver and gave back, a frame: {d['segments']:.0f}, {d['segments_freed']:.0f}", flush=True)
+
+
+def path_traced(room, a):
+    """The path tracer's time on every frame, Mitsuba's scene brought to its poses before."""
+    integrator, took = mi.load_dict(dict(type="path", max_depth=8, rr_depth=100)), []
+    release_device_memory()
+    for k in range(-WARM, a.frames):
+        room.place(path_of(k, a.frames)); dr.sync_thread(); wait(); t = time.perf_counter()
+        dr.eval(mi.render(room.scene, integrator=integrator, spp=a.spp, seed=max(k, 0))); dr.sync_thread(); wait()
+        took.append(1e3 * (time.perf_counter() - t))
+    print(f"[path tracer] {median(took[WARM:]):.1f} ms a frame, {a.spp} samples a pixel", flush=True)
+    return dict(median=median(took[WARM:]), rows=took[WARM:])
 
 
 # ---------------------------------------------------------------------------------------------------- a frame step by step
@@ -209,9 +225,13 @@ def main():
     ap.add_argument("--size", type=int, nargs=2, default=(512, 512))
     ap.add_argument("--spp", type=int, default=1)
     ap.add_argument("--set", nargs="*", default=[])
+    ap.add_argument("--keep", action="store_true")
     ap.add_argument("--apart", type=int, default=0)
     ap.add_argument("--proof", action="store_true")
     a = ap.parse_args()
+    if a.keep:
+        from coflo.transport import compose
+        compose._trim = lambda wanted=0: None
     names = a.ways or ["kernels", "mitsuba"]
     assert set(names) <= set(WAYS), names
     P = dict(DEFAULTS, **{k: json.loads(v) for k, v in (s.split("=", 1) for s in a.set)})
@@ -226,18 +246,19 @@ def main():
         torch.manual_seed(1)
         model = GlobalGenerator().to("cuda").eval()
     R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=P["small"])
-    ways, integrator, told, follow = Ways(room, R), mi.load_dict(dict(type="path", max_depth=8, rr_depth=100)), {}, R.coupling.update
+    ways, told, follow = Ways(room, R), {}, R.coupling.update
 
     def update(*more):                                                  # what the relation says of its update
         told["links"] = follow(*more)
         return told["links"]
     R.coupling.update = update
-    d = dict(generator=a.generator, size=list(a.size), spp=a.spp, frames=a.frames, patches=int(room.carrier.NP), entries=len(R.coupling.rel.row), settings=P, results=[])
+    d = dict(generator=a.generator, size=list(a.size), spp=a.spp, frames=a.frames, cache_kept=a.keep, patches=int(room.carrier.NP), entries=len(R.coupling.rel.row), settings=P, results=[])
     save = lambda: Path(a.out).write_text(json.dumps(d, indent=1), encoding="utf8")
     if a.frames:
         for way in names:
-            d["results"].append(frames(ways, way, a, integrator, told))
+            d["results"].append(frames(ways, way, a, told))
             save()
+        d["path_traced"] = path_traced(room, a)
     if a.proof:
         d["proof"] = proof(ways, dict.fromkeys(names), a.spp)
     if a.apart:

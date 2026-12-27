@@ -27,8 +27,9 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
 Who traces the rays through the scene (``tracer``). Three passes of a frame do: the camera, the delta chains and the source
 state. In a scene that the kernels of this package know entirely (coflo.physical.scene_kernel.supported: triangle meshes and
 rectangles, diffuse, rough plastic and rough conductor, area lights and an environment) all three run on one KernelScene, which
-update() brings to the carrier's poses once: nothing of Mitsuba or Dr.Jit runs in a frame, and an edit may leave Mitsuba's
-scene where it is (``on_kernels``; MeshSceneAdapter.place, mitsuba=False). Every other scene goes the former way: Mitsuba
+update() brings to the carrier's poses once, and so does the exposure's ray test where it needs one (a scene with lights on
+meshes): nothing of Mitsuba or Dr.Jit runs in a frame, and an edit may leave Mitsuba's scene where it is (``on_kernels``;
+MeshSceneAdapter.place, mitsuba=False). Every other scene goes the former way: Mitsuba
 traces, in kernels that Dr.Jit records at every launch, through the adapter's scene, which must stand at the carrier's
 poses. The renderer finds out by itself (``tracer="auto"``; ``untraced`` says why the kernels are not used). Both ways estimate the same
 numbers with other random draws: a state or an image of one is not the other's sample by sample. An emitter that is edited in the
@@ -182,6 +183,7 @@ class FirstHitRenderer:
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
                 from ..transport.exposure import scene_exposure
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
+                self._ask_by_kernels(cover)
             coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover,
                                       **(links or {}))
         self.coupling = coupling
@@ -193,7 +195,7 @@ class FirstHitRenderer:
 
     def _take_tracer(self, asked):
         """``tracer`` (the KernelScene, or None where Mitsuba traces) and ``untraced`` (then: why)."""
-        self.tracer, self.untraced = None, ""
+        self.tracer, self.untraced, self._asked_by_kernels = None, "", None
         if isinstance(asked, scene_kernel.KernelScene):
             if asked.adapter is not self.adapter or asked.carrier is not self.carrier:
                 raise ValueError("the kernel scene belongs to another adapter or carrier")
@@ -224,12 +226,29 @@ class FirstHitRenderer:
         else:
             old.follow()
 
+    def _ask_by_kernels(self, cover):
+        """The ray test of an Exposure that asks the scene (coflo.transport.exposure, SceneCover: for scenes with shapes that are neither surfaces of the carrier nor
+        emitters that it knows) goes to the scene for kernels while there is one."""
+        from ..transport.exposure import SceneCover
+        if self.tracer is None or not isinstance(cover.sampler, SceneCover):
+            return
+        asked, real = cover.sampler.cover, lambda x: x.to(torch.float32).contiguous()
+
+        def test(point, direction, reach):
+            if self.tracer is None or not len(point):
+                return asked(point, direction, reach)
+            self.tracer.follow()
+            return ~self.tracer.free_ways(real(point), real(direction), real(reach))
+        cover.sampler.cover, self._asked_by_kernels = test, cover.sampler
+
     @property
     def on_kernels(self):
         """Whether everything in a frame that traces rays through the scene runs on the kernels: an edit of the poses may then leave Mitsuba's scene behind
         (MeshSceneAdapter.place, mitsuba=False). The camera is that of the renderer's own adapter."""
+        from ..transport.exposure import SceneCover
+        cover = getattr(getattr(self.coupling, "exposure", None), "sampler", None)
         return (self.tracer is not None and not self._packets and (self.points is None or self.points.on_kernels(self.adapter)) and (self.chains is None or self.chains.on_kernels)
-                and self._by_kernels(self.adapter, self._material()))
+                and (not isinstance(cover, SceneCover) or cover is self._asked_by_kernels) and self._by_kernels(self.adapter, self._material()))
 
     def _by_kernels(self, adapter, material):
         """Whether the camera's pass of this adapter runs on the kernels: of the renderer's adapter, or of another one of the same Mitsuba scene."""
