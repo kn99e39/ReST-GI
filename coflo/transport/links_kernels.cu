@@ -1,9 +1,14 @@
-// The link relation in kernels: tree, see, find and what keeps the rows of an update together. See links_kernels.py.
+// The link relation in kernels: tree, the rounds (ask, trace, settle), find, confirm and what keeps the rows of an update together. See links_kernels.py.
 #include "../physical/shapes.cuh"
 
 constexpr unsigned SPLIT = 1u << 31;    // in a leaf's sender address: the leaf is split further for its visibility (links_kernels.SPLIT)
+constexpr unsigned CARRIED = 1u << 31;  // in a leaf's receiver address: its body has moved since the leaf was last evaluated, its numbers are those of an earlier pose (links_kernels.CARRIED)
+constexpr unsigned ASKS = 1u << 30;     // in a pair's word (Links.mask): its segments are still to be traced. Bits 0 .. 24: the segments that do not pass; 25 .. 29: how many count at all
 constexpr int WIDTH = 12;               // numbers of an entry (links_kernels.COLUMNS)
-enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, QUEUE };         // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
+enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, ASKERS, QUEUE }; // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
+enum { KEEP, ANEW, DROP, EMPTY, OPEN, GIVEN };                                 // Links.state: what an edit asks of a leaf (find)
+enum { LOOKED, AS_NOW, AS_BEFORE, ALL_MESHES, OTHER, BY_BOX, WITHIN, AFRESH, ROUNDS = 8 };     // Links.census (links_kernels.CENSUS): what sift and confirm did, then of every round
+enum { PAIRS, ASKING, TRACED, STOPPED, WROTE, CUT, EACH };                       // these (links_kernels.EACH)
 
 struct Patches {
     int NP, nz, nphi;                   // patches; rings and sectors of the direction bins
@@ -22,17 +27,36 @@ struct Patches {
 struct Rules {                          // LinkRelation's
     real fine_s, fine_r;                // solid angles up to which a sender / a receiver element is fine enough
     int min_level, max_level, max_r, curve, vis_level, cover_level, side;       // side: a bundle has side x side segments
+    int probe;                          // 0, or how many of a bundle's segments are traced first: the others only where those do not agree (links_kernels, ``probe``)
+    int within;                         // whether a leaf within a body that moved is kept as long as its segments meet what they met (links_kernels, ``within``)
     const real *lobe_s, *lobe_r;        // null, or per surface
     real flat, cosine, small, inside;   // margins: heights over a plane, cosines, places along a segment, half size of a blocker
 };
 
 struct Links {
-    int *codes, *data;                  // leaves [leaf_room, 2]: addresses of the two elements, -1 for an empty row; entries [entry_room, WIDTH]
+    int *codes, *data;                  // leaves [leaf_room, 2]: addresses of the two elements with a mark each (CARRIED, SPLIT), -1 for an empty row; entries [entry_room, WIDTH]
     int rows, count, leaf_room, entry_room;     // rows of leaves and entries in use before the update, and the room there is
-    int *state, *free, *todo, *lost;    // of a leaf what the edit asks: 0 nothing, 1 evaluate again, 2 drop, 3 empty (4: ``confirm`` decides). Lists: rows for
+    int *state, *free, *todo, *lost;    // of a leaf what the edit asks: KEEP .. GIVEN (OPEN: ``confirm`` decides). Lists: rows for
     int *maybe, *tally;                 // new leaves, leaves to evaluate again, places of entries that go, leaves for ``confirm``
-    int *even, *odd;                    // [queue_room, 3]: pairs of the even and the odd rounds (``see``): the addresses of the elements, the leaf
+    int *even, *odd;                    // [queue_room, 3]: pairs of the even and the odd rounds: the addresses of the elements, the leaf
     int queue_room;
+    int *seen;                          // null (more than 16 segments a bundle), or of a leaf the segments that did not pass when it was last evaluated: bits 0 .. 15
+                                        // before the rays (those that do not count, start or end on a covered point or meet a shape of closed form), bits 16 .. 31 after them
+    int *mask;                          // of the pairs that a launch of a round works on: their words (ASKS)
+    real *term;                         // and their closed forms
+    int *asks;                          // those of them whose segments are to be traced (tally ASKERS: how many)
+    int *census;                        // null, or counts for whoever wants to know what an update did
+};
+
+struct Movers {                         // the shapes that are not of the body that stands: they have moved or were placed anew (links_kernels, shapes.Shapes.moved)
+    int count, forms;                   // how many; whether one of them is of closed form
+    const real *reach;                  // [count, 6]: a box in the world, least and largest, that holds each one as it stood and as it stands
+    long long now, before;              // those that are meshes, for a ray in the world: as they stand, and as they stood; 0: none is
+};
+
+struct Meshes {                         // the blockers that are meshes (shapes.Shapes.largest)
+    int count;
+    const int *large;                   // their numbers among the shapes, those with the largest boxes first
 };
 
 struct Roots {                          // the pairs of patches of which one has moved
@@ -173,21 +197,67 @@ FN unsigned blocked(const Patches &P, const Rules &R, const Shapes &B, const Pai
 
 // Meshes hide also what is on themselves. A ray a segment asks all of them (``hidden``), where the bundle comes near to one at all (``beside``). The
 // segments start and end on the surfaces themselves
-FN bool beside(const Patches &P, const Shapes &B, const Pair &e) {
+FN bool beside(const Patches &P, const Shapes &B, const Meshes &G, const Pair &e) {
     const Bound x = bound(P, e.r, e.er, e.at_r), y = bound(P, e.s, e.es, e.at_s);
-    for (int b = 0; b < B.count && B.meshes; ++b)
-        if (B.kind[b] == MESH && !apart(B.into + 12 * b, MESH, x, y)) return true;
+    for (int k = 0; k < G.count; ++k)                                       // (the largest first: a room's walls hold every bundle)
+        if (!apart(B.into + 12 * G.large[k], MESH, x, y)) return true;
     return false;
 }
-FN unsigned hidden(const Patches &P, const Rules &R, const Shapes &B, int rp, Place at_r, int sp, Place at_s, unsigned known) {
-    for (int k = 0; k < R.side * R.side; ++k) {
-        if (known >> k & 1) continue;
-        const Segment g = segment(k, R.side);
-        const vec x = spot(P, side(P, rp), at_r, g.fu, g.fv).x, way = spot(P, side(P, sp), at_s, g.gu, g.gv).x - x;
-        const real rest = 1e-4_r / most(norm(way), 1e-30_r);
-        if (rest < .5_r && !passes(B.meshes, x, way, rest, 1 - rest)) known |= 1u << k;
+// whether the meshes ``what`` stop segment k of a link (what is alive across a ray is stored and loaded again: so the segment is made from the addresses here)
+FN bool stops(const Patches &P, const Rules &R, unsigned long long what, int rp, Place at_r, int sp, Place at_s, int k) {
+    const Segment g = segment(k, R.side);
+    const vec x = spot(P, side(P, rp), at_r, g.fu, g.fv).x, way = spot(P, side(P, sp), at_s, g.gu, g.gv).x - x;
+    const real rest = 1e-4_r / most(norm(way), 1e-30_r);
+    return rest < .5_r && !passes(what, x, way, rest, 1 - rest);
+}
+FN unsigned stopped_by(const Patches &P, const Rules &R, unsigned long long what, int rp, Place at_r, int sp, Place at_s, unsigned asked) {       // of the asked segments
+    unsigned out = 0;
+    for (int k = 0; k < R.side * R.side; ++k)
+        if ((asked >> k & 1) && stops(P, R, what, rp, at_r, sp, at_s, k)) out |= 1u << k;
+    return out;
+}
+// With Rules.probe some of the asked segments are traced first, spread over the bundle (every (side + 1)-th): where all of them pass, or none, the others
+// are taken to do the same, and they are traced where those do not agree. A rule of the relation: a build and an update follow it alike. Returns the
+// segments to trace first, 0 where the rule does not apply: fewer than two of them are asked, or no others
+FN unsigned probes(const Rules &R, unsigned asked) {
+    const int S = R.side * R.side;
+    unsigned first = 0;
+    for (int j = 0; j < R.probe && j < S; ++j) first |= 1u << (j * (R.side + 1) + R.side - 1) % S;
+    first &= asked;
+    return __popc(first) >= 2 && first != asked ? first : 0;
+}
+// known: the segments that do not pass anyway. rays: counts those that were traced
+FN unsigned hidden(const Patches &P, const Rules &R, const Shapes &B, int rp, Place at_r, int sp, Place at_s, unsigned known, int &rays) {
+    const unsigned all = (1u << R.side * R.side) - 1, first = probes(R, ~known & all);
+    unsigned asked = ~known & all;
+    if (first) {
+        const unsigned met = stopped_by(P, R, B.meshes, rp, at_r, sp, at_s, first);
+        rays += __popc(first);
+        if (!met) return known;
+        if (met == first) return all;
+        known |= met, asked &= ~first;
     }
-    return known;
+    rays += __popc(asked);
+    return known | stopped_by(P, R, B.meshes, rp, at_r, sp, at_s, asked);
+}
+// The same for a leaf between surfaces that stand, of which an edit has changed nothing but the place of meshes (M): what its segments met when they were last
+// traced (was) still holds for all meshes that stand. A segment that passed passes unless a moved mesh stops it now; one that was stopped is stopped unless a moved
+// mesh stopped it as it stood: only then all meshes are asked. The moved meshes alone are few and small: a ray that asks them costs a third of one that asks all.
+// (The rays are traced at one place of the text, first those of all segments, then those that ask all meshes: lanes that stand at different places wait for each other)
+FN unsigned renewed(const Patches &P, const Rules &R, const Shapes &B, const Movers &M, int rp, Place at_r, int sp, Place at_s, unsigned asked, unsigned was, int *rays) {
+    const int S = R.side * R.side;
+    unsigned out = asked & was, doubt = 0;
+    for (int i = 0; i < 2 * S; ++i) {
+        const int k = i < S ? i : i - S;
+        const bool second = i >= S, stood = was >> k & 1;
+        if (!((second ? doubt : asked) >> k & 1)) continue;
+        ++rays[second ? 2 : stood];
+        const bool met = stops(P, R, second ? B.meshes : stood ? M.before : M.now, rp, at_r, sp, at_s, k);
+        if (second) out &= met ? ~0u : ~(1u << k);
+        else if (stood) doubt |= met ? 1u << k : 0u;
+        else out |= met ? 1u << k : 0u;
+    }
+    return out;
 }
 
 // A link's segments as ``hidden`` traces them, in the world; and whether one of them meets the box of a mesh, to whose frame m leads: no other segment
@@ -225,6 +295,31 @@ FN bool crossing(const Rules &R, const real *m, const Segments &s) {
     for (int k = 0; k < R.side * R.side; ++k)
         if (meets(BOX, carry(m, s.from[k]), turn(m, s.way[k]), 0, 1)) return true;
     return false;
+}
+
+// The hull of two boxes, as a box that goes from the first to the second: its centre and half size at the first one and how they change on the way
+struct Sweep { real c[3], h[3], d[3], g[3]; };
+FN Sweep sweep(const real *p, const real *q) {
+    Sweep s;
+    for (int k = 0; k < 3; ++k) {
+        s.c[k] = .5_r * (p[k] + p[k + 3]), s.h[k] = .5_r * (p[k + 3] - p[k]);
+        s.d[k] = .5_r * (q[k] + q[k + 3]) - s.c[k], s.g[k] = .5_r * (q[k + 3] - q[k]) - s.h[k];
+    }
+    return s;
+}
+// whether it meets a box (least and largest): somewhere on the way the centres are no farther apart than the half sizes together, along every axis
+FN bool meets(const Sweep &s, const real *box) {
+    real near = 0, far = 1;
+    for (int k = 0; k < 3; ++k) {
+        const real x = s.c[k] - .5_r * (box[k] + box[k + 3]), H = s.h[k] + .5_r * (box[k + 3] - box[k]);
+        const real p[2] = {s.d[k] - s.g[k], -s.d[k] - s.g[k]}, q[2] = {H - x, H + x};         // t p <= q, both
+        for (int a = 0; a < 2; ++a) {
+            if (p[a] > 0) far = least(far, q[a] / p[a]);
+            else if (p[a] < 0) near = most(near, q[a] / p[a]);
+            else if (q[a] < 0) return false;
+        }
+    }
+    return near <= far;
 }
 
 // ------------------------------------------------------------------------------------------------- the entries of a link
@@ -452,123 +547,252 @@ KERNEL tree(unsigned n, Patches P, Rules R, Roots q, Links l, long long first) {
 }
 
 // Geometry leaves -> their entries, in rounds. A round tests every pair's segments against the blockers and writes the pair's entries or, where it is
-// seen in part, puts its children into the queue of the next round. (A lane that followed a leaf down its tree would trace the rays of all
-// its pairs one after the other.) The first round takes the leaves to evaluate again, then the new ones. ``n`` lanes share the pairs from ``first`` on
-KERNEL see(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int first, int count) {
+// seen in part, puts its children into the queue of the next round. The first round takes the leaves to evaluate again, then the new ones. A round is three
+// kernels over its pairs (the lanes of a launch take those from ``first`` on), so that the one with the rays holds nothing else: in a kernel with rays all that
+// is computed beside them costs several times its price elsewhere, and lanes that have no ray to trace keep those beside them waiting (measured on a room of
+// 19 M leaves, experiments/coflo150b/links_probe.py: one kernel for all of it took 31 ms for 3.7 M pairs, of which their rays were 10)
+FN int pairs(const Links &l, int round) { return round ? least(l.tally[QUEUE + round], l.queue_room) : l.tally[AGAIN] + l.tally[FRESH]; }
+struct Item { int leaf; unsigned a, b; };       // a pair of a round: its leaf and the addresses of its elements
+FN Item item(const Links &l, int round, int at) {
+    if (round) {
+        const int *from = (round & 1 ? l.odd : l.even) + 3 * size_t(at);
+        return {from[2], unsigned(from[0]), unsigned(from[1])};
+    }
+    const int spare = l.tally[FREE], k = at - l.tally[AGAIN], leaf = k < 0 ? l.todo[at] : k < spare ? l.free[k] : l.rows + k - spare;
+    if (leaf >= l.leaf_room) return {leaf, 0, 0};                           // (the host sees that the room is too little)
+    return {leaf, unsigned(l.codes[2 * size_t(leaf)]) & ~CARRIED, unsigned(l.codes[2 * size_t(leaf) + 1]) & ~SPLIT};
+}
+FN void count(const Links &l, int what, int n) { if (l.census && n) atomicAdd(l.census + what, n); }
+
+// ask: what of a pair needs no ray. Its closed form, the segments that do not count or do not pass anyway, and whether the others are to be traced
+KERNEL ask(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, int round, int first) {
     LANE(n);
-    const int again = l.tally[AGAIN], spare = l.tally[FREE], pairs = round ? least(l.tally[QUEUE + round], l.queue_room) : again + l.tally[FRESH], S = R.side * R.side;
-    for (int item = first + lane, end = least(first + count, pairs); item < end; item += n) {
-        const int *from = (round & 1 ? l.odd : l.even) + 3 * size_t(item);
-        const int k = item - again, leaf = round ? from[2] : k < 0 ? l.todo[item] : k < spare ? l.free[k] : l.rows + k - spare;
-        if (leaf >= l.leaf_room) continue;
-        const unsigned a = round ? from[0] : l.codes[2 * leaf], b = round ? from[1] : l.codes[2 * leaf + 1] & ~SPLIT;
-        const int rp = patch(a), sp = patch(b);
-        const Place at_r = place(a), at_s = place(b);
-        unsigned averse = 0, out = (1u << S) - 1;                           // segments that count for nothing, and with them those that do not pass
-        real term = 0;
-        bool can_s, can_r, ask = false;
-        Choice c;
-        {
-            const Pair e = pair(P, rp, at_r, sp, at_s);
-            c = choice(P, R, e.r, e.s, e.er, e.es, at_r, at_s, limit(R, e.r, e.s));
-            if (!round) c.leaf = true, c.split_r = c.split_s = false;
-            can_s = at_s.l < R.vis_level, can_r = at_r.l < R.vis_level + (e.r.cover != -1 ? R.cover_level : 0);
-            if (c.leaf) {
-                const bool loose = e.r.loose || e.s.loose;
-                if (loose) averse = averted(P, R, e);
-                else term = closed(P, R, e);
-                if (loose ? averse != out : term > 1e-12_r || can_s || can_r)               // (else no light passes)
-                    out = blocked(P, R, B, e, averse), ask = out != (1u << S) - 1 && beside(P, B, e);
+    const int at = first + lane, S = R.side * R.side;
+    if (at >= pairs(l, round)) return;
+    const Item it = item(l, round, at);
+    const unsigned all = (1u << S) - 1;
+    unsigned word = all;                                                    // (no leaf: nothing passes)
+    real term = 0;
+    if (it.leaf < l.leaf_room) {
+        const Pair e = pair(P, patch(it.a), place(it.a), patch(it.b), place(it.b));
+        if (!round || choice(P, R, e.r, e.s, e.er, e.es, e.at_r, e.at_s, limit(R, e.r, e.s)).leaf) {
+            const bool loose = e.r.loose || e.s.loose, can = e.at_s.l < R.vis_level || e.at_r.l < R.vis_level + (e.r.cover != -1 ? R.cover_level : 0);
+            unsigned averse = 0, before = all, out = all;                   // segments that count for nothing, and with them those that do not pass
+            bool asks = false;
+            if (loose) averse = averted(P, R, e);
+            else term = closed(P, R, e);
+            if (loose ? averse != all : term > 1e-12_r || can) {            // (else no light passes)
+                out = before = blocked(P, R, B, e, averse);
+                if (!round && at < l.tally[AGAIN] && l.state[it.leaf] == GIVEN) out |= unsigned(l.seen[it.leaf]) >> 16;        // confirm has traced what there was to trace
+                else asks = out != all && beside(P, B, G, e);
             }
-        }
-        if (ask) out = hidden(P, R, B, rp, at_r, sp, at_s, out);
-        if (c.leaf) {                                                       // (what is alive across a ray is stored and loaded again: so the elements
-            const int open = S - __popc(out);
-            if (open && open < S - __popc(averse) && (can_s || can_r)) {
-                c.split_s = can_s && (c.size_s >= c.size_r || !can_r);
-                c.split_r = !c.split_s;
-            } else if (open) {                                              // are made anew here)
-                write(P, R, l, pair(P, rp, at_r, sp, at_s), term * open / S, out, leaf);
-            }
-        }
-        const bool split = c.split_r || c.split_s;
-        if (!round) l.codes[2 * leaf + 1] = b | (split ? SPLIT : 0);
-        if (!split) continue;
-        const int at = atomicAdd(l.tally + QUEUE + round + 1, 4);
-        if (at + 4 > l.queue_room) continue;                                // (the host sees that it is too little)
-        int *to = (round & 1 ? l.even : l.odd) + 3 * size_t(at);
-        for (int q = 0; q < 4; ++q, to += 3) {
-            to[0] = c.split_r ? pack(rp, child(at_r, q)) : a;
-            to[1] = c.split_r ? b : pack(sp, child(at_s, q));
-            to[2] = leaf;
+            if (!round && l.seen) l.seen[it.leaf] = before | out << 16;
+            word = out | unsigned(S - __popc(averse)) << 25 | (asks ? ASKS : 0);
         }
     }
+    l.mask[lane] = word, l.term[lane] = term;
+    if (word & ASKS) l.asks[atomicAdd(l.tally + ASKERS, 1)] = lane;
+}
+
+// trace: the rays of the pairs that ask. listed: the lanes are those pairs and no others (Links.asks); else a lane a pair of the launch. A lane without a ray
+// between lanes that trace saves nothing: the lanes beside it are no sooner done
+KERNEL trace(unsigned n, Patches P, Rules R, Shapes B, Links l, int round, int first, int listed) {
+    LANE(n);
+    const int at = listed ? l.asks[lane] : int(lane);
+    if (first + at >= pairs(l, round)) return;
+    const unsigned word = l.mask[at], all = (1u << R.side * R.side) - 1;
+    if (!(word & ASKS)) return;
+    const Item it = item(l, round, first + at);
+    int rays = 0;
+    const unsigned out = hidden(P, R, B, patch(it.a), place(it.a), patch(it.b), place(it.b), word & all, rays);
+    l.mask[at] = (word & ~all) | out;
+    count(l, ROUNDS + EACH * round + TRACED, rays), count(l, ROUNDS + EACH * round + STOPPED, __popc(out) - __popc(word & all));
+}
+
+// settle: the pair's entries, or its children for the next round
+KERNEL settle(unsigned n, Patches P, Rules R, Links l, int round, int first) {
+    LANE(n);
+    const int at = first + lane, S = R.side * R.side;
+    if (at >= pairs(l, round)) return;
+    const Item it = item(l, round, at);
+    if (it.leaf >= l.leaf_room) return;
+    const unsigned word = l.mask[lane], out = word & ((1u << S) - 1);
+    const int rp = patch(it.a), sp = patch(it.b), open = S - __popc(out);
+    const Place at_r = place(it.a), at_s = place(it.b);
+    const Pair e = pair(P, rp, at_r, sp, at_s);
+    Choice c = choice(P, R, e.r, e.s, e.er, e.es, at_r, at_s, limit(R, e.r, e.s));
+    if (!round) c.leaf = true, c.split_r = c.split_s = false;
+    bool wrote = false;
+    if (c.leaf) {
+        const bool can_s = at_s.l < R.vis_level, can_r = at_r.l < R.vis_level + (e.r.cover != -1 ? R.cover_level : 0);
+        if (open && open < int(word >> 25 & 31) && (can_s || can_r)) {      // seen in part
+            c.split_s = can_s && (c.size_s >= c.size_r || !can_r);
+            c.split_r = !c.split_s;
+        } else if (open) {
+            write(P, R, l, e, l.term[lane] * open / S, out, it.leaf);
+            wrote = true;
+        }
+    }
+    const bool split = c.split_r || c.split_s;
+    if (!round) {
+        l.codes[2 * size_t(it.leaf)] = it.a, l.codes[2 * size_t(it.leaf) + 1] = it.b | (split ? SPLIT : 0);
+        if (l.seen) l.seen[it.leaf] = (l.seen[it.leaf] & 0xffff) | out << 16;
+    }
+    if (l.census) {
+        const int base = ROUNDS + EACH * round;
+        count(l, base + PAIRS, 1), count(l, base + ASKING, word & ASKS ? 1 : 0), count(l, base + WROTE, wrote), count(l, base + CUT, split);
+    }
+    if (!split) return;
+    const int to_at = atomicAdd(l.tally + QUEUE + round + 1, 4);
+    if (to_at + 4 > l.queue_room) return;                                   // (the host sees that it is too little)
+    int *to = (round & 1 ? l.even : l.odd) + 3 * size_t(to_at);
+    for (int q = 0; q < 4; ++q, to += 3) {
+        to[0] = c.split_r ? pack(rp, child(at_r, q)) : it.a;
+        to[1] = c.split_r ? it.b : pack(sp, child(at_s, q));
+        to[2] = it.leaf;
+    }
+}
+
+// The box around all points of a patch at the present poses, [NP, 6] (least, largest): its corners, of a curved patch the points of its tables. All segments
+// of its links start and end at such points or between them. Taken larger by ``more``
+FN vec lower(vec a, vec b) { return {least(a.x, b.x), least(a.y, b.y), least(a.z, b.z)}; }
+FN vec upper(vec a, vec b) { return {most(a.x, b.x), most(a.y, b.y), most(a.z, b.z)}; }
+KERNEL hold(unsigned n, Patches P, real more, real *boxes) {
+    LANE(n);
+    vec low, high;
+    if (P.row[lane] < 0) {
+        const real *x = P.plane + lane * 15;
+        const vec o = at(x), u = o + at(x + 3), v = o + at(x + 6), far = u + at(x + 6);
+        low = lower(lower(o, u), lower(v, far)), high = upper(upper(o, u), upper(v, far));
+    } else {
+        const real *x = P.bent + size_t(P.row[lane]) * P.points * 9;
+        low = high = at(x);
+        for (int k = 1; k < P.points; ++k) low = lower(low, at(x + 9 * k)), high = upper(high, at(x + 9 * k));
+    }
+    real *to = boxes + 6 * size_t(lane);
+    to[0] = low.x - more, to[1] = low.y - more, to[2] = low.z - more, to[3] = high.x + more, to[4] = high.y + more, to[5] = high.z + more;
 }
 
 // What an edit asks of the leaves. Two surfaces that have not moved, or that have moved as one body, keep their places to each other, and their leaves;
-// between others the leaves are dropped. Of those that stay these are evaluated again: with a patch whose covered part has changed; for which a
-// blocker of another body meets other segments than before; or one of whose segments meets the box of a mesh of another body before or after the edit
-// (these are listed here and decided by ``confirm``: few leaves need that work, and a lane that does it holds up the lanes beside it); or, where the
-// leaf was split for its visibility, whose bundle the blocker's bound can meet then. All others keep their entries. stamp: null, or of a patch the exposure's version since which its
-// cover is what it is; seen: the version at the last update
-KERNEL find(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, const int *stamp, int seen) {
+// between others the leaves are dropped (DROP). Of those that stay, the leaves with a patch whose covered part has changed are evaluated again (ANEW). The
+// others keep their entries unless a shape of another body comes into the way of their segments or leaves it. Most leaves are far from everything that moved:
+// one between surfaces that stand is kept (KEEP) when the hull of the boxes of its two patches (``boxes``) meets none of the boxes that hold a moved shape as it
+// stood and as it stands. What is left is listed (OPEN) and decided by ``confirm``, lane beside lane: a lane that did that work here held up the lanes beside it.
+// stamp: null, or of a patch the exposure's version since which its cover is what it is; seen: the version at the last update
+KERNEL find(unsigned n, Patches P, Links l, Moves e, Movers m, const real *boxes, const int *stamp, int seen) {
     LANE(n);
-    int *code = l.codes + 2 * size_t(lane), state = 0;
+    int *code = l.codes + 2 * size_t(lane), state = KEEP;
     const unsigned a = code[0], b = code[1];
-    const bool empty = code[0] == -1;
-    const int rp = empty ? 0 : patch(a), sp = empty ? 0 : patch(b), body = e.body[P.surface[rp]];
-    if (empty) state = 3;
-    else if (body != e.body[P.surface[sp]]) state = 2;
-    else if (stamp && ((rp < P.covers && stamp[rp] > seen) || (sp < P.covers && stamp[sp] > seen))) state = 1;
+    if (code[0] == -1) state = EMPTY;
     else {
-        const Pair pq = pair(P, rp, place(a), sp, place(b));
-        const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
-        const real wide = most(reach(pq.er, x), reach(pq.es, y));              // all segments lie within this of the one between the centres
-        bool maybe = false;
-        for (int k = 0; k < B.count && !state; ++k) {
-            if (e.by[k] == body) continue;
-            const int kind = B.kind[k];
-            unsigned met[2] = {0, 0};
-            for (int now = 0; now < 2 && !state; ++now) {
-                const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
-                if (apart(m, kind, x, y)) continue;
-                if (b & SPLIT) state = 1;
-                else if (kind == MESH) maybe |= passing(m, pq.er.x, pq.es.x, wide);
-                else met[now] = stopped(P, R, kind, m, pq);
-            }
-            if (met[0] != met[1]) state = 1;
+        const int rp = patch(a), sp = patch(b), body = e.body[P.surface[rp]];
+        if (body != e.body[P.surface[sp]]) state = DROP;
+        else if (stamp && ((rp < P.covers && stamp[rp] > seen) || (sp < P.covers && stamp[sp] > seen))) state = ANEW;
+        else if (body) state = OPEN;                                        // (all that stands has moved against this body)
+        else if (m.count) {
+            const Sweep s = sweep(boxes + 6 * size_t(rp), boxes + 6 * size_t(sp));
+            for (int k = 0; k < m.count && state == KEEP; ++k)
+                if (meets(s, m.reach + 6 * k)) state = OPEN;
         }
-        if (!state && maybe) state = 4;
     }
     l.state[lane] = state;
-    if (state == 1) l.todo[atomicAdd(l.tally + AGAIN, 1)] = lane;
-    if (state == 2) atomicAdd(l.tally + GONE, 1), code[0] = code[1] = -1;
-    if (state == 2 || state == 3) l.free[atomicAdd(l.tally + FREE, 1)] = lane;
-    if (state == 4) l.maybe[atomicAdd(l.tally + MAYBE, 1)] = lane;
+    if (state == ANEW) l.todo[atomicAdd(l.tally + AGAIN, 1)] = lane;
+    if (state == DROP) atomicAdd(l.tally + GONE, 1), code[0] = code[1] = -1;
+    if (state == DROP || state == EMPTY) l.free[atomicAdd(l.tally + FREE, 1)] = lane;
+    if (state == OPEN) l.maybe[atomicAdd(l.tally + MAYBE, 1)] = lane;
 }
 
-// The leaves that ``find`` left open: one is evaluated again if one of its segments meets the box of a mesh of another body before or after the edit
-KERNEL confirm(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e) {
+// The leaves that ``find`` left open (the lanes take those from ``first`` on). One is evaluated again (ANEW) if a shape of another body can meet its bundle and
+// the leaf was split for its visibility, or if a shape of closed form of another body meets other segments than before the edit. A mesh of another body: the
+// leaf is evaluated again if one of its segments meets the mesh's box before or after the edit; but a leaf between surfaces that stand, of which it is known
+// what its segments met when they were last traced (Links.seen), stays open, and ``confirm`` asks the meshes themselves (with Rules.within a leaf within a
+// body that moved as well). It is not known of a leaf whose body stands now and has moved since (CARRIED: a leaf within a moved body is kept with that mark).
+// Without a ray: sift decides what needs none, so that the kernel with the rays holds nothing but them. The meshes are asked first,
+// those with the largest boxes first: in a room whose walls are a mesh their box holds every leaf within a body that moved, and the first look decides it
+KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, Moves e, Movers M, int first) {
     LANE(n);
-    if (int(lane) >= l.tally[MAYBE]) return;
-    const int leaf = l.maybe[lane];
+    if (int(first + lane) >= l.tally[MAYBE]) return;
+    const int leaf = l.maybe[first + lane];
     const unsigned a = l.codes[2 * size_t(leaf)], b = l.codes[2 * size_t(leaf) + 1];
-    const int rp = patch(a), body = e.body[P.surface[rp]];
-    const Pair pq = pair(P, rp, place(a), patch(b), place(b));
+    const int rp = patch(a), sp = patch(b), body = e.body[P.surface[rp]];
+    const bool kept = l.seen && !(b & SPLIT) && B.meshes && (body || !(a & CARRIED));      // what its segments met is known
+    if (kept && !body && !M.forms) return;                                  // (nothing but meshes has moved against what stands: no shape of closed form is to ask)
+    const Pair pq = pair(P, rp, place(a), sp, place(b));
     const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
-    const real wide = most(reach(pq.er, x), reach(pq.es, y));
-    Segments traced;
-    segments(P, R, pq, traced);
-    int state = 0;
+    const real wide = most(reach(pq.er, x), reach(pq.es, y));              // all segments lie within this of the one between the centres
+    const bool later = kept && (!body || R.within);                         // ``confirm`` asks the meshes
+    int state = KEEP;
+    bool maybe = false, made = false;
+    if (!(b & SPLIT)) {
+        Segments traced;
+        for (int j = 0; j < G.count && !state && !(later && maybe); ++j) {
+            const int k = G.large[j];
+            if (e.by[k] == body) continue;
+            for (int now = 1; now >= 0 && !state; --now) {
+                const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
+                if (apart(m, MESH, x, y) || !passing(m, pq.er.x, pq.es.x, wide)) continue;
+                maybe = true;
+                if (later) break;
+                if (!made) segments(P, R, pq, traced), made = true;
+                if (crossing(R, m, traced)) state = ANEW;
+            }
+        }
+        count(l, BY_BOX, state == ANEW);
+    }
     for (int k = 0; k < B.count && !state; ++k) {
-        if (e.by[k] == body || B.kind[k] != MESH) continue;
+        const int kind = B.kind[k];
+        if (e.by[k] == body || (kind == MESH && !(b & SPLIT))) continue;
+        unsigned met[2] = {0, 0};
         for (int now = 0; now < 2 && !state; ++now) {
             const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
-            if (!apart(m, MESH, x, y) && passing(m, pq.er.x, pq.es.x, wide)) state = crossing(R, m, traced);
+            if (apart(m, kind, x, y)) continue;
+            if (b & SPLIT) state = ANEW;
+            else met[now] = stopped(P, R, kind, m, pq);
         }
+        if (met[0] != met[1]) state = ANEW;
     }
+    if (!state && maybe && later) return;
+    count(l, OTHER, state == ANEW);
     l.state[leaf] = state;
     if (state) l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
+    else if (body) l.codes[2 * size_t(leaf)] = a | CARRIED;
+}
+
+// The leaves that are still open: their segments are asked, one by one. A leaf between surfaces that stand asks the meshes that moved (``renewed``); one within
+// a body that moved (Rules.within), against which all others have moved, asks all meshes. It is evaluated again only if a segment passes that did not, or the
+// other way round, and then with what was found here (GIVEN), without another ray
+KERNEL confirm(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, Movers M, int first) {
+    LANE(n);
+    if (int(first + lane) >= l.tally[MAYBE]) return;
+    const int leaf = l.maybe[first + lane];
+    if (l.state[leaf] != OPEN) return;
+    const unsigned a = l.codes[2 * size_t(leaf)], b = l.codes[2 * size_t(leaf) + 1];
+    const int rp = patch(a), sp = patch(b);
+    const Place at_r = place(a), at_s = place(b);
+    const unsigned all = (1u << R.side * R.side) - 1, old = l.seen[leaf], before = old & all, was = old >> 16, asked = ~before & all;
+    unsigned out;
+    if (e.body[P.surface[rp]] || !M.now) {
+        int rays = 0;
+        out = hidden(P, R, B, rp, at_r, sp, at_s, before, rays);
+        count(l, WITHIN, 1), count(l, AFRESH, rays);
+    } else {
+        const unsigned early = probes(R, asked);
+        int traced[3] = {0, 0, 0};
+        if (early) {                                                        // (the rule of ``hidden``: what the first ones say now)
+            const unsigned met = renewed(P, R, B, M, rp, at_r, sp, at_s, early, was, traced);
+            out = !met ? before : met == early ? all : before | met | stopped_by(P, R, B.meshes, rp, at_r, sp, at_s, asked & ~early);
+            if (met && met != early) traced[2] += __popc(asked & ~early);
+        } else out = before | renewed(P, R, B, M, rp, at_r, sp, at_s, asked, was, traced);
+        count(l, LOOKED, 1), count(l, AS_NOW, traced[0]), count(l, AS_BEFORE, traced[1]), count(l, ALL_MESHES, traced[2]);
+    }
+    const int state = out != was ? GIVEN : KEEP;
+    l.state[leaf] = state;
+    if (!state) {
+        if (e.body[P.surface[rp]]) l.codes[2 * size_t(leaf)] = a | CARRIED;
+        return;
+    }
+    l.seen[leaf] = before | out << 16;
+    l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
 }
 
 // the places of the entries that go

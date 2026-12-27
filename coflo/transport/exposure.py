@@ -83,7 +83,7 @@ class ShapeCover:
         self.cover = ray_kernel(self.program, "cover") if self.shapes.meshes else self.program.cover
         # the patches in the rest frames of their surfaces (Charts)
         on = lambda *some: torch.nonzero(torch.tensor([k in some for k in kinds], device=dev)[car.patch_surface])[:, 0]
-        flat, bent, self.meshed = on("rect", "box"), on("sphere"), on("mesh")
+        flat, bent = on("rect", "box"), on("sphere")
         chart = torch.zeros((NP, 12), dtype=DT, device=dev)
         if len(flat):
             chart[flat] = rest_planes(car, flat)[:, :4].reshape(-1, 12)
@@ -102,6 +102,7 @@ class ShapeCover:
                                           stretch=upload(torch.stack([torch.stack((m, torch.linalg.inv(m).T)) for m in onto]), torch.float32), row=None, points=None,
                                           ball=real(torch.cat((centre, radius[:, None]), 1)), size=real(size), lift=LIFT, reach=reach)
         self.unmoved = self.program.struct("Moves", body=None, by=None, before=None)
+        self._on_mesh = np.array([k == "mesh" for k in kinds])[on_host(car.patch_surface)]     # of every patch, on the host
         self._kept = {}
 
     @staticmethod
@@ -135,24 +136,29 @@ class ShapeCover:
         return row, out
 
     def _points(self, G, some):
-        """_on_meshes for the patches of meshes among ``some``. The points stand in the rest frames, which no pose changes: what was computed for a patch is kept
-        (up to KEPT bytes a grid), so that an update asks the charts only for patches it has not met before."""
+        """_on_meshes for the patches of meshes among ``some`` (their numbers, on the host). The points stand in the rest frames, which no pose changes: what was
+        computed for a patch is kept (up to KEPT bytes a grid), so that an update asks the charts only for patches it has not met before. Which patches have their
+        points is known on the host: an update that meets no new one waits for nothing here."""
+        dev = self.car.device
         if G not in self._kept:
-            self._kept[G] = (torch.full((self.car.NP,), -1, dtype=torch.int32, device=self.car.device), torch.empty((0, G * G, 2, 3), dtype=torch.float32, device=self.car.device))
-        row, points = self._kept[G]
-        wanted = some[torch.isin(some, self.meshed)].long()
-        new = wanted[row[wanted] < 0]
+            self._kept[G] = [torch.full((self.car.NP,), -1, dtype=torch.int32, device=dev), torch.empty((0, G * G, 2, 3), dtype=torch.float32, device=dev), np.zeros(self.car.NP, bool)]
+        row, points, have = self._kept[G]
+        wanted = some[self._on_mesh[some]]
+        new = wanted[~have[wanted]]
         if not len(new):
             return row, points
         if (len(points) + len(new)) * G * G * 24 > KEPT:
-            return self._on_meshes(G, wanted)
-        row[new] = torch.arange(len(points), len(points) + len(new), dtype=torch.int32, device=row.device)
-        self._kept[G] = (row, torch.cat((points, self._on_meshes(G, new)[1])))
-        return self._kept[G]
+            return self._on_meshes(G, upload(wanted, torch.int64))
+        at = upload(new, torch.int64)
+        row[at] = torch.arange(len(points), len(points) + len(new), dtype=torch.int32, device=dev)
+        have[new] = True
+        self._kept[G][1] = torch.cat((points, self._on_meshes(G, at)[1]))
+        return row, self._kept[G][1]
 
     def sample(self, patches, G, known=None):
         """The covered points of a G x G grid of cell midpoints (u index first) on each of these patches: ([n, G * G] bool on the device, their numbers, and
         whether they are others than in ``known``, an exposure's (code, e))."""
+        patches = np.asarray(patches, np.int64)
         n, step, dev = len(patches), max(1, LANES // (G * G)), self.car.device
         found = torch.empty((n, G * G), dtype=torch.bool, device=dev)
         told = torch.zeros((2, n), dtype=torch.int32, device=dev)
@@ -160,7 +166,7 @@ class ShapeCover:
         which = upload(patches, torch.int32)
         for k in range(0, n, step):
             some = which[k:k + step]
-            row, points = self._points(G, some)
+            row, points = self._points(G, patches[k:k + step])
             self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:])
         self.charts.set(row=None, points=None)
         count, other = told.cpu().numpy()

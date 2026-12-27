@@ -46,6 +46,7 @@ weighted chart (mesh charts of the atlas partition).
 same relation in kernels and is the one to use.
 """
 
+import copy
 import math
 import time
 
@@ -153,12 +154,31 @@ def rest_poses(car):
     return kept["poses"]
 
 
+def made_at(car):
+    """[surfaces, 3]: where the rest frames of the carrier's surfaces stood in the world at the poses it was made with (on the host). No edit changes it."""
+    rest_poses(car)
+    return (torch.stack([torch.as_tensor(s.to_world, dtype=DT).reshape(4, 4) for s in car.specs]) @ car.__dict__["_rest_poses"]["unstretch"])[:, :3, 3]
+
+
+def at_rest(car):
+    """The carrier with every surface in its rest frame, as if that were the world: for what belongs to the surfaces and to no pose. (Points taken in the
+    world and led back by the inverse of the present poses differ in their last digits from one pose to the next, and what is made from them later than an
+    edit would not equal what was made before it.)"""
+    kept = car.__dict__
+    if "_at_rest" not in kept:
+        one, still = torch.eye(4, dtype=DT, device=car.device), copy.copy(car)
+        still._charts = {i: (chart, one) for i, (chart, _) in car._charts.items()}
+        stretch = [None if i in car._charts else _stretch(s.to_world) for i, s in enumerate(car.specs)]
+        still._matrices = [(one, one) if m is None else (m.to(car.device), torch.linalg.inv(m).to(car.device)) for m in stretch]
+        kept["_at_rest"] = still
+    return kept["_at_rest"]
+
+
 def rest_frames(car, p, u, v):
-    """Point, normal and tangent (float64) at chart points (patch p, u, v), in the rest frames of their surfaces. On a mesh
-    the frame comes with the point: the direction at azimuth 0 of a bin of the first ring lies in the plane of normal and
+    """Point, normal and tangent (float64) at chart points (patch p, u, v), in the rest frames of their surfaces; the same numbers whatever the poses are
+    (at_rest). On a mesh the frame comes with the point: the direction at azimuth 0 of a bin of the first ring lies in the plane of normal and
     tangent (looking the point up again costs more than the point). Elsewhere it is the carrier's frame at the point."""
-    dev = car.device
-    inv = torch.linalg.inv(rest_poses(car))
+    dev, car = car.device, at_rest(car)
     along = torch.full((1,), car.nphi // 2, dtype=torch.long, device=dev)         # the bin that starts at the tangent
     q = torch.stack((u, v, torch.full_like(u, .5), torch.zeros_like(u)), -1)
     x, n, w = car.rays(p, along.expand(len(p)), q)
@@ -169,8 +189,7 @@ def rest_frames(car, p, u, v):
     k = torch.nonzero(~on_mesh[s])[:, 0]
     if len(k):
         _, _, _, t[k], _, n[k] = car.locate(s[k], x[k], patch=p[k])
-    turn = lambda vec: torch.einsum("nij,nj->ni", inv[s, :3, :3], vec)
-    return turn(x) + inv[s, :3, 3], turn(n), turn(t)
+    return x, n, t
 
 
 def rest_planes(car, p):

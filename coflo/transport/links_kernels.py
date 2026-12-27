@@ -8,25 +8,53 @@ is the way there. The kernels (links_kernels.cu, coflo.physical.cuda_kernel) are
   tree       root links, of all patches (a build from nothing) or of moved ones -> geometry leaves. This takes the two elements
              only. A lane follows a root link down its tree of splits, depth first (Walk). Where two patches touch the tree has
              more than a thousand leaves
-  see        geometry leaves, new ones and those that have to be evaluated again -> entries. A launch is one round: it tests the
-             segments of every pair against the blockers, and writes the pair's entries or, where it is seen in part, puts its
-             four children into the queue of the next round
+  rounds     geometry leaves, new ones and those that have to be evaluated again -> entries. A round tests the segments of every
+             pair against the blockers, and writes the pair's entries or, where it is seen in part, puts its four children into
+             the queue of the next round. It is three kernels: ask (the pair's closed form and what stops its segments without a
+             ray), trace (the rays) and settle (the entries or the children). The rays have a kernel to themselves because all
+             that a kernel with rays computes beside them is slow there, and in a large round lanes for the pairs that ask alone
+             (LISTED): a lane without a ray between lanes that trace does not let them finish sooner
   find       what an edit asks of the leaves there are (see below); confirm decides the leaves that need a look at their segments
 
-An update is a chain of launches that hand their lists on to each other on the GPU (Links); how long the lists are the host
-reads once, at the end. As many rounds are launched as the last update needed; when pairs are left the host goes on. When
-the room for new rows was too small it makes more and repeats the chain from ``tree`` on.
+An update is a chain of launches that hand their lists on to each other on the GPU (Links). How long the lists are the host
+reads where a launch needs it: a launch of a kernel with rays has a lane for every item and no more (it waits for the device then,
+some eight times an update). When the room for new rows was too small it makes more and repeats the chain from ``tree`` on.
 
 What an edit leaves as it was. Surfaces and blockers that have made the same rigid motion since the last update are one body, and so
 are all that have not moved (coflo.physical.shapes.Moves). Between two surfaces of a body no leaf changes, whatever the body did;
 between surfaces of different bodies the leaves are dropped and their root links followed anew. Of the leaves that stay those
 are evaluated again that end on a patch whose covered part has changed, for which a blocker of another body meets other
-segments than before the edit (a mesh: one of whose segments meets the box of the mesh before or after it), or, where the
-leaf was split for its visibility, whose bundle the blocker's bound can meet then. All other leaves keep their entries.
+segments than before the edit, or, where the leaf was split for its visibility, whose bundle the blocker's bound can meet then.
+All other leaves keep their entries.
+What a mesh that moved changes is found in three steps. A leaf between surfaces that stand, the hull of whose patches is clear of every
+box that holds a moved shape as it stood and as it stands, is kept without a look at its elements (find: this is what most leaves
+are, and all that the kernel over all leaves does). Of the others the segments themselves are asked (confirm, Links.seen): what each
+one met when it was last traced is kept, sixteen bits a leaf, and still holds for all meshes that stand; so a segment that passed asks
+the moved meshes as they stand, one that was stopped asks them as they stood, and only one that a moved mesh did stop asks all
+meshes. The leaf is evaluated again only when a segment's answer is another one, and then without a ray. Leaves within a body that
+has moved, and relations with more than sixteen segments a link, take the test by the meshes' boxes instead: one is evaluated again
+when one of its segments meets the box of a mesh of another body before or after the edit.
+
+What is kept within a body that moved are the numbers of an earlier pose. They are those of a build from nothing but for the rounding of
+the body's motion: the last digits of a coefficient, and the answer of a segment that grazes a mesh of the body itself (on the moving Dining
+Room, at the seven frames that were looked at, at most 2,180 of 19 M leaves are kept so, with some two hundred such segments, and only entries within
+two lamps differ from a build's). Such a leaf is marked (CARRIED) until it is evaluated again. When its body stands, what is kept of its segments is that of
+the earlier pose as well, so it takes the test by the boxes then, not that by its segments, and has the numbers of the present pose as soon as
+something moves near it.
+
+``within`` (off by default) asks the segments of the leaves within a moved body as well, against all meshes, and keeps a leaf whose
+segments meet what they met. In a room whose walls are one mesh the test by boxes evaluates every such leaf again at every edit,
+since the box of the walls holds them all. What is kept that way are the numbers of the pose at which the leaf was last evaluated:
+they are those of a build from nothing but for the rounding of the body's motion, and no longer bit for bit (as above).
+
+``probe`` (0: off, the default) is a rule of the relation that gives up exactness for rays: of a bundle's segments that many are
+traced first; where all of them pass, or none, the others are taken to do the same. A build and an update follow it alike, so that
+an update still equals a build with the same setting.
 
 Storage. An entry is a row of ``data``: twelve numbers of 32 bits (COLUMNS), of which ``row``, ``col``, ``coef``, ``cell``,
 ``sender`` and ``ang`` are views; the hat weights of a generator's gather are derived from them. A leaf is a pair of element
-addresses of 32 bits (``codes``). New rows take the places of dropped ones, so an update touches the rows that change.
+addresses of 32 bits (``codes``; the highest bit of each is a mark, CARRIED and SPLIT, and both are -1 in an empty row), and the bits of its
+segments (``seen``). New rows take the places of dropped ones, so an update touches the rows that change.
 
 Blockers. Spheres, boxes and rectangles are met in closed form, meshes by the ray tracing units, which hold their triangles
 (coflo.physical.shapes, ray_kernel). ``occluder`` only says whether meshes hide anything: any true value.
@@ -35,7 +63,9 @@ Precision. The kernels work in single precision (``double=True`` for the referen
 within a micrometre of their place. What must not depend on that has a margin above it: elements in one plane do not see each
 other, a blocker is taken 1e-5 of its size smaller, so that segments that only touch it pass. The poses, and with them the
 patches' corners and edges, are computed in double precision and rounded once, so an update meets the same numbers as a
-build from nothing.
+build from nothing. For the same reason nothing that a relation is made with depends on the poses it is made at: the tables hold rest
+frames (links.at_rest), and the margin for heights over a plane, which grows with the scene, is taken from the poses that the carrier
+was made with (links.made_at). It does not follow an object that is taken many times farther away than the scene is wide.
 
 The surface data of the kernels (``Grids``): a patch that is a parallelogram of a plane is its corner, two edges and a frame; only the
 others (on spheres and meshes) have tables of points.
@@ -46,18 +76,23 @@ from pathlib import Path
 
 import torch
 
-from ..physical.cuda_kernel import Program
+from ..physical.cuda_kernel import Program, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import Shapes
-from .links import DT, INSIDE, Elements, LinkRelation, plane_patches, reaches, rest_frames, rest_planes, rest_poses
+from .links import DT, INSIDE, Elements, LinkRelation, made_at, plane_patches, reaches, rest_frames, rest_planes, rest_poses
 
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
-TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe")       # what the kernels of an update count
+CARRIED = 1 << 31                       # in a leaf's receiver address: its body has moved since the leaf was last evaluated
+TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe", "askers")     # what the kernels of an update count
+CENSUS = ("looked", "rays_now", "rays_before", "rays_all", "other", "by_box", "within", "rays_within")     # with ``census``: what sift and confirm did (leaves between surfaces that stand
+EACH = ("pairs", "asking", "rays", "stopped", "wrote", "split")         # that were asked segment by segment, their rays against the moved meshes as they stand, as they stood, and against all;
+                                                                        # leaves set to be evaluated again by the other rules, of them by a mesh's box; leaves within moved bodies that were asked,
+                                                                        # their rays), then of every round
 LANES = 1 << 23                         # root links of one launch (the display waits for it)
-SEERS, SHARE = 1 << 20, 1 << 22         # lanes of a round, and pairs that they share: how many there are is not known at its launch. (Sixteen rays a pair:
-                                        # four times as many pairs held the GPU, and with it the display, for a fifth of a second)
+SHARE = 1 << 22                         # pairs of one launch of a round (sixteen rays a pair: the display waits for them)
+LISTED = 1 << 18                        # from so many pairs on a launch of a round lists those that ask for rays, and the rays have a lane for each of these alone
 
 
 def unpack(code):
@@ -100,12 +135,15 @@ class Grids:
 
 
 class KernelLinkRelation(LinkRelation):
-    def __init__(self, car, *args, double=False, **settings):
+    def __init__(self, car, *args, double=False, probe=0, within=False, **settings):
         """As LinkRelation (``tables``: Grids; the footprints, ``ang``, are always kept). double: arithmetic of the
-        kernels in double precision."""
+        kernels in double precision. probe: 0, or how many of a link's segments are traced first (see the module text): the
+        relation is then another one, not exact. within: an update keeps the leaves within a moved body whose segments meet what
+        they met (see there). census: set it to have ``told`` say what the kernels of the last update did."""
         self.dt = torch.float64 if double else torch.float32
+        self.probe, self.within, self.census, self.told = int(probe), bool(within), False, {}
         self.program = Program(Path(__file__).with_suffix(".cu"), real="double" if double else "float")
-        reach = max((float(car.rest_pose(s.shape_id)[:3, 3].abs().max()) for s in car.specs), default=0.) + 4 * float(car.patch_area.max()) ** .5
+        reach = float(made_at(car).abs().max()) + 4 * float(car.patch_area.max()) ** .5
         # (heights over a plane [m], cosines, places along a segment and size of a blocker in its own frame)
         self.margin = (1e-9, 1e-9, 1e-9, INSIDE) if double else (1e-6 * max(reach, 1.), 1e-6, 2e-6, 1 - 1e-5)
         super().__init__(car, *args, **settings)
@@ -138,14 +176,16 @@ class KernelLinkRelation(LinkRelation):
                             cover=None, exposed=None, covers=0, grid=0)
         flat, cosine, small, inside = self.margin
         self._rules = new("Rules", fine_s=self.eps * self.obin, fine_r=self.eps_r * self.obin, min_level=self.min_level, max_level=self.max_level, max_r=self.max_r,
-                          curve=self.curve, vis_level=self.vis_level, cover_level=self.cover_level, side=side, lobe_s=real(self.lobe_s), lobe_r=real(self.lobe_r),
-                          flat=flat, cosine=cosine, small=small, inside=inside)
+                          curve=self.curve, vis_level=self.vis_level, cover_level=self.cover_level, side=side, probe=self.probe, within=int(self.within), lobe_s=real(self.lobe_s),
+                          lobe_r=real(self.lobe_r), flat=flat, cosine=cosine, small=small, inside=inside)
         self.shapes = Shapes(self.program, car, self.blockers, self.fixed_inv)
         self._convex = torch.tensor(self.convex, device=dev)
-        self._see = ray_kernel(self.program, "see") if self.shapes.meshes else self.program.see
+        self._trace = ray_kernel(self.program, "trace") if self.shapes.meshes else None           # (no mesh: no ray)
+        self._confirm = ray_kernel(self.program, "confirm") if self.shapes.meshes else None
         self.rounds = 1 + max(self.max_level, self.vis_level) + max(self.max_r, self.vis_level + self.cover_level) - self.r0        # no pair is split more often
-        self.deep, self.queued = 1, 1 << 16                                         # rounds and pairs of a round that the last update needed
-        self._links = new("Links")
+        self.queued = 1 << 16                                                       # room for the pairs of a round
+        self.boxes = torch.empty((self.P, 6), dtype=self.dt, device=dev)            # around every patch, at the present poses
+        self._links, self._meshes = new("Links"), new("Meshes", count=0, large=None)
 
     def place_fixed(self, k, to_unit):
         self.shapes.place(k, to_unit)
@@ -156,6 +196,9 @@ class KernelLinkRelation(LinkRelation):
         if not hasattr(self, "shapes"):
             self._prepare()
         moves = self.shapes.follow()
+        if moves is None and self.shapes.meshes is not None:
+            order = self.shapes.largest()
+            self._meshes.set(count=len(order), large=upload(order, torch.int32))
         moved = [s for s in range(len(car.specs)) if moves is None or moves.bodies[s]]
         if moved:
             pose = rest_poses(car).contiguous()
@@ -164,7 +207,13 @@ class KernelLinkRelation(LinkRelation):
             if rows:
                 rows = torch.cat(rows)
                 self.program.points(len(rows) * self.tab.points, pose, self._bent_surface, rows, self.tab.points, self.tab.bent, self.bent)
+            self.program.hold(self.P, self._patches, 4 * self.margin[0], self.boxes)
         return moves
+
+    def _movers(self, moves):
+        """The shapes that have moved against the body that stands, for find and confirm (the kernels' Movers)."""
+        moved = self.shapes.moved(moves)
+        return self.program.struct("Movers", count=moved.count, forms=moved.forms, reach=upload(moved.reach, self.dt) if moved.count else None, now=moved.now, before=moved.before)
 
     def _covers(self):
         """The covered parts of the patches as they are now. Returns the exposure's version."""
@@ -227,50 +276,73 @@ class KernelLinkRelation(LinkRelation):
         run, L, dev = self.program, self._links, self.car.device
         index = lambda n: torch.empty(n, dtype=torch.int32, device=dev)
         tally, given = torch.zeros(len(TALLY) + self.rounds + 1, dtype=torch.int32, device=dev), (self._patches, self._rules)
-        L.set(rows=self.rows, count=self.count, state=index(self.rows), free=index(self.rows), todo=index(self.rows), maybe=index(self.rows), lost=index(self.count), tally=tally)
+        census = torch.zeros(len(CENSUS) + len(EACH) * (self.rounds + 1), dtype=torch.int32, device=dev) if self.census else None
+        L.set(rows=self.rows, count=self.count, state=index(self.rows), free=index(self.rows), todo=index(self.rows), maybe=index(self.rows), lost=index(self.count), tally=tally,
+              census=census, mask=None, term=None, asks=None)
 
         def room():
-            L.set(codes=self.codes, data=self.data, leaf_room=len(self.codes), entry_room=len(self.data), even=index(3 * self.queued), odd=index(3 * self.queued), queue_room=self.queued)
+            if self.seen is not None and len(self.seen) < len(self.codes):
+                self.seen = torch.cat((self.seen[:self.rows], index(len(self.codes) - self.rows)))
+            L.set(codes=self.codes, data=self.data, seen=self.seen, leaf_room=len(self.codes), entry_room=len(self.data), even=index(3 * self.queued), odd=index(3 * self.queued),
+                  queue_room=self.queued)
         roots, items = self._roots(moves)
         room()
         if self.rows:
-            run.find(self.rows, *given, self.shapes.given, L, moves.given, None if self.exposure is None else self.exposure.stamp, seen)
-            run.confirm(self.rows, *given, self.shapes.given, L, moves.given)
+            movers = self._movers(moves)
+            run.find(self.rows, self._patches, L, moves.given, movers, self.boxes, None if self.exposure is None else self.exposure.stamp, seen)
+            maybe = int(tally[TALLY.index("maybe")])                                # (waits for the device: a lane of confirm for every leaf that is open)
+            for first in range(0, maybe, SHARE):
+                run.sift(min(maybe - first, SHARE), *given, self.shapes.given, self._meshes, L, moves.given, movers, first)
+                if self._confirm is not None and self.seen is not None:
+                    self._confirm(min(maybe - first, SHARE), *given, self.shapes.given, L, moves.given, movers, first)
             run.lose(self.count, L)
-        done, deep = 0, self.deep
         while True:
-            if not done:
-                for first in range(0, items, LANES):
-                    run.tree(min(items - first, LANES), *given, roots, L, first)
-            deep = max(deep, done + 1)
-            for k in range(done, deep):                                             # (how many pairs a round has is on the GPU)
-                bound = self.queued if k else len(self.codes) if items else self.rows
-                for first in range(0, bound, SHARE):
-                    self._see(min(bound - first, SEERS), *given, self.shapes.given, L, k, first, SHARE)
+            for first in range(0, items, LANES):
+                run.tree(min(items - first, LANES), *given, roots, L, first)
             told = tally.tolist()
-            n, queue, done = dict(zip(TALLY, told)), told[len(TALLY):], deep
-            leaves, entries = self.rows + max(0, n["fresh"] - n["free"]), self.count - n["lost"] + n["new"]
-            if leaves <= len(self.codes) and entries <= len(self.data) and max(queue) <= self.queued:
-                if not queue[done]:
-                    break
-                continue                                                            # pairs wait: on with the rounds
-            if leaves > len(self.codes):
+            n = dict(zip(TALLY, told))
+            leaves, queue, k = self.rows + max(0, n["fresh"] - n["free"]), n["again"] + n["fresh"], 0
+            if leaves > len(self.codes):                                            # the leaves have no room: more of it, and the tree again
                 self.codes = self._room(leaves, 2, self.codes[:self.rows])
+                tally[TALLY.index("fresh")] = 0
+                room()
+                continue
+            work = max(min(queue, SHARE), self.queued)
+            L.set(mask=index(work), term=torch.empty(work, dtype=self.dt, device=dev), asks=index(work))
+            askers = TALLY.index("askers")
+            while queue and queue <= (self.queued if k else queue):                 # the rounds, as long as there are pairs
+                for first in range(0, queue, SHARE):
+                    lanes = min(queue - first, SHARE)
+                    tally[askers] = 0
+                    run.ask(lanes, *given, self.shapes.given, self._meshes, L, k, first)
+                    if self._trace is not None:
+                        listed = lanes >= LISTED                                    # (waits for the device: how many pairs ask)
+                        self._trace(int(tally[askers]) if listed else lanes, *given, self.shapes.given, L, k, first, int(listed))
+                    run.settle(lanes, *given, L, k, first)
+                told, k = tally.tolist(), k + 1
+                queue = told[len(TALLY) + k]
+            n = dict(zip(TALLY, told))
+            entries = self.count - n["lost"] + n["new"]
+            if not queue and entries <= len(self.data):
+                break
             if entries > len(self.data):
                 self.data = self._room(entries, WIDTH, self.data[:self.count])
-            self.queued = max(self.queued, max(queue) + max(queue) // 8)
+            self.queued = max(self.queued, queue + queue // 8)
             tally[TALLY.index("fresh")] = tally[TALLY.index("new")] = tally[len(TALLY):] = 0
+            if census is not None:
+                census[len(CENSUS):] = 0
             room()
-            done = 0
-        self.deep = 1 + sum(k > 0 for k in queue)
         gap = n["lost"] - n["new"]
         if gap > 0:                                                                 # the places that stay empty are filled from the end
             low, high, mark = index(gap), index(gap), torch.zeros(gap, dtype=torch.bool, device=dev)
             run.holes(gap, L, entries, low, mark)
             run.rest(gap, L, entries, high, mark)
             run.fill(gap, L, low, high)
+        if census is not None:
+            said = census.tolist()
+            self.told = dict(zip(CENSUS, said), **{f"{name}_{r}": said[len(CENSUS) + len(EACH) * r + j] for r in range(k) for j, name in enumerate(EACH)}, maybe=n["maybe"], rounds=k)
         self.rows, self.count = leaves, entries
-        L.set(state=None, free=None, todo=None, maybe=None, lost=None, tally=None)
+        L.set(state=None, free=None, todo=None, maybe=None, lost=None, tally=None, census=None, mask=None, term=None, asks=None)
         self._finish()
         return n
 
@@ -280,8 +352,10 @@ class KernelLinkRelation(LinkRelation):
         self._seen, self.rows, self.count = self._covers(), 0, 0
         items, own = self._roots()[1], sum(len(k) ** (2 if self.convex[s] else 1) for s, k in self._patches_of.items() if s in self.sent and s in self.received)
         self.codes, self.data = self._room(items, 2), self._room(0, WIDTH)
+        self.seen = torch.empty(0, dtype=torch.int32, device=self.car.device) if len(self._at_r[0]) <= 16 else None      # (two times sixteen bits a leaf)
         leaves = self._renew()["fresh"]
         self.codes = self._room(self.rows, 2, self.codes[:self.rows])               # (the first room was a guess)
+        self.seen = None if self.seen is None else self.seen[:len(self.codes)].clone()
         self.stats = dict(roots=items - (own << 2 * r0), leaves=leaves, entries=self.count)
 
     def update(self):
@@ -347,7 +421,7 @@ class KernelLinkRelation(LinkRelation):
     def leaf(self):
         """[8, leaves]: receiver and sender element of every geometry leaf (patch, level, i, j each)."""
         c = self.codes[:self.rows].long()
-        c = c[c[:, 0] >= 0]
+        c = c[c[:, 0] != -1]
         return torch.stack((*unpack(c[:, 0]), *unpack(c[:, 1])))
 
     @property
