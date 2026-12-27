@@ -13,7 +13,7 @@ from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import LinkCoupling, hat_means, node_mass_ratio
 from coflo.transport.links import Elements, LinkRelation, ap_max, azimuth_sectors, move, same_entries
-from coflo.transport.links_kernels import KernelLinkRelation
+from coflo.transport.links_kernels import CARRIED, Grids, KernelLinkRelation
 
 CFG = dict(eps=2., max_level=4, vis_level=1, r0=1, eps_r=4., max_r=1, keys=True)
 
@@ -132,6 +132,64 @@ class LinkRelationTest(unittest.TestCase):
         self.assertGreater(own(rel), 100)
         self.assertEqual([k for k, _ in within], [within[0][0], 0, within[0][0], within[3][0]])
         self.assertTrue(all(again > 0 for _, again in within[:3]))                          # the ball's shadow within the bowl comes and goes
+
+    def test_the_tables_of_the_rest_frames_are_the_same_numbers_at_whatever_poses_they_are_made(self):
+        from tests.test_coflo_mesh_carrier import cube as cube_mesh, uv_sphere
+        spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
+        at = dict(tile=pose(.3, (0., 0., 1.2), FLIP), crate=pose(.2, (.55, .5, .2), about_z(.2)), ball=pose(.18, (.6, -.55, .5)),
+                  post=pose(1., (.3, -.4, .9), about_z(.3)), block=pose(.2, (-.4, .1, .4), about_z(1.1)))
+        room = [spec("tile", "rect", at["tile"], .3), spec("crate", "box", at["crate"], .3), spec("ball", "sphere", at["ball"], .25),
+                spec("post", "mesh", at["post"], .3, mesh=uv_sphere(.25)), spec("block", "mesh", at["block"], .2, mesh=cube_mesh(1.), partition="grid")]
+        still, moved = SurfaceCarrier(room, device="cuda"), SurfaceCarrier(room, device="cuda")
+        for k, (name, m) in enumerate(at.items()):
+            moved.set_pose(name, pose(1., (3. - k, .7 * k, -2.), about_z(.4 + k) @ np.array([[1., 0., 0.], [0., .6, -.8], [0., .8, .6]])) @ m)
+        a, b = (Grids(car, 4, torch.float64) for car in (still, moved))
+        self.assertGreater(len(a.curved), 0)
+        for name in ("flat", "plane", "bent", "radius"):                                    # (bit for bit, in double precision)
+            self.assertTrue(torch.equal(getattr(a, name), getattr(b, name)), name)
+
+    def test_what_a_relation_is_made_with_does_not_depend_on_the_poses_it_is_made_at(self):
+        car, cfg = carrier(), dict(free=("panel",), angles=True, **dict(CFG, eps=1., max_level=5, max_r=2))
+        ball, tilt = pose(.3, (.5, .4, .9)), np.array([[1., 0., 0.], [0., .6, -.8], [0., .8, .6]])
+        away = pose(1., (.1, -.2, .15), about_z(.7) @ tilt) @ ball
+        move(car, "ball", ball, away)
+        rel = KernelLinkRelation(car, **cfg)                                                # made while the sphere is turned ..
+        move(car, "ball", away, ball)                                                       # .. which then stands along the axes: numbers near zero in its normals and tangents
+        rel.update()
+        ok, diff = same_entries(rel, KernelLinkRelation(car, **cfg))
+        self.assertTrue(ok, diff)
+        far = pose(1., (0., 0., 9.)) @ ball                                                 # farther than anything stood when the carrier was made: another margin, if it came from the poses
+        move(car, "ball", ball, far)
+        rel.update()
+        fresh = KernelLinkRelation(car, **cfg)
+        self.assertEqual(rel.margin, fresh.margin)
+        ok, diff = same_entries(rel, fresh)
+        self.assertTrue(ok, diff)
+
+    def test_a_leaf_that_was_kept_while_its_body_moved_takes_the_numbers_of_the_present_pose_when_something_comes_near(self):
+        from tests.test_coflo_mesh_carrier import cube as cube_mesh, sheet
+        spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
+        bowl = sheet(10, 10, 1., 1., lambda x, y: .9 * ((x - .5) ** 2 + (y - .47) ** 2))     # its slopes see each other
+        above, around = pose(.8, (-.1, .08, 4.)), pose(.8, (-.1, .08, .6))                  # a case, whose faces do not see each other: first far away, then around the bowl
+        start = pose(1., (-.6, -.5, .31), about_z(.2))
+        turned = pose(1., (.13, .07, .05), about_z(.35)) @ start
+        car = SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                              spec("bowl", "mesh", start, .3, mesh=bowl), spec("case", "mesh", above, .5, mesh=cube_mesh(1.))], device="cuda")
+        make = lambda: KernelLinkRelation(car, occluder=True, angles=True, **dict(CFG, vis_level=0))
+        carried = lambda rel: int(((rel.codes[:rel.rows, 0].long() & CARRIED != 0) & (rel.codes[:rel.rows, 0] != -1)).sum())
+        own = lambda rel: int(((car.patch_surface[rel.leaf[0]] == 2) & (car.patch_surface[rel.leaf[4]] == 2)).sum())
+        rel = make()
+        self.assertEqual(carried(rel), 0)
+        move(car, "bowl", start, turned)
+        rel.update()
+        self.assertGreater(own(rel), 1000)
+        self.assertEqual((carried(rel), rel.stats["leaves"]), (own(rel), rel.leaf.shape[1]))         # nothing but the bowl is near its links: all of them are kept
+        self.assertFalse(same_entries(rel, make())[0])                                      # .. with the rounding of the pose before
+        move(car, "case", above, around)                                                    # no triangle of it stands between the bowl's slopes, but its box holds them
+        rel.update()
+        self.assertEqual(carried(rel), 0)
+        ok, diff = same_entries(rel, make())
+        self.assertTrue(ok, diff)
 
     def test_a_blocker_removes_light_and_only_between_the_surfaces_it_separates(self):
         car = carrier()
@@ -368,13 +426,13 @@ class LinkRelationTest(unittest.TestCase):
             before = rel.rows, rel.count
             move(car, "cube", old, new)
             counts = rel.update()
-            self.assertEqual((counts["leaves"], counts["entries"]), (int((rel.codes[:rel.rows, 0] >= 0).sum()), rel.count))
+            self.assertEqual((counts["leaves"], counts["entries"]), (int((rel.codes[:rel.rows, 0] != -1).sum()), rel.count))
             fresh = KernelLinkRelation(car, free=("panel",), angles=True, ordered=False, **CFG)
             self.assertEqual((counts["leaves"], counts["entries"]), (fresh.stats["leaves"], fresh.stats["entries"]))
             ok, diff = same_entries(rel, fresh)
             self.assertTrue(ok, diff)
         self.assertGreater(rel.rows + rel.count, sum(before))                                   # more rows than before, in room that was made
-        self.assertTrue(bool((rel.owner >= 0).all()) and bool((rel.codes[rel.owner.long(), 0] >= 0).all()))      # every entry's leaf is there
+        self.assertTrue(bool((rel.owner >= 0).all()) and bool((rel.codes[rel.owner.long(), 0] != -1).all()))      # every entry's leaf is there
 
     def test_a_moved_mesh_asks_the_segments_of_the_links_it_can_meet_and_the_update_equals_a_build_from_nothing(self):
         from tests.test_coflo_mesh_carrier import cube as cube_mesh, uv_sphere
@@ -386,8 +444,8 @@ class LinkRelationTest(unittest.TestCase):
         step = lambda x, y, z, turn=0.: pose(1., (x, y, z), about_z(turn))
 
         def masks(rel):                                                 # of every leaf what its segments met
-            code, live = rel.codes[:rel.rows].long(), rel.codes[:rel.rows, 0] >= 0
-            key = (code[live, 0] << 32) | (code[live, 1] & 0xffffffff)
+            code, live = rel.codes[:rel.rows].long(), rel.codes[:rel.rows, 0] != -1
+            key = ((code[live, 0] & ~CARRIED) << 32) | (code[live, 1] & 0xffffffff)
             order = torch.argsort(key)
             return key[order], rel.seen[:rel.rows][live][order]
 

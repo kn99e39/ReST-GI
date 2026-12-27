@@ -29,7 +29,7 @@ patches, rules, shapes, meshes = given(rel._patches), given(rel._rules), given(r
 moving = torch.zeros(len(car.specs), dtype=torch.bool, device="cuda")
 moving[[car.index[n] for names, _, _ in dining.moves() for n in names]] = True
 codes = rel.codes[:rel.rows]
-live = codes[:, 0] >= 0
+live = codes[:, 0] != -1
 rp, sp = (torch.where(live, (codes[:, k] >> 15) & 0xffff, 0).long() for k in (0, 1))
 ends = moving[car.patch_surface[rp]].long() + moving[car.patch_surface[sp]].long()
 torch.manual_seed(3)

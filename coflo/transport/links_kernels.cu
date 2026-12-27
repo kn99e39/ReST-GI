@@ -2,6 +2,7 @@
 #include "../physical/shapes.cuh"
 
 constexpr unsigned SPLIT = 1u << 31;    // in a leaf's sender address: the leaf is split further for its visibility (links_kernels.SPLIT)
+constexpr unsigned CARRIED = 1u << 31;  // in a leaf's receiver address: its body has moved since the leaf was last evaluated, its numbers are those of an earlier pose (links_kernels.CARRIED)
 constexpr unsigned ASKS = 1u << 30;     // in a pair's word (Links.mask): its segments are still to be traced. Bits 0 .. 24: the segments that do not pass; 25 .. 29: how many count at all
 constexpr int WIDTH = 12;               // numbers of an entry (links_kernels.COLUMNS)
 enum { FREE, GONE, AGAIN, FRESH, LOST, NEW, LOW, HIGH, MAYBE, ASKERS, QUEUE }; // Links.tally: how many there are of each (links_kernels.TALLY), then the pairs of the rounds
@@ -33,7 +34,7 @@ struct Rules {                          // LinkRelation's
 };
 
 struct Links {
-    int *codes, *data;                  // leaves [leaf_room, 2]: addresses of the two elements, -1 for an empty row; entries [entry_room, WIDTH]
+    int *codes, *data;                  // leaves [leaf_room, 2]: addresses of the two elements with a mark each (CARRIED, SPLIT), -1 for an empty row; entries [entry_room, WIDTH]
     int rows, count, leaf_room, entry_room;     // rows of leaves and entries in use before the update, and the room there is
     int *state, *free, *todo, *lost;    // of a leaf what the edit asks: KEEP .. GIVEN (OPEN: ``confirm`` decides). Lists: rows for
     int *maybe, *tally;                 // new leaves, leaves to evaluate again, places of entries that go, leaves for ``confirm``
@@ -559,7 +560,7 @@ FN Item item(const Links &l, int round, int at) {
     }
     const int spare = l.tally[FREE], k = at - l.tally[AGAIN], leaf = k < 0 ? l.todo[at] : k < spare ? l.free[k] : l.rows + k - spare;
     if (leaf >= l.leaf_room) return {leaf, 0, 0};                           // (the host sees that the room is too little)
-    return {leaf, unsigned(l.codes[2 * size_t(leaf)]), unsigned(l.codes[2 * size_t(leaf) + 1]) & ~SPLIT};
+    return {leaf, unsigned(l.codes[2 * size_t(leaf)]) & ~CARRIED, unsigned(l.codes[2 * size_t(leaf) + 1]) & ~SPLIT};
 }
 FN void count(const Links &l, int what, int n) { if (l.census && n) atomicAdd(l.census + what, n); }
 
@@ -634,7 +635,7 @@ KERNEL settle(unsigned n, Patches P, Rules R, Links l, int round, int first) {
     }
     const bool split = c.split_r || c.split_s;
     if (!round) {
-        l.codes[2 * size_t(it.leaf) + 1] = it.b | (split ? SPLIT : 0);
+        l.codes[2 * size_t(it.leaf)] = it.a, l.codes[2 * size_t(it.leaf) + 1] = it.b | (split ? SPLIT : 0);
         if (l.seen) l.seen[it.leaf] = (l.seen[it.leaf] & 0xffff) | out << 16;
     }
     if (l.census) {
@@ -705,7 +706,8 @@ KERNEL find(unsigned n, Patches P, Links l, Moves e, Movers m, const real *boxes
 // the leaf was split for its visibility, or if a shape of closed form of another body meets other segments than before the edit. A mesh of another body: the
 // leaf is evaluated again if one of its segments meets the mesh's box before or after the edit; but a leaf between surfaces that stand, of which it is known
 // what its segments met when they were last traced (Links.seen), stays open, and ``confirm`` asks the meshes themselves (with Rules.within a leaf within a
-// body that moved as well). Without a ray: sift decides what needs none, so that the kernel with the rays holds nothing but them. The meshes are asked first,
+// body that moved as well). It is not known of a leaf whose body stands now and has moved since (CARRIED: a leaf within a moved body is kept with that mark).
+// Without a ray: sift decides what needs none, so that the kernel with the rays holds nothing but them. The meshes are asked first,
 // those with the largest boxes first: in a room whose walls are a mesh their box holds every leaf within a body that moved, and the first look decides it
 KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, Moves e, Movers M, int first) {
     LANE(n);
@@ -713,7 +715,7 @@ KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, Moves e
     const int leaf = l.maybe[first + lane];
     const unsigned a = l.codes[2 * size_t(leaf)], b = l.codes[2 * size_t(leaf) + 1];
     const int rp = patch(a), sp = patch(b), body = e.body[P.surface[rp]];
-    const bool kept = l.seen && !(b & SPLIT) && B.meshes;                   // what its segments met is known
+    const bool kept = l.seen && !(b & SPLIT) && B.meshes && (body || !(a & CARRIED));      // what its segments met is known
     if (kept && !body && !M.forms) return;                                  // (nothing but meshes has moved against what stands: no shape of closed form is to ask)
     const Pair pq = pair(P, rp, place(a), sp, place(b));
     const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
@@ -753,6 +755,7 @@ KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, Moves e
     count(l, OTHER, state == ANEW);
     l.state[leaf] = state;
     if (state) l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
+    else if (body) l.codes[2 * size_t(leaf)] = a | CARRIED;
 }
 
 // The leaves that are still open: their segments are asked, one by one. A leaf between surfaces that stand asks the meshes that moved (``renewed``); one within
@@ -784,7 +787,10 @@ KERNEL confirm(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, Mover
     }
     const int state = out != was ? GIVEN : KEEP;
     l.state[leaf] = state;
-    if (!state) return;
+    if (!state) {
+        if (e.body[P.surface[rp]]) l.codes[2 * size_t(leaf)] = a | CARRIED;
+        return;
+    }
     l.seen[leaf] = before | out << 16;
     l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
 }

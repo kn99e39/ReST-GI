@@ -35,11 +35,16 @@ meshes. The leaf is evaluated again only when a segment's answer is another one,
 has moved, and relations with more than sixteen segments a link, take the test by the meshes' boxes instead: one is evaluated again
 when one of its segments meets the box of a mesh of another body before or after the edit.
 
+What is kept within a body that moved are the numbers of an earlier pose. They are those of a build from nothing but for the rounding of
+the body's motion: the last digits of a coefficient, and the answer of a segment that grazes a mesh of the body itself (on the Dining Room some
+hundred segments of the lamps, of 19 M leaves). Such a leaf is marked (CARRIED) until it is evaluated again. When its body stands, what is
+kept of its segments is that of the earlier pose as well, so it takes the test by the boxes then, not that by its segments, and has the numbers of
+the present pose as soon as something moves near it.
+
 ``within`` (off by default) asks the segments of the leaves within a moved body as well, against all meshes, and keeps a leaf whose
 segments meet what they met. In a room whose walls are one mesh the test by boxes evaluates every such leaf again at every edit,
 since the box of the walls holds them all. What is kept that way are the numbers of the pose at which the leaf was last evaluated:
-they are those of a build from nothing but for the rounding of the body's motion, and no longer bit for bit (as it is for the
-leaves of a moved body that no box of another one meets).
+they are those of a build from nothing but for the rounding of the body's motion, and no longer bit for bit (as above).
 
 ``probe`` (0: off, the default) is a rule of the relation that gives up exactness for rays: of a bundle's segments that many are
 traced first; where all of them pass, or none, the others are taken to do the same. A build and an update follow it alike, so that
@@ -47,8 +52,8 @@ an update still equals a build with the same setting.
 
 Storage. An entry is a row of ``data``: twelve numbers of 32 bits (COLUMNS), of which ``row``, ``col``, ``coef``, ``cell``,
 ``sender`` and ``ang`` are views; the hat weights of a generator's gather are derived from them. A leaf is a pair of element
-addresses of 32 bits (``codes``), and the bits of its segments (``seen``). New rows take the places of dropped ones, so an update
-touches the rows that change.
+addresses of 32 bits (``codes``; the highest bit of each is a mark, CARRIED and SPLIT, and both are -1 in an empty row), and the bits of its
+segments (``seen``). New rows take the places of dropped ones, so an update touches the rows that change.
 
 Blockers. Spheres, boxes and rectangles are met in closed form, meshes by the ray tracing units, which hold their triangles
 (coflo.physical.shapes, ray_kernel). ``occluder`` only says whether meshes hide anything: any true value.
@@ -57,7 +62,9 @@ Precision. The kernels work in single precision (``double=True`` for the referen
 within a micrometre of their place. What must not depend on that has a margin above it: elements in one plane do not see each
 other, a blocker is taken 1e-5 of its size smaller, so that segments that only touch it pass. The poses, and with them the
 patches' corners and edges, are computed in double precision and rounded once, so an update meets the same numbers as a
-build from nothing.
+build from nothing. For the same reason nothing that a relation is made with depends on the poses it is made at: the tables hold rest
+frames (links.at_rest), and the margin for heights over a plane, which grows with the scene, is taken from the poses that the carrier
+was made with (links.made_at). It does not follow an object that is taken many times farther away than the scene is wide.
 
 The surface data of the kernels (``Grids``): a patch that is a parallelogram of a plane is its corner, two edges and a frame; only the
 others (on spheres and meshes) have tables of points.
@@ -71,11 +78,12 @@ import torch
 from ..physical.cuda_kernel import Program, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import Shapes
-from .links import DT, INSIDE, Elements, LinkRelation, plane_patches, reaches, rest_frames, rest_planes, rest_poses
+from .links import DT, INSIDE, Elements, LinkRelation, made_at, plane_patches, reaches, rest_frames, rest_planes, rest_poses
 
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
+CARRIED = 1 << 31                       # in a leaf's receiver address: its body has moved since the leaf was last evaluated
 TALLY = ("free", "gone", "again", "fresh", "lost", "new", "low", "high", "maybe", "askers")     # what the kernels of an update count
 CENSUS = ("looked", "rays_now", "rays_before", "rays_all", "other", "by_box", "within", "rays_within")     # with ``census``: what sift and confirm did (leaves between surfaces that stand
 EACH = ("pairs", "asking", "rays", "stopped", "wrote", "split")         # that were asked segment by segment, their rays against the moved meshes as they stand, as they stood, and against all;
@@ -134,7 +142,7 @@ class KernelLinkRelation(LinkRelation):
         self.dt = torch.float64 if double else torch.float32
         self.probe, self.within, self.census, self.told = int(probe), bool(within), False, {}
         self.program = Program(Path(__file__).with_suffix(".cu"), real="double" if double else "float")
-        reach = max((float(car.rest_pose(s.shape_id)[:3, 3].abs().max()) for s in car.specs), default=0.) + 4 * float(car.patch_area.max()) ** .5
+        reach = float(made_at(car).abs().max()) + 4 * float(car.patch_area.max()) ** .5
         # (heights over a plane [m], cosines, places along a segment and size of a blocker in its own frame)
         self.margin = (1e-9, 1e-9, 1e-9, INSIDE) if double else (1e-6 * max(reach, 1.), 1e-6, 2e-6, 1 - 1e-5)
         super().__init__(car, *args, **settings)
@@ -412,7 +420,7 @@ class KernelLinkRelation(LinkRelation):
     def leaf(self):
         """[8, leaves]: receiver and sender element of every geometry leaf (patch, level, i, j each)."""
         c = self.codes[:self.rows].long()
-        c = c[c[:, 0] >= 0]
+        c = c[c[:, 0] != -1]
         return torch.stack((*unpack(c[:, 0]), *unpack(c[:, 1])))
 
     @property

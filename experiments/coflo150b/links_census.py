@@ -35,8 +35,8 @@ def placed(k):
 
 def elements(codes):
     """Of the rows of leaves: which hold one, the patches of its two elements, and the two elements as one number."""
-    live = codes[:, 0] >= 0
-    a, b = codes[:, 0].long(), codes[:, 1].long() & 0x7fffffff          # (without the mark of a leaf that is split for its visibility)
+    live = codes[:, 0] != -1
+    a, b = codes[:, 0].long() & 0x7fffffff, codes[:, 1].long() & 0x7fffffff          # (without the marks: links_kernels.CARRIED, SPLIT)
     return live, torch.where(live, (a >> 15) & 0xffff, 0), torch.where(live, (b >> 15) & 0xffff, 0), (a << 32) | b
 
 
