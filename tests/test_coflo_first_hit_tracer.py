@@ -129,26 +129,34 @@ class FirstHitTracerTest(unittest.TestCase):
             fh.FirstHitRenderer(a, car, self.operators, spatial, None, None, links=LINKS, tracer="kernels")
 
     def test_a_new_renderer_has_the_materials_as_they_are(self):
-        """A material belongs to the renderer: after its edit the one there is keeps what it was made of, and a new one of the same adapter has the new value, in the camera as well."""
+        """A material belongs to the renderer: after its edit the one there is keeps what it was made of, and a new one of the same adapter has the new value, in the camera as well:
+        its direct light on the shape is that of Mitsuba's direct integrator. (Not compared with the camera through Dr.Jit: a narrow coat leaves that one single samples a hundred
+        times as bright as the rest.)"""
         params, key = mi.traverse(self.scene), "pearl.bsdf.brdf_0.diffuse_reflectance.value"
         color = mi.Color3f(params[key])
-        light = lambda renderer: torch.stack([(renderer.update(), renderer.image(32, 50 + k)[1]["L1"].sum(1))[1] for k in range(6)])
+        light = lambda renderer: (renderer.update(), torch.stack([renderer.image(256, 50 + k, reads=1)[1]["L1"].sum(1) for k in range(6)]))[1]
         before = light(self.ours)
         params[key] = mi.Color3f(.9, .9, .9)
         params.update()
         try:
             torch.testing.assert_close(light(self.ours), before, rtol=1e-6, atol=1e-9)
-            new, old = self.renderer(), self.renderer(tracer="mitsuba")
+            new = self.renderer()
             self.assertIsNot(new.tracer.parts, self.ours.tracer.parts)
-            x, y = light(new), light(old)
+            integrator, flag = mi.load_dict(dict(type="direct", emitter_samples=1, bsdf_samples=1, hide_emitters=True)), dr.flag(dr.JitFlag.AtomicReduceLocal)
+            dr.set_flag(dr.JitFlag.AtomicReduceLocal, False)                                            # (see tests.test_coflo_kernel_camera)
+            try:
+                x, y = light(new), torch.stack([torch.tensor(np.array(mi.render(self.scene, integrator=integrator, sensor=self.adapter.sensor, spp=64, seed=k)), device="cuda").reshape(-1, 3).sum(1) for k in range(16)])
+            finally:
+                dr.set_flag(dr.JitFlag.AtomicReduceLocal, flag)
             ray, _ = self.adapter.rays(1, 1)
             on = self.adapter.shape_index(self.scene.ray_intersect(ray)).torch() == [s.shape_id for s in self.adapter.specs].index("pearl")
             self.assertGreater(int(on.sum()), 30)
             a, b, c = (float(v[:, on].mean()) for v in (x, y, before))
             z = float(apart(x[:, on].mean(1), y[:, on].mean(1)))
-            print(f"L1 on the pearl: {a:.4f} with the new renderer, {b:.4f} through Mitsuba (z {z:+.2f}), {c:.4f} before the edit")
+            print(f"L1 on the pearl: {a:.4f} with the new renderer, {b:.4f} by Mitsuba (z {z:+.2f}), {c:.4f} before the edit")
             self.assertLess(abs(z), 4.5)
-            self.assertGreater(a, 1.3 * c)
+            self.assertLess(abs(a / b - 1), .1)                                                         # .02
+            self.assertGreater(a, 1.4 * c)
         finally:
             params[key] = color
             params.update()
