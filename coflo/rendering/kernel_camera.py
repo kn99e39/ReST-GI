@@ -138,11 +138,8 @@ def _groups(material):
 
 
 def _maps(chains):
-    """DeltaChains.tables where the chains have maps of their last trace (a trace that kept no arrival leaves none, and the tables of an earlier one stay behind),
-    else None."""
-    if chains is None or getattr(chains, "tables", None) is None or (hasattr(chains, "_maps") and chains._maps is None):
-        return None
-    return chains.tables
+    """The maps of the chains' last trace (DeltaChains.tables; None where there are none)."""
+    return None if chains is None else getattr(chains, "tables", None)
 
 
 def supported(adapter, carrier, material=None, scene=None):

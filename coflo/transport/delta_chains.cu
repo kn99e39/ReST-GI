@@ -2,12 +2,13 @@
 //
 // A patch has grids of 2^l x 2^l cells from COARSEST to its own finest level, which is as fine as its arrivals allow. The nodes of all its
 // grids lie one after the other in a buffer, the coarsest first, those of the next patch behind them; the cells (from one cell on) in
-// another. The kernels of a level run over patches x nodes, the patches with the finest grids first: how many have a level is on the
-// device, so there are lanes for as many as the number of arrivals allows, and those without a grid return.
+// another. A patch's grids are made by one block of lanes, level after level (``pyramid``).
 //
 // The last part of the file is the pass that makes the arrivals on a scene that kernels can trace (coflo.physical.scene_kernel): ``walk`` and ``pilot``,
-// launched with rays (coflo.physical.ray_kernel), and ``settle``, which gives the arrivals their address on the carrier.
+// launched with rays (coflo.physical.ray_kernel), and ``settle``, which gives the arrivals their address on the carrier; and what an edit asks of the arrivals
+// that were found past the shapes that stand (coflo.transport.standing_chains): ``review``, ``renew``, ``join`` and ``record``.
 #include "../physical/scene_kernel.cuh"
+#include "../physical/movers.cuh"
 #include "../geometry/mesh_address.cuh"
 
 constexpr int COARSEST = 2, FINEST = 7;                 // delta_chains.COARSEST, FINEST
@@ -24,12 +25,14 @@ struct Arrivals {                           // what every start point brought
     const float *u, *v, *zz, *pp;           // where on the patch, and where in its bin the direction lies
     const float *wx, *wy, *wz;              // the direction it came from
     const float *red, *green, *blue;        // flux
+    const int *at;                          // the number of the start point (null: that of the row)
+    const int *gone;                        // of the first ``stood`` rows: the build that took the arrival away last (null: none was)
+    int stood, now;                         // now: this build
 };
 
 struct Maps {
     const int *level;                       // the finest level of a patch, -1 where nothing arrives
     const int *ends;                        // [2, NP]: where its nodes end, and its cells; the finest grid is the last
-    const long long *order;                 // the patches by level, the finest first
     int NP, picks;                          // picks: directions of a cell
     float *sums;                            // [nodes, 4]: under every hat, the flux and the squares of what the arrivals bring
     float *detail;                          // [nodes, 4]: what a grid shows beyond the next coarser one, and its variance
@@ -74,59 +77,65 @@ KERNEL tally(unsigned n, const int *patch, int NP, int *count) {
     if (patch[lane] < NP) atomicAdd(count + patch[lane], 1);
 }
 
-// the finest level of every patch, with per_node arrivals a cell, and the sizes of its grids [2, NP]: nodes, cells
-KERNEL levels(unsigned n, const int *count, int per_node, int *level, int *sizes) {
+// the finest level of every patch, with per_node arrivals a cell, and the sizes of its grids [2, NP]: nodes, cells. some: the patches that get grids (null: all)
+KERNEL levels(unsigned n, const int *count, const bool *some, int per_node, int *level, int *sizes) {
     LANE(n);
     int l = COARSEST;
     while (l < FINEST && count[lane] >= per_node << 2 * (l + 1)) ++l;
-    const bool any = count[lane] > 0;
+    const bool any = count[lane] > 0 && !(some && !some[lane]);
     level[lane] = any ? l : -1;
     sizes[lane] = any ? nodes_below(l + 1) : 0;
     sizes[n + lane] = any ? cells_below(l + 1) : 0;
 }
 
-// what a reader needs of a patch [4, NP]: whether there is a map, the first node and the first cell of its finest grid, the cells along an axis
-KERNEL guide(unsigned n, Maps m, int *out) {
+// what a reader needs of a patch [4, NP]: whether there is a map, the first node and the first cell of its finest grid, the cells along an axis; and its level.
+// Where some are given, the others keep what ``before`` says of them (.. and ``level_before``), and the grids of these lie behind ``nodes`` nodes and ``cells`` cells.
+KERNEL guide(unsigned n, Maps m, const bool *some, const int *before, const int *level_before, int nodes, int cells, int *out, int *level) {
     LANE(n);
+    if (some && !some[lane]) {
+        for (int k = 0; k < 4; ++k) out[k * n + lane] = before[k * n + lane];
+        level[lane] = level_before[lane];
+        return;
+    }
     const int l = m.level[lane];
     out[lane] = l >= 0;
-    out[n + lane] = l < 0 ? 0 : first_node(m, lane, l);
-    out[2 * n + lane] = l < 0 ? 0 : first_cell(m, lane, l);
+    out[n + lane] = l < 0 ? 0 : nodes + first_node(m, lane, l);
+    out[2 * n + lane] = l < 0 ? 0 : cells + first_cell(m, lane, l);
     out[3 * n + lane] = l < 0 ? 1 : 1 << l;
+    level[lane] = l;
 }
 
-// every arrival: onto the finest grid of its patch, onto the S x S nodes of an incident state (onto [parts, 2, NP, S^2, 3]: through one event,
-// through more), and as a candidate for the direction of its cell. A caustic brings a node of the state some hundred thousand arrivals; in
-// ``parts`` sums each of them keeps its digits.
-KERNEL lay(unsigned n, Arrivals a, Maps m, int S, int parts, int seed, float *onto) {
+// every arrival on a patch that gets grids: onto the finest one, onto the S x S nodes of an incident state (onto [2, NP, S^2, 3]: through one event, through
+// more; a caustic brings a node some hundred thousand arrivals, and the sum in double precision keeps the digits of each), and as a candidate for the direction of its cell
+KERNEL lay(unsigned n, Arrivals a, Maps m, int S, int seed, double *onto) {
     LANE(n);
     const int p = a.patch[lane];
-    if (p >= a.NP) return;
+    if (p >= a.NP || m.level[p] < 0 || (int(lane) < a.stood && a.gone[lane] == a.now)) return;
     const float f[3] = {a.red[lane], a.green[lane], a.blue[lane]}, mean = (f[0] + f[1] + f[2]) / 3;
     const float u = between(a.u[lane], 0.f, 1.f), v = between(a.v[lane], 0.f, 1.f);
-    const int level = m.level[p], side = 1 << level;
+    const int level = m.level[p], side = 1 << level, at = a.at ? a.at[lane] : int(lane);
     const Between i(u * side, side + 1), j(v * side, side + 1), x(u * (S - 1), S), y(v * (S - 1), S);
-    float *grid = m.sums + size_t(first_node(m, p, level)) * 4, *state = onto + (size_t(lane % parts * 2 + (a.events[lane] > 1)) * a.NP + p) * (S * S) * 3;
+    float *grid = m.sums + size_t(first_node(m, p, level)) * 4;
+    double *state = onto + (size_t(a.events[lane] > 1) * a.NP + p) * (S * S) * 3;
     for (int k = 0; k < 4; ++k) {
-        const float w = i.weight(k >> 1) * j.weight(k & 1);
+        const float w = i.weight(k >> 1) * j.weight(k & 1), h = x.weight(k >> 1) * y.weight(k & 1);
         float *to = grid + ((i.k + (k >> 1)) * (side + 1) + j.k + (k & 1)) * 4;
+        double *in = state + ((x.k + (k >> 1)) * S + y.k + (k & 1)) * 3;
         give(to, w, f);
         atomicAdd(to + 3, mean * w * (mean * w));
-        give(state + ((x.k + (k >> 1)) * S + y.k + (k & 1)) * 3, x.weight(k >> 1) * y.weight(k & 1), f);
+        for (int c = 0; c < 3; ++c) atomicAdd(in + c, double(h) * f[c]);
     }
     if (!(mean > 0)) return;
     // each of the ``picks`` groups of arrivals has one winner a cell: the smallest number, drawn so that everyone wins in proportion to its flux
-    const float number = -logf(uniform(lane, seed)) / mean;
-    atomicMin(m.won + size_t(first_cell(m, p, level) + i.k * side + j.k) * m.picks + lane % m.picks, (long long)(__float_as_int(number)) << 32 | lane);
+    const float number = -logf(uniform(at, seed)) / mean;
+    atomicMin(m.won + size_t(first_cell(m, p, level) + i.k * side + j.k) * m.picks + at % m.picks, (long long)(__float_as_int(number)) << 32 | lane);
 }
 
 // ---------------------------------------------------------------------------------------------------- irradiance
 // the sums of a level from those of the next finer one: a hat is a sum of finer hats. (The squares of its weights are not; the same rule comes
 // close, and is exact for arrivals at the nodes.)
-KERNEL coarser(unsigned n, Maps m, int level) {
-    LANE(n);
-    const int side = (1 << level) + 1, node = lane % (side * side), p = m.order[lane / (side * side)], i = node / side, j = node % side;
-    if (m.level[p] <= level) return;
+FN void coarser(const Maps &m, int p, int level, int node) {
+    const int side = (1 << level) + 1, i = node / side, j = node % side;
     const int finer = 2 * side - 1;
     const float *from = m.sums + size_t(first_node(m, p, level + 1)) * 4;
     float sum[4] = {0, 0, 0, 0};
@@ -159,10 +168,8 @@ FN void estimate(const Maps &m, const Charts &c, int p, int level, int i, int j,
 
 // a level's own irradiance: on the coarsest grid as it is; on a finer one as the interpolated irradiance of the coarser grid (which is
 // finished) and the difference from it
-KERNEL refine(unsigned n, Maps m, Charts c, int level) {
-    LANE(n);
-    const int side = (1 << level) + 1, node = lane % (side * side), p = m.order[lane / (side * side)], i = node / side, j = node % side;
-    if (m.level[p] < level) return;
+FN void refine(const Maps &m, const Charts &c, int p, int level, int node) {
+    const int side = (1 << level) + 1, i = node / side, j = node % side;
     float own[4];
     estimate(m, c, p, level, i, j, own);
     const size_t at = first_node(m, p, level) + node;
@@ -182,10 +189,8 @@ KERNEL refine(unsigned n, Maps m, Charts c, int level) {
 
 // The difference is kept with the weight 1 - (threshold x sigma)^2 / difference^2, not below 0, both squares averaged over the 3 x 3 nodes
 // around: what does not stand out of the noise of the arrivals is left out.
-KERNEL keep(unsigned n, Maps m, int level, float threshold) {
-    LANE(n);
-    const int side = (1 << level) + 1, node = lane % (side * side), p = m.order[lane / (side * side)], i = node / side, j = node % side;
-    if (m.level[p] < level) return;
+FN void keep(const Maps &m, int p, int level, int node, float threshold) {
+    const int side = (1 << level) + 1, i = node / side, j = node % side;
     const size_t first = first_node(m, p, level);
     float noise = 0, signal = 0;
     for (int a = -1; a <= 1; ++a) for (int b = -1; b <= 1; ++b) {
@@ -203,22 +208,17 @@ KERNEL keep(unsigned n, Maps m, int level, float threshold) {
 
 // ---------------------------------------------------------------------------------------------------- directions
 // the winners of a level's cells: the best of the four cells in each
-KERNEL winners(unsigned n, Maps m, int level) {
-    LANE(n);
-    const int side = 1 << level, group = lane % m.picks, one = lane / m.picks, cell = one % (side * side), p = m.order[one / (side * side)], i = cell / side, j = cell % side;
-    if (m.level[p] <= level) return;
+FN void winners(const Maps &m, int p, int level, int one) {
+    const int side = 1 << level, group = one % m.picks, cell = one / m.picks, i = cell / side, j = cell % side;
     const long long *from = m.won + size_t(first_cell(m, p, level + 1) + 2 * i * (2 * side) + 2 * j) * m.picks + group;
     long long best = NOBODY;
     for (int k = 0; k < 4; ++k) best = least(best, from[((k >> 1) * (2 * side) + (k & 1)) * m.picks]);
     m.won[size_t(first_cell(m, p, level) + cell) * m.picks + group] = best;
 }
 
-// the directions of the cells of the patches whose finest level this is: the group's winner, else the best of the other groups in the cell, else
-// what the next coarser cell has
-KERNEL directions(unsigned n, Arrivals a, Maps m, int level) {
-    LANE(n);
-    const int side = 1 << level, group = lane % m.picks, one = lane / m.picks, cell = one % (side * side), p = m.order[one / (side * side)], i = cell / side, j = cell % side;
-    if (m.level[p] != level) return;
+// the directions of the cells of a patch's finest level: the group's winner, else the best of the other groups in the cell, else what the next coarser cell has
+FN void directions(const Arrivals &a, const Maps &m, int p, int level, int one) {
+    const int side = 1 << level, group = one % m.picks, cell = one / m.picks, i = cell / side, j = cell % side;
     long long best = NOBODY;
     for (int l = level; l >= 0 && best == NOBODY; --l) {
         const long long *won = m.won + size_t(first_cell(m, p, l) + ((i >> (level - l)) << l) + (j >> (level - l))) * m.picks;
@@ -230,6 +230,32 @@ KERNEL directions(unsigned n, Arrivals a, Maps m, int level) {
     way[0] = best == NOBODY ? 0 : a.wx[from];
     way[1] = best == NOBODY ? 0 : a.wy[from];
     way[2] = best == NOBODY ? 1 : a.wz[from];
+}
+
+// All of that for one patch by one block of lanes, from the sums on its finest grid and the winners of its finest cells: a level waits for the one before it.
+// Launched with as many blocks as there are patches.
+KERNEL pyramid(unsigned n, Arrivals a, Maps m, Charts c, float threshold) {
+#ifndef RAYS
+    const int p = blockIdx.x, mine = threadIdx.x, all = blockDim.x, top = m.level[p];
+    if (top < 0) return;
+    const auto nodes = [](int level) { return ((1 << level) + 1) * ((1 << level) + 1); };
+    for (int level = top - 1; level >= COARSEST; --level) {
+        for (int k = mine; k < nodes(level); k += all) coarser(m, p, level, k);
+        __syncthreads();
+    }
+    for (int level = COARSEST; level <= top; ++level) {
+        for (int k = mine; k < nodes(level); k += all) refine(m, c, p, level, k);
+        __syncthreads();
+        if (level == COARSEST) continue;
+        for (int k = mine; k < nodes(level); k += all) keep(m, p, level, k, threshold);
+        __syncthreads();
+    }
+    for (int level = top - 1; level >= 0; --level) {
+        for (int k = mine; k < (m.picks << 2 * level); k += all) winners(m, p, level, k);
+        __syncthreads();
+    }
+    for (int k = mine; k < (m.picks << 2 * top); k += all) directions(a, m, p, top, k);
+#endif
 }
 
 // ---------------------------------------------------------------------------------------------------- states
@@ -303,21 +329,40 @@ constexpr float PROBE = 1e-3f;              // delta_chains.PROBE
 struct Walk {
     const int *first;                       // [patches]: the number of a chain patch's first start point
     const float *area;                      // [patches]: the area that one of its start points stands for
-    const int *surface;                     // [patches]: its surface of the carrier
+    const int *rows;                        // [patches]: which chain patches these are (null: all, in their order); what follows is by the chain patch
+    const int *surface;                     // its surface of the carrier
     const int *step, *shift;                // the numbers of a start point (DeltaChains._numbers): [dims] steps and [patches, dims] shifts, 32 bits each
     const bool *chain;                      // [surfaces of the carrier]: the chain surfaces
     const float *point, *normal, *density;  // start points that are given lane by lane ([n, 3] each; null: from the pieces), and the chart's density there (null: 1)
+    const int *list;                        // the numbers of the launch's start points (null: from ``offset`` on)
     int patches, dims;
     int offset;                             // the number of the launch's first start point
     int events;                             // of the longest chain
+    int kinds;                              // the shapes that the rays ask (tracer::ALL; STANDING: as if those that move were away)
     unsigned seed;
 };
+
+struct Ways {                               // the ways of the light, from the source to a start point and from there from event to event to the arrival: what a shape that moves can get into
+    int *used;                              // [1]: how many there are; those beyond ``room`` are not here
+    float *start;                           // [room, 4]: a point, and how far it goes
+    float *along;                           // [room, 4]: the direction (unit), and the bits of the start point's number
+    int room;                               // 0: none is kept
+};
+FN void note(const Ways &ways, vec from, vec along, real far, unsigned at) {
+    if (!ways.room) return;
+    const int k = atomicAdd(ways.used, 1);
+    if (k >= ways.room) return;
+    float *a = ways.start + size_t(k) * 4, *b = ways.along + size_t(k) * 4;
+    a[0] = float(from.x), a[1] = float(from.y), a[2] = float(from.z), a[3] = float(far);
+    b[0] = float(along.x), b[1] = float(along.y), b[2] = float(along.z), b[3] = __int_as_float(int(at));
+}
 
 struct Ends {                               // the arrays of Arrivals, to write
     int NP;
     int *patch, *bin, *events;
     float *u, *v, *zz, *pp, *wx, *wy, *wz, *red, *green, *blue;
     int *left;                              // [1]: the arrivals that ``settle`` leaves without an address
+    int *at;                                // the number of the start point (null: nobody asks)
 };
 
 // The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
@@ -333,8 +378,8 @@ FN real again(const Scene &scene, real pick) {
 
 // A start point of the chain patch ``row``, the index-th of that patch: its numbers x [dims]; the scene's surface there, seen from the patch's side (a ray from just
 // above the point has to meet the patch's own surface); and the light that arrives there straight from the sources, by one direction drawn towards them, shadow ray
-// included. True where light arrives: flux [3] is then radiance / density x cosine x the chart's density, and ``toward`` where it comes from.
-FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned lane, unsigned index, int row, float *x, tracer::Surface &y, vec &toward, float *flux) {
+// included. True where light arrives: flux [3] is then radiance / density x cosine x the chart's density, ``toward`` where it comes from, and ``far`` from how far.
+FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned lane, unsigned index, int row, float *x, tracer::Surface &y, vec &toward, real &far, float *flux) {
     using namespace tracer;
     for (int j = 0; j < w.dims; ++j) x[j] = fminf(float(index * unsigned(w.step[j]) + unsigned(w.shift[size_t(row) * w.dims + j])) * 0x1p-32f, 1 - 0x1p-24f);
     float p[3], n[3], density = 1;
@@ -344,17 +389,17 @@ FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned 
     } else
         on_pieces(pieces, row, x[0], x[1], p, n);
     const vec normal = read3(n), down = -1 * normal;
-    const Hit hit = nearest(scene.world, read3(p) + PROBE * normal, down, 0, 2 * PROBE);
+    const Hit hit = nearest(scene.world, read3(p) + PROBE * normal, down, 0, 2 * PROBE, w.kinds);
     if (hit.prim < 0) return false;
     y = surface(scene, hit);
     if (y.light >= 0 || y.surface != w.surface[row]) return false;
     face(y, down);
     const Lit lit = towards(scene, y.p, x[2], again(scene, x[2]), x[3]);
     const real cosine = dot(y.ng, lit.d);
-    if (!(lit.pdf > 0) || !(cosine > 0) || !reaches(scene, y, lit.d, lit.distance)) return false;      // (no ray is asked for light that comes from behind)
+    if (!(lit.pdf > 0) || !(cosine > 0) || !reaches(scene, y, lit.d, lit.distance, w.kinds)) return false;      // (no ray is asked for light that comes from behind)
     const real scale = cosine * density / lit.pdf;
     for (int c = 0; c < 3; ++c) flux[c] = float(lit.L[c] * scale);
-    toward = lit.d;
+    toward = lit.d, far = lit.distance;
     return true;
 }
 
@@ -371,27 +416,32 @@ FN void arrive(const Ends &out, unsigned lane, const tracer::Surface &y, vec tow
 }
 
 // Every start point of a launch: its light, the chain of events, the arrival. A lane that arrives nowhere keeps the patch NP. The numbers of an event after the first
-// are tracer::uniform of (start point, event), so that a pass in several launches is the pass in one.
-KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ends out) {
+// are tracer::uniform of (start point, event), so that a pass in several launches is the pass in one, and one that is walked again takes the same way. ways: where the
+// ways of the light are left.
+KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out) {
     LANE(n);
     using namespace tracer;
     out.patch[lane] = out.NP;
-    const unsigned at = unsigned(w.offset) + lane;
-    int row = 0, above = w.patches;
-    while (above - row > 1) {                                           // the patch of the start point (``owners``)
-        const int k = (row + above) / 2;
-        if (w.first[k] <= int(at)) row = k; else above = k;
+    const unsigned at = w.list ? unsigned(w.list[lane]) : unsigned(w.offset) + lane;
+    if (out.at) out.at[lane] = int(at);
+    int one = 0, above = w.patches;
+    while (above - one > 1) {                                           // the patch of the start point (``owners``)
+        const int k = (one + above) / 2;
+        if (w.first[k] <= int(at)) one = k; else above = k;
     }
     float x[7], flux[3];
     Surface y;
     vec toward;
-    if (!begun(scene, pieces, w, lane, at - unsigned(w.first[row]), row, x, y, toward, flux)) return;
-    for (int c = 0; c < 3; ++c) flux[c] *= w.area[row];
+    real far;
+    if (!begun(scene, pieces, w, lane, at - unsigned(w.first[one]), w.rows ? w.rows[one] : one, x, y, toward, far, flux)) return;
+    note(ways, y.p, toward, far, at);
+    for (int c = 0; c < 3; ++c) flux[c] *= w.area[one];
     vec o = y.p, d = toward;
     int events = 0;
     for (int step = 0; step <= w.events; ++step) {
         if (step) {
-            const Hit hit = nearest(scene.world, o, d, 0, FAR);
+            const Hit hit = nearest(scene.world, o, d, 0, FAR, w.kinds);
+            note(ways, o, d, hit.prim < 0 ? FAR : hit.t, at);
             if (hit.prim < 0) return;
             y = surface(scene, hit);
             if (y.light >= 0) return;                                   // an emitter absorbs
@@ -437,6 +487,82 @@ KERNEL pilot(unsigned n, Scene scene, Pieces pieces, Walk w, int points, float *
     float x[7], flux[3];
     tracer::Surface y;
     vec toward;
-    const int row = lane / points;
-    light[lane] = begun(scene, pieces, w, lane, lane - row * points, row, x, y, toward, flux) ? flux[0] + flux[1] + flux[2] : 0;
+    real far;
+    const int one = lane / points;
+    light[lane] = begun(scene, pieces, w, lane, lane - one * points, w.rows ? w.rows[one] : one, x, y, toward, far, flux) ? flux[0] + flux[1] + flux[2] : 0;
+}
+
+// ---------------------------------------------------------------------------------------------------- what an edit changes of the arrivals that stand
+// (coflo.transport.standing_chains) The start points with a way that meets a box of a shape that moves, each once: list, tally [1] of them. seen [start points]: the build that
+// listed a start point last.
+KERNEL review(unsigned n, Ways ways, Movers movers, int now, int *seen, int *list, int *tally) {
+    LANE(n);
+    const float *a = ways.start + size_t(lane) * 4, *b = ways.along + size_t(lane) * 4;
+    if (!on_its_way(movers, tracer::read3(a), tracer::read3(b), a[3])) return;
+    const int at = __float_as_int(b[3]);
+    if (atomicExch(seen + at, now) != now) list[atomicAdd(tally, 1)] = at;
+}
+
+struct Stood {                              // the arrivals past the shapes that stand, in the first rows of Arrivals
+    const int *place;                       // [start points]: the row of a start point's arrival; -1: it has none
+    const int *surface;                     // [NP]: of a patch
+    int *gone;                              // [rows]: see Arrivals
+    int points, now;                        // start points that stand (those of a larger number are on shapes that move); this build
+};
+
+// What start points bring that were walked again (rows ``first`` and on of the arrivals, ``out``: from there on; they have no address yet) beside what they brought past the
+// shapes that stand: the same (then the row is left empty), something else, or nothing. The former arrival is taken away unless it is the same, a new one gets its address; the
+// patches that lose or gain are marked (touched), and the numbers of their arrivals follow. What no address is found for is left out and counted (out.left).
+KERNEL renew(unsigned n, MeshCharts charts, Arrivals a, Stood s, int first, Ends out, int *number, bool *touched) {
+    LANE(n);
+    const int k = first + int(lane), at = a.at[k], j = at < s.points ? s.place[at] : -1;
+    const bool arrives = out.patch[lane] == -1;
+    if (j >= 0) {
+        // (an arrival of the past lies on a shape that stands: of the same way, and on that surface, it is the same one)
+        if (arrives && s.surface[a.patch[j]] == out.bin[lane] && a.events[j] == out.events[lane] && a.wx[j] == out.wx[lane] && a.wy[j] == out.wy[lane] && a.wz[j] == out.wz[lane]
+            && a.red[j] == out.red[lane] && a.green[j] == out.green[lane] && a.blue[j] == out.blue[lane]) {
+            out.patch[lane] = a.NP;
+            return;
+        }
+        s.gone[j] = s.now;
+        touched[a.patch[j]] = true;
+        atomicAdd(number + a.patch[j], -1);
+    }
+    if (!arrives) return;
+    atlas::Address to;
+    if (!atlas::located(charts, out.bin[lane], __float_as_int(out.pp[lane]), atlas::D3{out.u[lane], out.v[lane], out.zz[lane]}, atlas::D3{out.wx[lane], out.wy[lane], out.wz[lane]}, to)) {
+        out.patch[lane] = a.NP;
+        atomicAdd(out.left, 1);
+        return;
+    }
+    out.bin[lane] = int(to.bin);
+    out.u[lane] = float(to.q[0]), out.v[lane] = float(to.q[1]), out.zz[lane] = float(to.q[2]), out.pp[lane] = float(to.q[3]);
+    out.patch[lane] = int(to.patch);
+    touched[to.patch] = true;
+    atomicAdd(number + to.patch, 1);
+}
+
+// the states' part of the arrivals [2, NP, width]: of the patches ``touched`` anew, of the others as it stood (null: anew for all)
+KERNEL join(unsigned n, const bool *touched, int NP, int width, const double *anew, const float *stood, float *out) {
+    LANE(n);
+    out[lane] = !touched || touched[lane / width % NP] ? float(anew[lane]) : stood[lane];
+}
+
+// The records of the arrivals (Records): the first ``held`` stand for the rows ``rows`` of the arrivals and are taken away with them; the others are those of the rows ``first`` and on,
+// of start points whose number is a multiple of step, with step times their flux.
+KERNEL record(unsigned n, Arrivals a, const int *rows, int held, int first, int step, Records r) {
+    LANE(n);
+    const int k = int(lane) < held ? rows[lane] : first + int(lane) - held;
+    if (int(lane) < held) {
+        r.patch[lane] = a.gone && a.gone[k] == a.now ? a.NP : a.patch[k];
+        return;
+    }
+    const int p = a.at[k] % step ? a.NP : a.patch[k];
+    r.patch[lane] = p;
+    if (p >= a.NP) return;
+    r.bin[lane] = a.bin[k];
+    r.events[lane] = a.events[k];
+    float *q = r.place + size_t(lane) * 4, *f = r.flux + size_t(lane) * 3;
+    q[0] = a.u[k]; q[1] = a.v[k]; q[2] = a.zz[k]; q[3] = a.pp[k];
+    f[0] = step * a.red[k]; f[1] = step * a.green[k]; f[2] = step * a.blue[k];
 }

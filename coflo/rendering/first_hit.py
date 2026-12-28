@@ -179,7 +179,7 @@ class FirstHitRenderer:
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
             settings = dict(events=GLOBAL_CHAIN, scene=self.tracer) if generator is not None else dict(scene=self.tracer)
-            self.chains = DeltaChains(adapter, carrier, **dict(settings, seed=seed, **(chains if isinstance(chains, dict) else {})))
+            self.chains = DeltaChains(adapter, carrier, **dict(settings, seed=seed, stand=True, **(chains if isinstance(chains, dict) else {})))
             if self.chains.empty:
                 self.chains = None
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
