@@ -36,6 +36,7 @@ from torch.utils.weak import WeakTensorKeyDictionary
 GROUP = 256                                             # lanes of a block
 C = {"int": (ctypes.c_int32, (torch.int32,)), "unsigned": (ctypes.c_uint32, (torch.int32,)), "float": (ctypes.c_float, (torch.float32,)),
      "double": (ctypes.c_double, (torch.float64,)), "long long": (ctypes.c_int64, (torch.int64,)), "unsigned char": (ctypes.c_uint8, (torch.uint8, torch.bool)),
+     "unsigned short": (ctypes.c_uint16, (torch.int16, torch.uint16)),
      "bool": (ctypes.c_uint8, (torch.bool,))}            # type in the source -> of a number, of a tensor's elements
 _programs, _thread, _lock = {}, threading.local(), threading.RLock()
 _on_host = WeakTensorKeyDictionary()
@@ -213,7 +214,7 @@ class _Member:
         if self.kind in ("float", "double"):
             return float(x)
         x = int(x)
-        low, high = {"int": (-1 << 31, 1 << 31), "unsigned": (0, 1 << 32), "unsigned char": (0, 256), "bool": (0, 2)}.get(self.kind, (-1 << 63, 1 << 63))
+        low, high = {"int": (-1 << 31, 1 << 31), "unsigned": (0, 1 << 32), "unsigned char": (0, 256), "unsigned short": (0, 1 << 16), "bool": (0, 2)}.get(self.kind, (-1 << 63, 1 << 63))
         if not low <= x < high:
             raise ValueError(f"{self.name}: {x} is not a number of the type {self.kind}")
         return x
@@ -223,7 +224,7 @@ def _members(text, separator, real, structs):
     """The declarations in ``text``: 'const float* a, int n' (parameters) or 'const float *a, *b; int n;' (members)."""
     out = []
     for part in filter(None, (" ".join(p.split()) for p in text.split(separator))):
-        m = re.fullmatch(r"(?:const )?(unsigned char|unsigned int|unsigned|long long|\w+)((?: |\*).*)", part)
+        m = re.fullmatch(r"(?:const )?(unsigned char|unsigned short|unsigned int|unsigned|long long|\w+)((?: |\*).*)", part)
         if m is None:
             raise ValueError(f"cannot read the declaration {part!r}")
         kind = "unsigned" if m[1] == "unsigned int" else m[1]

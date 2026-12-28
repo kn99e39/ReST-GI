@@ -523,6 +523,12 @@ class Columns:
         _arrange(self.run, weigh, some, out)
         return torch.bmm(some.reshape(weigh.jobs, self.leaving, -1), weigh.ending(last)).view(weigh.jobs, self.leaving, last, 3)
 
+    def beside(self, weigh, held, out, first):
+        """As Mirror.beside: all numbers of a place are numbers of the state."""
+        some = held if weigh.of is None else held[weigh.of]
+        _arrange(self.run, SimpleNamespace(jobs=weigh.jobs, rows=weigh.rows - first, matrix=weigh.matrix[:, first:]), some, out)
+        return some, None
+
 
 def _no_nodes(cells, device):
     """The part of ``near`` that lists direction nodes, for an operator without any."""

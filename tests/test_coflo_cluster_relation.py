@@ -1,0 +1,288 @@
+"""Links between clusters of patches and rays for what is near (coflo.transport.clusters, cluster_relation), on a closed room of meshes with a ball, a box, a cup without a lid and a sheet with two sides: what a cluster shows is
+what rays past its own mesh see of it; every patch has its directions filled once, by the patches that rays find there; an update leaves what a new start at the same poses finds, to the last bit; the kernels bring to a state what
+the tensors bring; and the first-hit renderer makes the same image with it as with a link for every two patches."""
+import gc
+import math
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import coflo                                                            # noqa: F401  (first: sets the environment of Dr.Jit)
+import mitsuba as mi
+
+mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
+
+from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: E402
+from coflo.physical.response_sampling import point_response             # noqa: E402
+from coflo.physical.scene_kernel import KernelScene                     # noqa: E402
+from coflo.rendering.first_hit import FirstHitRenderer                  # noqa: E402
+from coflo.transport.cluster_relation import ClusterRelation, middles_of  # noqa: E402
+from coflo.transport.clusters import Clusters                           # noqa: E402
+from coflo.transport.exposure import scene_exposure                     # noqa: E402
+from coflo.transport.link_coupling import LinkCoupling, scene_coupling  # noqa: E402
+from coflo.transport.lobes import Columns, Mirror                       # noqa: E402
+from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, StateSplit    # noqa: E402
+from tests.test_coflo_scene_kernel import box, quad, sphere, write_obj   # noqa: E402
+from tests.test_coflo_split_states import spread_of                     # noqa: E402
+
+LINKS = dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1)
+
+
+def shift(x, y, z, turn=0.):
+    c, s, m = math.cos(math.radians(turn)), math.sin(math.radians(turn)), np.eye(4)
+    m[:2, :2], m[:3, 3] = [[c, -s], [s, c]], (x, y, z)
+    return m
+
+
+def room(folder, lit=False):
+    """(adapter, carrier): 6 x 4 x 3, the walls towards the inside. Small patches on the things, so that they are clusters for the walls."""
+    folder, wall = Path(folder), dict(type="diffuse", reflectance=dict(type="rgb", value=[.6, .5, .4]))
+    cup = [quad(*x, 3, 3) for x in (((0, 0, 0), (.6, 0, 0), (0, .6, 0)), ((0, 0, .7), (.6, 0, 0), (0, 0, -.7)), ((.6, .6, .7), (-.6, 0, 0), (0, 0, -.7)), ((0, .6, .7), (0, -.6, 0), (0, 0, -.7)), ((.6, 0, .7), (0, .6, 0), (0, 0, -.7)))]
+    first = np.cumsum([0] + [len(q[0]) for q in cup])
+    cup = np.concatenate([q[0] for q in cup]) + np.array([1., -1.4, .3]), np.concatenate([q[1] + k for q, k in zip(cup, first)]), None, None        # (its inside alone: from behind nobody sees it)
+    meshes = dict(floor=quad((-3, -2, 0), (6, 0, 0), (0, 4, 0)), ceiling=quad((-3, -2, 3), (0, 4, 0), (6, 0, 0)), front=quad((-3, -2, 0), (0, 0, 3), (6, 0, 0)), back=quad((-3, 2, 0), (6, 0, 0), (0, 0, 3)),
+                  left=quad((-3, -2, 0), (0, 4, 0), (0, 0, 3)), right=quad((3, -2, 0), (0, 0, 3), (0, 4, 0)), ball=sphere(.45, (-1.3, .3, .9), 10, 16), block=box((.3, .3, .3), (.2, .6, .305)), cup=cup,
+                  sheet=quad((-2.4, -1.2, 1.2), (.8, .1, 0), (0, .3, .8)))
+    for name, (V, F, N, T) in meshes.items():
+        write_obj(folder / f"{name}.obj", V, F, N, T)
+    glossy = dict(type="roughplastic", distribution="beckmann", alpha=.3, nonlinear=False, diffuse_reflectance=dict(type="rgb", value=[.3, .4, .5]))
+    parts = {name: dict(type="obj", id=name, filename=str(folder / f"{name}.obj"), face_normals=meshes[name][2] is None, bsdf=dict(glossy) if name in ("ball", "cup") else dict(type="twosided", bsdf=dict(wall)) if name == "sheet" else dict(wall))
+             for name in meshes}
+    if lit:
+        write_obj(folder / "lamp.obj", *quad((-.4, -.4, 2.9), (0, .8, 0), (.8, 0, 0)))
+        parts["lamp"] = dict(type="obj", id="lamp", filename=str(folder / "lamp.obj"), face_normals=True, bsdf=dict(wall), emitter=dict(type="area", radiance=dict(type="rgb", value=[9., 8., 7.])))
+    scene = mi.load_dict(dict(type="scene", integrator=dict(type="direct"), sensor=dict(type="perspective", fov=70, to_world=mi.ScalarTransform4f.look_at(origin=[2.6, -1.8, 2.], target=[-.6, .3, .8], up=[0, 0, 1]),
+                              film=dict(type="hdrfilm", width=48, height=32, rfilter=dict(type="box")), sampler=dict(type="independent")), **parts))
+    adapter = MeshSceneAdapter(scene, .55, sizes=dict(ball=.2, block=.2, cup=.2, sheet=.3), mesh=dict(partition="atlas"))
+    return adapter, SurfaceCarrier(adapter.specs, device="cuda")
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class ClusterRelationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.adapter, cls.carrier = room(cls.folder.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.adapter = cls.carrier = None
+        cls.folder.cleanup()
+        gc.collect()
+
+    def tearDown(self):
+        self.put()
+
+    def put(self, **poses):
+        rest = {s.shape_id: np.eye(4) for s in self.carrier.specs}
+        self.adapter.place(self.carrier, dict(rest, **poses))
+
+    def relation(self, loose=(), **settings):
+        """A relation of a new kernel scene, for which the shapes ``loose`` are moving ones from the start."""
+        scene = KernelScene(self.adapter, self.carrier, loose=loose)
+        return ClusterRelation(scene, self.carrier, exposure=scene_exposure(self.adapter, self.carrier), **settings)
+
+    def same(self, a, b):
+        """Two relations hold the same entries, to the last bit, and the same links, in whatever order."""
+        self.assertEqual((a.count, a.held), (b.count, b.held))
+        self.assertTrue(torch.equal(a.data[:a.count], b.data[:b.count]) and torch.equal(a.fans[:a.count], b.fans[:b.count]))
+        links = [r.links[:r.held][torch.argsort(r.links[:r.held, 0].long() * r.clusters.N + r.links[:r.held, 1].long())][:, :7] for r in (a, b)]
+        self.assertTrue(torch.equal(*links))
+
+    def test_the_trees_hold_every_patch_and_their_balls_hold_the_patches(self):
+        C, T = Clusters(self.carrier), None
+        T, P = C.tree, C.P
+        for root in T.roots:
+            members = T.patch[T.begin[root]:T.begin[root] + T.size[root]]
+            np.testing.assert_array_equal(np.sort(members), np.flatnonzero(C.surface_of_patch == C.surface[root]))
+        inner = np.arange(P, C.N)
+        parts = T.child[inner]
+        np.testing.assert_array_equal(T.size[parts].sum(1), T.size[inner])
+        x = C.rest["cell"][:, :, :3].cpu().numpy()
+        for k in range(C.N):
+            of = T.patch[T.begin[k]:T.begin[k] + T.size[k]]
+            self.assertLess(np.linalg.norm(x[of] - T.ball[k, :3], axis=2).max(), T.ball[k, 3] * (1 + 1e-9))
+        again = Clusters(self.carrier)
+        for name in ("seen", "cells", "shows", "bins"):
+            self.assertTrue(torch.equal(getattr(C, name), getattr(again, name)))
+
+    def test_a_cluster_shows_what_its_own_mesh_leaves_free(self):
+        """The table against rays through a scene, for the clusters of the cup and of the ball: a cell is seen where the way out of the cluster's ball is free of everything that belongs to the same mesh."""
+        car, C = self.carrier, Clusters(self.carrier).follow()
+        scene, T, way = KernelScene(self.adapter, car), C.tree, middles_of(C.T, "cuda").float()
+        cells, some = C.by_rows(C.cells), 0
+        for name in ("cup", "ball"):
+            root = int(T.roots[C.surface[T.roots] == car.index[name]][0])
+            for node in (root, int(T.child[root, 0])):
+                rows = torch.arange(T.begin[node], T.begin[node] + T.size[node], device="cuda")
+                p, ball = C.patch_of_row[rows], C.ball[node]
+                x = C.cell[p][:, None].expand(-1, len(way), -1, -1)                                 # [patches, texels, cells, 9]
+                d = way[None, :, None].expand(len(p), -1, 16, -1)
+                faces = (x[..., 3:6] * d).sum(3)
+                y = x[..., :3] - ball[:3]
+                along = (y * d).sum(3)
+                leave = -along + (along ** 2 - (y ** 2).sum(3) + ball[3] ** 2).sqrt()
+                met = scene.meets((x[..., :3] + 1e-4 * d).reshape(-1, 3).contiguous(), d.reshape(-1, 3).contiguous())
+                first = met[1][:, 0].view(faces.shape)
+                own = (met[0][:, 4].view(faces.shape) == car.index[name])
+                sees = (faces > 1e-6) & ~(own & (first < leave - 1e-4))
+                other = ~own & (first < leave) & (met[0][:, 4].view(faces.shape) >= 0)               # (another thing within the ball: the ray does not tell what lies behind)
+                table = ((cells[rows][:, :, None].int() >> torch.arange(16, device="cuda")) & 1).bool()
+                self.assertLess(float(((table != sees) & ~other & (faces.abs() > 1e-4)).float().mean()), 1e-3)
+                some += int((~sees & (faces > 1e-3)).sum())
+        self.assertGreater(some, 1000)                                                              # (cells that face somebody and are hidden)
+        # a ball shows its silhouette in every direction
+        root = int(T.roots[C.surface[T.roots] == car.index["ball"]][0])
+        torch.testing.assert_close(C.shows[root], torch.full_like(C.shows[root], math.pi * .45 ** 2), rtol=.09, atol=0)
+
+    def test_every_direction_of_a_patch_is_filled_once(self):
+        """The room is closed: the shares of a patch's directions that the others fill sum to one, with what it sees of itself and of the back of the cup; and they are the shares that many rays find."""
+        car, rel = self.carrier, self.relation()
+        P, F = car.NP, rel.shares(car.NP)
+        self.assertGreater(int((rel.links[:rel.held, 1] >= P).sum()), 200)                          # links that leave clusters ..
+        self.assertGreater(int((rel.links[:rel.held, 0] >= P).sum()), 50)                           # .. and that arrive at some
+        n, times, scene = 4096, 16, rel.scene
+        g = torch.Generator(device="cuda").manual_seed(4)
+        want, lost = torch.zeros((P, P), device="cuda"), torch.zeros(P, device="cuda")
+        cdf = torch.cumsum(car.bin_projected, 0) / car.bin_projected.sum()
+        for p in torch.arange(P, device="cuda").repeat(times).split(512):
+            q = torch.rand((len(p) * n, 4), generator=g, device="cuda", dtype=torch.float64)
+            bins = torch.searchsorted(cdf, torch.rand(len(q), generator=g, device="cuda", dtype=torch.float64)).clamp_max(car.NB - 1)
+            of = p.repeat_interleave(n)
+            x, _, w = car.rays(of, bins, q)
+            s, _, _, cosine, _ = scene.addressed((x + 1e-4 * w).float().contiguous(), w.float().contiguous())
+            ok = (s >= 0) & (cosine > 1e-6)
+            want.index_put_((of[ok], s[ok]), torch.full((int(ok.sum()),), 1 / (n * times), device="cuda"), accumulate=True)
+            lost.index_add_(0, of[~ok], torch.full((int((~ok).sum()),), 1 / (n * times), device="cuda"))
+        whole, total = rel._open == 0xffff, F.sum(1) + want.diagonal() + lost                       # (the floor under the block and the block's own underside take nothing)
+        self.assertGreater(int(whole.sum()), .9 * P)
+        self.assertLess(abs(float(total[whole].mean()) - 1), .01)                                   # (measured 1.0043)
+        self.assertLess(float((total[whole] - 1).abs().max()), .15)
+        surface = car.patch_surface
+        for k in range(len(car.specs)):                                                             # what each surface takes from each other one
+            by = lambda M: torch.zeros(len(car.specs), device="cuda").index_add_(0, surface, M[whole & (surface == k)].mean(0))
+            self.assertLess(float((by(F) - by(want.fill_diagonal_(0))).abs().max()), .02)
+        apart = (F - want).abs().sum(1)[whole]                                                      # (the sum over some hundred patches, the noise of the rays with it)
+        self.assertLess(float(apart.mean()), .15)
+
+    def test_an_update_leaves_what_a_new_start_finds(self):
+        rel = self.relation()
+        self.assertEqual(rel.stats["links_made"], 0)
+        poses = [dict(ball=shift(.4, .2, 0)), dict(ball=shift(.5, .3, 0), block=shift(.3, -.5, 0, 30)), dict(ball=shift(1., .3, .2), block=shift(.3, -.5, 0, 30)), dict(ball=shift(-.3, 0, .1), block=shift(.1, 0, 0, 80)), {}]
+        moved = []
+        for k, step in enumerate(poses):
+            self.put(**step)
+            moved = sorted({*moved, *step})
+            kept = rel.update()
+            self.same(rel, self.relation(moved))
+            self.assertGreater(kept["links_kept"], 0)
+            if k > 1:                                                                               # (a shape that had not moved before leaves what stands)
+                self.assertLess(kept["links_asked"], .8 * kept["links"])
+        version = rel.version
+        rel.update()                                                                                # nothing has moved
+        self.assertEqual(rel.version, version)
+
+    def test_which_shapes_count_as_moving_ones_changes_nothing(self):
+        """What stands is asked once for the shapes that stand and at every update for the others: together they stop the segments that a single question to all of them finds stopped."""
+        self.put(ball=shift(.9, .1, -.1))
+        a, b = self.relation(["ball"]), self.relation(["ball", "block", "cup", "sheet"])
+        self.assertGreater(a.stood, b.stood)
+        F, G = (r.shares(self.carrier.NP) for r in (a, b))
+        torch.testing.assert_close(F, G, rtol=0, atol=2e-6)
+        self.assertTrue(torch.equal(a.data[:a.count], b.data[:b.count]))
+
+    def split_of(self, lobed):
+        """Split states with the ball by the columns of a lobe and as a mirror on some of its patches, the cup as a mirror; or without a direction anywhere."""
+        car = self.carrier
+        on = lambda name: car.patch_surface == car.index[name]
+        flat, parts = torch.ones(car.NP, dtype=torch.bool, device="cuda"), []
+        if lobed:
+            groups = MaterialGroups(self.adapter, car)
+            patch, q, scale = next(v for g, v in groups.representatives(per_group=1, seed=1).items() if "roughplastic" in groups.info[g]["bsdf"].lower())[0]
+            from coflo.transport.operator import RotationOperator
+            K = RotationOperator(AngularCompiler(car.nz, car.nphi, 7, 11).compile([point_response(self.adapter, car, patch, q, scale, seed=17)], 64, seed=5), car.nz, car.nphi)
+            ball, cup = (torch.nonzero(on(name))[:, 0] for name in ("ball", "cup"))
+            flat[ball] = flat[cup] = False
+            parts = [(Columns(K, .01), ball), (Mirror(K, 0.), torch.cat((ball[::3], cup))), (Columns.uniform(car.nz, car.nphi, 11, 7), cup[::2])]
+        return StateSplit(car, flat, parts)
+
+    def close(self, state, dense, rtol):
+        flat, full, held = spread_of(state.split, dense)
+        for a, b in ((state.flat, flat), *zip(state.held, held)):
+            torch.testing.assert_close(a, b, rtol=0, atol=rtol * float(b.abs().max()))
+
+    def test_the_kernels_bring_what_the_tensors_bring(self):
+        """C on split states against the tensor path on dense ones; the block stands on the floor and covers a part of it."""
+        car = self.carrier
+        self.put(ball=shift(.4, .2, 0))
+        rel = self.relation(["ball"])
+        self.assertGreater(len(rel.exposure.partial), 0)
+        C = LinkCoupling(rel, exposure=rel.exposure)
+        for lobed in (False, True):
+            split = self.split_of(lobed)
+            out = SplitField(split, *OUTGOING)
+            out.values[:] = torch.rand(out.values.shape, generator=torch.Generator(device="cuda").manual_seed(11), device="cuda") ** 3
+            want = C.apply(out.dense())
+            self.close(C.apply(out), want, 1e-4)
+            unread = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+            unread[split.flat_patches[::3]] = True
+            unread[split.lobed_patches[::2]] = True
+            given = SplitField(split, *INCIDENT)
+            given.values.fill_(.5)
+            C.apply(out, given, unread=unread, over=True)
+            want.values.view(car.NP, -1, 3)[unread] = 0
+            self.close(given, want, 1e-4)
+            dark = out.dense()
+            quiet = split.flat_patches[1::2]
+            dark.values.view(car.NP, -1)[quiet] = 0
+            out.unlit = torch.zeros(car.NP, dtype=torch.bool, device="cuda")                       # patches of which the state says that they send nothing
+            out.unlit[quiet] = True
+            self.close(C.apply(out), C.apply(dark), 1e-4)
+            out.unlit = None
+            # looked at: the light lies on the cells that see it; on lobed patches the light of all directions together
+            want = C.apply(out.dense(), seen=True).values.view(car.NP, car.NB, 49, 49, 3).sum((1, 3))
+            got = C.apply(out, seen=True)
+            near = lambda a, b: torch.testing.assert_close(a, b, rtol=0, atol=1e-4 * float(b.max()))
+            near(got.flat, want[split.flat_patches])
+            for part, z in zip(split.parts, got.held):
+                if isinstance(part.op, Mirror) or part.op.numbers == 1:
+                    near(z.sum(1), want[part.patches])
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class ClusterRendererTest(unittest.TestCase):
+    def test_the_image_is_that_of_a_link_for_every_two_patches(self):
+        with tempfile.TemporaryDirectory() as folder:
+            adapter, car = room(folder, lit=True)
+            groups, operators = MaterialGroups(adapter, car), {}
+            for g, points in groups.representatives(per_group=1, seed=1).items():
+                patch, q, scale = points[0]
+                operators[g] = AngularCompiler(car.nz, car.nphi, 7, 11).compile([point_response(adapter, car, patch, q, scale, seed=17)], 64, seed=5 + g)
+            spatial = SpatialWeights(car, 7, 5, groups.group_scale, per_node=64, seed=2, stratified=True)
+            local = torch.zeros((car.NP, 16), dtype=torch.float32, device="cuda"), ((0., 0., 1.5), 3.)
+            made = [FirstHitRenderer(adapter, car, operators, spatial, None, local, links=LINKS, clusters=way) for way in (False, True)]
+            self.assertIsInstance(made[1].coupling.rel, ClusterRelation)
+            for step in ({}, dict(ball=shift(.8, -.4, .3)), dict(ball=shift(1., -.4, .3), block=shift(0, -.6, 0, 40))):
+                adapter.place(car, dict({s.shape_id: np.eye(4) for s in car.specs}, **step))
+                light = []
+                for r in made:
+                    r.update()
+                    light.append(sum(r.image(16, k)[1]["H"].sum(1) for k in range(4)))
+                a, b = (x.view(8, 4, 12, 4).sum((1, 3)) for x in light)
+                self.assertLess(abs(float(b.sum() / a.sum()) - 1), .02)
+                self.assertLess(float((a - b).norm() / a.norm()), .06)
+            self.assertTrue(made[1].on_kernels)
+            for wrong in (dict(tracer="mitsuba"), dict(source="traced", launches=1, packets=16)):     # it needs the scene for kernels, and a generator that reads form factors
+                with self.assertRaises(ValueError):
+                    FirstHitRenderer(adapter, car, operators, spatial, None, None if "source" in wrong else local, links=LINKS, clusters=True, **wrong)
+            made = None
+            gc.collect()
+
+
+if __name__ == "__main__":
+    unittest.main()

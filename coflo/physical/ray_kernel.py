@@ -12,7 +12,7 @@ The source is the same; it is compiled once more, with RAYS defined. What a ray 
 A kernel asks in two ways (kernel.cuh): ``passes(handle, o, d, from, to)``, whether nothing lies on o + s d, from < s < to; and
 ``nearest(handle, o, d, from, to)``, the first triangle there: a ``Hit`` with the distance s, the triangle, the weights of its second and third
 corner at the point, and the number of the mesh in its group. A source that calls ``nearest`` anywhere gets a program for the hit and room for
-what it reports; one that does not is compiled as before. A sixth argument of ``passes`` asks some meshes of a group alone: those whose kind (Group.place) has a bit
+what it reports; one that does not is compiled as before. A sixth argument of either asks some meshes of a group alone: those whose kind (Group.place) has a bit
 in common with it.
 
 The scene's own ray test (Mitsuba, Dr.Jit) traces on the same units, but can only be reached from a kernel that is recorded in Python at
@@ -167,7 +167,7 @@ class Mesh:
 class Group:
     """Meshes at their places in a world, all of which one ray asks. place(matrices) puts them there, by the rows [3, 4] that lead from the frame of
     each one to the world, and makes the ``handle``, which holds until the next call and as long as this object is there. The meshes stay as they are,
-    so that a call costs what sorting some boxes costs. kinds: of every mesh a number of 8 bits, for rays that ask some of them alone (``passes``; default: all bits)."""
+    so that a call costs what sorting some boxes costs. kinds: of every mesh a number of 8 bits, for rays that ask some of them alone (default: all bits)."""
 
     def __init__(self, meshes):
         self.meshes, self.handle = list(meshes), 0
@@ -201,11 +201,11 @@ FN bool passes(unsigned long long what, vec o, vec d, real from, real to, unsign
 }}
 """
     if hits:
-        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to) {{       // the first triangle at o + s d, from < s < to
+        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255) {{       // the first triangle at o + s d, from < s < to
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
     asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
-        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FIRST}), "r"(0), "r"(0), "r"(0), "r"({REPORTED}), {into} :);
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(kinds), "r"({FIRST}), "r"(0), "r"(0), "r"(0), "r"({REPORTED}), {into} :);
     if (p[0]) return {{to, -1, -1, 0, 0}};
     return {{real(__uint_as_float(p[1])), int(p[2]), int(p[3]), real(__uint_as_float(p[4])), real(__uint_as_float(p[5]))}};
 }}

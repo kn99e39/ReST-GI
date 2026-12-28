@@ -1,5 +1,6 @@
 // C on split states. mix: a matrix per patch on its spatial nodes or cells, the same for every direction; apply: what every entry of the
 // link relation adds to the incident state. See coupling_kernel.py.
+#include "clusters.cuh"
 #include "lobes.cuh"
 
 constexpr int NOBODY = -(1 << 30);          // split_states.NOBODY
@@ -101,23 +102,8 @@ KERNEL sort(unsigned n, Coupling c, int *next, int *order, int *to, int *arrives
     if (arrives && r >= 0) arrives[atomicAdd(to + r, 1)] = lane;
 }
 
-// What one entry adds. listed: it is one of ``order``, which the lanes that go through the entries in their places leave out.
-FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed) {
-    const int *entry = c.rows + size_t(number) * 12;
-    const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
-    const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
-    if (!c.inside && rp >= c.NP) return;
-    const int to = c.takes[rp];
-    if (to == NOBODY || (c.order && !listed && reader(c, entry) >= 0)) return;
-    float *brings = c.brings && c.bends[rp] >= 0 && (to >= 0 || -1 - to >= c.wholes) ? c.brings + size_t(number) * 3 : nullptr;
-    if (brings) brings[0] = brings[1] = brings[2] = 0;
-    if (!c.inside && sp >= c.NP) return;
-    const int from = c.sends[sp];
-    if (from == NOBODY || (c.unlit && c.unlit[sp])) return;
-
-    // the radiance of the sender's cell towards the receiver
-    float L[3] = {0, 0, 0};
-    const Cell s(entry[3]);
+// The radiance that a cell of a patch sends in one direction: the bin sb of the patch, and the place (z, p) in it. from: where the patch's numbers are (Coupling.sends)
+FN void leaving(const Coupling &c, const Senders &l, int sp, int from, int sb, const Cell &s, float zs, float ps, float *L) {
     const bool wide = s.level < c.levels;
     const float h = float(c.S - 1) / (1 << s.level);
     const Between u((s.i + .5f) * h, c.S), v((s.j + .5f) * h, c.S);
@@ -127,7 +113,7 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
         if (wide) take(L, 1, table + (SS + s.number) * 3);
         else for (int k = 0; k < 4; ++k) take(L, u.weight(k >> 1) * v.weight(k & 1), table + ((u.k + (k >> 1)) * c.S + v.k + (k & 1)) * 3);
     } else {
-        const Between z(between(shape[5], 0.f, 1.f) * (c.A - 1), c.A), p(between(shape[6], 0.f, 1.f) * (c.A - 1), c.A);
+        const Between z(between(zs, 0.f, 1.f) * (c.A - 1), c.A), p(between(ps, 0.f, 1.f) * (c.A - 1), c.A);
         const int slot = -1 - from, lobed = slot - c.wholes;
         float per = 1 / c.area[sp];
         if (lobed >= 0) {
@@ -137,7 +123,7 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
                     const int stride = c.stride[k], reads = c.reads[k], node = u.k * c.S + v.k;
                     if (reads && !wide) {                                       // from the state where it lies: four nodes of every number, next to each other
                         const float *state = (reads == 1 ? c.state : c.exposed) + c.lies[k] + node * 3, *rest = c.rest + c.rests[k] + node * 3;
-                        const int nodes = l.lobes[9 * c.part[k] + 6];
+                        const int own = l.lobes[9 * c.part[k] + 6], nodes = own ? own : 1 << 30;       // (columns alone: all of them are numbers of the state)
                         float w[4] = {x[0], x[1], x[2], x[3]};
                         if (reads == 1) {
                             const float *per = c.at_lobe + (c.each ? size_t(lobed) * SS : 0) + node;
@@ -180,6 +166,44 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
         }
         for (int k = 0; k < 3; ++k) L[k] *= per;
     }
+}
+
+// Light that arrives at a cell of a patch in the bin rb, spread over a box of it (its middle and half its width along both axes), onto the cell and, where the patch keeps the direction, onto the nodes that the box touches. to: Coupling.takes
+FN void land(const Coupling &c, int to, int rb, int number, float zz, float hz, float pp, float hp, const float *L) {
+    if (to >= 0) return give(c.onto_flat + (size_t(to) * c.many + number) * 3, 1, L);
+    const int slot = -1 - to, inner = c.Ai * c.Ai, top = c.Ai - 1;
+    float *cell;
+    int step = 3;                                                               // from one direction node to the next
+    if (slot >= c.wholes) {
+        const int stride = c.strides[slot - c.wholes], rings = c.NB / c.NPHI;
+        step = stride < 0 ? -stride : stride;
+        cell = c.onto_lobed + c.lands[slot - c.wholes] + size_t(stride < 0 ? rb % c.NPHI * rings + rb / c.NPHI : rb) * inner * step + number * 3;
+    } else cell = c.onto_full + (size_t(c.base[slot]) + size_t(rb) * c.span[slot] + number) * inner * 3;
+    const float z0 = between(zz - hz, 0.f, 1.f) * top, z1 = between(zz + hz, 0.f, 1.f) * top;
+    const float p0 = between(pp - hp, 0.f, 1.f) * top, p1 = between(pp + hp, 0.f, 1.f) * top;
+    for (int i = int(z0); i <= least(int(ceilf(z1)), top); ++i) {
+        const float w = hat_mean(z0, z1, i);
+        for (int j = int(p0); j <= least(int(ceilf(p1)), top); ++j) give(cell + size_t(i * c.Ai + j) * step, w * hat_mean(p0, p1, j), L);
+    }
+}
+
+// What one entry adds. listed: it is one of ``order``, which the lanes that go through the entries in their places leave out.
+FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed) {
+    const int *entry = c.rows + size_t(number) * 12;
+    const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
+    const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
+    if (!c.inside && rp >= c.NP) return;
+    const int to = c.takes[rp];
+    if (to == NOBODY || (c.order && !listed && reader(c, entry) >= 0)) return;
+    float *brings = c.brings && c.bends[rp] >= 0 && (to >= 0 || -1 - to >= c.wholes) ? c.brings + size_t(number) * 3 : nullptr;
+    if (brings) brings[0] = brings[1] = brings[2] = 0;
+    if (!c.inside && sp >= c.NP) return;
+    const int from = c.sends[sp];
+    if (from == NOBODY || (c.unlit && c.unlit[sp])) return;
+
+    // the radiance of the sender's cell towards the receiver
+    float L[3] = {0, 0, 0};
+    leaving(c, l, sp, from, sb, Cell(entry[3]), shape[5], shape[6], L);
     const float flux = c.area[rp] * c.projected[rb] * shape[0];
     for (int k = 0; k < 3; ++k) L[k] *= flux;
     if (L[0] == 0 && L[1] == 0 && L[2] == 0) return;                            // (a quarter to a half of the entries, in the Dining Room)
@@ -191,21 +215,7 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
         if (to >= 0) return;
         give(c.amounts + ((size_t(-1 - to - c.wholes) * 2 + 1) * c.many + r.number) * 3, 1, L);
     }
-    if (to >= 0) return give(c.onto_flat + (size_t(to) * c.many + r.number) * 3, 1, L);
-    const int slot = -1 - to, inner = c.Ai * c.Ai, top = c.Ai - 1;
-    float *cell;
-    int step = 3;                                                               // from one direction node to the next
-    if (slot >= c.wholes) {
-        const int stride = c.strides[slot - c.wholes], rings = c.NB / c.NPHI;
-        step = stride < 0 ? -stride : stride;
-        cell = c.onto_lobed + c.lands[slot - c.wholes] + size_t(stride < 0 ? rb % c.NPHI * rings + rb / c.NPHI : rb) * inner * step + r.number * 3;
-    } else cell = c.onto_full + (size_t(c.base[slot]) + size_t(rb) * c.span[slot] + r.number) * inner * 3;
-    const float z0 = between(shape[1] - shape[2], 0.f, 1.f) * top, z1 = between(shape[1] + shape[2], 0.f, 1.f) * top;
-    const float p0 = between(shape[3] - shape[4], 0.f, 1.f) * top, p1 = between(shape[3] + shape[4], 0.f, 1.f) * top;
-    for (int i = int(z0); i <= least(int(ceilf(z1)), top); ++i) {
-        const float w = hat_mean(z0, z1, i);
-        for (int j = int(p0); j <= least(int(ceilf(p1)), top); ++j) give(cell + size_t(i * c.Ai + j) * step, w * hat_mean(p0, p1, j), L);
-    }
+    land(c, to, rb, r.number, shape[1], shape[2], shape[3], shape[4], L);
 }
 
 KERNEL apply(unsigned n, Coupling c, Senders l) {
@@ -267,6 +277,115 @@ KERNEL lie(unsigned n, Coupling c) {
         if (w > 0) take(sum, w, L);
     }
     done();
+}
+
+// ------------------------------------------------------------------------------------------------- links between clusters (cluster_relation.py)
+// What is far crosses in four steps: what every patch sends in the directions of the map of its surface (radiate), what every cluster shows of it (rise), the links (cross), what the clusters receive onto their patches (fall)
+struct Links {
+    const int *links;                       // [.., 8] (cluster_relation.cu)
+    const bool *used;                       // [2, nodes]: whether a link arrives at a node; whether one leaves it
+    const int *above;                       // [patches, deep, 2]: the nodes that can receive for a patch, itself the first, and its number among their patches; -1: no more
+    int deep;
+    float *sent, *shown, *arrives;          // [patches, T T, 3]: radiance; [nodes, T T, 3]: radiance x area; radiance x solid angle, that is the light on a square that faces it
+    const float *light;                     // .. as arrives, for reading
+};
+enum { L_TO, L_FROM, L_WAY_TO, L_WAY_FROM, L_COEF = 6, L_ALL = 8 };
+
+KERNEL radiate(unsigned n, Coupling c, Senders l, Clusters k, Links f) {
+    LANE(n);
+    const int p = lane / (k.T * k.T), way = k.bins[lane], from = p < c.NP ? c.sends[p] : NOBODY;
+    float L[3] = {0, 0, 0}, *to = f.sent + 3 * size_t(lane);
+    if (way != -1 && from != NOBODY && !(c.unlit && c.unlit[p]))
+        leaving(c, l, p, from, unsigned(way) >> 24, Cell(0), ((way >> 12 & 4095) + .5f) / 4096, ((way & 4095) + .5f) / 4096, L);
+    to[0] = L[0], to[1] = L[1], to[2] = L[2];
+}
+
+KERNEL rise(unsigned n, Clusters k, Links f) {
+    LANE(n);
+    const int D = k.T * k.T, node = lane / D, texel = lane % D;
+    if (!f.used[k.N + node]) return;
+    float sum[3] = {0, 0, 0}, *to = f.shown + 3 * size_t(lane);
+    const size_t first = row_at(k, node, texel, 0);
+    for (int r = 0; r < k.size[node]; ++r) {
+        const float a = k.seen[first + r];
+        if (a > 0) take(sum, a, f.sent + 3 * (size_t(k.patch[k.begin[node] + r]) * D + texel));
+    }
+    to[0] = sum[0], to[1] = sum[1], to[2] = sum[2];
+}
+
+KERNEL cross_over(unsigned n, Clusters k, Links f) {
+    LANE(n);
+    const int *link = f.links + size_t(lane) * L_ALL, D = k.T * k.T;
+    const float coef = __int_as_float(link[L_COEF]);
+    if (!(coef > 0)) return;
+    const auto place = [&](int way) { return Four((unsigned(way) >> 16) * (k.T / 65535.f) - .5f, (unsigned(way) & 0xffff) * (k.T / 65535.f) - .5f, k.T); };
+    const Four a = place(link[L_WAY_TO]), b = place(link[L_WAY_FROM]);
+    float L[3] = {0, 0, 0};
+    for (int i = 0; i < 4; ++i) take(L, coef * b.w[i], f.shown + 3 * (size_t(link[L_FROM]) * D + b.k[i]));
+    if (L[0] == 0 && L[1] == 0 && L[2] == 0) return;
+    for (int i = 0; i < 4; ++i) give(f.arrives + 3 * (size_t(link[L_TO]) * D + a.k[i]), a.w[i], L);
+}
+
+// What arrives at a patch from the direction of a texel, on all of it: from every cluster that can receive for it, by what the patch shows of the cluster there. each(E, row): what is to be done besides with the light E of one of them, and the
+// place of the patch in its tables
+template <class Each> FN bool arriving_from(const Clusters &k, const Links &f, int p, int texel, float *sum, Each each) {
+    const int D = k.T * k.T;
+    sum[0] = sum[1] = sum[2] = 0;
+    for (int a = 0; a < f.deep; ++a) {
+        const int *up = f.above + 2 * (size_t(p) * f.deep + a);
+        if (up[0] < 0) break;
+        if (!f.used[up[0]]) continue;
+        const float *E = f.light + 3 * (size_t(up[0]) * D + texel);
+        if (E[0] == 0 && E[1] == 0 && E[2] == 0) continue;
+        const size_t row = row_at(k, up[0], texel, up[1]);
+        const float shows = k.seen[row];
+        if (!(shows > 0)) continue;
+        take(sum, shows, E);
+        each(E, row);
+    }
+    return sum[0] != 0 || sum[1] != 0 || sum[2] != 0;
+}
+
+// Onto the patches without their directions: a lane takes TILE of the directions of one. Where the result is looked at (cells of the second level, or c.amounts) the light lies on the 4 x 4 cells, on each by its own normal
+constexpr int TILE = 16;
+KERNEL fall(unsigned n, Coupling c, Clusters k, Links f) {
+    LANE(n);
+    const int tiles = k.T * k.T / TILE, p = lane / tiles, first = lane % tiles * TILE, to = p < c.NP ? c.takes[p] : NOBODY;
+    const bool looked = c.many > 1;
+    if (to == NOBODY || (to < 0 && !(looked && c.amounts && -1 - to >= c.wholes))) return;
+    float on[CELLS][3] = {}, all[3] = {0, 0, 0}, sum[3];
+    for (int texel = first; texel < first + TILE; ++texel) {
+        const vec d = from_rest(k, k.surface[p], direction(texel / k.T, texel % k.T, k.T));
+        if (arriving_from(k, f, p, texel, sum, [&](const float *E, size_t row) { if (looked) for (int j = 0; j < CELLS; ++j) take(on[j], shown(k, p, k.cells[row], d, j), E); }))
+            for (int j = 0; j < 3; ++j) all[j] += sum[j];
+    }
+    if (all[0] == 0 && all[1] == 0 && all[2] == 0) return;
+    if (to >= 0 && !looked) return give(c.onto_flat + size_t(to) * c.many * 3, 1, all);
+    float *cells = to >= 0 ? c.onto_flat + size_t(to) * c.many * 3 : c.amounts + size_t(-1 - to - c.wholes) * 2 * c.many * 3;
+    if (to < 0) give(cells + c.many * 3, 1, all);
+    for (int j = 0; j < CELLS; ++j) give(cells + (5 + j) * 3, 1, on[j]);
+}
+
+// Onto those that keep the direction (directed: which): a lane takes one direction of one. It stands for the box of its texel's solid angle in the bins of the patch (as links_kernels.cu, write)
+KERNEL fall_directed(unsigned n, Coupling c, Clusters k, Links f, const int *directed) {
+    LANE(n);
+    const int D = k.T * k.T, p = directed[lane / D], texel = lane % D, to = c.takes[p], way = k.bins[size_t(p) * D + texel];
+    float sum[3];
+    if (to == NOBODY || way == -1 || !arriving_from(k, f, p, texel, sum, [](const float *, size_t) {})) return;
+    const int bin = unsigned(way) >> 24, nz = c.NB / c.NPHI, ring = bin / c.NPHI, sector = bin % c.NPHI;
+    const float pi = 3.14159265358979f, z0 = float(ring) / nz, z1 = float(ring + 1) / nz, z = sqrtf(z0 * z0 + ((way >> 12 & 4095) + .5f) / 4096 * (z1 * z1 - z0 * z0)), turn = (sector + ((way & 4095) + .5f) / 4096) / c.NPHI;
+    const float omega = 4 * pi / D, ap = least(sqrtf(omega) / 2 / most(sqrtf(most(1 - z * z, 0.f)), .05f) / (2 * pi), float(c.NPHI - 1) / (2 * c.NPHI)), az = omega / (4 * ap * 2 * pi);
+    const float lo = between(z - az, 0.f, 1.f), hi = between(z + az, 0.f, 1.f), whole = hi * hi - lo * lo;
+    const int c0 = between(int(lo * nz), 0, nz - 1), c1 = between(int(hi * nz), 0, nz - 1), t0 = int(floorf((turn - ap) * c.NPHI)), t1 = int(floorf((turn + ap) * c.NPHI));
+    for (int t = t0; t <= t1; ++t)
+        for (int r = c0; r <= c1; ++r) {
+            const float y0 = float(r) / nz, y1 = float(r + 1) / nz, zlo = most(lo, y0), zhi = least(hi, y1), e0 = float(t) / c.NPHI, plo = most(turn - ap, e0), phi = least(turn + ap, e0 + 1.f / c.NPHI);
+            const float w = most(zhi * zhi - zlo * zlo, 0.f) / whole * most(phi - plo, 0.f) / (2 * ap), measure = y1 * y1 - y0 * y0;
+            if (!(w > 1e-6f) || zhi <= zlo) continue;
+            const float part[3] = {w * sum[0], w * sum[1], w * sum[2]};
+            land(c, to, r * c.NPHI + (t % c.NPHI + c.NPHI) % c.NPHI, 0, between(((zhi * zhi + zlo * zlo) / 2 - y0 * y0) / measure, 0.f, 1.f), (zhi * zhi - zlo * zlo) / measure / 2,
+                 between(((plo + phi) / 2 - e0) * c.NPHI, 0.f, 1.f), (phi - plo) * c.NPHI / 2, part);
+        }
 }
 
 struct Mix {

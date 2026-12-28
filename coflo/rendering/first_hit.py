@@ -84,7 +84,7 @@ from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
 from ..transport.direct_source import DirectSource
 from ..transport.kept_factors import KeptFactors, keeps_factors
-from ..transport.link_coupling import scene_coupling
+from ..transport.link_coupling import cluster_coupling, scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
@@ -121,7 +121,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True, clusters=False):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -211,8 +211,13 @@ class FirstHitRenderer:
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
                 self._ask_by_kernels(cover)
             settings = dict(links or {})
-            settings.setdefault("fans", bool(curved) and self.states is not None and settings.get("segments", 4) == 4)
-            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)
+            if clusters:
+                if self.tracer is None or source == "relation" or not isinstance(local, tuple):
+                    raise ValueError("links between clusters need the scene for kernels, a source that is not the relation's, and a generator that reads form factors" + (f" ({self.untraced})" if self.tracer is None else ""))
+                coupling = cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **{k: settings[k] for k in ("eps", "eps_r") if k in settings})
+            else:
+                settings.setdefault("fans", bool(curved) and self.states is not None and settings.get("segments", 4) == 4)
+                coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)
         self.coupling = coupling
         if (medium is not None or source == "traced") and (launches is None or packets is None):
             raise ValueError("a traced source and domain operators need launches and packets")
@@ -262,6 +267,8 @@ class FirstHitRenderer:
             for part in (self.chains, self.points):
                 if part is not None and part.scene is old:
                     part.scene = self.tracer
+            if getattr(self.coupling.rel, "scene", None) is old:
+                self.coupling.rel.scene, self._relation_revision = self.tracer, None
             self._take_sky()
         else:
             old.follow()

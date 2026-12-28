@@ -237,10 +237,10 @@ class LinkCoupling:
         ex.update()
         return ex if len(ex.partial) else None
 
-    def radiance(self, outgoing, chunk=1 << 20, entries=None):
+    def radiance(self, outgoing, chunk=1 << 20, entries=None, relation=None):
         """Outgoing radiance of every entry's sender element towards its receiver, [entries, 3]. A state on some
-        patches (coflo.transport.split_states.PatchField) needs entries whose senders are among them."""
-        rel, car, NB = self.rel, self.car, self.car.NB
+        patches (coflo.transport.split_states.PatchField) needs entries whose senders are among them. relation: whose entries (col, sender, ang), when not those of the coupling's own."""
+        rel, car, NB = self.rel if relation is None else relation, self.car, self.car.NB
         count = len(rel.col) if entries is None else len(entries)
         S, A = outgoing.lattice.sizes[0], outgoing.lattice.sizes[2]
         held = getattr(outgoing, "patches", None)                                # the patches the state has rows for
@@ -333,7 +333,11 @@ class LinkCoupling:
         L, cells = self.radiance(outgoing, entries=entries), None
         if seen:
             L, entries, cells = self._laid(L, entries)
-        return self._deposit(L, entries, incident, chunk, cells=cells)
+        incident = self._deposit(L, entries, incident, chunk, cells=cells)
+        if getattr(self.rel, "clusters", None) is not None:
+            from .cluster_relation import crossed
+            incident = crossed(self, outgoing, incident, seen, chunk)
+        return incident
 
     def _laid(self, L, entries):
         """The entries with the radiance L, those with a fan as one for every cell of the second level that they reach: (L, entries, their cells as Links' elements)."""
@@ -560,6 +564,14 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     coupling = LinkCoupling(relation, source=leaving, emitters={s.shape_id: rgb for s, rgb in lights}, exposure=exposure)
     coupling.lights = poses
     return coupling
+
+
+def cluster_coupling(scene, carrier, *, lobes=None, lobe_floor=.25, exposure=None, **settings):
+    """The link coupling of a scene for kernels (coflo.physical.scene_kernel.KernelScene) over a ClusterRelation: links between clusters of patches for what is far, rays for what is near. lobes, exposure: as scene_coupling;
+    settings: the relation's (eps, eps_r)."""
+    from .cluster_relation import ClusterRelation
+    lobe = None if lobes is None else (torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)).clamp(max=1.).square().clamp_min(lobe_floor)
+    return LinkCoupling(ClusterRelation(scene, carrier, lobe_s=lobe, exposure=exposure, **settings), exposure=exposure)
 
 
 def _pose_of(spec):
