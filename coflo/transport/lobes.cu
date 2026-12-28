@@ -113,24 +113,68 @@ struct Reads {                              // directions at points of patches, 
 };
 
 // The radiance of a state at points and directions, one a lane.
-KERNEL read(unsigned n, Senders l, Reads r, float *out) {
-    LANE(n);
-    const int row = r.row[lane];
-    if (row < 0) return;
-    const float *q = r.q + size_t(lane) * 4;
+// what the row sends at the place q on its patch and in the direction bin: L [3], to be taken by 1 / area
+FN void sent_at(const Senders &l, const Reads &r, int row, int bin, const float *q, float *L) {
     const auto inside = [](float x) { return between(x, 0.f, 1.f); };
     const Between u(inside(q[0]) * (r.S - 1), r.S), v(inside(q[1]) * (r.S - 1), r.S), z(inside(q[2]) * (l.A - 1), l.A), p(inside(q[3]) * (l.A - 1), l.A);
     const int SS = r.S * r.S, node = u.k * r.S + v.k;
     const float *place = r.at_place + (r.own ? size_t(row) * SS : 0) + node, *held = r.numbers + r.begins[row] + node * 3;
     const float w[4] = {u.weight(0) * v.weight(0) * place[0], u.weight(0) * v.weight(1) * place[1], u.weight(1) * v.weight(0) * place[r.S], u.weight(1) * v.weight(1) * place[r.S + 1]};
-    float L[3] = {0, 0, 0};
     const int nodes = l.lobes[9 * r.op[row] + 6];
     const float *rest = nodes ? r.rest + r.rests[row] + node * 3 : nullptr;
-    glance(l, r.op[row], r.bin[lane], z, p, [&](int k, float *x) {
+    glance(l, r.op[row], bin, z, p, [&](int k, float *x) {
         const float *a = nodes && k >= nodes ? rest + size_t(k - nodes) * SS * 3 : held + size_t(k) * SS * 3, *b = a + r.S * 3;
         for (int c = 0; c < 3; ++c) x[c] = w[0] * a[c] + w[1] * a[c + 3] + w[2] * b[c] + w[3] * b[c + 3];
     }, L);
+}
+KERNEL read(unsigned n, Senders l, Reads r, float *out) {
+    LANE(n);
+    const int row = r.row[lane];
+    if (row < 0) return;
+    float L[3] = {0, 0, 0};
+    sent_at(l, r, row, r.bin[lane], r.q + size_t(lane) * 4, L);
     for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = L[c] * r.per[row];
+}
+
+struct Sight {                              // the records of a camera (coflo.rendering.kernel_camera), and what a read state (split_states.SplitReadField) answers them with besides Reads
+    const int *count;                       // [1]: how many records there are
+    const long long *patch, *bin, *pixel, *group;       // of every record; patch < 0: it has no address (it is left out here); group: the material's, -1: none
+    const double *q;                        // [.., 4]: the place on the patch and in the bin
+    const float *weight, *scale;            // [.., 3]: what a record counts for; the material's scale at the hit
+    const long long *keys;                  // the further rows of patches with several groups: group x patches + patch, sorted
+    int further, patches;                   // how many; patches of the carrier
+    const long long *slot;                  // of a patch's row and of the further ones: from 0 on the number of a flat one, -1 - k: the k-th of the others; NOBODY: the state was made without it
+    long long nobody;
+    const float *flat, *nodes;              // [flat rows, S^2, 3]: flux; [flat rows, S^2]: radiance for it
+    int *bad;                               // [1]: how many records asked a row that is not there
+};
+// The state at the records of a camera, onto their pixels: out [pixels, 3] += weight x scale x radiance
+KERNEL seen(unsigned n, Senders l, Reads r, Sight s, double *out) {
+    LANE(n);
+    if (int(lane) >= s.count[0] || s.patch[lane] < 0) return;
+    const long long patch = s.patch[lane], group = s.group[lane], key = group * s.patches + patch;
+    long long row = patch;
+    if (group >= 0 && s.further) {
+        int low = 0, high = s.further;
+        while (low < high) { const int k = (low + high) / 2; if (s.keys[k] < key) low = k + 1; else high = k; }
+        if (low < s.further && s.keys[low] == key) row = s.patches + low;
+    }
+    const long long slot = s.slot[row];
+    if (slot == s.nobody) { atomicAdd(s.bad, 1); return; }
+    const double *at = s.q + size_t(lane) * 4;
+    const float q[4] = {float(at[0]), float(at[1]), float(at[2]), float(at[3])};
+    float L[3] = {0, 0, 0}, by = 1;
+    if (slot >= 0) {
+        const Between u(between(q[0], 0.f, 1.f) * (r.S - 1), r.S), v(between(q[1], 0.f, 1.f) * (r.S - 1), r.S);
+        const size_t first = size_t(slot) * r.S * r.S;
+        for (int k = 0; k < 4; ++k) {
+            const size_t node = first + (u.k + (k >> 1)) * r.S + v.k + (k & 1);
+            take(L, u.weight(k >> 1) * v.weight(k & 1) * s.nodes[node], s.flat + node * 3);
+        }
+    } else sent_at(l, r, int(-1 - slot), int(s.bin[lane]), q, L), by = r.per[-1 - slot];
+    const float *w = s.weight + size_t(lane) * 3, *scale = s.scale + size_t(lane) * 3;
+    double *to = out + s.pixel[lane] * 3;
+    for (int c = 0; c < 3; ++c) atomicAdd(to + c, double(L[c] * by * (group >= 0 ? scale[c] : 1.f)) * w[c]);
 }
 
 struct Columns {

@@ -61,6 +61,7 @@ from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_d
 DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
+SEEN = 1 << 20                                      # records of a camera that a read state answers from its numbers in one launch (more: from the direction nodes, which are written once)
 
 
 def run(rows):
@@ -742,7 +743,7 @@ class SplitReadout(MaterialReadout):
                 patches, (form, across) = self.row_patch[some], domain.forms
                 self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
                 first += len(some)
-        self._reader, self.borders = None, None
+        self._reader, self.borders, self.flat_nodes = None, None, None
         if borders and any(face[1] == "mesh" for face in car._faces):
             from .borders import Borders
             self.borders = Borders(self)
@@ -968,6 +969,29 @@ class SplitReadField:
             out[k] = self._from_numbers(-1 - slot[k], patch[k], bins[k], q[k])
         scale = torch.where((group >= 0)[:, None], scale, torch.ones_like(scale))
         return out * scale.to(out.dtype)
+
+    def sees(self, records):
+        """Whether seen() can answer so many records of a camera: the state is there as numbers alone, and the numbers are read faster than direction nodes are written."""
+        r = self.readout
+        return (self.numbers is not None and len(r.lobes) > 0 and not self._across and not (self._polar and any(lobe.joins.rings for lobe in r.lobes)) and not len(r.domain)
+                and self._head.dtype == torch.float32 and records <= SEEN)
+
+    def seen(self, records, rows, count, out, bad):
+        """out [pixels, 3] (float64) += this state at the records of a camera (coflo.rendering.kernel_camera: ``rows`` rows of which count [1], on the device, are taken), times their weights and the scale of
+        their material: radiance() for all of them, by one launch that nobody waits for. Records without an address are left out. bad [1] counts those on a patch that the state was made without."""
+        r = self.readout
+        senders, reads, _, _ = r.reader
+        if self._rest is None and r.rests:
+            self._rest = torch.cat([r.lobes[k].op.rest(self.numbers[k]).reshape(-1, 3) for k in r.rests])
+        if r.flat_nodes is None:
+            r.flat_nodes = flat_radiance(self.carrier, r.flat_patch, r.S).contiguous()
+        run = r.lobes[0].op.run
+        reads.set(rest=self._rest, row=None, bin=None, q=None, numbers=self._pool)
+        run.seen(rows, senders, reads, run.struct("Sight", count=count, patch=records["patch"], bin=records["bin"], pixel=records["pixel"], group=records["group"], q=records["q"], weight=records["weight"],
+                                                  scale=records["scale"], keys=r._keys if len(r._keys) else None, further=len(r._keys), patches=int(self.carrier.NP), slot=r.slot, nobody=NOBODY,
+                                                  flat=self.flat if len(self.flat) else None, nodes=r.flat_nodes if len(self.flat) else None, bad=bad), out)
+        reads.set(numbers=None, rest=None)
+        return out
 
     def _from_numbers(self, row, patch, bins, q):
         """The radiance of full rows from the numbers of their lobes, where that takes less than to write their direction nodes and to read those."""

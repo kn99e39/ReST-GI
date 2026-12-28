@@ -189,7 +189,9 @@ def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None,
 def _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, learned, source=None, unread=None):
     """The source state of a composition as one state: from ``source`` (see coflo_total), from the coupling object when it
     holds the emitting surfaces, else from traced packets. learned: a generator reads it (a split state then keeps the bin
-    moments). unread: patches whose rows are left out of the responses."""
+    moments). unread: patches whose rows are left out of the responses. A ``source`` with the attribute ``own`` brings its state itself."""
+    if getattr(source, "own", False):
+        return source(adapter, None, unread=unread)
     field = None if states is None else states.incident(moments=learned)
     if source is not None:
         return source(adapter, _incident(carrier, None) if field is None else field, unread=unread)

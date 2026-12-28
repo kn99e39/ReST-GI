@@ -11,7 +11,7 @@ among the directions. A build then
   asks the light on the patches of the moving shapes themselves anew, and puts the rays that found any down in the same way;
   makes the maps of the sky of the patches that got any of it (settled), each by one block of lanes.
 
-The host lists no patch for it and waits once, for how many rays were found. The state is that of the former way (DirectSource._take_away) but for the order in which sums add up."""
+The host lists no patch for it and waits once, for how many rays were found (``start`` sends all off, and the wait can come later). The state is that of the former way (DirectSource._take_away) but for the order in which sums add up."""
 
 import numpy as np
 import torch
@@ -93,12 +93,17 @@ class KeptRays:
         self._told = torch.zeros(2, dtype=torch.int32).pin_memory() if self._told is None else self._told
 
     # ------------------------------------------------------------------------------------------------ a build
-    def add(self, incident, unread, seed):
-        """incident (zeros) = the light now, on all patches; and the maps of the sky. The scene, the light that stands and the shares of the sky's fields are those of the present poses."""
+    def start(self, incident, unread, seed):
+        """Sends off all that makes incident (zeros) the light now, on all patches, and the maps of the sky; waits for nothing (but at the first build of a division of the scene). The scene, the light that
+        stands and the shares of the sky's fields are those of the present poses. Returns a function to call before the state is read: it waits for how many rays were found, and gives the state."""
         self.follow(incident, unread, seed)
-        while not self._put(incident, unread, seed):        # (again where more rays met a box than there were lanes for: as many as at the last build, and an eighth more)
-            pass
-        return incident
+        self._put(incident, unread, seed)
+
+        def finish():
+            while not self._enough(incident):               # (again where more rays met a box than there were lanes for: as many as at the last build, and an eighth more)
+                self._put(incident, unread, seed)
+            return incident
+        return finish
 
     def _put(self, incident, unread, seed):
         points, split, (S, A) = self.points, incident.split, incident.nodes
@@ -124,13 +129,18 @@ class KeptRays:
         if landing is not None:
             incident.take(landing)
         self._told.copy_(tally, non_blocking=True)
-        many = singles.told().many()                        # (waits for the device)
+        singles.told()
+        self._lanes = wide
+
+    def _enough(self, incident):
+        """Brings the single rays to the numbers, if none was missed; waits until the device has come to the end of ``_put``."""
+        many = self.singles.many()
         self.near, self.stopped = self._told.tolist()
         self.wide = self.near + self.near // 8 + 4096
-        if self.near > wide or many > singles.room:
-            singles.widen(many + many // 8)
+        if self.near > self._lanes or many > self.singles.room:
+            self.singles.widen(many + many // 8)
             return False
-        singles.onto(incident, many)
+        self.singles.onto(incident, many)
         return True
 
     def nbytes(self):

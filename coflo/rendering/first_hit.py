@@ -325,12 +325,17 @@ class FirstHitRenderer:
             if self.chains.standing is not None and self.chains.standing.follow(self.chains.seed):
                 self.chains.trace()                     # they ask nothing but the poses: the device has work while the host prepares the rest
                 stages.lap("chains")
+        points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
+        if points is not None and self.states is not None and self.points.sky is not None:           # .. and so does the source state
+            state = self.points.ahead(self.adapter, self.states.incident(moments=self.factors is not None), self.seed, None if self.chains is None else self.chains.patches)
+            points = lambda adapter, incident, unread: state()
+            points.own = True
+            stages.lap("source")
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update()
             self._relation_revision = self.carrier.pose_revision
         stages.lap("update")
         self.state = None
-        points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
         geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
         stages.lap("geometry")
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
@@ -370,7 +375,8 @@ class FirstHitRenderer:
         if self._with_chains and self.chains.revision != self.carrier.pose_revision:
             self.chains.trace()                         # a state from before an edit: the camera's part is up to date
         stages, how = Stages(), dict(batch=batch, material=material, chains=self.chains if self._with_chains else None)
-        if self._by_kernels(adapter, material):
+        kernels = self._by_kernels(adapter, material)
+        if kernels:
             sky = None if self.points is None else self.points.sky
             if sky is not None:
                 sky.follow(self.seed)                   # (as the chains: the camera's part is up to date also with a state from before an edit)
@@ -379,10 +385,13 @@ class FirstHitRenderer:
             if middle:
                 raise ValueError("the camera through Mitsuba draws its place in the pixel")
             camera = TransportCamera(adapter, self.carrier, spp, seed, **how)
-        base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
-        stages.lap("trace")
-        H = camera.read(records, self.state)
+        if kernels:
+            base, H, count = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads)
+            stages.lap("trace")
+        else:
+            base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
+            stages.lap("trace")
+            H, count = camera.read(records, self.state), 0 if records["pixel"] is None else len(records["pixel"])
         image = base["EMIT"] + base["L1"] + H
         stages.lap("read")
-        count = 0 if records["pixel"] is None else len(records["pixel"])
         return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count, seconds=stages)

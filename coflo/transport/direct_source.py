@@ -238,6 +238,32 @@ class DirectSource:
         """incident += s at the poses at which the adapter's scene and the carrier stand. seed: other points on the area
         emitters. unread: patches (indices) whose rows nobody reads by direction: one ray a point is enough there, and the numbers of a lobe are left
         out. Returns the state; a split one has ``received`` then, the flux (sum of RGB) that every patch receives [NP], and knows the patches that receive none (``unlit``)."""
+        return self.ahead(adapter, incident, seed, unread)()
+
+    def ahead(self, adapter, incident, seed=0, unread=None):
+        """add() in two steps, for a caller whose device has nothing else to do yet: sends off what it can and returns a function that gives the state (coflo.transport.kept_rays; where that does not serve
+        all is done here). The poses must not change in between."""
+        if not hasattr(incident, "split") or not self.on_kernels(adapter) or self.sky is None or self.standing is None:
+            state = self._added(adapter, incident, seed, unread)
+            return lambda: state
+        incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
+        stands = self.standing.follow(incident, unread)
+        self.sky.aim()
+        if stands is None or not self.scene.loose or not self._kept.serves(incident, unread):
+            state = self._added(adapter, incident, seed, unread, stands)
+            return lambda: state
+        ready = self._kept.start(incident, unread, seed)
+
+        def finish():
+            ready()
+            incident.unlit = incident.received == 0
+            incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
+            self.sky.finish()
+            return incident
+        return finish
+
+    def _added(self, adapter, incident, seed, unread, stands=False):
+        """add() without the rays that are kept. stands: what StandingLight.follow answered for this build, where it was asked already."""
         if not hasattr(incident, "split"):
             for red, green, blue, bins, zz, pp in self._arriving(adapter, seed):
                 flux = torch.stack((red, green, blue), -1)
@@ -248,15 +274,10 @@ class DirectSource:
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
-        stands = standing.follow(incident, unread) if standing is not None else None                    # (None: nothing is kept)
+        if stands is False:
+            stands = standing.follow(incident, unread) if standing is not None else None                # (None: nothing is kept)
         if sky is not None:
             sky.aim()
-        if stands is not None and self.scene.loose and self._kept.serves(incident, unread):
-            self._kept.add(incident, unread, seed)
-            incident.unlit = incident.received == 0
-            incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
-            sky.finish()
-            return incident
         if stands is not None:
             standing.give(incident)
         for some, rays in self._kinds(incident.split, unread, None if stands is None else standing.moves, one=len(adapter.spots) or self.rays == 1):

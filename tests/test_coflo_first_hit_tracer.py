@@ -25,7 +25,9 @@ from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: 
 from coflo.physical.response_sampling import point_response             # noqa: E402
 from coflo.rendering import first_hit as fh                             # noqa: E402
 from coflo.rendering import kernel_camera as kc                         # noqa: E402
+from coflo.rendering.kernel_camera import LEFT, KernelCamera            # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.split_states import NOBODY                         # noqa: E402
 from tests.test_coflo_kernel_camera import apart, by_pixel              # noqa: E402
 from tests.test_coflo_scene_kernel import made, rays                    # noqa: E402
 
@@ -216,6 +218,42 @@ class FirstHitTracerTest(unittest.TestCase):
         self.agree(after, self.images(self.theirs, 16))
         self.assertGreater(float((after["H"].mean(0) - before["H"].mean(0)).abs().sum() / before["H"].mean(0).sum()), .02)     # and the edit is seen
         print(f"   the edit moved {float((after['H'].mean(0) - before['H'].mean(0)).abs().sum() / before['H'].mean(0).sum()):.3f} of H")
+
+    def test_the_state_is_read_at_the_hits_in_one_launch(self):
+        """KernelCamera.whole against the pass and the read apart: the same samples, the same sums, also where a record gets its address from the carrier."""
+        R = self.ours
+        R.update()
+        camera = lambda spp, seed: KernelCamera(R.adapter, R.carrier, spp, seed, scene=R.tracer, material=R._material(), chains=R.chains)
+        self.assertTrue(R.state.sees(1000))
+        for spp, reads in ((1, None), (4, None), (6, 2)):
+            base, records = camera(spp, 9).trace_first(reads=reads)
+            H = camera(spp, 9).read(records, R.state)
+            whole, seen, count = camera(spp, 9).whole(R.state, reads=reads)
+            self.assertEqual(count, len(records["pixel"]))
+            self.assertGreater(float(H.abs().max()), 0)
+            self.assertLess(float((seen - H).abs().max() / H.abs().max()), 2e-6)
+            for name in base:
+                self.assertLess(float((whole[name] - base[name]).abs().max()), 1e-9 * max(1., float(base[name].abs().max())), name)
+        one = camera(2, 4)                                                                              # some records are told to have no address
+        base, records = camera(2, 4).trace_first()
+        H, send = camera(2, 4).read(records, R.state), one._pass
+        def without(*args):
+            out, rec, reads, count, left, late = send(*args)
+            some = torch.nonzero(rec["patch"][:int(count)] >= 0)[::7, 0]
+            rec["patch"][some] = LEFT
+            left += len(some)
+            return out, rec, reads, count, left, (lambda rows, records: None)                           # (their light through chains is in the sums already)
+        one._pass = without
+        _, seen, count = one.whole(R.state)
+        self.assertEqual((count, one.left), (len(records["pixel"]), -(-len(records["pixel"]) // 7)))
+        self.assertLess(float((seen - H).abs().max() / H.abs().max()), 2e-6)
+        slot = R.read.slot.clone()                                                                      # a hit on a patch that the state was made without
+        try:
+            R.read.slot[:] = NOBODY
+            with self.assertRaisesRegex(ValueError, "without"):
+                camera(1, 9).whole(R.state)
+        finally:
+            R.read.slot[:] = slot
 
     def test_no_kernel_of_drjit_runs_in_a_frame(self):
         def launches(renderer, **edit):

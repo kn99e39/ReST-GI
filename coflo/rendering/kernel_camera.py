@@ -214,6 +214,34 @@ class KernelCamera:
         TransportCamera.trace_first: max_delta continuations of a path at most; min_lobe (radians, "bin" for one direction bin of the carrier, None for no
         continuation) is not used with ``chains``; reads: the samples a pixel that leave a record (default: all; 0: the camera's own part alone). The device
         is waited for where the records are gathered."""
+        out, rec, reads, count, left, late = self._pass(max_delta, min_lobe, reads)
+        samples = self._gather(rec, reads, count, left, late)                   # (a record that gets its address there adds to the sums)
+        return {k: v / self.spp for k, v in out.items()}, samples
+
+    def whole(self, field, max_delta=8, min_lobe="bin", reads=None):
+        """trace_first() and read() of a state in one go: ({EMIT, L1, medium_first, open}, H, the number of read records). A state that can (SplitReadField.sees) answers the records by a launch of
+        its own, and the device is waited for once, at the end."""
+        reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
+        if not reads or self.material is None or not hasattr(field, "sees") or not getattr(field, "reads_material", False) or not field.sees(self.pixels * reads):
+            base, samples = self.trace_first(max_delta, min_lobe, reads)
+            return base, self.read(samples, field), 0 if samples["pixel"] is None else len(samples["pixel"])
+        out, rec, reads, count, left, late = self._pass(max_delta, min_lobe, reads)
+        H, bad = torch.zeros((self.pixels, 3), dtype=DT, device="cuda"), torch.zeros(1, dtype=torch.int32, device="cuda")
+        field.seen(rec, self.pixels * reads, count, H, bad)
+        rows, missing, wrong = torch.cat((count, left, bad)).tolist()           # (waits for the device)
+        self.left = 0
+        if wrong:
+            raise ValueError("a read on a patch the state was made without (SplitReadout, unread)")
+        if missing:                                                             # records without an address: by the carrier, and read by themselves
+            rec = {k: None if v is None else v[:rows] for k, v in rec.items()}
+            rest = torch.nonzero(rec["patch"] == LEFT)[:, 0]
+            self._address(rec, rest, count, late)
+            H.index_add_(0, rec["pixel"][rest], field.radiance(rec["patch"][rest], rec["bin"][rest], rec["q"][rest], material=(rec["group"][rest], rec["scale"][rest])).to(DT) * rec["weight"][rest])
+        mean = lambda x, many: x if many == 1 else x / many
+        return {k: mean(v, self.spp) for k, v in out.items()}, mean(H, reads), rows
+
+    def _pass(self, max_delta, min_lobe, reads):
+        """The launches of trace_first: (sums, the records' tensors, reads, how many records there are and how many of them have no address [1] each, on the device, late: see _gather)."""
         car, n, program = self.car, self.pixels, self.program
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         chains, sky = self.chains, self.sky
@@ -253,8 +281,14 @@ class KernelCamera:
                 view.set(offset=offset)
                 run(min(step, n - offset) * per, given, charts, view, glints, light, map_, sums, records)
             done += per
-        samples = self._gather(rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, light, map_, sums, records, rows) if tables or sky is not None else None)
-        return {k: v / self.spp for k, v in out.items()}, samples
+        return out, rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, light, map_, sums, records, rows) if tables or sky is not None else None
+
+    def _address(self, rec, rest, count, late):
+        """The address of the records ``rest``, by the carrier, and the light that the camera's kernel would have read there."""
+        self.left = len(rest)
+        patch, bins, q, _ = self.car.address(rec["surface"][rest], rec["point"][rest].to(DT), rec["direction"][rest].to(DT), rec["prim"][rest])
+        rec["patch"][rest], rec["bin"][rest], rec["q"][rest] = patch, bins, q.to(DT)
+        late(rest.contiguous(), self.program.struct("Records", count=count, **rec))
 
     def _gather(self, rec, reads, count, left, late):
         """The records of a pass (the format of TransportCamera.trace_first): the rows that the kernel filled. Waits for the device. A record that the kernel could
@@ -266,11 +300,7 @@ class KernelCamera:
         rows, left = torch.cat((count, left)).tolist()                          # here the number of records must be known on the host
         rec = {k: None if v is None else v[:rows] for k, v in rec.items()}
         if left:
-            rest = torch.nonzero(rec["patch"] == LEFT)[:, 0]
-            self.left = len(rest)
-            patch, bins, q, _ = self.car.address(rec["surface"][rest], rec["point"][rest].to(DT), rec["direction"][rest].to(DT), rec["prim"][rest])
-            rec["patch"][rest], rec["bin"][rest], rec["q"][rest] = patch, bins, q.to(DT)
-            late(rest.contiguous(), self.program.struct("Records", count=count, **rec))
+            self._address(rec, torch.nonzero(rec["patch"] == LEFT)[:, 0], count, late)
         yes, no = torch.ones(rows, dtype=torch.bool, device="cuda"), torch.zeros(rows, dtype=torch.bool, device="cuda")
         return dict(surface=rec["surface"], point=rec["point"], direction=rec["direction"], weight=rec["weight"], pixel=rec["pixel"], on_medium=no, prim=rec["prim"], count=reads,
                     material=None if rec["group"] is None else (rec["group"], rec["scale"]), address=(yes, rec["patch"], rec["bin"], rec["q"]), x1=dict(nothing))
