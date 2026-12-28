@@ -400,6 +400,7 @@ KERNEL tell(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *
 KERNEL near_factors(unsigned n, const int *entries, int NB, int P, const float *projected, float *F) {
     LANE(n);
     const int *e = entries + size_t(lane) * WIDTH, r = e[0] / NB;
+    if (e[0] < 0) return;
     atomicAdd(F + size_t(r) * P + e[1] / NB, projected[e[0] - r * NB] * __int_as_float(e[5]) / NEAR_PI);
 }
 // a link is dealt out to the pairs of its patches, by what each of them shows
@@ -438,4 +439,11 @@ KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out) {
         if (2 * open <= all) return;
     }
     atomicOr(out + p, 1 << k);
+}
+
+// Rows that hold nothing, behind the count [1] that were written: their number ``which`` becomes ``value``. (Whoever goes through them has as many lanes as there may be rows, before the host knows
+// how many there are.)
+KERNEL close(unsigned n, const int *count, int width, int which, int value, int *rows) {
+    LANE(n);
+    if (int(lane) >= count[0]) rows[size_t(lane) * width + which] = value;
 }

@@ -73,6 +73,7 @@ FN float hat_mean(float lo, float hi, int k) {
 // patch whose parts all have a table. -1: another entry. Such an entry goes through tens to hundreds of numbers; beside lanes that read the same sender it finds them in the
 // cache, and a warp of them does not wait for lanes that have nothing to read.
 FN int reader(const Coupling &c, const int *entry) {
+    if (entry[0] < 0) return -1;                                                // (a row that holds no entry)
     const int rp = entry[0] / c.NB, sp = entry[1] / c.NB;
     if (!c.inside && (rp >= c.NP || sp >= c.NP)) return -1;
     const int from = c.slots[sp], lobed = -1 - from - c.wholes;
@@ -82,6 +83,7 @@ FN int reader(const Coupling &c, const int *entry) {
 
 // The number of an entry's receiver among the patches that bend and are looked at, or -1; also for an entry whose sender never sends anything
 FN int bent(const Coupling &c, const int *entry) {
+    if (entry[0] < 0) return -1;
     const int rp = entry[0] / c.NB, sp = entry[1] / c.NB;
     return c.bends && rp < c.NP && c.bends[rp] >= 0 && sp < c.NP && !(c.black && c.black[sp]) ? c.bends[rp] : -1;
 }
@@ -192,7 +194,7 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
     const int *entry = c.rows + size_t(number) * 12;
     const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
     const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
-    if (!c.inside && rp >= c.NP) return;
+    if (row < 0 || (!c.inside && rp >= c.NP)) return;
     const int to = c.takes[rp];
     if (to == NOBODY || (c.order && !listed && reader(c, entry) >= 0)) return;
     float *brings = c.brings && c.bends[rp] >= 0 && (to >= 0 || -1 - to >= c.wholes) ? c.brings + size_t(number) * 3 : nullptr;

@@ -24,7 +24,7 @@ import numpy as np
 import torch
 
 from ..geometry.mesh_address import mesh_address
-from ..physical.cuda_kernel import on_host, upload
+from ..physical.cuda_kernel import Told, on_host, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.scene_kernel import ALL, STANDING
 from .single_rays import Singles
@@ -40,7 +40,7 @@ class StandingChains:
     def __init__(self, chains, room=1 << 17):
         """chains: a DeltaChains. room: rows for the arrivals of start points that are walked again; it grows with them."""
         self.chains, self.room, self.now, self._of, self._able, self._split, self._numbers = chains, int(room), 0, None, None, None, {}
-        self._changes, self._rays = None, None
+        self._changes, self._rays, self._told, self._answer, self.lanes = None, None, None, None, 1 << 16
 
     # ------------------------------------------------------------------------------------------------ what stands
     def able(self):
@@ -74,6 +74,16 @@ class StandingChains:
             return False
         self._move(seed)
         return True
+
+    def settle(self):
+        """Waits until the device has come to the end of the last trace, and where more start points were to be walked again than it had lanes for (twice as many as at the trace before), traces
+        once more with as many as it takes."""
+        while self._told is not None:
+            (lanes, seed), self._told = self._told, None
+            self.again = int(self._answer.numbers()[0])
+            self.lanes = 2 * self.again + 4096                                  # (a lane without a start point costs next to nothing)
+            if self.again > lanes:
+                self._move(seed)
 
     def _stand(self, seed):
         c = self.chains
@@ -149,7 +159,7 @@ class StandingChains:
         boxes = scene.moving_boxes(MARGIN)
         tally, again, more = None, 0, 0
         if len(boxes) and self.segments:
-            tally = torch.zeros(1, dtype=torch.int32, device=dev)
+            tally, again = torch.zeros(1, dtype=torch.int32, device=dev), min(self.lanes, c.count)
             run.review(self.segments, self.ways, run.struct("Movers", boxes=upload(boxes, torch.float32), count=len(boxes)), self.now, self.seen, self.list, tally)
         if self.others is not None:
             area = c.areas[self.others]
@@ -157,13 +167,11 @@ class StandingChains:
             more = c.count if self.per_flux is None else int(min(max(float(power.sum()) * self.per_flux, 16 * len(area)), c.count))
             first, weight = c._dealt(power, area, more)
             self.dealt_more = first, weight, self.others, more
-        if tally is not None:
-            again = int(tally)
         if again + more > self.room:
             self._widen(again + more + (again + more) // 4)
         pieces, walk, scene_, none = c._placed(), ray_kernel(run, "walk"), scene.given(run), c._blank("Ways")
         if again:
-            walk(again, scene_, pieces, self.course, none, self._ends)
+            walk(again, scene_, pieces, self.course.set(listed=tally), none, self._ends)
         if more:                                                               # their numbers go on behind those that stand
             walk(more, scene_, pieces, c._way(seed, first=first + c.count, area=weight, rows=self.others, patches=len(first), offset=c.count), none,
                  self._ends if not again else run.struct("Ends", NP=NP, left=self.left, **{k: x[again:] for k, x in self.tail.items()}))
@@ -176,7 +184,10 @@ class StandingChains:
         c._hold(*c._reconstruct(arrivals, self.held + n, number, seed, touched, self.held + self.room, self.stood))
         run.record(len(self.kept) + n, arrivals, self.kept, len(self.kept), self.held, self.step, self._records)
         c._kept = {k: x[:len(self.kept) + n] for k, x in self.records.items()}
-        self.again, self.more, self.touched = again, more, touched             # of the last build
+        self.again, self.more, self.touched, self.behind = again, more, touched, n          # of the last build (again: as many as there were lanes for, until settle() knows)
+        if tally is not None:
+            self._answer = Told(tally, self._answer)
+            self._told = again, seed
         self._changes = None
         if self._split is not None:
             self._compare(*self._split)

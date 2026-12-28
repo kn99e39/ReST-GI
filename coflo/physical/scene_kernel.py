@@ -663,6 +663,8 @@ class KernelScene:
         self._group.place(rows, [STANDING] * (len(rows) - len(self.loose)) + [MOVING] * len(self.loose))
         for given in self._given.values():
             given.set(world=self._group.handle)
+        self.placed = torch.cuda.Event()                                            # for work of another stream: it waits for the structure of the present poses alone
+        self.placed.record()
 
     def follow(self):
         """Brings the shapes to the carrier's present poses, for every ``given``. Returns whether anything moved. Without Mitsuba and Dr.Jit: the matrices

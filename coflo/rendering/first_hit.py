@@ -197,7 +197,7 @@ class FirstHitRenderer:
         self._sky = None if sky is None else {} if sky == "points" else dict(sky)
         self._take_sky()
         self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
-        self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
+        self.factors = KeptFactors(generator, self.states, factors, wait=False) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         if coupling is None:
             if source == "relation" and not relation_holds_emitters(adapter):
                 raise ValueError("the link relation does not hold every emitter of this scene")
@@ -209,8 +209,10 @@ class FirstHitRenderer:
                     lobes = torch.where(keeps, lobes, torch.full_like(lobes, math.inf))
             cover = None
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
-                from ..transport.exposure import scene_exposure
+                from ..transport.exposure import ShapeCover, scene_exposure
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
+                if self.tracer is not None and isinstance(cover.sampler, ShapeCover):
+                    cover.sampler.take(self.tracer)
                 self._ask_by_kernels(cover)
             settings = dict(links or {})
             if clusters:
@@ -271,6 +273,9 @@ class FirstHitRenderer:
                     part.scene = self.tracer
             if getattr(self.coupling.rel, "scene", None) is old:
                 self.coupling.rel.scene, self._relation_revision = self.tracer, None
+            sampler = getattr(getattr(self.coupling, "exposure", None), "sampler", None)
+            if getattr(sampler, "scene", None) is old:
+                sampler.take(self.tracer)
             self._take_sky()
         else:
             old.follow()
@@ -323,19 +328,34 @@ class FirstHitRenderer:
         if self.chains is not None:                     # an edit of a light, which the poses do not show, changes them too
             self.chains.revision = None
             if self.chains.standing is not None and self.chains.standing.follow(self.chains.seed):
-                self.chains.trace()                     # they ask nothing but the poses: the device has work while the host prepares the rest
+                self.chains.trace(wait=False)           # they ask nothing but the poses: the device has work while the host prepares the rest
                 stages.lap("chains")
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
         if points is not None and self.states is not None and self.points.sky is not None:           # .. and so does the source state
-            state = self.points.ahead(self.adapter, self.states.incident(moments=self.factors is not None), self.seed, None if self.chains is None else self.chains.patches)
-            points = lambda adapter, incident, unread: state()
+            ready, held = self.points.ahead(self.adapter, self.states.incident(moments=self.factors is not None), self.seed, None if self.chains is None else self.chains.patches), []
+
+            def points(adapter, incident, unread):
+                if not held:
+                    held.append(ready())
+                return held[0]
             points.own = True
             stages.lap("source")
         if self._relation_revision != self.carrier.pose_revision:
-            self.coupling.update()
+            self.coupling.update(wait=False)
             self._relation_revision = self.carrier.pose_revision
         stages.lap("update")
         self.state = None
+        R = self._composed(points, stages)
+        for _ in range(4):                              # a relation or factors for which the launches had too few lanes (as many as at the last build, and an eighth more) are there now: once more with them
+            if self.coupling.settle() & (not hasattr(self.factors, "settle") or self.factors.settle()):
+                break
+            R = self._composed(points, stages)
+        self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
+        self.seconds = stages
+        return stages
+
+    def _composed(self, points, stages):
+        """The state at the present poses. points: the source state for coflo_total (its ``source``)."""
         geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
         stages.lap("geometry")
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
@@ -347,9 +367,7 @@ class FirstHitRenderer:
             R.expose(self.coupling.exposure)
         assembled(R)
         stages.lap("assemble")
-        self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
-        self.seconds = stages
-        return stages
+        return R
 
     def hold(self, state, chains=False):
         """Hold an outgoing state built by other means (a diagnostic composition), with its readout moments in place,

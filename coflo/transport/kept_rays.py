@@ -16,7 +16,7 @@ The host lists no patch for it and waits once, for how many rays were found (``s
 import numpy as np
 import torch
 
-from ..physical.cuda_kernel import GROUP, on_host, upload
+from ..physical.cuda_kernel import GROUP, Told, on_host, upload
 from ..physical.ray_kernel import ray_kernel
 from .single_rays import Singles
 from .sky_map import BOX, FAR, NODES
@@ -31,7 +31,7 @@ class KeptRays:
     def __init__(self, points):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene, a SkyMap and a StandingLight."""
         self.points, self._of, self.wide = points, None, None
-        self.singles, self._told, self._there = None, None, None
+        self.singles, self._told = None, None
         self.near, self.stopped = 0, 0                      # rays of the last build that met a box, and that were stopped
 
     def serves(self, incident, unread):
@@ -90,7 +90,6 @@ class KeptRays:
         self.fine = upload(np.concatenate(fine), torch.int32) if fine else None
         self._which = 2 * standing.moves.to(torch.uint8)
         self.singles = Singles(SINGLES) if self.singles is None else self.singles
-        self._told = torch.zeros(2, dtype=torch.int32).pin_memory() if self._told is None else self._told
 
     # ------------------------------------------------------------------------------------------------ a build
     def start(self, incident, unread, seed):
@@ -128,14 +127,14 @@ class KeptRays:
         run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
         if landing is not None:
             incident.take(landing)
-        self._told.copy_(tally, non_blocking=True)
+        self._told = Told(tally, self._told)
         singles.told()
         self._lanes = wide
 
     def _enough(self, incident):
         """Brings the single rays to the numbers, if none was missed; waits until the device has come to the end of ``_put``."""
         many = self.singles.many()
-        self.near, self.stopped = self._told.tolist()
+        self.near, self.stopped = self._told.numbers().tolist()
         self.wide = self.near + self.near // 8 + 4096
         if self.near > self._lanes or many > self.singles.room:
             self.singles.widen(many + many // 8)

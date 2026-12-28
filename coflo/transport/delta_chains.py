@@ -150,6 +150,7 @@ class DeltaChains:
     @property
     def arrivals(self):
         """The number of start points whose light arrived somewhere."""
+        self.settle()
         return 0 if self._kept is None else int(self._number.sum())
 
     @property
@@ -157,6 +158,7 @@ class DeltaChains:
         """The kept arrivals (``keep``) as tensors by name: patch, bin, events, q [n, 4], flux [n, 3]; None before a trace."""
         if self._kept is None:
             return None
+        self.settle()
         if self._records is None:
             rows = torch.nonzero(self._kept["patch"] < self.carrier.NP)[:, 0]
             self._records = dict({k: self._kept[k][rows] for k in ("patch", "bin", "events", "flux")}, q=self._kept["place"][rows])
@@ -323,14 +325,17 @@ class DeltaChains:
         own = si.is_valid() & dr.eq(index, dr.gather(mi.UInt32, self.surface, row))
         return si, own
 
-    def trace(self, seed=None, received=None):
+    def trace(self, seed=None, received=None, wait=True):
         """Trace the chains at the current poses and make the maps. received: [NP] the flux that every patch receives from the sources, where the
-        caller knows it (DirectSource.add); else a pilot asks. Returns self."""
+        caller knows it (DirectSource.add); else a pilot asks. wait=False: chains that are kept (``stand``) do not wait for how many start points were walked again; ``settle`` has to be asked
+        before the maps are read, ``incident`` asks it. Returns self."""
         seed = self.seed if seed is None else int(seed)
         self.revision, self._kept, self._records, self._maps, self._lands, self.tables = self.carrier.pose_revision, None, None, None, None, None
         if self.empty:
             return self
         if self.standing is not None and self.standing.trace(seed):
+            if wait:
+                self.settle()
             return self
         first, weight = self._allocate(seed * 1000003 + 17, received)
         # a pass of its own for the few points beyond a batch would cost what a full one does
@@ -348,6 +353,11 @@ class DeltaChains:
         self._hold(*self._reconstruct(arrivals, self.count, self._number, seed))
         self._keep(arrivals)
         return self
+
+    def settle(self):
+        """Makes sure that the last trace(wait=False) missed nothing."""
+        if self.standing is not None:
+            self.standing.settle()
 
     def _hold(self, level, guide, light, way, onto):
         """The maps and the states' part (_reconstruct) as those of the present poses."""
@@ -459,7 +469,7 @@ class DeltaChains:
         if dims not in self._steps:
             self._steps[dims] = upload(np.array(_lattice(dims), dtype=np.uint32).view(np.int32), torch.int32)
         members = dict(first=None, area=None, rows=None, surface=self._surface, step=self._steps[dims], shift=self._shift(dims, shifts), chain=self._chain, point=None, normal=None,
-                       density=None, list=None, patches=len(self.patches), dims=dims, offset=0, events=0, kinds=ALL, seed=0)
+                       density=None, list=None, listed=None, patches=len(self.patches), dims=dims, offset=0, events=0, kinds=ALL, seed=0)
         return self.program.struct("Walk", **dict(members, **more))
 
     def _given(self, row, index, dims, seed):
@@ -629,6 +639,7 @@ class DeltaChains:
         arrivals bring to their nodes, every other row is made from the records."""
         if self._kept is None:
             return field
+        self.settle()
         split = getattr(field, "split", None)
         if split is not None and field.moments is None and field.nodes[0] == NODES and field.dtype == torch.float32 and events in (None, 1):
             onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]

@@ -98,9 +98,55 @@ def _compiler_call(name, *args):
         raise RuntimeError(f"{name}: {LIB.compiler.nvrtcGetErrorString(code).decode()} ({code})")
 
 
+_streams = {}
+
+
+def stream():
+    """The handle of torch's current stream. (torch.cuda.current_stream makes an object at every question: 2 us, of the 12 us that a launch takes the host.)"""
+    ask = getattr(torch._C, "_cuda_getCurrentStream", None)
+    if ask is None or not getattr(_thread, "ready", False):
+        return ctypes.c_void_p(torch.cuda.current_stream().cuda_stream)
+    which = ask(torch._C._cuda_getDevice())
+    if which not in _streams:
+        _streams[which] = ctypes.c_void_p(torch.cuda.current_stream().cuda_stream)
+    return _streams[which]
+
+
 def upload(x, dtype):
     """Numbers of the host as a tensor on the device. The copy stands in order on torch's stream and waits for nothing."""
     return torch.as_tensor(x, dtype=dtype).contiguous().to("cuda", non_blocking=True)
+
+
+class Told:
+    """Numbers of the device on their way to the host: Told(x) sends a tensor off, numbers() waits until the device has come to that place in the present stream (not to what was sent after it, or by another
+    stream) and gives them as an array, which holds until ``again`` is used for the next ones. A kernel writes them (told.cu): the copies of all streams stand in one line, and one that waits for its
+    stream holds up those of the others behind it (Dining Room: an answer of 60 us came after 1.2 ms)."""
+
+    def __init__(self, x, again=None):
+        if again is not None and again.memory.numel() >= x.numel() and again.memory.dtype == x.dtype:
+            self.memory = again.memory
+        else:
+            self.memory = torch.empty(max(x.numel(), 1), dtype=x.dtype)
+            self.memory = self.memory.pin_memory() if x.is_cuda else self.memory
+        self.shape, self.there = tuple(x.shape), None
+        x, memory = x.reshape(-1), self.memory[:x.numel()]
+        if x.is_cuda and x.dtype in (torch.int32, torch.bool, torch.uint8):
+            run = Program(Path(__file__).with_name("told.cu"))
+            (run.tell_numbers if x.dtype == torch.int32 else run.tell_bytes)(x.numel(), x.contiguous(), memory)
+        else:
+            memory.copy_(x, non_blocking=True)
+        if x.is_cuda:
+            self.there = torch.cuda.Event()
+            self.there.record()
+
+    def numbers(self):
+        if self.there is not None:
+            self.there.synchronize()
+            self.there = None
+        count = 1
+        for n in self.shape:
+            count *= n
+        return self.memory[:count].numpy().reshape(self.shape)
 
 
 def on_host(x):
@@ -199,7 +245,7 @@ class _Member:
         if self.pointer:
             if x is None:
                 return None
-            if not torch.is_tensor(x) or not x.is_cuda or not x.is_contiguous() or (self.elements is not None and x.dtype not in self.elements):
+            if not torch.is_tensor(x) or not (x.is_cuda or x.is_pinned()) or not x.is_contiguous() or (self.elements is not None and x.dtype not in self.elements):
                 what = f"{x.dtype} on {x.device}{'' if x.is_contiguous() else ', not contiguous'}" if torch.is_tensor(x) else type(x).__name__
                 raise TypeError(f"{self.name}: a contiguous tensor of {self.kind} on the device is expected, not {what}")
             return x.data_ptr()
@@ -290,8 +336,7 @@ class Kernel:
             if not getattr(_thread, "ready", False):                                    # the device's context, in a thread that has not used it yet
                 torch.cuda.synchronize()
                 _thread.ready = True
-            stream = ctypes.c_void_p(torch.cuda.current_stream().cuda_stream)
-            code = self.launch(self.function, (lanes + GROUP - 1) // GROUP, 1, 1, GROUP, 1, 1, 0, stream, self.pointers, None)
+            code = self.launch(self.function, (lanes + GROUP - 1) // GROUP, 1, 1, GROUP, 1, 1, 0, stream(), self.pointers, None)
         if code:
             text = ctypes.c_char_p()
             LIB.driver.cuGetErrorString(code, ctypes.byref(text))

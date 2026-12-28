@@ -60,7 +60,7 @@ def entry_rows(rel):
     """[entries, 12] int32: a relation's entries as KernelLinkRelation holds them."""
     data = getattr(rel, "data", None)
     if data is not None:
-        return data[:rel.count]
+        return data[:rel.wide if hasattr(rel, "wide") else rel.count]              # (rows without an entry behind them: ClusterRelation.settle)
     whole = torch.stack([getattr(rel, k).to(torch.int32) for k in ("row", "col", "cell", "sender")] + [torch.zeros_like(rel.cell)], 1)
     return torch.cat((whole, torch.cat((rel.coef[:, None], rel.ang), 1).contiguous().view(torch.int32)), 1)
 
@@ -533,7 +533,7 @@ class SplitCoupling:
         far = run.struct("Links", links=rel.links, used=rel.used, above=rel.above, deep=rel.above.shape[1], sent=new(torch.empty, P), shown=new(torch.empty, N), arrives=arrives, light=arrives)
         run.radiate(P * D, self.data, self.nobody if senders is None else senders, C, far)
         run.rise(N * D, C, far)
-        run.cross_over(rel.held, C, far)
+        run.cross_over(rel.wide_links, C, far)
         run.fall(P * (D // TILE), self.data, C, far)
         run.fall_directed(len(self._others) * D, self.data, C, far, self._directed)
 

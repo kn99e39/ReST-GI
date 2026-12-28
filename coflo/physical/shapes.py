@@ -20,6 +20,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
+from ..geometry.affine import inverse
 from .cuda_kernel import upload
 from .ray_kernel import Group, Mesh
 
@@ -73,6 +74,7 @@ class Shapes:
         self.given = program.struct("Shapes", count=len(self.shapes), kind=ints([KINDS.index(kind) for kind, _ in self.shapes]), surface=ints([i for _, i in self.shapes]),
                                     into=None, meshes=0)
         self._world, self._placed, self._held = None, set(), (0, None)                  # _held: the meshes as this one asks them, and what keeps them there
+        self.others = None                      # a function that gives the handle of other structures that hold the same meshes, where they stand now (KernelScene.handle), or None: they need not be placed here
 
     def place(self, k, to_frame):
         """Another matrix for the k-th shape of ``fixed``; the next follow() applies it."""
@@ -97,7 +99,10 @@ class Shapes:
                 self.into[b] = (m if self._onto[b] is None else self._onto[b] @ m)[:3]
         if first or any(by):
             self.given.set(into=upload(self.into, self.dtype))
-        if self.meshes is not None and (first or any(by[b] for b in self._meshed) or self.meshes.handle != self._held[0]):
+        if self.meshes is not None and self.others is not None:
+            self._held = self.others(), None
+            self.given.set(meshes=self._held[0])
+        elif self.meshes is not None and (first or any(by[b] for b in self._meshed) or self.meshes.handle != self._held[0]):
             world = _to_world(self.into[self._meshed])
             if self.meshes.placed is None or not torch.equal(self.meshes.placed, world):        # (else another one who asks the same meshes has placed them)
                 self.meshes.place(world)
@@ -154,4 +159,4 @@ def _to_world(into):
     """[n, 3, 4]: the matrices from the frames of shapes to the world, from those that lead into the frames."""
     square = torch.eye(4, dtype=DT).repeat(len(into), 1, 1)
     square[:, :3] = into
-    return torch.linalg.inv(square)[:, :3]
+    return torch.from_numpy(inverse(square.numpy()))[:, :3]

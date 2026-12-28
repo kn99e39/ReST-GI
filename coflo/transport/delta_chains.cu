@@ -335,7 +335,8 @@ struct Walk {
     const int *step, *shift;                // the numbers of a start point (DeltaChains._numbers): [dims] steps and [patches, dims] shifts, 32 bits each
     const bool *chain;                      // [surfaces of the carrier]: the chain surfaces
     const float *point, *normal, *density;  // start points that are given lane by lane ([n, 3] each; null: from the pieces), and the chart's density there (null: 1)
-    const int *list;                        // the numbers of the launch's start points (null: from ``offset`` on)
+    const int *list;                        // the numbers of the launch's start points (null: from ``offset`` on) ..
+    const int *listed;                      // .. and [1] how many they are (null: one for every lane)
     int patches, dims;
     int offset;                             // the number of the launch's first start point
     int events;                             // of the longest chain
@@ -423,8 +424,10 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
     LANE(n);
     using namespace tracer;
     out.patch[lane] = out.NP;
-    const unsigned at = w.list ? unsigned(w.list[lane]) : unsigned(w.offset) + lane;
-    if (out.at) out.at[lane] = int(at);
+    const bool none = w.listed && int(lane) >= w.listed[0];
+    const unsigned at = none ? 0 : w.list ? unsigned(w.list[lane]) : unsigned(w.offset) + lane;
+    if (out.at) out.at[lane] = none ? -1 : int(at);
+    if (none) return;
     int one = 0, above = w.patches;
     while (above - one > 1) {                                           // the patch of the start point (``owners``)
         const int k = (one + above) / 2;
@@ -516,7 +519,7 @@ struct Stood {                              // the arrivals past the shapes that
 // patches that lose or gain are marked (touched), and the numbers of their arrivals follow. What no address is found for is left out and counted (out.left).
 KERNEL renew(unsigned n, MeshCharts charts, Arrivals a, Stood s, int first, Ends out, int *number, bool *touched) {
     LANE(n);
-    const int k = first + int(lane), at = a.at[k], j = at < s.points ? s.place[at] : -1;
+    const int k = first + int(lane), at = a.at[k], j = at < 0 || at >= s.points ? -1 : s.place[at];     // (at < 0: a lane without a start point)
     const bool arrives = out.patch[lane] == -1;
     if (j >= 0) {
         // (an arrival of the past lies on a shape that stands: of the same way, and on that surface, it is the same one)

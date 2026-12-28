@@ -27,6 +27,7 @@ from pathlib import Path
 import torch
 
 from ..physical.cuda_kernel import Program
+from .affine import inverse
 from .atlas import AtlasChart
 
 DT = torch.float64
@@ -117,7 +118,7 @@ class MeshAddress:
         if self._revision != car.pose_revision:
             pose = torch.zeros((len(car.specs), 2, 4, 4), dtype=DT)
             pose[self.surfaces, 0] = torch.stack([car.world[i][0] for i in self.surfaces]) @ self._rest
-            pose[self.surfaces, 1] = torch.linalg.inv(pose[self.surfaces, 0])
+            pose[self.surfaces, 1] = torch.from_numpy(inverse(pose[self.surfaces, 0].numpy()))
             for i in self.flats:
                 pose[i, 0], pose[i, 1] = car.world[i]
             pose = pose[:, :, :3].contiguous().to(car.device, non_blocking=True)

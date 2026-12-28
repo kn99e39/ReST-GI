@@ -24,6 +24,7 @@ import math
 import numpy as np
 import torch
 
+from .affine import inverse
 from .atlas import AtlasChart, AtlasOptions
 from .mesh import MeshChart
 
@@ -255,24 +256,33 @@ class SurfaceCarrier:
 
     # ------------------------------------------------------------------ transforms
     def _set_matrix(self, i, to_world):
-        m = _on_host(to_world).copy()
-        self.world[i] = (torch.from_numpy(m), torch.from_numpy(np.linalg.inv(m)))
+        self._set_matrices([i], _on_host(to_world)[None])
+
+    def _set_matrices(self, which, matrices):
+        for i, *pair in zip(which, torch.from_numpy(np.array(matrices)), torch.from_numpy(inverse(matrices))):
+            self.world[i] = tuple(pair)
 
     def _linear(self, i):
         return self._matrices[i][0][:3, :3]
 
     def set_pose(self, shape_id, to_world):
         """Apply a rigid edit. The linear part may change only by a rotation."""
-        i = self.index[shape_id]
-        pose, new = self.world[i][0].numpy(), _on_host(to_world)
-        if (pose == new).all():
+        self.set_poses({shape_id: to_world})
+
+    def set_poses(self, poses):
+        """set_pose for several surfaces at once ({shape_id: to_world}): all of them or, where one is no rigid edit, none."""
+        which = [self.index[name] for name in poses]
+        new = np.stack([_on_host(m) for m in poses.values()]) if which else np.zeros((0, 4, 4))
+        pose = np.stack([self.world[i][0].numpy() for i in which]) if which else new
+        moved = np.flatnonzero((pose != new).any((1, 2)))
+        if not len(moved):
             return
-        old, turned = pose[:3, :3], new[:3, :3]
-        old, turned = old.T @ old, turned.T @ turned
+        old, turned = pose[moved, :3, :3], new[moved, :3, :3]
+        old, turned = old.transpose(0, 2, 1) @ old, turned.transpose(0, 2, 1) @ turned
         if not (np.abs(old - turned) <= 1e-9 + 1e-7 * np.abs(turned)).all():
             raise ValueError("Only rigid pose edits preserve the patch carrier")
-        self._set_matrix(i, new)
-        self.pose_revision += 1
+        self._set_matrices([which[k] for k in moved], new[moved])
+        self.pose_revision += len(moved)
 
     def _to_object(self, surface, p):
         m, inv = self._matrices[surface]

@@ -43,7 +43,7 @@ def walked(chains, seed):
 
 def held(chains):
     """The arrivals that the kept chains hold for the present poses, in the order of their numbers."""
-    s, n = chains.standing, chains.standing.held + chains.standing.again + chains.standing.more
+    s, n = chains.standing, chains.standing.held + chains.standing.behind
     on = s.rows["patch"][:n] < chains.carrier.NP
     on[:s.held] &= s.gone[:s.held] != s.now
     rows = torch.nonzero(on)[:, 0]
@@ -165,6 +165,18 @@ class StandingChainsTest(unittest.TestCase):
         chains.trace()
         self.assertGreater(chains.standing.room, 64)
         self.same(chains)
+        want = held(chains)
+        a.place(car, {k: np.eye(4) for k in MOVES})
+        chains.trace()
+        chains.standing.lanes = 3                                       # (as if next to nothing had been walked again at the trace before)
+        a.place(car, MOVES)
+        chains.trace(wait=False)
+        self.assertEqual(chains.standing.again, 3)
+        chains.settle()
+        self.assertGreater(chains.standing.again, 100)
+        self.same(chains)
+        for k, x in held(chains).items():
+            self.assertTrue(torch.equal(x, want[k]), k)
 
     def test_the_flux_is_that_of_chains_that_are_traced_anew(self):
         a, car = made()

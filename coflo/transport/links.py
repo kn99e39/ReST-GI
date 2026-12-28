@@ -149,9 +149,16 @@ def rest_poses(car):
     if "unstretch" not in kept:
         kept["unstretch"] = torch.stack([car._charts[i][1].cpu() if i in car._charts else torch.linalg.inv(_stretch(sp.to_world)) for i, sp in enumerate(car.specs)])
     if kept.get("revision") != car.pose_revision:
-        kept["poses"] = (torch.stack([to_world for to_world, _ in car.world]) @ kept["unstretch"]).to(car.device, non_blocking=True)
+        kept["host"] = torch.stack([to_world for to_world, _ in car.world]) @ kept["unstretch"]
+        kept["poses"] = kept["host"].to(car.device, non_blocking=True)
         kept["revision"] = car.pose_revision
     return kept["poses"]
+
+
+def rest_poses_on_host(car):
+    """rest_poses on the host, for who sends them to the device by a stream of his own."""
+    rest_poses(car)
+    return car.__dict__["_rest_poses"]["host"]
 
 
 def made_at(car):

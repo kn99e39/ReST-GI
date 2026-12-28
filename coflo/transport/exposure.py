@@ -48,10 +48,10 @@ import numpy as np
 import torch
 
 from ..geometry.surfaces import _stretch
-from ..physical.cuda_kernel import GROUP, Program, on_host, upload
+from ..physical.cuda_kernel import GROUP, Program, Told, on_host, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import KINDS, Shapes
-from .links import rest_frames, rest_planes, rest_poses
+from .links import rest_frames, rest_planes, rest_poses, rest_poses_on_host
 
 DT = torch.float64
 LIFT = 1e-3                             # x sqrt(patch area): how far above the surface what covers it is asked for
@@ -102,8 +102,13 @@ class ShapeCover:
                                           stretch=upload(torch.stack([torch.stack((m, torch.linalg.inv(m).T)) for m in onto]), torch.float32), row=None, points=None,
                                           ball=real(torch.cat((centre, radius[:, None]), 1)), size=real(size), lift=LIFT, reach=reach)
         self.unmoved = self.program.struct("Moves", body=None, by=None, before=None)
+        self.scene = None                       # a coflo.physical.scene_kernel.KernelScene of this carrier, which has the meshes at their places already (take), or None
         self._on_mesh = np.array([k == "mesh" for k in kinds])[on_host(car.patch_surface)]     # of every patch, on the host
-        self._kept = {}
+        self._kept, self._near, self._told = {}, None, None
+
+    def take(self, scene):
+        """From now on the rays ask this KernelScene (None: structures of this cover's own, which it places after every edit). Its shapes are those that this cover knows (scene_exposure)."""
+        self.scene, self.shapes.others = scene, None if scene is None else (lambda: scene.handle)
 
     @staticmethod
     def _inverse(pose):
@@ -117,10 +122,11 @@ class ShapeCover:
         moves = self.shapes.follow()
         if moves is not None and not moves:
             return np.zeros(0, np.int64)
-        self.charts.set(pose=rest_poses(self.car).contiguous())
+        self.charts.set(pose=upload(rest_poses_on_host(self.car), DT))
         near = torch.empty(self.car.NP, dtype=torch.bool, device=self.car.device)
         self.program.ask(len(near), self.charts, self.shapes.given, self.unmoved if moves is None else moves.given, near)
-        return np.flatnonzero(near.cpu().numpy())
+        self._near = Told(near, self._near)
+        return np.flatnonzero(self._near.numbers())
 
     def _on_meshes(self, G, patches):
         """What the kernel cannot compute: the grid's points and normals on patches of meshes, in the rest frames, as (row of every patch, [rows,
@@ -169,8 +175,9 @@ class ShapeCover:
             row, points = self._points(G, patches[k:k + step])
             self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:])
         self.charts.set(row=None, points=None)
-        count, other = told.cpu().numpy()
-        return found, count, other > 0
+        self._told = Told(told, self._told)
+        count, other = self._told.numbers()
+        return found, count.copy(), other > 0
 
 
 class SceneCover:
@@ -237,7 +244,7 @@ class Exposure:
         self.sampler = ShapeCover(car, others, self.reach) if cover is None else SceneCover(car, cover, self.reach)
         self.scout = int(scout) if 0 < scout < G and NP * G * G > LANES else 0
         self.skip = None if skip is None else skip.cpu().numpy()
-        self.revision, self.version = None, 0                                   # version: counts the states of the cover
+        self.revision, self.version, self._aside = None, 0, None                # version: counts the states of the cover; _aside: see update
         self._count, self._row, self._since = (np.full(NP, k, np.int32) for k in (0, -1, 0))    # covered points, row in ``e``, version
         self.partial, self.e = torch.zeros(0, dtype=torch.long, device=dev), torch.zeros((0, G, G), dtype=torch.bool, device=dev)
         self._partial32 = self.partial.to(torch.int32)
@@ -258,10 +265,32 @@ class Exposure:
         self.revision = None
 
     def update(self):
-        """Bring the exposure to the carrier's current poses. Returns whether the covered points of any patch are others than before."""
-        G, first = self.grid, not self.version
+        """Bring the exposure to the carrier's current poses. Returns whether the covered points of any patch are others than before.
+
+        The host has to know which patches are covered, and waits for the device twice. That is asked by a stream of its own, so that the answers do not wait for all that the device was told before: it
+        goes on with that in the meantime."""
         if self.revision == self.car.pose_revision:
             return False
+        scene = getattr(self.sampler, "scene", None)
+        if scene is not None:
+            scene.follow()
+        if torch.device(self.car.device).type != "cuda" or not isinstance(self.sampler, ShapeCover):
+            return self._update()
+        main = torch.cuda.current_stream()
+        if self._aside is None:
+            self._aside = torch.cuda.Stream()
+            main.synchronize()                                                  # (all that this object was made of is there)
+        if scene is not None:
+            scene.placed.wait(self._aside)
+        with torch.cuda.stream(self._aside):
+            changed = self._update()
+        main.wait_stream(self._aside)
+        for x in (self.row, self.code, self.stamp, self._covered, self.partial, self._source, self._fresh, self._partial32, self.e):
+            x.record_stream(main)                                               # (their memory is not given to anybody of the other stream while this one may still read it)
+        return changed
+
+    def _update(self):
+        G, first = self.grid, not self.version
         self.revision = self.car.pose_revision
         asked = self.sampler.asked()
         if self.skip is not None:

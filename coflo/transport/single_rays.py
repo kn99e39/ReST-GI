@@ -12,6 +12,7 @@ or gives them back), each of them goes to the numbers by itself: its flux times 
 
 import torch
 
+from ..physical.cuda_kernel import Told
 from .lobes import Columns, Mirror
 
 
@@ -19,7 +20,7 @@ class Singles:
     def __init__(self, room):
         self.room, self._given = 0, {}
         self.tally = torch.zeros(1, dtype=torch.int32, device="cuda")
-        self._pinned, self._there = torch.zeros(1, dtype=torch.int32).pin_memory(), None
+        self._told = self._memory = None
         self.widen(room)
 
     def widen(self, room):
@@ -33,7 +34,7 @@ class Singles:
 
     def empty(self):
         self.tally.zero_()
-        self._there = None
+        self._told = None
         return self
 
     def given_to(self, program):
@@ -43,17 +44,14 @@ class Singles:
 
     def told(self):
         """The number of the rays sets out for the host."""
-        self._pinned.copy_(self.tally, non_blocking=True)
-        self._there = torch.cuda.Event()
-        self._there.record()
+        self._told = self._memory = Told(self.tally, self._memory)
         return self
 
     def many(self):
         """How many rays were found: beyond ``room`` they are not here. Waits until the device has come to where ``told`` was called, not to what was sent after it."""
-        if self._there is None:
+        if self._told is None:
             self.told()
-        self._there.synchronize()
-        return int(self._pinned[0])
+        return int(self._told.numbers()[0])
 
     @staticmethod
     def serves(split):

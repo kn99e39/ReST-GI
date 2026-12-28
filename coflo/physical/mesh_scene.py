@@ -295,8 +295,14 @@ class MeshSceneAdapter:
         self._stands.behind.update(poses)
         if mitsuba:
             self.catch_up()
-        for name, pose in poses.items():
-            carrier.set_pose(name, pose @ np.array(carrier.specs[carrier.index[name]].to_world, np.float64).reshape(4, 4))       # (a surface can be described in a frame of its own)
+        carrier.set_poses({name: pose @ self._frame_of(carrier.specs[carrier.index[name]]) for name, pose in poses.items()})     # (a surface can be described in a frame of its own)
+
+    def _frame_of(self, spec):
+        """[4, 4] (numpy): the ``to_world`` of a surface, kept as an array."""
+        frames = self.__dict__.setdefault("_frames", {})
+        if frames.get(spec.shape_id, (None, None))[0] is not spec:
+            frames[spec.shape_id] = spec, np.array(spec.to_world, np.float64).reshape(4, 4)
+        return frames[spec.shape_id][1]
 
     def catch_up(self):
         """Brings Mitsuba's scene to the poses that edits with mitsuba=False gave the carrier. Returns whether it was behind."""

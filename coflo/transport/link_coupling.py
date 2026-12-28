@@ -160,10 +160,11 @@ class LinkCoupling:
         inside = rel.row < cells
         return torch.nonzero(inside & ((rel.col >= cells) if sources else (rel.col < cells)))[:, 0]
 
-    def update(self, emitters=()):
+    def update(self, emitters=(), wait=True):
         """After rigid edits of the transport carrier (set_pose): carry the poses to the relations' carriers and bring
         the relations up to date. emitters: the scene's emitting surfaces as they are now (adapter.emitters); one that
-        has moved since blocks, and sends, at its new pose. Returns the relations' update reports."""
+        has moved since blocks, and sends, at its new pose. Returns the relations' update reports. wait=False: does not wait for what a relation finds that can be used before (ClusterRelation.update);
+        ``settle`` has to be asked before the results count."""
         car = self.car
         reports = []
         for spec, _ in emitters:
@@ -184,8 +185,12 @@ class LinkCoupling:
             if rel.car is not car:
                 for spec, (pose, _) in zip(car.specs, car.world):
                     rel.car.set_pose(spec.shape_id, pose)
-            reports.append(rel.update())
+            reports.append(rel.update(wait) if hasattr(rel, "settle") else rel.update())
         return reports
+
+    def settle(self):
+        """Whether what was computed with the relation since the last update holds (see ClusterRelation.settle; other relations have been waited for)."""
+        return not hasattr(self.rel, "settle") or self.rel.settle()
 
     def form_factors(self):
         """(F [NP, NP], open share [NP]) of the current poses, from the entries of C: F[r, s] is the share of patch r's

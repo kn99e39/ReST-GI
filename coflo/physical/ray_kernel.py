@@ -108,8 +108,7 @@ def _made(name, what, *args, count=None):
     return c_void_p(out[0]) if count is None else out
 
 
-def _stream():
-    return c_void_p(torch.cuda.current_stream().cuda_stream)
+_stream = cuda_kernel.stream
 
 
 def _bytes(n):
