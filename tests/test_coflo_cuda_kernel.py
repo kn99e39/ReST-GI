@@ -192,12 +192,28 @@ class KernelTest(unittest.TestCase):
             self.assertGreater(min(int(one.sum()) for one in each), 50)
             self.assertLessEqual(int((hit != (each[0] | each[1] | each[2])).sum()), 2)
 
+    def test_a_hit_tells_its_side_and_a_ray_can_ask_one_side_alone(self):
+        """Rays through a cube whose triangles go round counterclockwise as seen from outside, and through one that has them the other way round."""
+        from coflo.physical.ray_kernel import Mesh, ray_kernel
+        program = self.source("sides.cu", '#include "shapes.cuh"\nKERNEL sides(unsigned n, const real* x, const real* d, long long what, int only, float* t, bool* back) {\n    LANE(n);\n'
+                                          '    const Hit hit = nearest(what, at(x + 3 * lane), at(d + 3 * lane), 0, 9, 255, unsigned(only));\n    t[lane] = hit.prim < 0 ? -1 : float(hit.t), back[lane] = hit.back;\n}\n')
+        corners = torch.tensor([[x, y, z] for x in (-1., 1.) for y in (-1., 1.) for z in (-1., 1.)], device="cuda")
+        faces = torch.tensor([t for a, b, c, d in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)) for t in ((a, b, c), (a, c, d))], dtype=torch.long, device="cuda")
+        x, d = torch.tensor([[-3., .2, .1], [0., .2, .1]], device="cuda"), torch.tensor([[1., 0., 0.]] * 2, device="cuda")                       # from outside, from its middle
+        for turned in (False, True):
+            mesh = Mesh(corners[faces.flip(1) if turned else faces])
+            for only, distances, sides in ((0, (2., 1.), (turned, not turned)), (16, (4. if turned else 2., 1. if turned else -1.), (False, False)), (32, (2. if turned else 4., -1. if turned else 1.), (True, not turned))):
+                t, back = torch.empty(2, device="cuda"), torch.empty(2, dtype=torch.bool, device="cuda")
+                ray_kernel(program, "sides")(2, x, d, mesh.handle, only, t, back)
+                torch.testing.assert_close(t.cpu(), torch.tensor(distances))
+                self.assertEqual(back.tolist(), list(sides), (turned, only))
+
     def test_no_ray_asks_for_a_record_that_the_pipeline_does_not_have(self):
         """A pipeline has one record of the hit program; a mesh of several parts would have a ray step to the records after it, were its step not 0. The rays of ``passes``
         run no hit program, so that nothing showed where they stepped on (WL150B, review)."""
         from coflo.physical.ray_kernel import Mesh, _trace, ray_kernel
         for hits in (False, True):
-            asked = re.findall(r'"r"\((?:255|kinds)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\)', _trace(hits))  # after the kinds: flags, the first record, the step, the miss program
+            asked = re.findall(r'"r"\((?:255|kinds)\), "r"\((\d+)(?: \| only)?\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\)', _trace(hits))  # after the kinds: flags, the first record, the step, the miss program
             self.assertEqual(len(asked), 1 + hits)
             for flags, first, step, miss in asked:
                 self.assertEqual((first, step, miss), ("0", "0", "0"))
