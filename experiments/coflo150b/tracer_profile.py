@@ -248,8 +248,8 @@ def main():
     R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=P["small"])
     ways, told, follow = Ways(room, R), {}, R.coupling.update
 
-    def update(*more):                                                  # what the relation says of its update
-        told["links"] = follow(*more)
+    def update(*more, **how):                                                  # what the relation says of its update
+        told["links"] = follow(*more, **how)
         return told["links"]
     R.coupling.update = update
     d = dict(generator=a.generator, size=list(a.size), spp=a.spp, frames=a.frames, cache_kept=a.keep, patches=int(room.carrier.NP), entries=len(R.coupling.rel.row), settings=P, results=[])

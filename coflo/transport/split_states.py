@@ -63,6 +63,7 @@ DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
 SEEN = 1 << 20                                      # records of a camera that a read state answers from its numbers in one launch (more: from the direction nodes, which are written once)
+KEPT = 1 << 29                                      # bytes: up to which size a state is kept from build to build beside those that a build needs (StateSplit.keeps)
 EVEN = 1e-6                                         # of its largest weight: how far the matrix of a flat patch may be from the plain one times an albedo to be taken for it
 GROUP, PIECE = 256, 1024                            # lobes.cu, evenly: the lanes that write a piece of a state, and its floats
 
@@ -217,6 +218,11 @@ class StateSplit:
         """The value rows of a state: of the flat patches, of the full ones, of every part of the lobed ones."""
         s = spatial ** 2
         return len(self.flat_patches) * s, len(self.full_patches) * self.carrier.NB * s * angular ** 2, *(len(p) * p.numbers(angular) * s for p in self.parts)
+
+    def keeps(self, *states):
+        """Whether states with these nodes (spatial, angular) may be kept from build to build, to answer or to add up what differs alone: the light that stands (Stood), its numbers from the chains. A state of the
+        Dining Room takes gigabytes with all its patches as their responses say, and the device then has no room for more of them than a build needs; the ways without them give the same light."""
+        return all(12 * sum(self.sizes(*nodes)) <= KEPT for nodes in states)
 
     def lattices(self, spatial, angular, lobed=False):
         """The lattices of the full (or the lobed) patches of states with these nodes."""

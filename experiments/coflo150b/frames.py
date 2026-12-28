@@ -35,8 +35,8 @@ def main():
     renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=P["small"])
     told, follow, wait, rows = {}, renderer.coupling.update, torch.cuda.synchronize, []
 
-    def update(*more):                                                  # what the relation says of its update
-        told["links"] = follow(*more)
+    def update(*more, **how):                                                  # what the relation says of its update
+        told["links"] = follow(*more, **how)
         return told["links"]
     renderer.coupling.update = update
 

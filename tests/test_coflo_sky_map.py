@@ -24,6 +24,7 @@ from coflo.physical.response_sampling import point_response             # noqa: 
 from coflo.physical.sky_light import SkyLight                           # noqa: E402
 from coflo.rendering import first_hit as fh                             # noqa: E402
 from coflo.transport import sky_map as sm                               # noqa: E402
+from coflo.transport import split_states                                # noqa: E402
 from coflo.transport.direct_source import DirectSource                  # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
 from coflo.transport.generator import GlobalGenerator                  # noqa: E402
@@ -716,6 +717,25 @@ class SkyInTheImageTest(unittest.TestCase):
             self.adapter.place(self.carrier, shift(.31), mitsuba=False)
             kept.update()
             self.assertIs(kept.states._answer, answer)                                                       # (not made again)
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+
+    def test_states_that_are_too_large_are_not_kept(self):
+        """Where a state takes more than split_states.KEPT the answer to the light that stands is not kept from build to build, and the state is the same (WL152: with all patches of the Dining Room as their
+        responses say, what was kept did not fit on the device)."""
+        shift = lambda x: dict(ball=np.array([[1, 0, 0, x], [0, 1, 0, -.4], [0, 0, 1, .2], [0, 0, 0, 1]], np.float64))
+        kept, large = (self.renderer(sky=dict(suns=4, passes=2, first=2)) for _ in range(2))
+        try:
+            for x in (.3, .32, .34):
+                self.adapter.place(self.carrier, shift(x), mitsuba=False)
+                kept.update()
+                with mock.patch.object(split_states, "KEPT", 0):
+                    large.update()
+                a, b = (r.state.values.double() for r in (kept, large))
+                self.assertLess(float((a - b).abs().max() / b.abs().max()), 2e-5)
+            self.assertIsNotNone(kept.points._kept.field)
+            self.assertIsNone(large.points._kept.field)
+            self.assertIsNone(large.states._answer)
         finally:
             self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 

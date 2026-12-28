@@ -11,7 +11,7 @@ import coflo                                                            # noqa: 
 from coflo.geometry.mesh_address import mesh_address
 from coflo.physical import scene_kernel as sk
 from coflo.physical.ray_kernel import ray_kernel
-from coflo.transport import standing_chains
+from coflo.transport import split_states, standing_chains
 from coflo.transport.delta_chains import DeltaChains
 from coflo.transport.lobes import Columns, Mirror
 from coflo.transport.split_states import SplitField, StateSplit
@@ -142,6 +142,8 @@ class StandingChainsTest(unittest.TestCase):
                     torch.testing.assert_close(x, y, rtol=0, atol=5e-6 * float(y.abs().max()))
             brought = chains.standing._rays.many()
             self.assertGreater(brought, 20)                             # (what the mirror brings, which moves, is no part of what stands)
+            with mock.patch.object(split_states, "KEPT", 0):            # (a state too large to be kept once more)
+                self.assertFalse(chains.standing.bring(SplitField(split, 7, 7), chains.events))
 
     def test_a_shape_that_moves_for_the_first_time_is_one_that_moves_from_then_on(self):
         a, car = made()

@@ -20,7 +20,7 @@ from ..physical.ray_kernel import ray_kernel
 from .lobes import program as lobe_program
 from .single_rays import Singles
 from .sky_map import BOX, FAR, NODES
-from .split_states import Stood
+from .split_states import INCIDENT, OUTGOING, Stood
 
 STOOD, NOW = 1, 0                                           # direct_source.cu
 LANES = 1 << 22                                             # rays of a launch
@@ -95,9 +95,10 @@ class KeptRays:
     def start(self, incident, unread, seed, apart=False):
         """Sends off all that makes incident (zeros) the light now, on all patches, and the maps of the sky; waits for nothing (but at the first build of a division of the scene). The scene, the light that
         stands and the shares of the sky's fields are those of the present poses. Returns a function to call before the state is read: it waits for how many rays were found, and gives the state.
-        apart: once the light that stands is gathered the state holds on its lobed patches what is different from it (split_states.Stood); it is then one that is kept here, and not ``incident``."""
+        apart: once the light that stands is gathered the state holds on its lobed patches what is different from it (split_states.Stood); it is then one that is kept here, and not ``incident``. Not where
+        the states are too large to be kept (StateSplit.keeps)."""
         self.follow(incident, unread, seed)
-        apart = apart and self.points.standing.whole and self.points.standing.sum.dtype == torch.float32
+        apart = apart and self.points.standing.whole and self.points.standing.sum.dtype == torch.float32 and incident.split.keeps(INCIDENT, OUTGOING)
         if apart:
             incident = self._apart(incident)
         self._put(incident, unread, seed)

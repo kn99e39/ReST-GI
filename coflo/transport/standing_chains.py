@@ -204,7 +204,7 @@ class StandingChains:
     def bring(self, field, events):
         """field (an incident split state) += the projection of the records on its lobed patches, for DeltaChains.incident: chains of at most ``events`` events. Returns whether it was done here."""
         split = field.split
-        if self.held is None or not Singles.serves(split) or self.chains._kept is None:
+        if self.held is None or not Singles.serves(split) or self.chains._kept is None or not split.keeps(field.nodes):
             return False
         if self._changes is None or self._changes[0] is not split or self._changes[1] != events:
             self._split = split, events
