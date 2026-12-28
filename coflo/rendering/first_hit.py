@@ -327,12 +327,13 @@ class FirstHitRenderer:
         for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
         self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
-    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin"):
+    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
         Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
-        max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass."""
+        max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass. middle: the one sample of a pixel (spp=1) goes through its middle
+        and not through a random point of it (KernelCamera; ValueError where Mitsuba traces)."""
         if self.state is None:
             raise RuntimeError("no state: call update() first")
         adapter = self.adapter if adapter is None else adapter
@@ -349,8 +350,10 @@ class FirstHitRenderer:
             sky = None if self.points is None else self.points.sky
             if sky is not None:
                 sky.follow(self.seed)                   # (as the chains: the camera's part is up to date also with a state from before an edit)
-            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, sky=sky, **how)
+            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, sky=sky, middle=middle, **how)
         else:
+            if middle:
+                raise ValueError("the camera through Mitsuba draws its place in the pixel")
             camera = TransportCamera(adapter, self.carrier, spp, seed, **how)
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
         stages.lap("trace")

@@ -46,7 +46,7 @@ LOOKS = 1 << 23                                             # rays of a launch o
 
 
 class SkyMap:
-    def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=1):
+    def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=4):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
         open: see the module text. suns: how many directions towards the sun the camera draws at a read point (they cost a shadow ray each, no other camera ray)."""
@@ -93,10 +93,7 @@ class SkyMap:
             part, weight = part.contiguous(), torch.empty((len(part), fields), dtype=torch.float32, device=some.device)
             points = self.points.asked(part, 1)
             ray_kernel(run, "looking")(weight.numel(), scene.given(run), self.light.given(run), points, per, self.open, 20151, weight)
-            share = torch.cumsum(weight.double(), 1)
-            total = share[:, -1:]
-            even = torch.arange(1, fields + 1, device=some.device) / fields
-            self.view[part] = torch.where(total > 0, share / total.clamp_min(1e-300), even).float()             # (a patch that looks at no light at all: any field will do)
+            run.shares_of(len(part), points, fields, weight, self.view)
 
     def _part(self, some):
         """Which cells of these patches do not hang together with the largest part."""

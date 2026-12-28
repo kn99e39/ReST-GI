@@ -34,6 +34,7 @@ struct View {
     int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences
     unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
     int suns;                       // SKY: directions towards the sun at a read point
+    int middle;                     // whether the one sample of a pixel goes through its middle
     float share;                    // camera samples a record: spp / reads
 };
 
@@ -175,7 +176,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
     const unsigned id = pixel * unsigned(view.spp) + unsigned(number), index = unsigned(view.index + number);
     const bool recorded = number < view.reads;
     // the ray through a point of the pixel (a box filter), from the near distance on
-    const Pair place = point(index, pixel, view.key, 0);
+    const Pair place = view.middle ? Pair{.5f, .5f} : point(index, pixel, view.key, 0);
     const real fx = (real(pixel % unsigned(view.width)) + place.x) / view.width, fy = (real(pixel / unsigned(view.width)) + place.y) / view.height;
     vec way = unit(ahead + (2 * fx - 1) * right + (1 - 2 * fy) * up);
     const real cosine = dot(way, ahead);

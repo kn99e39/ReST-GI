@@ -218,6 +218,16 @@ KERNEL looking(unsigned n, Scene scene, SkyLight sky, Points P, int per, float o
     weight[lane] = sum * sky.mass[f] / per;
 }
 
+// The shares of the fields in the light of the patches of ``looking``, up to and with each: view [patches of the scene, fields]. A patch that looks at no light at all: any field will do
+KERNEL shares_of(unsigned n, Points P, int fields, const float *weight, float *view) {
+    LANE(n);
+    const float *w = weight + size_t(lane) * fields;
+    float *to = view + size_t(P.patches ? P.patches[lane] : int(lane)) * fields;
+    double total = 0, sum = 0;
+    for (int f = 0; f < fields; ++f) total += w[f];
+    for (int f = 0; f < fields; ++f) sum += w[f], to[f] = total > 0 ? float(sum / total) : float(f + 1) / fields;
+}
+
 // Whether something stands between a point of a patch and the next one along u, and the next one along v (a wall that the patch goes on behind, an object that lies on it): cut [patches of
 // the launch, cells, 2]. The way goes a little above the surface. Points that do not follow each other on the surface (on a patch of several pieces, across an edge) are taken for neighbours
 // with nothing in between.

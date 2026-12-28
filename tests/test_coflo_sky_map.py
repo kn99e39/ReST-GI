@@ -424,6 +424,24 @@ class SkyInTheImageTest(unittest.TestCase):
         finally:
             self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 
+    def test_one_sample_can_go_through_the_middle_of_its_pixel(self):
+        r = self.points
+        r.update()
+        a, b = (r.image(1, seed, middle=True)[1] for seed in (3, 4))
+        self.assertTrue(torch.equal(a["EMIT"], b["EMIT"]))                                                   # another seed, the same rays
+        read = (self.seen != self.names.index("mirror") - 1) & (self.seen != self.names.index("plate") - 1)     # (these pass the path on in a drawn direction)
+        torch.testing.assert_close(a["H"][read], b["H"][read], rtol=1e-6, atol=1e-9)
+        self.assertFalse(torch.equal(r.image(1, 3)[1]["EMIT"], r.image(1, 4)[1]["EMIT"]))
+        W, H = self.adapter.resolution
+        u, v = torch.meshgrid((torch.arange(W) + .5) / W, (torch.arange(H) + .5) / H, indexing="xy")
+        ray = self.adapter.sensor.sample_ray(0., .5, mi.Point2f(mi.Float(u.reshape(-1).numpy()), mi.Float(v.reshape(-1).numpy())), mi.Point2f(.5))[0]
+        o, d = (torch.stack([x[k].torch() + torch.zeros(W * H, device="cuda") for k in range(3)], 1).float().contiguous() for x in (ray.o, ray.d))
+        out = r.tracer.meets(o, d)[0][:, 0] < 0                                                             # what the middle of a pixel sees of the sky is its colour
+        self.assertGreater(int(out.sum()), 50)
+        torch.testing.assert_close(a["EMIT"][out], r.tracer.skies(d[out].contiguous())[0], rtol=1e-3, atol=1e-4)
+        with self.assertRaisesRegex(ValueError, "one sample"):
+            r.image(4, 1, middle=True)
+
     def test_where_it_cannot_be_had_it_is_refused(self):
         with self.assertRaisesRegex(ValueError, "Mitsuba was asked for"):
             self.renderer(sky="points", tracer="mitsuba")
