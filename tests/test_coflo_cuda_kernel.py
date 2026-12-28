@@ -197,7 +197,7 @@ class KernelTest(unittest.TestCase):
         run no hit program, so that nothing showed where they stepped on (WL150B, review)."""
         from coflo.physical.ray_kernel import Mesh, _trace, ray_kernel
         for hits in (False, True):
-            asked = re.findall(r'"r"\(255\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\)', _trace(hits))          # after the mask: flags, the first record, the step, the miss program
+            asked = re.findall(r'"r"\((?:255|kinds)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\), "r"\((\d+)\)', _trace(hits))  # after the kinds: flags, the first record, the step, the miss program
             self.assertEqual(len(asked), 1 + hits)
             for flags, first, step, miss in asked:
                 self.assertEqual((first, step, miss), ("0", "0", "0"))
@@ -210,6 +210,24 @@ class KernelTest(unittest.TestCase):
         self.assertEqual(ray_kernel(program, "ways").table.f7, 1)                          # its records of the hit program
         ray_kernel(program, "ways")(24, x, cuda([0., 0., 1.]).expand(24, 3).contiguous(), row.handle, free)
         self.assertEqual(free.tolist(), [False, True] * 12)
+
+    def test_a_ray_can_ask_the_meshes_of_one_kind(self):
+        """Three meshes in a row, one behind the other along the ray, of the kinds 1, 2 and 4: which of them is in the way of a ray that asks some kinds alone."""
+        from coflo.physical.ray_kernel import Group, Mesh, ray_kernel
+        program = self.source("kinds.cu", '#include "shapes.cuh"\nKERNEL ways(unsigned n, const real* x, const int* kinds, long long what, bool* free) {\n    LANE(n);\n'
+                                          '    free[lane] = passes(what, at(x + 3 * lane), vec{0, 0, 1}, 0, 10, kinds[lane]);\n}\n')
+        one = Mesh(torch.tensor([[[-1., -1, 0], [1, -1, 0], [0, 1, 0]]], device="cuda"))
+        group = Group([one, one, one])
+        place = lambda z, x=0.: [[1, 0, 0, x], [0, 1, 0, 0], [0, 0, 1, z]]
+        x, kinds = torch.zeros((8, 3), device="cuda"), torch.arange(8, dtype=torch.int32, device="cuda")
+        free = torch.empty(8, dtype=torch.bool, device="cuda")
+        for places, stops in (((1., 2., 3.), 7), ((1., -2., 3.), 5), ((-1., -2., -3.), 0)):                         # the meshes in the way of the ray, as bits
+            group.place([place(z) for z in places], [1, 2, 4])
+            ray_kernel(program, "ways")(8, x, kinds, group.handle, free)
+            self.assertEqual(free.tolist(), [not k & stops for k in range(8)])
+        group.place([place(z) for z in (1., 2., 3.)])                                                               # no kinds: every ray that asks any asks all
+        ray_kernel(program, "ways")(8, x, kinds, group.handle, free)
+        self.assertEqual(free.tolist(), [True] + [False] * 7)
 
     def test_a_kernel_with_rays_finds_the_first_triangle_on_its_way(self):
         from coflo.physical.ray_kernel import Group, Mesh, ray_kernel, wants_hits
