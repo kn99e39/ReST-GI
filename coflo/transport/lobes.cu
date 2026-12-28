@@ -138,8 +138,8 @@ KERNEL read(unsigned n, Senders l, Reads r, float *out) {
 
 struct Sight {                              // the records of a camera (coflo.rendering.kernel_camera), and what a read state (split_states.SplitReadField) answers them with besides Reads
     const int *count;                       // [1]: how many records there are
-    const long long *patch, *bin, *pixel, *group;       // of every record; patch < 0: it has no address (it is left out here); group: the material's, -1: none
-    const double *q;                        // [.., 4]: the place on the patch and in the bin
+    const int *patch, *bin, *pixel, *group; // of every record; patch < 0: it has no address (it is left out here); group: the material's, -1: none
+    const float *q;                         // [.., 4]: the place on the patch and in the bin
     const float *weight, *scale;            // [.., 3]: what a record counts for; the material's scale at the hit
     const long long *keys;                  // the further rows of patches with several groups: group x patches + patch, sorted
     int further, patches;                   // how many; patches of the carrier
@@ -152,8 +152,9 @@ struct Sight {                              // the records of a camera (coflo.re
 KERNEL seen(unsigned n, Senders l, Reads r, Sight s, double *out) {
     LANE(n);
     if (int(lane) >= s.count[0] || s.patch[lane] < 0) return;
-    const long long patch = s.patch[lane], group = s.group[lane], key = group * s.patches + patch;
-    long long row = patch;
+    const int patch = s.patch[lane], group = s.group[lane];
+    const long long key = (long long)group * s.patches + patch;
+    int row = patch;
     if (group >= 0 && s.further) {
         int low = 0, high = s.further;
         while (low < high) { const int k = (low + high) / 2; if (s.keys[k] < key) low = k + 1; else high = k; }
@@ -161,8 +162,7 @@ KERNEL seen(unsigned n, Senders l, Reads r, Sight s, double *out) {
     }
     const long long slot = s.slot[row];
     if (slot == s.nobody) { atomicAdd(s.bad, 1); return; }
-    const double *at = s.q + size_t(lane) * 4;
-    const float q[4] = {float(at[0]), float(at[1]), float(at[2]), float(at[3])};
+    const float *q = s.q + size_t(lane) * 4;
     float L[3] = {0, 0, 0}, by = 1;
     if (slot >= 0) {
         const Between u(between(q[0], 0.f, 1.f) * (r.S - 1), r.S), v(between(q[1], 0.f, 1.f) * (r.S - 1), r.S);
@@ -171,9 +171,9 @@ KERNEL seen(unsigned n, Senders l, Reads r, Sight s, double *out) {
             const size_t node = first + (u.k + (k >> 1)) * r.S + v.k + (k & 1);
             take(L, u.weight(k >> 1) * v.weight(k & 1) * s.nodes[node], s.flat + node * 3);
         }
-    } else sent_at(l, r, int(-1 - slot), int(s.bin[lane]), q, L), by = r.per[-1 - slot];
+    } else sent_at(l, r, int(-1 - slot), s.bin[lane], q, L), by = r.per[-1 - slot];
     const float *w = s.weight + size_t(lane) * 3, *scale = s.scale + size_t(lane) * 3;
-    double *to = out + s.pixel[lane] * 3;
+    double *to = out + size_t(s.pixel[lane]) * 3;
     for (int c = 0; c < 3; ++c) atomicAdd(to + c, double(L[c] * by * (group >= 0 ? scale[c] : 1.f)) * w[c]);
 }
 
@@ -224,6 +224,14 @@ KERNEL decode(unsigned n, Columns d, const float *held, float *values) {
     float *target = values + (size_t(job) * d.nz + ring) * NPHI * d.rows * size + row * size + x;
     #pragma unroll
     for (int k = 0; k < NPHI; ++k) { float *at = target + size_t(k) * d.rows * size; *at = d.add ? *at + out[k] : out[k]; }
+}
+
+// The numbers of Columns.from_modes from the products of its frequencies: from [frequencies, patches x 3, most x nodes], out [patches, numbers, nodes, 3]; of [numbers, 2]: frequency, place among its columns
+KERNEL in_places(unsigned n, const float *from, const int *of, int patches, int numbers, int most, int nodes, float *out) {
+    LANE(n);
+    const int p = lane / (numbers * nodes), number = lane / nodes % numbers, node = lane % nodes, row = most * nodes;
+    const float *x = from + (size_t(of[2 * number]) * patches + p) * 3 * row + of[2 * number + 1] * nodes + node;
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = x[c * row];
 }
 
 // ---------------------------------------------------------------------------------------------------- matrices of patches with a covered part

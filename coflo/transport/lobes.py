@@ -324,7 +324,7 @@ class Columns:
     def _set(self, nz, nphi, encode, sent, frequency, partner, m_out):
         self.nz, self.nphi, self.run, self.E = nz, nphi, program(nphi), encode.float().contiguous()
         self._sent, self.frequency, self.partner, self.m_out, self._ready, self._near = sent, frequency, partner, m_out, {}, None         # _sent [colours, nz A^2, R]
-        self._waves, self._modal, self._lit = None, None, None
+        self._waves, self._modal, self._lit, self._where = None, None, None, None
 
     @classmethod
     def uniform(cls, nz, nphi, outgoing, incident, device="cuda"):
@@ -450,8 +450,15 @@ class Columns:
         _, waves, frequency, place = self._modal
         x = coefficients.float().reshape(n, self.nz, self.nphi, 3 * K).transpose(2, 3).reshape(-1, self.nphi) @ sector_waves(self.nphi, table.device).T
         x = x.view(n, self.nz, 3, K, len(waves), 2).permute(4, 0, 2, 5, 1, 3).reshape(len(waves), n * 3, -1)          # [frequencies, patches x 3, cosine | sine x rings x K]
-        state = torch.bmm(x, waves).view(len(waves), n, 3, -1, table.shape[1] // self.numbers)[frequency, :, :, place].permute(1, 0, 3, 2)
-        return state.contiguous() if out is None else out.copy_(state)
+        state, nodes = torch.bmm(x, waves), table.shape[1] // self.numbers
+        if not state.is_cuda or (out is not None and (out.dtype != torch.float32 or not out.is_contiguous())):
+            state = state.view(len(waves), n, 3, -1, nodes)[frequency, :, :, place].permute(1, 0, 3, 2)
+            return state.contiguous() if out is None else out.copy_(state)
+        if self._where is None:
+            self._where = torch.stack((frequency, place), 1).to(torch.int32).contiguous()
+        out = torch.empty((n, self.numbers, nodes, 3), dtype=torch.float32, device=state.device) if out is None else out
+        self.run.in_places(n * self.numbers * nodes, state, self._where, n, self.numbers, waves.shape[2] // nodes, nodes, out)
+        return out
 
     def _whole(self, sent):
         """[colours, outgoing nodes, R]: what the columns send into all sectors."""

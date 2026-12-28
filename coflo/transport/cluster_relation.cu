@@ -418,11 +418,7 @@ KERNEL near_factors(unsigned n, const int *entries, int NB, int P, const float *
     atomicAdd(F + size_t(r) * P + e[1] / NB, projected[e[0] - r * NB] * __int_as_float(e[5]) / NEAR_PI);
 }
 // a link is dealt out to the pairs of its patches, by what each of them shows
-KERNEL far_factors(unsigned n, Clusters c, const int *links, float *F) {
-    LANE(n);
-    const int *l = links + size_t(lane) * LINK;
-    const float coef = __int_as_float(l[COEF]);
-    if (!(coef > 0)) return;
+FN void share_out(const Clusters &c, const int *l, float coef, float *F) {
     const Four a = unpacked(l[WAY_TO], c.T), b = unpacked(l[WAY_FROM], c.T);
     const auto shows = [&](int node, int row, const Four &f) {
         float x = 0;
@@ -432,7 +428,7 @@ KERNEL far_factors(unsigned n, Clusters c, const int *links, float *F) {
     for (int i = 0; i < c.size[l[TO]]; ++i) {
         const int p = c.patch[c.begin[l[TO]] + i];
         const float up = shows(l[TO], i, a) * coef / (c.area[p] * NEAR_PI);
-        if (!(up > 0)) continue;
+        if (up == 0) continue;
         for (int j = 0; j < c.size[l[FROM]]; ++j) {
             const float down = shows(l[FROM], j, b);
             if (down > 0) atomicAdd(F + size_t(p) * c.P + c.patch[c.begin[l[FROM]] + j], up * down);
@@ -460,4 +456,21 @@ KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out) {
 KERNEL close(unsigned n, const int *count, int width, int which, int value, int *rows) {
     LANE(n);
     if (int(lane) >= count[0]) rows[size_t(lane) * width + which] = value;
+}
+
+// What the links bring to the shares of the patches' directions: all of them; and, of links that stand, those that this update has reviewed (list, tally[OPEN] of them): what they bring now less what they bring
+// when nothing that moves is in their way, the share of their segments that pass what stands (review)
+KERNEL far_factors(unsigned n, Clusters c, const int *links, float *F) {
+    LANE(n);
+    const int *l = links + size_t(lane) * LINK;
+    const float coef = __int_as_float(l[COEF]);
+    if (coef > 0) share_out(c, l, coef, F);
+}
+KERNEL far_changes(unsigned n, Clusters c, const int *links, const int *list, const int *tally, float *F) {
+    LANE(n);
+    if (int(lane) >= tally[OPEN]) return;
+    const int *l = links + size_t(list[lane]) * LINK;
+    const unsigned bits = l[BITS];
+    const float less = __int_as_float(l[COEF]) - (bits >> 16 ? __int_as_float(l[REACH]) * __popc(bits & 0xffff) / __popc(bits >> 16) : 0.f);
+    if (less != 0) share_out(c, l, less, F);
 }

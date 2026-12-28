@@ -351,7 +351,7 @@ class FirstHitRenderer:
                     stages.lap("update")
                 if self._by_kernels(view["adapter"], self._material()):
                     camera = self._camera(view, self.chains)
-                    self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"])
+                    self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"], points=False)
                     stages.lap("trace")
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update(wait=False)

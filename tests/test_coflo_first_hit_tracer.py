@@ -237,8 +237,8 @@ class FirstHitTracerTest(unittest.TestCase):
         one = camera(2, 4)                                                                              # some records are told to have no address
         base, records = camera(2, 4).trace_first()
         H, send = camera(2, 4).read(records, R.state), one.start
-        def without(*args):
-            out, rec, reads, count, left, late = send(*args)
+        def without(*args, points):
+            out, rec, reads, count, left, late = send(*args, points=True)                               # (the carrier asks where they are)
             some = torch.nonzero(rec["patch"][:int(count)] >= 0)[::7, 0]
             rec["patch"][some] = LEFT
             left += len(some)

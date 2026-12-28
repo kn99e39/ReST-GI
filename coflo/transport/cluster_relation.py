@@ -225,7 +225,7 @@ class ClusterRelation:
         self.stood = int(place[-1]) if made else 0
         self._stood_links = torch.empty((self.stood, LINK), dtype=torch.int32, device=dev)
         run.gather_links(made, links, keep, place, self._stood_links)
-        self._used = torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
+        self._far, self._used = None, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
         run.mark(self.stood, self._stood_links, self.clusters.N, self._used)
         # near: what the rays of the standing patches meet of what stands
         surface = self.clusters.surface_of_patch
@@ -306,6 +306,7 @@ class ClusterRelation:
         self.used = self._used.clone()                                          # [2, nodes]: whether a link arrives at a node; whether one leaves it
         run.mark(made, self.links[stood:], self.clusters.N, self.used)
         self._answer = Told(tally, self._answer)
+        self._reviewed = list_, tally, open_
         self._pending = dict(made=made, open=open_, asked=asked, looked=looked, queues=queues, rounds=rounds)
         self.version += 1
 
@@ -360,9 +361,14 @@ class ClusterRelation:
 
     def shares(self, P):
         """F [P, P]: the share of the directions of patch r, in projected solid angle, that patch s fills (LinkCoupling.form_factors)."""
-        F = torch.zeros((P, P), dtype=torch.float32, device=self.car.device)
-        self.program.near_factors(self.wide, self.data, self.NB, P, self._projected, F)
-        self.program.far_factors(self.wide_links, self._given[1], self.links, F)
+        run, C, (list_, tally, open_) = self.program, self._given[1], self._reviewed
+        if self._far is None or len(self._far) != P:                            # what the links between things that stand bring, with nothing in their way that moves
+            self._far = torch.zeros((P, P), dtype=torch.float32, device=self.car.device)
+            run.far_factors(self.stood, C, self._stood_links, self._far)
+        F = self._far.clone()
+        run.near_factors(self.wide, self.data, self.NB, P, self._projected, F)
+        run.far_changes(open_, C, self.links, list_, tally, F)
+        run.far_factors(self.wide_links - self.stood, C, self.links[self.stood:], F)
         return F
 
     def patch_frames(self):

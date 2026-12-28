@@ -36,10 +36,12 @@ before had to (LANES: their number goes up and down with the motion; what is mad
 caller that said wait=False and asks when its composition is on its way (coflo.rendering.first_hit).
 """
 
+from pathlib import Path
+
 import torch
 import torch.nn.functional as Fn
 
-from ..physical.cuda_kernel import Told
+from ..physical.cuda_kernel import Program, Told
 from .generator import GlobalGenerator
 from .split_states import INCIDENT, Modes, SplitField
 
@@ -85,6 +87,7 @@ class KeptFactors:
         self.modes = Modes(self.split, model)
         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
         self.wait, self.geometry, self._asked, self._many, self._sent = bool(wait), None, None, (0, 0), None               # _many: how many flat and other patches the last follow() found without their factors
+        self.program = Program(Path(__file__).with_suffix(".cu"))
         self._answer, self._lanes = None, (0, 0)
         self._sets = torch.zeros(self.P, dtype=torch.uint8, device=car.device)                      # of every patch in the order of ``_all``: 0: a flat one, 2: another
         self._all = torch.cat((self.split.flat_patches, self.directed))
@@ -204,8 +207,13 @@ class KeptFactors:
     def incident(self, geometry, source):
         """The learned incident Global state E at this geometry for a split source state with moments."""
         self.follow(geometry)
-        m = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).permute(0, 3, 1, 2).reshape(self.P, 3, -1, 1)
-        u = torch.matmul(self.c, m)                                                                 # [P, 3, K, 1]
+        moments = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).contiguous()
+        if moments.is_cuda:
+            u, lit = torch.empty((self.P, 3, self.K, 1), dtype=torch.float32, device=moments.device), torch.empty((self.P, -(-self.NB // 32)), dtype=torch.int32, device=moments.device)
+            self.program.lit_bins(lit.numel(), moments, self.NB, lit)
+            self.program.taken_in(u.numel(), self.c, moments, lit, self.K, self.NB, u)
+        else:
+            u = torch.matmul(self.c, moments.permute(0, 3, 1, 2).reshape(self.P, 3, -1, 1))         # [P, 3, K, 1]
         g = torch.matmul(self.Q, u).sum(0, keepdim=True)                                            # [1, 3, RHO, 1]
         z = torch.matmul(self.receive, g)                                                           # [P, 3, K, 1]
         E = SplitField.unset(self.split, INCIDENT)

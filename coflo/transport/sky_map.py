@@ -57,7 +57,8 @@ class SkyMap:
     def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=4):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
-        open: see the module text. suns: how many directions towards the sun the camera draws at a read point (they cost a shadow ray each, no other camera ray)."""
+        open: see the module text. suns: how many directions towards the sun the camera draws a pixel, at its read points (they cost a shadow ray each, no other camera ray): shared out among the samples
+        of the pixel, one a sample at least. (Dining Room, four samples: 0.81 % off in the median with one a sample, 0.77 % with four, for 2.5 and 3.4 ms of rays; WL152.)"""
         if points.scene is None or points.scene is not light.scene:
             raise ValueError("the points ask another scene than the one whose sky this is")
         if points.side % BLOCKS or points.side % (NODES - 1) or points.side > MOST_ROWS:

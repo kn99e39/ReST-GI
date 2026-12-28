@@ -6,7 +6,7 @@
 //   L1    at every hit on the carrier the light that arrives straight from the emitters, by a direction drawn towards them; where the material has a glossy part
 //         also by the direction drawn from the material, the two with the weights of the power heuristic; and at the read point the light that the delta chains
 //         bring there (Glints: the maps of coflo.transport.delta_chains)
-//   read  at the first hit on a surface that is not a chain surface: one record, with the carrier's address of the point (mesh_address.cuh)
+//   read  at the first hit on a surface that is not a chain surface: one record, with the carrier's address of the point (hit_address.cuh, and where that does not answer mesh_address.cuh)
 //
 // A chain surface (View.narrow: a lobe narrower than a direction bin) continues the path by a direction drawn from its material. On any other surface with a
 // glossy part the path is read, and the drawn direction is followed to its next hit for the emitters alone.
@@ -15,7 +15,7 @@
 // emitter that is no environment). The sky comes from the map of the patch (sky_map.cuh), for the diffuse part of the response; for its glossy part it is what the direction
 // drawn from the material meets. On a chain surface nothing changes.
 #include "../physical/scene_kernel.cuh"
-#include "../geometry/mesh_address.cuh"
+#include "../geometry/hit_address.cuh"
 #include "../transport/sky_map.cuh"
 #ifndef SKY
 #define SKY 0
@@ -36,6 +36,7 @@ struct View {
     int suns;                       // SKY: directions towards the sun at a read point
     int middle;                     // whether the one sample of a pixel goes through its middle
     float share;                    // camera samples a record: spp / reads
+    int points;                     // whether every record says which point of the scene it is: surface, prim, point and direction. Else those alone whose address is left to the carrier
 };
 
 struct Glints {                     // DeltaChains.tables: the light that delta chains bring to the patches
@@ -51,9 +52,8 @@ struct Sums {
 
 struct Records {                    // one row a record, in the order in which the lanes get to them: a lane takes the next row from the counter
     int *count;                     // [1]: the rows that are taken
-    long long *surface, *prim, *pixel, *patch, *bin, *group;
-    float *point, *direction, *weight, *scale;
-    double *q;
+    int *surface, *prim, *pixel, *patch, *bin, *group;
+    float *point, *direction, *weight, *scale, *q;
 };
 
 enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
@@ -166,7 +166,7 @@ FN void add(double *sum, const float *x) {
 }
 
 // ---------------------------------------------------------------------------------------------------- the pass
-KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records) {
+KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records) {
     LANE(n);
     const unsigned pixel = unsigned(view.offset) + lane / unsigned(view.per);
     const int number = view.first + int(lane % unsigned(view.per));         // of the sample, among those of its pixel
@@ -230,11 +230,22 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         }
         // the read point: its record, and the light that the chains bring there
         if (!narrow && recorded) {
-            atlas::Address a;
+            atlas::Spot a;
             const size_t slot = size_t(atomicAdd(records.count, 1));
-            const bool known = atlas::located(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{back.x, back.y, back.z}, a);
-            records.surface[slot] = x.surface, records.prim[slot] = x.prim, records.pixel[slot] = pixel;
-            put(records.point + 3 * slot, x.p), put(records.direction + 3 * slot, back);
+            bool known = atlas::met(hits, scene.pose + 12 * size_t(x.shape), hit.prim, float(hit.u), float(hit.v), back, a);
+            if (!known) {
+                atlas::Address slow;
+                known = atlas::located(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{back.x, back.y, back.z}, slow);
+                if (known) {
+                    a.patch = int(slow.patch), a.bin = int(slow.bin);
+                    for (int c = 0; c < 4; ++c) a.q[c] = float(slow.q[c]);
+                }
+            }
+            records.pixel[slot] = int(pixel);
+            if (view.points || !known) {
+                records.surface[slot] = x.surface, records.prim[slot] = x.prim;
+                put(records.point + 3 * slot, x.p), put(records.direction + 3 * slot, back);
+            }
             for (int c = 0; c < 3; ++c) records.weight[3 * slot + c] = beta[c];
             if (records.group) {
                 float scale[3] = {1, 1, 1};
@@ -249,8 +260,8 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
             if (known) {
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
-                if (glints.has) glint(scene, glints, x, wi, a.patch, float(a.q[0]), float(a.q[1]), uniform(id, dimension + 2, view.seed), beta, view.share, direct);
-                if (SKY) from_map(scene, sky, map, x, wi, a.patch, float(a.q[0]), float(a.q[1]), view.suns, id, view.seed, beta, view.share, direct);
+                if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, view.seed), beta, view.share, direct);
+                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct);
             } else
                 sums.left[0] = 1;
         }
@@ -289,7 +300,7 @@ KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, SkyLight s
     const vec wi = to_local(x, back);
     if (x.surface != records.surface[row] || !(wi.z > real(1e-6))) return;
     float sum[3] = {0, 0, 0};
-    if (glints.has) glint(scene, glints, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
-    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum);
+    if (glints.has) glint(scene, glints, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
+    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum);
     for (int c = 0; c < 3; ++c) atomicAdd(sums.direct + 3 * size_t(records.pixel[row]) + c, double(sum[c]));
 }

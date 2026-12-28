@@ -15,6 +15,7 @@ import mitsuba as mi
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
+from coflo.geometry.hit_address import hit_address                      # noqa: E402
 from coflo.geometry.mesh_address import BASES, mesh_address             # noqa: E402
 from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
 from coflo.physical import scene_kernel as sk                           # noqa: E402
@@ -181,8 +182,9 @@ class KernelCameraTest(unittest.TestCase):
         known, patch, bins, q = rec["address"]
         self.assertTrue(bool(known.all()))
         patch_c, bins_c, q_c, _ = car.address(rec["surface"], rec["point"].to(DT), rec["direction"].to(DT), rec["prim"])
-        self.assertTrue(bool((patch == patch_c).all()) and bool((bins == bins_c).all()))
-        self.assertLess(float((q - q_c).abs().max()), 1e-9)                                             # 0: the same arithmetic on the same numbers
+        same = (patch == patch_c) & (bins == bins_c)                                                     # (in single precision: tests.test_coflo_hit_address)
+        self.assertLess(int((~same).sum()), 1e-4 * n)
+        self.assertLess(float((q - q_c)[same].abs().max()), 1e-3)                                       # 3.5e-5
         self.assertTrue(bool((car.patch_surface[patch] == rec["surface"]).all()))
         # the material is that of the address
         group, scale = rec["material"]
@@ -421,10 +423,15 @@ class KernelCameraUnderAnEnvironmentTest(unittest.TestCase):
         self.assertLess(abs(z), 4.)
         self.assertLess(abs(float(ours.mean() / theirs.mean()) - 1), .01)                               # .0002
         # the same with the floor's chart hidden from the kernels: its records are left to the carrier
-        base = mesh_address(car)._members["base"]
+        scene = self.kernel(1, 0).scene
+        base, split = mesh_address(car)._members["base"], hit_address(scene, car)._members["split"]
         surface = [spec.shape_id for spec in a.specs].index("floor")
+        shape = scene.shape_ids.index("floor")
+        own = slice(int(scene.parts.first_face[shape]), int(scene.parts.first_face[shape + 1]))
+        parts = split[own].clone()
         try:
             base[surface, BASES.index("HAS")] = 0
+            split[own] = 0
             camera = self.kernel(spp, 100, chains=chains)
             _, rec = camera.trace_first()
             self.assertEqual(camera.left, int((rec["surface"] == surface).sum()))
@@ -432,6 +439,7 @@ class KernelCameraUnderAnEnvironmentTest(unittest.TestCase):
             late = added(self.kernel)
         finally:
             base[surface, BASES.index("HAS")] = 1
+            split[own] = parts
         whole = self.kernel(spp, 100, chains=chains).trace_first()[1]
         self.assertEqual(len(whole["pixel"]), len(rec["pixel"]))
         patches = lambda r: torch.bincount(r["address"][1], minlength=car.NP)
