@@ -147,7 +147,7 @@ def times(out, exact, frames=40):
     json.dump(rows, open(out, "w"), indent=1)
 
 
-SEEN_FROM = {"a patch of the left wall": (40, 200), "a patch of the table": (300, 318), "a patch of the floor": (256, 440)}              # the pixels (x, y) that look at them
+SEEN_FROM = {"a patch of the left wall": (40, 200), "a patch of the table": (206, 304), "a patch of the floor": (256, 440)}              # the pixels (x, y) that look at them
 
 
 def picture(out, exact):

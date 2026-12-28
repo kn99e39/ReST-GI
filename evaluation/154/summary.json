@@ -1,0 +1,82 @@
+{
+ "worklog": "docs/worklogs/154_WORKLOG_LINKS_BETWEEN_CLUSTERS_OF_PATCHES.md",
+ "commit": "b892f8dd",
+ "date": "2026-12-28",
+ "scene": "Dining Room (Su et al. 2024)",
+ "machine": "local RTX 5080",
+ "option": "FirstHitRenderer(clusters=True), off by default",
+ "errors": {
+  "small": {
+   "links": {
+    "box": {
+     "median": 0.010147674704418788,
+     "blocks": 0.06175114133435864,
+     "l2": 0.18097422958025708,
+     "light": 0.9979186197702797
+    },
+    "tent": {
+     "median": 0.009029642583442177,
+     "blocks": 0.05672318061591747,
+     "l2": 0.11977728602741755,
+     "light": 0.9979106814167428
+    }
+   },
+   "clusters": {
+    "box": {
+     "median": 0.010231450194086401,
+     "blocks": 0.05817992600537584,
+     "l2": 0.1789253843718314,
+     "light": 0.9978277598292241
+    },
+    "tent": {
+     "median": 0.009189517693617383,
+     "blocks": 0.05503263070775325,
+     "l2": 0.11929448983978613,
+     "light": 0.9978197882119254
+    }
+   }
+  },
+  "exact": {
+   "links": {
+    "box": {
+     "median": 0.010155751106767587,
+     "blocks": 0.06221146640095999,
+     "l2": 0.18179610125141343,
+     "light": 0.998157826676374
+    },
+    "tent": {
+     "median": 0.00904195579396843,
+     "blocks": 0.05734959251263508,
+     "l2": 0.12056552396208968,
+     "light": 0.9981498886423162
+    }
+   },
+   "clusters": {
+    "box": {
+     "median": 0.010220831240038702,
+     "blocks": 0.05826359315606294,
+     "l2": 0.17905041361433427,
+     "light": 0.9979160155334016
+    },
+    "tent": {
+     "median": 0.009173202792977427,
+     "blocks": 0.05507122530181272,
+     "l2": 0.11954973522019967,
+     "light": 0.9979080441059717
+    }
+   }
+  }
+ },
+ "frame_ms": {
+  "small": {
+   "links": 64.7160500047903,
+   "clusters": 41.40289999850211
+  },
+  "exact": {
+   "links": 126.57774999752291,
+   "clusters": 84.24765000017942
+  }
+ },
+ "tests": "54 files OK, none not (every test file of the package, on an exported copy of the measured commit)",
+ "status": "development measurement, nothing adopted or closed"
+}
