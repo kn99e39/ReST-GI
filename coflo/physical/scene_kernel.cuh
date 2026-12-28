@@ -48,6 +48,7 @@ enum { L_KIND, L_SHAPE, L_FIRST, L_TRIANGLES, L_MAP, L_COLUMNS };           // o
 enum { SKY_MAP, SKY_FLAT, AREA };                                           // .. kinds: Mitsuba's envmap, constant, area
 enum { G_CHANCE = 0, G_RADIANCE = 1, G_AREA = 4, G_COLUMNS };               // .. the probability that a direction is drawn towards it, radiance, area
 
+enum { STANDING = 1, MOVING = 2, ALL = 255 };       // kinds of shapes, for a ray that asks some alone (passes): that never moved, that moved (KernelScene.loose); all
 constexpr real FAR = real(1e30);                    // further than any scene
 constexpr real INV_PI = real(0.31830988618379067154);
 constexpr real RAY = real(1500 * 5.9604644775390625e-8), SHADOW = 10 * RAY;    // Mitsuba's RayEpsilon and ShadowEpsilon
@@ -135,12 +136,13 @@ FN vec leave(const Surface &x, vec d) {
     const real size = (1 + most(most(fabs(x.p.x), fabs(x.p.y)), fabs(x.p.z))) * RAY;
     return blend(x.ng, dot(x.ng, d) < 0 ? -size : size, x.p);
 }
-FN bool reaches(const Scene &scene, const Surface &x, vec d, real distance) {
+// kinds: of the shapes of these kinds
+FN bool reaches(const Scene &scene, const Surface &x, vec d, real distance, unsigned kinds = ALL) {
     const vec o = leave(x, d);
-    if (distance >= FAR) return passes(scene.world, o, d, 0, FAR);
+    if (distance >= FAR) return passes(scene.world, o, d, 0, FAR, kinds);
     const vec way = x.p + distance * d - o;
     const real length = norm(way);
-    return passes(scene.world, o, (1 / length) * way, 0, length * (1 - SHADOW));
+    return passes(scene.world, o, (1 / length) * way, 0, length * (1 - SHADOW), kinds);
 }
 
 // ---------------------------------------------------------------------------------------------------- textures

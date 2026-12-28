@@ -28,7 +28,8 @@ The poses. A shape that is a surface of the carrier stands where the carrier has
 triangles are kept as loaded, and a pose is the rigid motion from there. All shapes that never moved are one structure for the ray tracing units
 (a ray through a room of many nested boxes is faster through one structure than through one per shape); a shape that moves gets its own, once,
 and after that an edit costs the sorting of a few boxes. ``loose`` names shapes that will move, so that the first edit costs no more than the
-later ones.
+later ones. A ray can ask the shapes that stand and those that move apart (scene_kernel.cuh, STANDING and MOVING: a shape that moved once is one that moves from then on);
+``structures`` counts how often that division was made anew.
 
 Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape. A new KernelScene sees the first three (``renew``);
 for the last one call ``forget(adapter)`` before it is made. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes
@@ -45,7 +46,8 @@ import torch
 from .cuda_kernel import Program, upload
 from .ray_kernel import Group, Mesh, ray_kernel
 
-SHAPE = ("first", "flags", "material", "light", "surface")                      # scene_kernel.cuh: S_FIRST ..
+STANDING, MOVING, ALL = 1, 2, 255                                               # scene_kernel.cuh: kinds of shapes for a ray
+SHAPE = ("first", "flags", "material", "light", "surface")                      # .. S_FIRST ..
 SMOOTH, MAPPED, TWO_SIDED, FLIPPED, QUAD = 1, 2, 4, 8, 16
 MATERIAL = ("kind", "flags", "diffuse", "specular")                             # M_KIND ..
 KINDS = ("diffuse", "plastic", "conductor")
@@ -619,7 +621,7 @@ class KernelScene:
         unknown = [name for name in loose if name not in self.shape_ids]
         if unknown:
             raise ValueError(f"no shapes of the scene: {unknown}")
-        self.loose, self._meshes, self._still = [], {}, None
+        self.loose, self._meshes, self._still, self.structures = [], {}, None, 0
         self._read_poses()
         self._structure([self.shape_ids.index(name) for name in loose] + [k for k in range(len(rows)) if not np.array_equal(self._poses[k], np.eye(4)[:3])], small=True)
         self._place()
@@ -653,11 +655,12 @@ class KernelScene:
         still = [k for k in range(len(self.shape_ids)) if k not in self._meshes]
         self._still = Mesh(parts=[self._part(k) for k in still], small=small) if still else None
         self._group = Group(([self._still] if still else []) + [self._meshes[k] for k in self.loose])
+        self.structures += 1
 
     def _place(self):
         self.pose.copy_(upload(self._poses, torch.float32))                         # (by way of the device: a copy from the host into a tensor waits for what runs)
         rows = np.concatenate((np.eye(4)[None, :3] if self._still is not None else np.zeros((0, 3, 4)), self._poses[self.loose]))
-        self._group.place(rows)
+        self._group.place(rows, [STANDING] * (len(rows) - len(self.loose)) + [MOVING] * len(self.loose))
         for given in self._given.values():
             given.set(world=self._group.handle)
 
@@ -680,6 +683,16 @@ class KernelScene:
         """Whether an emitter of the Mitsuba scene, or a shape that is no surface of the carrier (the emitting ones), holds other values than those that the tables were
         read from. No pose of the carrier shows such an edit. It costs some microseconds an emitter."""
         return self.parts.watch.edited()
+
+    @property
+    def moving_surfaces(self):
+        """The carrier's surfaces among the shapes that move (``loose``)."""
+        return [i for k, i in self._on_carrier if k in self._meshes]
+
+    @property
+    def lights_move(self):
+        """Whether an emitter is among the shapes that move."""
+        return any(self.parts.shapes[k].get("light", -1) >= 0 for k in self.loose)
 
     # ------------------------------------------------------------------------------------------------ for kernels
     @property

@@ -1,0 +1,111 @@
+"""The light that arrives straight from the sources on the patches that stand, kept while other shapes move.
+
+A build asks at the points of every patch what light arrives there (coflo.transport.direct_source). On a patch that stands almost all of it is what it was a frame ago. Light adds up, so
+
+    light now  =  light past the shapes that stand  -  what the moving shapes take of it
+
+at every point, for every ray (direct_source.cu, ``counts``: a ray is taken where a moving shape is in its way and nothing that stands). The first part changes when a shape moves that never
+moved before, or a light does; it is gathered once, with many rays, and noise is all but gone from it. The second part is asked at every build. It is small where the moving shapes are,
+as seen from the patch, and so is its noise: nothing at all where they are not in the way. Nothing here is out of date: at every build the sum of the two is an estimate of the light at the present
+poses, as one that asks everything anew.
+
+    points.standing = StandingLight(points)         # points: a DirectSource on a scene for kernels. Its add() uses it from then on
+
+Which shapes move is the kernel scene's division (coflo.physical.scene_kernel, ``loose``): one that moved once is a moving shape from then on, wherever it stands later. The patches of moving shapes
+ask all their light at every build, as before.
+
+The gathering. ``first`` passes over the points (one ray a point to the whole, or one to the sun and one to the sky) when the division is new, and one more at every build until there are ``passes``.
+The state then is the sum of the passes over their number; the maps of the sky (coflo.transport.sky_map) are smoothed anew from the sums of all passes.
+
+Where an emitter is among the moving shapes, the light past the standing ones is no steady thing: nothing is kept then.
+"""
+
+import numpy as np
+import torch
+
+from ..physical.cuda_kernel import on_host, upload
+from .direct_source import STOOD
+from .split_states import SplitField
+
+
+class StandingLight:
+    def __init__(self, points, passes=64, first=8):
+        """points: a coflo.transport.direct_source.DirectSource with a kernel scene. passes, first: see the module text."""
+        if points.scene is None:
+            raise ValueError("the points need a scene for kernels")
+        self.points, self.passes, self.first = points, int(passes), max(1, int(first))
+        self.count, self.sum, self.maps, self._of = 0, None, None, None         # passes gathered; their sum, a split state; (node, block, cosine, plane) of the sky; what they belong to
+
+    def follow(self, incident, unread):
+        """Brings the light past the shapes that stand to the present division of the scene, one more pass included where some are missing. incident: a split state of the kind that is asked for.
+        Returns the patches that stand ([NP] bool), or None where nothing can be kept."""
+        points, sky = self.points, self.points.sky
+        points.scene.follow()
+        if points.scene.lights_move:
+            self._of = self.sum = None
+            if sky is not None and sky.stands is not None:
+                sky.divide(None)
+            return None
+        of = points.scene, points.scene.structures, sky, incident.split, unread, incident.nodes, incident.moments is not None
+        if self._of is None or any(a is not b and not (isinstance(a, (int, tuple)) and a == b) for a, b in zip(self._of, of)):
+            self._start(incident, sky)
+            self._of = of
+        if self.count < self.passes:
+            if sky is not None:
+                sky.aim()
+            for _ in range(min(self.passes - self.count, 1 if self.count else self.first)):
+                self._pass(unread, sky)
+            if sky is not None:
+                self._settle(sky)
+        return self.stands
+
+    def _start(self, incident, sky):
+        car = self.points.car
+        self.sum = self._boxes = None                                           # (first: a state can be large)
+        stands = ~np.isin(on_host(car.patch_surface), self.points.scene.moving_surfaces)
+        self.stands, self.count = upload(stands, torch.bool), 0
+        self.sum = SplitField(incident.split, *incident.nodes, moments=incident.moments is not None)
+        self.sum.received = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
+        if sky is not None:
+            sky.divide(stands)
+            self._boxes = tuple(x.zero_() for x in sky.empty_boxes(sky.P))
+            self.maps = None
+
+    def _pass(self, unread, sky):
+        points, seed = self.points, 1 + self.count
+        for some, rays in points._kinds(self.sum.split, unread, self.stands, one=points.rays == 1):
+            landing, suns = self.sum.landing(unread, some), 1 if sky is None or sky.light.asks else 0
+            if sky is None:
+                part = points._ask(seed, some, 1, STOOD)
+                points._lay(self.sum, part, some, 1, landing, flat=rays == 1)
+            else:
+                part = points.ask_apart(seed, some, suns, 1, STOOD)
+                points._lay(self.sum, part, some, suns + 1, landing, flat=rays == 1)
+                sky.gather(part, some, suns, suns + 1, parts=sky.within, into=self._boxes)
+            del part
+            if landing is not None:
+                self.sum.take(landing)
+            del landing
+        self.count += 1
+
+    def _settle(self, sky):
+        """The maps of the sky from the sums of all passes."""
+        if self.maps is None:
+            self.maps = tuple(torch.zeros_like(x) for x in (sky.node, sky.block, sky.cosine)) + (None,)
+        plane = sky.smooth(None, self.count, self._boxes[0] / self.count, self._boxes[1], self.maps[:3], parts=sky.within)
+        self.maps = *self.maps[:3], plane
+
+    def give(self, incident):
+        """incident (zeros) = the light past the shapes that stand, on the patches that stand; and their maps of the sky."""
+        share, sum, sky = 1 / self.count, self.sum, self.points.sky
+        torch.mul(sum.values, share, out=incident.values)
+        if incident.moments is not None:
+            torch.mul(sum.moments, share, out=incident.moments)
+        incident.received = sum.received * share
+        if sky is not None:
+            for x, y in zip((sky.node, sky.block, sky.cosine), self.maps):
+                x.copy_(y)
+
+    def nbytes(self):
+        held = [] if self.sum is None else [self.sum.values, self.sum.moments, *(self._boxes or ()), *(self.maps or ())]
+        return sum(x.numel() * x.element_size() for x in held if x is not None)

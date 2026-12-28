@@ -12,7 +12,8 @@ The source is the same; it is compiled once more, with RAYS defined. What a ray 
 A kernel asks in two ways (kernel.cuh): ``passes(handle, o, d, from, to)``, whether nothing lies on o + s d, from < s < to; and
 ``nearest(handle, o, d, from, to)``, the first triangle there: a ``Hit`` with the distance s, the triangle, the weights of its second and third
 corner at the point, and the number of the mesh in its group. A source that calls ``nearest`` anywhere gets a program for the hit and room for
-what it reports; one that does not is compiled as before.
+what it reports; one that does not is compiled as before. A sixth argument of ``passes`` asks some meshes of a group alone: those whose kind (Group.place) has a bit
+in common with it.
 
 The scene's own ray test (Mitsuba, Dr.Jit) traces on the same units, but can only be reached from a kernel that is recorded in Python at
 every launch. What is needed to go around it is there: OptiX comes with the driver, and Dr.Jit's library hands out the context that it has made
@@ -166,14 +167,15 @@ class Mesh:
 class Group:
     """Meshes at their places in a world, all of which one ray asks. place(matrices) puts them there, by the rows [3, 4] that lead from the frame of
     each one to the world, and makes the ``handle``, which holds until the next call and as long as this object is there. The meshes stay as they are,
-    so that a call costs what sorting some boxes costs."""
+    so that a call costs what sorting some boxes costs. kinds: of every mesh a number of 8 bits, for rays that ask some of them alone (``passes``; default: all bits)."""
 
     def __init__(self, meshes):
         self.meshes, self.handle = list(meshes), 0
 
-    def place(self, matrices):
+    def place(self, matrices, kinds=None):
         rows = torch.as_tensor(matrices, dtype=torch.float32).reshape(len(self.meshes), 12).tolist()
-        records = (Instance * len(rows))(*(Instance((ctypes.c_float * 12)(*m), k, 0, 255, 0, mesh.handle) for k, (m, mesh) in enumerate(zip(rows, self.meshes))))
+        kinds = [255] * len(rows) if kinds is None else kinds
+        records = (Instance * len(rows))(*(Instance((ctypes.c_float * 12)(*m), k, 0, int(kind), 0, mesh.handle) for k, (m, mesh, kind) in enumerate(zip(rows, self.meshes, kinds, strict=True))))
         records = cuda_kernel.upload(torch.frombuffer(records, dtype=torch.uint8), torch.uint8)
         given = BuildInput(INSTANCES)
         given.of.instances = Instances(records.data_ptr(), len(rows))
@@ -190,11 +192,11 @@ def _trace(hits=False):
     out, into = ", ".join(f'"=r"(p[{k}])' for k in range(32)), ", ".join(f'"r"(p[{k}])' for k in range(32))
     text = f"""
 FN unsigned launch_index() {{ unsigned k; asm("call (%0), _optix_get_launch_index_x, ();" : "=r"(k) :); return k; }}
-FN bool passes(unsigned long long what, vec o, vec d, real from, real to) {{       // no triangle at o + s d, from < s < to
+FN bool passes(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255) {{       // no triangle at o + s d, from < s < to
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
     asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
-        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(255), "r"({FLAGS}), "r"(0), "r"(0), "r"(0), "r"(1), {into} :);
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(kinds), "r"({FLAGS}), "r"(0), "r"(0), "r"(0), "r"(1), {into} :);
     return p[0] != 0;
 }}
 """

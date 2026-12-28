@@ -57,6 +57,6 @@ struct Hit {                                // what a ray meets first (nearest):
 #ifdef RAYS
 //RAYS
 #else
-FN bool passes(unsigned long long, vec, vec, real, real) { return true; }
+FN bool passes(unsigned long long, vec, vec, real, real, unsigned = 255) { return true; }
 FN Hit nearest(unsigned long long, vec, vec, real, real to) { return {to, -1, -1, 0, 0}; }
 #endif

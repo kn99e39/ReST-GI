@@ -25,6 +25,7 @@ from coflo.transport import sky_map as sm                               # noqa: 
 from coflo.transport.direct_source import DirectSource                  # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
 from coflo.transport.split_states import SplitField, StateSplit         # noqa: E402
+from coflo.transport.standing_light import StandingLight                # noqa: E402
 from tests.test_coflo_kernel_camera import seen_shapes                  # noqa: E402
 from tests.test_coflo_scene_kernel import made, quad, write_obj         # noqa: E402
 
@@ -276,12 +277,18 @@ class SkyMapTest(unittest.TestCase):
             else:                                                                                            # .. and a picture that hides more than it leaves
                 cuts[k, 1, 2:34, 0] = cuts[k, 33, 2:34, 0] = cuts[k, 2:34, 1, 1] = cuts[k, 2:34, 33, 1] = 1
                 cuts[k, 2:34, 2:34, 2] = 1
+        beside = np.zeros((40, side, side), np.uint8)                                                       # some patches are divided already: what is outside of the part chosen then
+        beside[5, 20:], beside[31, :, :7], beside[37, 9:15, 9:15], beside[8] = 1, 1, 1, gen.random((side, side)) < .3
+        for k in (5, 31, 37, 8):                                                                             # (what divided it is still there)
+            x = beside[k]
+            cuts[k, :-1, :, 0] |= x[1:] != x[:-1]
+            cuts[k, :, :-1, 1] |= x[:, 1:] != x[:, :-1]
         want, any_ = np.zeros((40, side, side), np.uint8), np.zeros(40, np.uint8)
         for k in range(40):
-            label = -np.ones((side, side), int)
+            label = np.where(beside[k], -2, -1)
             sizes = []                                                                                       # (cells with nothing close above them, cells)
             for start in np.ndindex(side, side):
-                if label[start] >= 0:
+                if label[start] != -1:
                     continue
                 stack, label[start], count = [start], len(sizes), 0
                 while stack:
@@ -289,20 +296,27 @@ class SkyMapTest(unittest.TestCase):
                     count += 1
                     for a, b, open_ in ((i + 1, j, i + 1 < side and not cuts[k, i, j, 0]), (i, j + 1, j + 1 < side and not cuts[k, i, j, 1]),
                                         (i - 1, j, i > 0 and not cuts[k, i - 1, j, 0]), (i, j - 1, j > 0 and not cuts[k, i, j - 1, 1])):
-                        if open_ and label[a, b] < 0:
+                        if open_ and label[a, b] == -1:
                             label[a, b] = len(sizes)
                             stack.append((a, b))
                 sizes.append((int((cuts[k, :, :, 2][label == len(sizes)] == 0).sum()), count))
-            want[k], any_[k] = label != sizes.index(max(sizes)), len(sizes) > 1
+            want[k], any_[k] = label != sizes.index(max(sizes)), len(sizes) > 1 or beside[k].any()
         self.assertEqual(int(want[39].sum()), 32 * 32)
         P = int(self.carrier.NP)
         self.assertGreaterEqual(P, 40)
         apart, parted = torch.ones((P, side * side), dtype=torch.uint8, device="cuda"), torch.ones(P, dtype=torch.uint8, device="cuda")
         some = torch.arange(40, dtype=torch.int32, device="cuda")
-        run.parts_of(40, self.source.asked(some, 1), torch.tensor(cuts.reshape(40, -1, 3), device="cuda").contiguous(), apart, parted)
+        divided, two = torch.zeros((P, side * side), dtype=torch.uint8, device="cuda"), lambda x, y: run.struct("Parts", apart=x, parted=y)
+        divided[:40] = torch.tensor(beside.reshape(40, -1), device="cuda")
+        given = torch.tensor(cuts.reshape(40, -1, 3), device="cuda").contiguous()
+        run.parts_of(40, self.source.asked(some, 1), given, two(divided, divided.amax(1).contiguous()), two(apart, parted))
         np.testing.assert_array_equal(apart[:40].cpu().numpy().reshape(want.shape), want)
         np.testing.assert_array_equal(parted[:40].cpu().numpy(), any_)
         self.assertEqual(int(apart[40:].min()), 1)                                                            # the others are left alone
+        rest = torch.tensor([k for k in range(40) if k not in (5, 31, 37, 8)], device="cuda")
+        again, any_again = torch.ones_like(apart), torch.ones_like(parted)
+        run.parts_of(40, self.source.asked(some, 1), given, two(None, None), two(again, any_again))                      # no such division: the same on the patches that had none
+        self.assertTrue(torch.equal(again[rest], apart[rest]) and torch.equal(any_again[rest], parted[rest]))
 
     def test_the_kernels_smooth_as_the_text_says(self):
         """Against the layers on tensors, on the patches that nothing cuts."""
@@ -351,6 +365,166 @@ class SkyMapTest(unittest.TestCase):
             self.assertTrue(torch.equal(fresh.sky.apart, maps[0][2]))
         finally:
             self.adapter.place(self.carrier, at(0, 0))
+
+
+    def test_a_long_thin_patch_is_cut_too(self):
+        """A strip of 5 mm x 2 m that goes through a wide sheet, as the cord of a lamp through a ceiling: its cells are three hundred times as long as they are wide."""
+        folder = tempfile.mkdtemp()
+        try:
+            out = dict(type="scene", sky=heaven(), sensor=dict(type="perspective", fov=50, film=dict(type="hdrfilm", width=8, height=8)))
+            for name, (V, F, N, T) in dict(sheet=quad((-2, -2, 1.), (4, 0, 0), (0, 4, 0)), strip=quad((0, 0, 0.), (.005, 0, 0), (0, 0, 2.))).items():
+                write_obj(f"{folder}/{name}.obj", V, F, N, T)
+                out[name] = dict(type="obj", filename=f"{folder}/{name}.obj", face_normals=True, bsdf=dict(type="twosided", material=dict(type="diffuse")))
+            adapter = MeshSceneAdapter(mi.load_dict(out), 5., mesh=dict(partition="atlas"))
+            carrier = SurfaceCarrier(adapter.specs, device="cuda")
+            source = DirectSource(carrier, scene=sk.KernelScene(adapter, carrier))
+            source.sky = sm.SkyMap(source, SkyLight(source.scene))
+            source.sky.aim()
+            for on in torch.nonzero(carrier.patch_surface == carrier.index["strip"])[:, 0].tolist():
+                q = torch.full((source.cells, 4), .5, dtype=DT, device="cuda")
+                q[:, :2] = source.uv
+                z = carrier.rays(torch.full((source.cells,), on, device="cuda"), torch.zeros(source.cells, dtype=torch.long, device="cuda"), q)[0][:, 2]
+                if not float(z.min()) < .8 < 1.2 < float(z.max()):
+                    continue
+                apart, above = source.sky.apart[on] > 0, z > 1.
+                self.assertEqual(int(source.sky.parted[on]), 1)
+                self.assertTrue(bool(apart[above].all()) != bool(apart[~above].all()) and int(apart.sum()) in (int(above.sum()), int((~above).sum())))      # what is on one side is apart, all of it and nothing else
+                cut = True
+            self.assertTrue(cut)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+@GPU
+class StandingLightTest(SkyMapTest):
+    """The light past the shapes that stand, kept, less what the moving block takes of it. (The tests of the maps above run once more, on a scene whose shapes stand and move apart.)"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.adapter.place(cls.carrier, cls.at(.05, 0))
+        cls.kernels.follow()                                                                                 # from here on the block is a shape that moves
+
+    @staticmethod
+    def at(x, y):
+        return dict(block=np.array([[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64))
+
+    def state(self, seed=3):
+        """A split state with patches of both kinds."""
+        P = int(self.carrier.NP)
+        if getattr(self, "_split", None) is None:
+            self._split = StateSplit(self.carrier, torch.rand(P, generator=torch.Generator(device="cuda").manual_seed(seed), device="cuda") < .7, [])
+        return SplitField(self._split, 7, 7, moments=True)
+
+    def test_a_ray_is_one_of_the_two(self):
+        """Now = past the shapes that stand - taken by the moving ones, ray by ray and to the bit, for both ways to ask."""
+        self.assertEqual(self.kernels.moving_surfaces, [self.carrier.index["block"]])
+        source, sky = self.asked()
+        sky.aim()
+        for ask in (lambda light: source._ask(5, None, 2, light), lambda light: source.ask_apart(5, None, 1, 3, light)):
+            now, stood, taken = (torch.stack(ask(k)[:3], -1) for k in (0, 1, 2))
+            self.assertTrue(torch.equal(now, stood - taken))
+            here = self.carrier.patch_surface == self.carrier.index["block"]                                 # the block takes light from the floor beside it, and nothing from its own patches
+            lost = taken.view(int(self.carrier.NP), -1).sum(1)
+            self.assertEqual(float(lost[here].sum()), 0)
+            self.assertGreater(float(lost[~here].sum()), 1e-3 * float(stood.sum()))
+            self.assertGreater(int((lost == 0).sum()), int(self.carrier.NP) // 2)
+
+    def test_with_the_same_rays_it_is_the_same_state(self):
+        """One pass with the numbers of the build (its seed): the state, its moments and the flux of the patches are those of a source that asks everything."""
+        for with_sky in (True, False):
+            kept, whole = (DirectSource(self.carrier, scene=self.kernels, rays=1) for _ in range(2))         # (the passes send one ray a point everywhere)
+            if with_sky:
+                kept.sky, whole.sky = (sm.SkyMap(s, self.light, fine=1) for s in (kept, whole))
+                whole.sky.divide(~torch.isin(self.carrier.patch_surface, torch.tensor([self.carrier.index["block"]], device="cuda")).cpu().numpy())      # (the same directions for both)
+            kept.standing = StandingLight(kept, passes=1)
+            for x, y in ((-.4, -.3), (.1, -.6), (-3.2, -1.4)):                                               # (the last one: inside of the shed)
+                self.adapter.place(self.carrier, self.at(x, y))
+                a, b = kept.add(self.adapter, self.state(), seed=1), whole.add(self.adapter, self.state(), seed=1)
+                self.assertEqual(kept.standing.count, 1)
+                for u, v in ((a.values, b.values), (a.moments, b.moments), (a.received, b.received)):
+                    self.assertLess(float((u - v).abs().max() / v.abs().max()), 1e-5)                        # (single precision: 2e-6)
+
+    def test_the_maps_have_less_noise_and_the_shadows_go_along(self):
+        plain, _ = self.asked()
+        kept, sky = self.asked()
+        kept.standing = StandingLight(kept, passes=48, first=16)
+        moves = [(-.9 + .1 * k, -.5 + .07 * k) for k in range(18)]
+        for x, y in moves:
+            self.adapter.place(self.carrier, self.at(x, y))
+            plain.add(self.adapter, self.state())
+            state = kept.add(self.adapter, self.state())
+        self.assertEqual(kept.standing.count, 33)
+        for _ in range(16):
+            kept.add(self.adapter, self.state())
+        self.assertEqual(kept.standing.count, 48)
+        spot = torch.tensor([1.62 + moves[-1][0], 1.4 + moves[-1][1]], device="cuda")
+        gen = torch.Generator(device="cuda").manual_seed(9)
+        near = spot + torch.tensor([.21, .27], device="cuda") * (1 + .8 * torch.rand((1500, 1), generator=gen, device="cuda")) * torch.nn.functional.normalize(torch.randn((1500, 2), generator=gen, device="cuda")) * 1.5
+        up = torch.tensor([0., 0., 1.], dtype=DT, device="cuda").expand(1500, 3)
+        q = self.carrier.locate(torch.full((1500,), self.carrier.index["floor"], device="cuda"), torch.cat((near, torch.zeros((1500, 1), device="cuda")), 1).to(DT), up)
+        for name, (patch, uv) in dict(standing=self.places(self.of("floor", "left", "right", "rear", "front", "roof"), 1500, seed=2), beside_the_block=(q[0].to(torch.int32), torch.stack(q[1:3], 1).float().contiguous())).items():
+            x, n = points_on(kept, patch, uv)
+            want, i = found(self.light, x, n), (uv * kept.side).long().clamp(0, kept.side - 1)
+            ok = (sky.apart[patch.long(), i[:, 0] * kept.side + i[:, 1]] == 0) & (want.sum(1) > .05)
+            off = [((s.sky.read(patch, uv).double() - want).abs().sum(1) / want.sum(1))[ok] for s in (plain, kept)]
+            light = float(sky.read(patch, uv).double()[ok].sum() / want[ok].sum()) - 1
+            print(f"{name}: {int(ok.sum())} places, one ray {float(off[0].median()):.4f} off in the median, kept {float(off[1].median()):.4f}; 95th percentile {float(off[0].quantile(.95)):.3f}, {float(off[1].quantile(.95)):.3f}; light {light:+.4f}")
+            self.assertGreater(int(ok.sum()), 500)
+            self.assertLess(float(off[1].median()), (.7 if name == "standing" else .9) * float(off[0].median()))
+            self.assertLess(abs(light), .02)
+
+    def test_what_nothing_is_in_the_way_of_stays_to_the_bit(self):
+        source, sky = self.asked()
+        source.standing = StandingLight(source, passes=4)
+        rows = []
+        for x in (-.4, -.35, -.3):
+            self.adapter.place(self.carrier, self.at(x, -.3))
+            state = source.add(self.adapter, self.state())
+            rows.append((state.received.clone(), sky.node.clone(), sky.block.clone(), sky.cosine.clone()))
+        lost = source.ask_apart(0, None, 1, 4, 2)
+        self.assertEqual(source.standing.count, 4)
+        same = torch.stack([(a.view(len(a), -1) == b.view(len(b), -1)).all(1) for one in rows[1:] for a, b in zip(rows[0], one)]).all(0)
+        self.assertGreater(int((same & source.standing.stands).sum()), int(source.standing.stands.sum()) // 2)
+        self.assertFalse(bool(same[~source.standing.stands].any()))
+        quiet = torch.stack(lost[:3]).sum(0).view(len(same), -1).sum(1) == 0
+        self.assertGreater(float(same[quiet & source.standing.stands].double().mean()), .9)
+
+    def test_who_moves_first_starts_it_anew_and_a_moving_lamp_ends_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            scene, adapter, carrier = made(folder, more=dict(sky=heaven()))
+            kernels = sk.KernelScene(adapter, carrier)
+            source = DirectSource(carrier, scene=kernels, rays=2)
+            source.sky, source.standing = sm.SkyMap(source, SkyLight(kernels)), None
+            source.standing = kept = StandingLight(source, passes=6, first=2)
+            split = StateSplit(carrier, torch.ones(carrier.NP, dtype=torch.bool, device="cuda"), [])
+            field = lambda: SplitField(split, 7, 7, moments=True)
+            names, shift = [n for n in carrier.index if n in kernels.shape_ids][:2], np.eye(4)
+            counts = []
+            for k in range(3):
+                source.add(adapter, field())
+                counts.append(kept.count)
+            self.assertEqual((counts, bool(kept.stands.all())), ([2, 3, 4], True))
+            for name in names:                                                                               # a shape moves that never moved
+                shift[:3, 3] += .05, .03, .02
+                adapter.place(carrier, {name: shift.copy()})
+                source.add(adapter, field())
+                counts.append(kept.count)
+                self.assertFalse(bool(kept.stands[carrier.patch_surface == carrier.index[name]].any()))
+            shift[:3, 3] += .05, .03, .02
+            adapter.place(carrier, {names[0]: shift.copy()})                                                 # .. one that did
+            source.add(adapter, field())
+            self.assertEqual(counts[3:] + [kept.count], [2, 2, 3])
+            self.assertEqual(int((~kept.stands).sum()), int(torch.isin(carrier.patch_surface, torch.tensor([carrier.index[n] for n in names], device="cuda")).sum()))
+            # an emitter among the shapes that move
+            moving = sk.KernelScene(adapter, carrier, loose=["lamp"])
+            self.assertTrue(moving.lights_move and not kernels.lights_move)
+            a, b = (DirectSource(carrier, scene=moving, rays=2) for _ in range(2))
+            a.sky, b.sky = (sm.SkyMap(s, SkyLight(moving)) for s in (a, b))
+            a.standing = StandingLight(a, passes=2)
+            u, v = (s.add(adapter, field()) for s in (a, b))
+            self.assertIsNone(a.standing.follow(field(), None))
+            self.assertTrue(torch.equal(u.values, v.values) and torch.equal(a.sky.node, b.sky.node))
 
 
 @GPU
@@ -446,6 +620,28 @@ class SkyInTheImageTest(unittest.TestCase):
         torch.testing.assert_close(a["EMIT"][out], r.tracer.skies(d[out].contiguous())[0], rtol=1e-3, atol=1e-4)
         with self.assertRaisesRegex(ValueError, "one sample"):
             r.image(4, 1, middle=True)
+
+    def test_the_state_is_the_same_with_the_light_that_is_kept(self):
+        """With materials: lobed patches take their light by direction. One pass with the build's numbers against a renderer that asks everything at every build."""
+        shift, states = np.eye(4), []
+        shift[:3, 3] = .3, -.4, .2
+        kept, whole = (self.renderer(sky=dict(suns=4, fine=1, passes=n), rays=1, chains=False) for n in (1, 0))
+        try:
+            for r in (kept, whole):
+                r.seed = 1
+                self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+                r.update()
+                self.adapter.place(self.carrier, dict(ball=shift))
+                if r is whole:                                                                               # (the same directions for both: the shares of the sky's fields past the shapes that stand)
+                    r.points.sky.divide(kept.points.standing.stands.cpu().numpy())
+                r.update()
+                states.append(r.state)
+            self.assertIsNone(whole.points.standing)
+            self.assertEqual((kept.points.standing.count, bool(kept.points.standing.stands.all())), (1, False))
+            a, b = (x.values.double() for x in states)
+            self.assertLess(float((a - b).norm() / b.norm()), 1e-5)
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 
     def test_where_it_cannot_be_had_it_is_refused(self):
         with self.assertRaisesRegex(ValueError, "Mitsuba was asked for"):

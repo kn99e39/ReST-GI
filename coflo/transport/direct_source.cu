@@ -11,6 +11,8 @@ struct Light {                              // at every point of the patches, ra
     const float *zz, *pp;                   // .. and its place in it
     int side, rays;                         // side x side points of a patch, u index first; rays of a point
     const int *patches;                     // the patches (null: all of them)
+    const int *rows;                        // .. and where each of them lies in the numbers above (null: one after the other): the launch may have asked more patches than these
+    float scale;                            // what the flux counts for on its way to a state: a share of it, or -1 to take it away
 };
 
 struct State {
@@ -24,14 +26,15 @@ struct State {
 };
 
 FN int patch_of(const Light &l, int k) { return l.patches ? l.patches[k] : k; }
+FN size_t rays_of(const Light &l, int k) { return size_t(l.rows ? l.rows[k] : k) * l.side * l.side * l.rays; }      // the first of them
 
 // the light that a patch receives, in ``side`` parts: RGB summed
 KERNEL received(unsigned n, Light l, float *out) {
     LANE(n);
     const int many = l.side * l.rays;
     float sum = 0;
-    for (size_t k = size_t(lane) * many; k < size_t(lane + 1) * many; ++k) sum += l.red[k] + l.green[k] + l.blue[k];
-    out[lane] = sum;
+    for (size_t k = rays_of(l, lane / l.side) + size_t(lane % l.side) * many, end = k + many; k < end; ++k) sum += l.red[k] + l.green[k] + l.blue[k];
+    out[lane] = l.scale * sum;
 }
 
 // a node of a flat patch: the points under its hat
@@ -39,13 +42,14 @@ KERNEL flat(unsigned n, Light l, State s) {
     LANE(n);
     const int nodes = s.S * s.S, k = lane / nodes, a = lane % nodes / s.S, b = lane % s.S, row = s.row[patch_of(l, k)], step = l.side / (s.S - 1);
     if (row < 0) return;
+    const size_t first = rays_of(l, k);
     float sum[3] = {0, 0, 0};
     for (int i = most((a - 1) * step, 0); i < least((a + 1) * step, l.side); ++i) for (int j = most((b - 1) * step, 0); j < least((b + 1) * step, l.side); ++j) {
         const float w = (1 - fabsf((i + .5f) / step - a)) * (1 - fabsf((j + .5f) / step - b));
-        for (size_t at = ((size_t(k) * l.side + i) * l.side + j) * l.rays, end = at + l.rays; at < end; ++at) sum[0] += w * l.red[at], sum[1] += w * l.green[at], sum[2] += w * l.blue[at];
+        for (size_t at = first + size_t(i * l.side + j) * l.rays, end = at + l.rays; at < end; ++at) sum[0] += w * l.red[at], sum[1] += w * l.green[at], sum[2] += w * l.blue[at];
     }
     float *to = s.flat + (size_t(row) * nodes + lane % nodes) * 3;
-    for (int c = 0; c < 3; ++c) to[c] += sum[c];
+    for (int c = 0; c < 3; ++c) to[c] += l.scale * sum[c];
 }
 
 // Every point: onto the bin moments of its patch, and where the direction counts onto the direction nodes. Rays that follow each other often go the
@@ -61,8 +65,9 @@ KERNEL lay(unsigned n, Light l, State s) {
     float *state = !full ? nullptr : (lands < 0 ? s.full + size_t(other) * s.NB * (SS * AA) * 3 : s.apart + size_t(lands) * s.NB * (SS * AA) * 3);
     int bin = -1, corner = -1;                                          // of the parts at hand
     float sum[3][3], near[4][3];                                        // flux, zz and pp times flux; at the four direction nodes
+    const size_t first = rays_of(l, lane / cells) + size_t(cell) * l.rays;
     for (int r = 0; r <= l.rays; ++r) {
-        const size_t at = size_t(lane) * l.rays + r;
+        const size_t at = first + r;
         const bool any = r < l.rays && l.red[at] + l.green[at] + l.blue[at] > 0;
         if (!any && r < l.rays) continue;
         const Between z(any ? l.zz[at] * (s.A - 1) : 0, s.A), t(any ? l.pp[at] * (s.A - 1) : 0, s.A);
@@ -79,7 +84,7 @@ KERNEL lay(unsigned n, Light l, State s) {
         if (next != bin || node != corner) for (int c = 0; c < 4; ++c) for (int k = 0; k < 3; ++k) near[c][k] = 0;
         if (next != bin) for (int c = 0; c < 3; ++c) for (int k = 0; k < 3; ++k) sum[c][k] = 0;
         bin = next; corner = node;
-        const float f[3] = {l.red[at], l.green[at], l.blue[at]};
+        const float f[3] = {l.scale * l.red[at], l.scale * l.green[at], l.scale * l.blue[at]};
         take(sum[0], 1, f); take(sum[1], l.zz[at], f); take(sum[2], l.pp[at], f);
         for (int c = 0; c < 4; ++c) take(near[c], z.weight(c >> 1) * t.weight(c & 1), f);
     }
@@ -137,6 +142,14 @@ FN Asker asker(const Points &P, unsigned point, unsigned ray, int rays) {
     return A;
 }
 
+enum { NOW, STOOD, TAKEN };                 // direct_source.py. The light through the scene as it is; through the shapes that stand alone; and what the moving shapes take of that
+// whether a ray from x along d counts: NOW = STOOD - TAKEN, ray by ray
+FN bool counts(const Scene &scene, int light, const tracer::Surface &x, vec d, real distance) {
+    using namespace tracer;
+    if (light == TAKEN) return !reaches(scene, x, d, distance, MOVING) && reaches(scene, x, d, distance, STANDING);
+    return reaches(scene, x, d, distance, light == STOOD ? STANDING : ALL);
+}
+
 struct Landing {                            // [lanes] each
     float *red, *green, *blue;              // flux
     int *bin;                               // the direction's bin
@@ -154,8 +167,8 @@ FN void lands(const Points &P, const Asker &A, vec d, real c, const float *L, re
 }
 
 // DirectSource._arriving for the emitters of a scene: every ray of every point of the patches asks one direction towards the emitters (tracer::towards, with the
-// numbers of the recorded kernel) and whether anything is in the way. A ray that brings nothing has flux 0 and the bin 0.
-KERNEL arriving(unsigned n, Scene scene, Points P, float *red, float *green, float *blue, int *bin, float *zz, float *pp) {
+// numbers of the recorded kernel) and whether anything is in the way (light: NOW, STOOD, TAKEN). A ray that brings nothing has flux 0 and the bin 0.
+KERNEL arriving(unsigned n, Scene scene, Points P, int light, float *red, float *green, float *blue, int *bin, float *zz, float *pp) {
     LANE(n);
     using namespace tracer;
     red[lane] = green[lane] = blue[lane] = zz[lane] = pp[lane] = 0, bin[lane] = 0;
@@ -163,14 +176,14 @@ KERNEL arriving(unsigned n, Scene scene, Points P, float *red, float *green, flo
     const Lit lit = towards(scene, A.x.p, A.number[0], once_more(scene, A.number[0]), A.number[1]);
     if (!(lit.pdf > 0)) return;
     const real c = dot(lit.d, A.normal);
-    if (!(c > 0) || !reaches(scene, A.x, lit.d, lit.distance)) return;
+    if (!(c > 0) || !counts(scene, light, A.x, lit.d, lit.distance)) return;
     lands(P, A, lit.d, c, lit.L, lit.pdf, Landing{red, green, blue, bin, zz, pp}, lane);
 }
 
 // The same in two parts. The first ``suns`` rays of a point ask the sun and the emitters beside the environment, the others the sky, in directions drawn from what the patch
 // sees of it: view [patches, fields], the shares of its light by the fields of the map, up to and with each. The lanes go through the first rays of all points, then through the
 // second ones (rays that go the same way are faster side by side); where a ray's numbers are written is as in ``arriving``.
-KERNEL arriving_apart(unsigned n, Scene scene, SkyLight sky, Points P, const float *view, int suns, float *red, float *green, float *blue, int *bin, float *zz, float *pp) {
+KERNEL arriving_apart(unsigned n, Scene scene, SkyLight sky, Points P, int light, const float *view, int suns, float *red, float *green, float *blue, int *bin, float *zz, float *pp) {
     LANE(n);
     using namespace tracer;
     const unsigned points = n / P.rays, ray = lane / points, point = lane - ray * points, to = point * P.rays + ray;
@@ -182,14 +195,14 @@ KERNEL arriving_apart(unsigned n, Scene scene, SkyLight sky, Points P, const flo
     else lit.pdf = from_sky(scene, sky, view + size_t(A.patch) * (sky.across * sky.down), A.number[0], A.number[1], lit.d, lit.L);
     if (!(lit.pdf > 0) || !(lit.L[0] + lit.L[1] + lit.L[2] > 0)) return;
     const real c = dot(lit.d, A.normal);
-    if (!(c > 0) || !reaches(scene, A.x, lit.d, lit.distance)) return;
+    if (!(c > 0) || !counts(scene, light, A.x, lit.d, lit.distance)) return;
     lands(P, A, lit.d, c, lit.L, lit.pdf, Landing{red, green, blue, bin, zz, pp}, to);
 }
 
 // ---------------------------------------------------------------------------------------------------- the sky's light on the patches (coflo.transport.sky_map)
 // What the patches P.patches get of every field of the sky: ``per`` rays from points of the patch drawn at random into the field, and the light that they bring as a mean over the
-// colours; to it ``open`` times what they would bring with nothing in the way. weight [patches of the launch, fields].
-KERNEL looking(unsigned n, Scene scene, SkyLight sky, Points P, int per, float open, unsigned seed, float *weight) {
+// colours; to it ``open`` times what they would bring with nothing in the way. kinds: the shapes that can be in the way. weight [patches of the launch, fields].
+KERNEL looking(unsigned n, Scene scene, SkyLight sky, Points P, int per, float open, unsigned seed, int kinds, float *weight) {
     LANE(n);
     using namespace tracer;
     const int fields = sky.across * sky.down, f = lane % fields, k = lane / fields, patch = P.patches ? P.patches[k] : k, cells = P.side * P.side, W = sky.width, H = sky.height;
@@ -213,7 +226,7 @@ KERNEL looking(unsigned n, Scene scene, SkyLight sky, Points P, int per, float o
         escaped(scene, d, L);
         if (above(sky, L)) continue;
         const float light = float((L[0] + L[1] + L[2]) / 3 * c / pdf);
-        sum += light * (open + (light > 0 && reaches(scene, from, d, FAR) ? 1.f : 0.f));
+        sum += light * (open + (light > 0 && reaches(scene, from, d, FAR, kinds) ? 1.f : 0.f));
     }
     weight[lane] = sum * sky.mass[f] / per;
 }
@@ -228,10 +241,17 @@ KERNEL shares_of(unsigned n, Points P, int fields, const float *weight, float *v
     for (int f = 0; f < fields; ++f) sum += w[f], to[f] = total > 0 ? float(sum / total) : float(f + 1) / fields;
 }
 
+// how far it is from a point of a patch (f: its points) to the next one along u (s = side) or along v (s = 1), k: its place on that axis; 0 where there is none
+FN real stride(const float *f, int cell, int k, int s, int side) {
+    if (k < 0 || k + 1 >= side) return 0;
+    const float *a = f + cell * 9;
+    return norm(tracer::read3(a + s * 9) - tracer::read3(a));
+}
 // Whether something stands between a point of a patch and the next one along u, and the next one along v (a wall that the patch goes on behind, an object that lies on it): cut [patches of
-// the launch, cells, 3]. The way goes a little above the surface. Points that do not follow each other on the surface (on a patch of several pieces, across an edge) are taken for neighbours
-// with nothing in between. And, third, whether something is close above the point, by a quarter of the patch's size: the wall behind a picture, the table under a cup.
-KERNEL ways(unsigned n, Scene scene, Points P, unsigned char *cut) {
+// the launch, cells, 3]. The way goes a little above the surface. Points that do not follow each other on the surface (on a patch of several pieces: the way is more than three times as long as those
+// before and behind it; across an edge) are taken for neighbours with nothing in between. And, third, whether something is close above the point, by a quarter of the patch's size: the wall behind a
+// picture, the table under a cup. kinds: of the shapes of these kinds.
+KERNEL ways(unsigned n, Scene scene, Points P, int kinds, unsigned char *cut) {
     LANE(n);
     using namespace tracer;
     const int cells = P.side * P.side, k = lane / (3 * cells), cell = lane / 3 % cells, which = lane % 3, i = cell / P.side, j = cell % P.side, patch = P.patches ? P.patches[k] : k;
@@ -241,16 +261,19 @@ KERNEL ways(unsigned n, Scene scene, Points P, unsigned char *cut) {
     if (which == 2) {
         const real step = sqrt(real(P.area[size_t(patch) * P.side + i]));
         const vec up = turned(m, read3(a + 3));
-        if (step > 0) cut[lane] = !passes(scene.world, carried(m, read3(a)) + real(.1) * step * up, up, 0, real(.25) * P.side * step);
+        if (step > 0) cut[lane] = !passes(scene.world, carried(m, read3(a)) + real(.1) * step * up, up, 0, real(.25) * P.side * step, kinds);
         return;
     }
-    if (i2 >= P.side || j2 >= P.side) return;
+    if (i2 >= P.side || j2 >= P.side || !(P.area[size_t(patch) * P.side + i] > 0) || !(P.area[size_t(patch) * P.side + i2] > 0)) return;
     const float *b = f + (i2 * P.side + j2) * 9;
     const real size = sqrt(real(P.area[size_t(patch) * P.side + i]) + P.area[size_t(patch) * P.side + i2]);        // (of two cells)
     const vec from = carried(m, read3(a) + real(.1) * size * read3(a + 3)), to = carried(m, read3(b) + real(.1) * size * read3(b + 3)), way = to - from;
     const real length = norm(way);
-    if (!(length > 0) || length > 2 * size || dot(read3(a + 3), read3(b + 3)) < real(.5)) return;
-    cut[lane] = !passes(scene.world, from, (1 / length) * way, 0, length);
+    if (!(length > 0) || dot(read3(a + 3), read3(b + 3)) < real(.5)) return;
+    const int s = which ? 1 : P.side, place = which ? j : i;
+    const real beside = most(stride(f, cell - s, place - 1, s, P.side), stride(f, cell + s, place + 1, s, P.side));
+    if (beside > 0 && stride(f, cell, place, s, P.side) > 3 * beside) return;
+    cut[lane] = !passes(scene.world, from, (1 / length) * way, 0, length, kinds);
 }
 
 // The cells of a patch as bits: a row of them (along v) in a number, MOST_ROWS rows at most
@@ -265,29 +288,35 @@ FN Row spread(Row x, Row open) {
     return g;
 }
 
+struct Parts {
+    unsigned char *apart, *parted;              // [patches, cells]: 1 for the cells that are not of the chosen part; [patches]: whether there are any
+};
+
 // The parts of a patch, cells that hang together, and the one that its map is made of: that with the most cells that have nothing close above them, for a picture on a wall may hide more of a patch
-// than it leaves (where all cells of all parts have, the largest). apart [patches, cells]: 1 for the cells of the others; parted [patches]: whether there are any
-KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *apart, unsigned char *parted) {
+// than it leaves (where all cells of all parts have, the largest). within: the parts among the shapes that stand alone (null: there are no such): the part is then one of the part chosen there
+KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, Parts within, Parts out) {
     LANE(n);
     const int side = P.side, cells = side * side, patch = P.patches ? P.patches[lane] : int(lane);
-    const unsigned char *c = cut + size_t(lane) * cells * 3;
-    unsigned char *out = apart + size_t(patch) * cells;
+    const unsigned char *c = cut + size_t(lane) * cells * 3, *beside = within.apart && within.parted[patch] ? within.apart + size_t(patch) * cells : nullptr;
+    unsigned char *to = out.apart + size_t(patch) * cells;
     Row down[MOST_ROWS], along[MOST_ROWS], open[MOST_ROWS], left[MOST_ROWS], best[MOST_ROWS], x[MOST_ROWS], cuts = 0;    // open ways to the next row, and along the row; cells with nothing close
                                                                                                                         // above; cells of no part yet; the part that is chosen
     const Row full = side < 64 ? (Row(1) << side) - 1 : ~Row(0);
+    int chosen = 0, most_open = -1, rest = 0;               // cells of the chosen part, and those of them with nothing close above; cells of no part yet
     for (int i = 0; i < side; ++i) {
-        Row u = 0, v = 0, w = 0;
+        Row u = 0, v = 0, w = 0, x = 0;
         for (int j = 0; j < side; ++j) u |= Row(c[3 * (i * side + j)] != 0) << j, v |= Row(c[3 * (i * side + j) + 1] != 0) << j, w |= Row(c[3 * (i * side + j) + 2] != 0) << j;
-        cuts |= u | v, down[i] = ~u & full, along[i] = ~v & (full >> 1), open[i] = ~w & full, left[i] = full, best[i] = full;
+        if (beside) for (int j = 0; j < side; ++j) x |= Row(beside[i * side + j] != 0) << j;
+        cuts |= u | v | x, left[i] = ~x & full, down[i] = ~u & full, along[i] = ~v & (full >> 1) & left[i] & (left[i] >> 1), open[i] = ~w & full, best[i] = 0;
+        rest += __popc(unsigned(left[i])) + __popc(unsigned(left[i] >> 32));
     }
     if (!cuts) {
-        if (parted[patch]) {
-            parted[patch] = 0;
-            for (int k = 0; k < cells; ++k) out[k] = 0;
+        if (out.parted[patch]) {
+            out.parted[patch] = 0;
+            for (int k = 0; k < cells; ++k) to[k] = 0;
         }
         return;
     }
-    int chosen = 0, most_open = -1, rest = cells;           // cells of the chosen part, and those of them with nothing close above; cells of no part yet
     while (rest) {
         int first = 0;
         while (!left[first]) ++first;
@@ -296,11 +325,11 @@ KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *a
         for (bool changed = true; changed;) {
             changed = false;
             for (int i = 0; i < side; ++i) {
-                const Row y = spread(x[i] | (i ? x[i - 1] & down[i - 1] : 0), along[i]);
+                const Row y = spread(x[i] | (i ? x[i - 1] & down[i - 1] : 0), along[i]) & left[i];
                 changed |= y != x[i], x[i] = y;
             }
             for (int i = side - 1; i >= 0; --i) {
-                const Row y = spread(x[i] | (i + 1 < side ? x[i + 1] & down[i] : 0), along[i]);
+                const Row y = spread(x[i] | (i + 1 < side ? x[i + 1] & down[i] : 0), along[i]) & left[i];
                 changed |= y != x[i], x[i] = y;
             }
         }
@@ -316,8 +345,8 @@ KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *a
         }
         if (rest <= most_open) break;                       // (what is left cannot have more)
     }
-    for (int k = 0; k < cells; ++k) out[k] = !(best[k / side] >> (k % side) & 1);
-    parted[patch] = chosen < cells;
+    for (int k = 0; k < cells; ++k) to[k] = !(best[k / side] >> (k % side) & 1);
+    out.parted[patch] = chosen < cells;
 }
 
 FN float grey(const float *x) { return (x[0] + x[1] + x[2]) / 3; }
@@ -329,13 +358,10 @@ enum { BOXES = SKY_NODES - 1, BOX = 29 };       // a box: the cells between four
 enum { HELD = 20 };                             // .. and of a box of a patch in parts, what of it belongs to the largest one: at the corners the sum of the weights, of their squares, and of the weights
                                                 // times the cells' places along u and v; the cells of the blocks
 
-struct Parts {
-    unsigned char *apart, *parted;              // parts_of, of all patches
-};
-
 // All that the maps need of the rays to the sky, in one pass over them: box [patches of the launch, BOXES^2, BOX], sums over the cells. The first ``suns`` rays of a point are left out. On a
-// patch in parts the cells beside the largest one are left out too, and held [.., HELD] says what is there; elsewhere it is not written
-KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, float *box, float *held) {
+// patch in parts the cells beside the chosen one are left out too, and held [.., HELD] says what is there; elsewhere it is not written. add: box and held are those of all patches, and the sums
+// are added to what box has
+KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, int add, float *box, float *held) {
     LANE(n);
     const int all = BOXES * BOXES, k = lane / all, a = lane % all / BOXES, b = lane % BOXES, step = l.side / BOXES, half = step / 2, patch = patch_of(l, k);
     const unsigned char *apart = parts.parted[patch] ? parts.apart + size_t(patch) * l.side * l.side : nullptr;
@@ -346,7 +372,7 @@ KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, float *box
         const float area = P.area[size_t(patch) * P.side + a * step + i], x = (i + .5f) / step;
         if (area > 0) for (int j = 0; j < step; ++j) {
             const int cell = (a * step + i) * l.side + b * step + j;
-            const size_t at = (size_t(k) * l.side * l.side + cell) * l.rays;
+            const size_t at = rays_of(l, k) + size_t(cell) * l.rays;
             const float y = (j + .5f) / step;
             if (apart) {
                 if (apart[cell]) continue;
@@ -369,13 +395,14 @@ KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, float *box
             }
         }
     }
-    for (int c = 0; c < BOX; ++c) box[size_t(lane) * BOX + c] = sum[c];
-    if (apart) for (int c = 0; c < HELD; ++c) held[size_t(lane) * HELD + c] = own[c];
+    const size_t to = add ? size_t(patch) * all + lane % all : size_t(lane);
+    for (int c = 0; c < BOX; ++c) box[to * BOX + c] = sum[c] + (add ? box[to * BOX + c] : 0.f);
+    if (apart) for (int c = 0; c < HELD; ++c) held[to * HELD + c] = own[c];
 }
 
 // The irradiance of a patch as a plane over (u, v): plane [patches of the launch, 3, 3], its value in the middle and its slopes, as far as they stand out of their noise; and the mean
-// cosine of the light (cosine: of all patches). Of a patch in parts its mean alone
-KERNEL plane_of(unsigned n, Light l, Parts parts, int suns, const float *box, const float *held, float far, float *plane, float *cosine) {
+// cosine of the light (cosine: of all patches). Of a patch in parts its mean alone. skies: how many rays to the sky a point had
+KERNEL plane_of(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, float far, float *plane, float *cosine) {
     LANE(n);
     const bool whole = !parts.parted[patch_of(l, lane)];
     float cells = whole ? l.side * l.side : 0;
@@ -389,7 +416,7 @@ KERNEL plane_of(unsigned n, Light l, Parts parts, int suns, const float *box, co
         }
         lean += row[28] / cells;
     }
-    const float spread = (1 - 1 / cells) / 12, first = grey(m[0]), v = fmaxf(second - first * first, 0.f) / (cells * (l.rays - suns));       // spread: the mean square of a place from the middle
+    const float spread = (1 - 1 / cells) / 12, first = grey(m[0]), v = fmaxf(second - first * first, 0.f) / (cells * skies);       // spread: the mean square of a place from the middle
     float *to = plane + 9 * size_t(lane);
     for (int s = 0; s < 3; ++s) {
         const float keep = !s ? 1.f : whole ? kept(grey(m[s]) * grey(m[s]), v * spread, far) / spread : 0.f;
@@ -401,7 +428,7 @@ FN void on_plane(const float *plane, float u, float v, float *E) { for (int c = 
 
 // What the light has beside the plane around a node: means [patches of the launch, SKY_NODES^2, 6], the mean under the node's hat (RGB), the variance of what one ray says there, that of the
 // mean, and whether there is anything under the hat
-KERNEL around_nodes(unsigned n, Light l, Parts parts, int suns, const float *box, const float *held, const float *plane, float *means) {
+KERNEL around_nodes(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, const float *plane, float *means) {
     LANE(n);
     const int nodes = SKY_NODES * SKY_NODES, k = lane / nodes, a = lane % nodes / SKY_NODES, b = lane % SKY_NODES, step = l.side / BOXES;
     const bool whole = !parts.parted[patch_of(l, k)];
@@ -429,7 +456,7 @@ KERNEL around_nodes(unsigned n, Light l, Parts parts, int suns, const float *box
     on_plane(plane + 9 * size_t(k), u, v, flat);
     const float first = grey(sum);
     for (int c = 0; c < 3; ++c) to[c] = sum[c] - flat[c];
-    to[3] = fmaxf(sum[3] - first * first, 0.f), to[4] = to[3] * squares / (weight * weight) / (l.rays - suns), to[5] = 1;
+    to[3] = fmaxf(sum[3] - first * first, 0.f), to[4] = to[3] * squares / (weight * weight) / skies, to[5] = 1;
 }
 
 // The nodes of the map (node: of all patches): the plane, and what the nodes have beside it as far as it stands out of its noise, both looked at together with the nodes around; and the variance
@@ -453,7 +480,7 @@ KERNEL nodes_kept(unsigned n, Light l, const float *plane, const float *means, f
 }
 
 // What the light has beside the nodes in a block of cells: means [patches of the launch, SKY_BLOCKS^2, 5], the mean over the block (RGB), its variance, and whether there is anything in the block
-KERNEL in_blocks(unsigned n, Light l, Parts parts, int suns, const float *box, const float *held, const float *node, const float *ray, float *means) {
+KERNEL in_blocks(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, const float *node, const float *ray, float *means) {
     LANE(n);
     const int blocks = SKY_BLOCKS * SKY_BLOCKS, nodes = SKY_NODES * SKY_NODES, k = lane / blocks, a = lane % blocks / SKY_BLOCKS, b = lane % SKY_BLOCKS, half = l.side / SKY_BLOCKS;
     const size_t at = (size_t(k) * BOXES + a / 2) * BOXES + b / 2;
@@ -467,7 +494,7 @@ KERNEL in_blocks(unsigned n, Light l, Parts parts, int suns, const float *box, c
     for (int c = 0; c < 3; ++c) to[c] = row[c] / cells - smooth[c];
     const Between x(u * BOXES, SKY_NODES), y(v * BOXES, SKY_NODES);
     for (int c = 0; c < 4; ++c) noise += x.weight(c >> 1) * y.weight(c & 1) * spread[(x.k + (c >> 1)) * SKY_NODES + y.k + (c & 1)];
-    to[3] = noise / (cells * (l.rays - suns)), to[4] = 1;
+    to[3] = noise / (cells * skies), to[4] = 1;
 }
 KERNEL blocks_kept(unsigned n, Light l, const float *means, float far, float *block) {
     LANE(n);
@@ -483,6 +510,22 @@ KERNEL blocks_kept(unsigned n, Light l, const float *means, float far, float *bl
     const float keep = kept(square, v, far), *own = mine[4] > 0 ? mine : around;
     float *to = block + (size_t(patch_of(l, k)) * blocks + lane % blocks) * 3;
     for (int c = 0; c < 3; ++c) to[c] = keep * own[c];
+}
+
+struct Layers {                                 // one of two maps that make up a third
+    float *node, *block, *cosine;               // of all patches, as in SkyMap
+    float *plane;                               // plane_of (its first three numbers: the mean over the patch): of all patches, or of those of the launch
+};
+// The map of the sky on the patches l.patches: what comes past the shapes that stand (stood, its plane of all patches) less what the moving shapes take of it (taken, its plane of these patches)
+KERNEL less(unsigned n, Light l, Layers stood, Layers taken, float *node, float *block, float *cosine) {
+    LANE(n);
+    const int nodes = SKY_NODES * SKY_NODES * 3, blocks = SKY_BLOCKS * SKY_BLOCKS * 3, all = nodes + blocks, k = lane / all, x = lane % all;
+    const size_t p = patch_of(l, k);
+    if (x < nodes) node[p * nodes + x] = stood.node[p * nodes + x] - taken.node[p * nodes + x];
+    else block[p * blocks + x - nodes] = stood.block[p * blocks + x - nodes] - taken.block[p * blocks + x - nodes];
+    if (x) return;
+    const float a = grey(stood.plane + 9 * p), b = grey(taken.plane + 9 * size_t(k));
+    cosine[p] = a - b > .02f * a ? between((a * stood.cosine[p] - b * taken.cosine[p]) / (a - b), .05f, 1.f) : stood.cosine[p];
 }
 
 // the irradiance of the maps at places of patches (for the tests; the camera reads them in its own kernel)

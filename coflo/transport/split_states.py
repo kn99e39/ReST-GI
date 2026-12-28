@@ -336,11 +336,12 @@ class SplitField:
             for k in torch.arange(len(part), device=at.device).split(64):
                 z[k] += part.op.encode(x[at[k]].transpose(2, 3).reshape(len(k), NB * a * a, s * s, 3).float()).to(z.dtype)
 
-    def landing(self, skip=None, some=None):
+    def landing(self, skip=None, some=None, plan=None):
         """(light, Landing) for light that arrives by direction on the lobed patches without ``skip``, or on ``some`` of them alone (indices): light [rows, NB a^2,
         s^2, 3], zeros; or None where there are no such patches. take() brings it to the numbers. A patch takes 1.8 MB: a scene with thousands of them is
-        better done piece by piece."""
-        plan = self.split.landing(skip, some) if self.held else None
+        better done piece by piece. plan: a Landing of the caller's, for a list that is not asked for again."""
+        if plan is None:
+            plan = self.split.landing(skip, some) if self.held else None
         if plan is None or not plan.count:
             return None
         s, a = self.nodes

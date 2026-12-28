@@ -84,6 +84,7 @@ from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
 from ..transport.sky_map import SkyMap
+from ..transport.standing_light import StandingLight
 from ..transport.split_states import SplitResponse, smallest_patches
 from .kernel_camera import KernelCamera
 from .kernel_camera import supported as camera_supported
@@ -152,8 +153,9 @@ class FirstHitRenderer:
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
         sky: who finds the light that arrives straight from an environment at the camera's read points (see the module text). None (default): the camera's light sample.
-        "points", or a dict of settings (share: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open: coflo.transport.sky_map.SkyMap): that sample asks the
-        sun alone, and the sky is read from what the points of the source state find of it; ValueError where Mitsuba traces, without an environment or without such points."""
+        "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
+        coflo.transport.standing_light.StandingLight, passes=0 for none): that sample asks the sun alone, and the sky is read from what the points of the source state find of it, on the patches that
+        stand over many builds; ValueError where Mitsuba traces, without an environment or without such points."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
         self.generator, self.local, self.medium = generator, local, medium
@@ -235,8 +237,10 @@ class FirstHitRenderer:
         if self.tracer is None or self.points is None:
             raise ValueError("the sky from the points of the source state needs the scene for kernels and a source state from points" + (f" ({self.untraced})" if self.tracer is None else ""))
         settings = dict(self._sky)
-        light = SkyLight(self.tracer, **{k: settings.pop(k) for k in ("share", "fields") if k in settings})
+        taken = lambda *names: {k: settings.pop(k) for k in names if k in settings}
+        light, kept = SkyLight(self.tracer, **taken("share", "fields")), taken("passes", "first")
         self.points.sky = SkyMap(self.points, light, **settings)
+        self.points.standing = StandingLight(self.points, **kept) if kept.get("passes", 1) else None
 
     def _follow(self):
         """Brings the scene for kernels to the carrier's present poses, and to the emitters as they are."""

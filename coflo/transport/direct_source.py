@@ -32,6 +32,9 @@ agree as two estimates of one integral do (tests/test_coflo_light_kernels.py).
 With ``sky`` (coflo.transport.sky_map.SkyMap) the light of an environment is asked in two parts (coflo.physical.sky_light): every point sends one ray to the sun, or towards the emitters
 that are no environment, and rays of its own to the sky, where its patch sees it. The state is the same in the mean and less noisy; what the rays to the sky say is
 kept as the map that the camera reads.
+
+With ``standing`` (coflo.transport.standing_light.StandingLight) the light on the patches of the shapes that never moved is kept from build to build, as it comes past the shapes that stand;
+what is asked at a build is what the moving shapes take of it, and the light on the moving shapes themselves.
 """
 
 import math
@@ -46,11 +49,14 @@ from ..physical.emission import direct_light
 from ..physical.interop import array
 from ..physical.ray_kernel import ray_kernel
 from .links import rest_frames, rest_poses
+from .lobes import LitShare
+from .split_states import Landing
 
 DT = torch.float64
 GOLDEN = (.7548776662466927, .5698402909980532)     # the additive recurrence of low discrepancy in two dimensions
 SEEDS = (math.sqrt(2) - 1, math.sqrt(3) - 1)        # .. and from seed to seed: steps of the same recurrence would only hand a cell its neighbours' points
 LANES = 1 << 23                                     # rays of a kernel pass on the patches that see several a point
+NOW, STOOD, TAKEN = 0, 1, 2                         # direct_source.cu: the light through the scene as it is; past the shapes that stand alone; what the moving shapes take of that
 
 
 class _Pick:
@@ -98,10 +104,10 @@ class DirectSource:
         self.along = numbers(torch.stack([torch.fmod(code.to(DT) * a, 1.) for a in GOLDEN], -1))
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         self.shift = numbers(torch.rand((P, 2), dtype=DT, device=dev, generator=gen))
-        self.sky = None                                                                         # a SkyMap of these points, or None (see the module text)
+        self.sky, self.standing = None, None                                                    # a SkyMap and a StandingLight of these points, or None (see the module text)
         self._surface = car.patch_surface.to(torch.int32).contiguous()
         self.surface = mi.UInt32(mi.Int32(self._surface))
-        self.program, self._lists, self._asked = Program(Path(__file__).with_suffix(".cu")), None, None
+        self.program, self._lists, self._asked, self._lit = Program(Path(__file__).with_suffix(".cu")), {}, None, LitShare()
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
@@ -190,14 +196,14 @@ class DirectSource:
         ray_kernel(run, name)(n, self.scene.given(run), *more, points, *after, *out)
         return out
 
-    def _ask(self, seed, patches, rays):
-        """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters."""
-        return self._launch("arriving", patches, rays, seed)
+    def _ask(self, seed, patches, rays, light=NOW):
+        """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters. light: NOW, STOOD or TAKEN."""
+        return self._launch("arriving", patches, rays, seed, after=(light,))
 
-    def ask_apart(self, seed, patches, suns, skies):
+    def ask_apart(self, seed, patches, suns, skies, light=NOW):
         """The light in two parts (``sky``): every point has ``suns`` rays to the sun and to the emitters that are no environment, and then ``skies`` rays to the sky, by the
-        shares of its fields that the patch has (SkyMap.aim)."""
-        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(self.sky.view, suns))
+        shares of its fields that the patch has (SkyMap.aim). light: NOW, STOOD or TAKEN."""
+        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(light, self.sky.view, suns))
 
     # ------------------------------------------------------------------------------------------------ the state
     def add(self, adapter, incident, seed=0, unread=None):
@@ -212,49 +218,93 @@ class DirectSource:
                     incident.add(k // self.cells, bins[k].long(), q.to(DT), flux[k])
             return incident
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
-        rest, fine = (None, ()) if len(adapter.spots) or self.rays == 1 else self._kinds(incident.split, unread)
-        pieces = [(rest, 1)] if rest is None or len(rest) else []
-        sky = self.sky if self.sky is not None and self.on_kernels(adapter) else None
+        own = self.on_kernels(adapter)
+        sky, standing = (self.sky, self.standing) if own else (None, None)
+        stands = standing.follow(incident, unread) if standing is not None else None                    # (None: nothing is kept)
+        if stands is not None:
+            standing.give(incident)
         if sky is not None:
             sky.aim()
-        for some, rays in pieces + [(some, self.rays) for some in fine]:                                # (light by direction takes much room: a piece at a time)
+        for some, rays in self._kinds(incident.split, unread, None if stands is None else ~stands, one=len(adapter.spots) or self.rays == 1):
             landing = incident.landing(unread, some)
             if sky is None:
                 for part in self._arriving(adapter, seed, some, rays):
                     self._lay(incident, part, some, rays, landing, flat=rays == 1)
             else:
-                suns, skies = (rays if sky.light.others else 1) if sky.light.asks else 0, sky.rays if rays == 1 else sky.fine        # (the sun is as good as one direction: one ray finds it)
+                suns, skies = self._ways(rays)
                 part = self.ask_apart(seed, some, suns, skies)
                 self._lay(incident, part, some, suns + skies, landing, flat=rays == 1)
                 sky.take(part, some, suns, suns + skies)
-                del part
+            part = None
             if landing is not None:
                 incident.take(landing)
             del landing
+        if stands is not None:
+            for some, rays in self._kinds(incident.split, unread, stands, one=self.rays == 1):
+                self._take_away(incident, seed, unread, some, rays)
+            incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two estimates is left)
         if sky is not None:
             sky.finish()
         return incident
 
-    def _kinds(self, split, unread):
-        """The patches (int32) whose points see one ray, and in pieces those whose points see several. No edit changes them."""
-        if self._lists is None or self._lists[0] is not split or self._lists[1] is not unread:
-            fine = ~split.flat                                          # (a copy)
+    def _ways(self, rays):
+        """How many of the rays of a point go to the sun (or the emitters that are no environment), and how many to the sky, where a point would have ``rays`` to the whole. (The sun is as good
+        as one direction: one ray finds it.)"""
+        light = self.sky.light
+        return (rays if light.others else 1) if light.asks else 0, self.sky.rays if rays == 1 else self.sky.fine
+
+    def _take_away(self, incident, seed, unread, some, rays):
+        """incident -= what the moving shapes take of the light on the patches ``some``, which stand (StandingLight); and so for the maps of the sky."""
+        run, sky = self.program, self.sky
+        suns, skies = (rays, 0) if sky is None else self._ways(rays)
+        part = self._ask(seed, some, rays, TAKEN) if sky is None else self.ask_apart(seed, some, suns, skies, TAKEN)
+        light = run.struct("Light", side=self.side, rays=suns + skies, patches=some, rows=None, scale=1., **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
+        sums = torch.empty((len(some), self.side), dtype=torch.float32, device=self.car.device)
+        run.received(sums.numel(), light, sums)
+        rows = torch.nonzero(sums.sum(1) > 0)[:, 0]                                                     # (waits for the device: most patches lose nothing, and all that follows is for the others)
+        if not len(rows):
+            return
+        patches, rows = some[rows], rows.to(torch.int32)
+        landing = None
+        if incident.held:
+            plan = Landing(incident.split, unread, patches)
+            if plan.count:
+                plan.lit = self._lit                                                                    # (the share of the nodes that such light meets: from the build before)
+                landing = incident.landing(plan=plan)
+        self._lay(incident, part, patches, suns + skies, landing, flat=rays == 1, rows=rows, scale=-1.)
+        if sky is not None:
+            sky.less(part, patches, suns, suns + skies, rows, self.standing.maps)
+        if landing is not None:
+            incident.take(landing)
+
+    def _kinds(self, split, unread, among=None, one=False):
+        """[(patches (int32), rays)]: the patches whose points see one ray, together, and in pieces those whose points see several (light by direction takes much room). among: of these patches alone
+        ([NP] bool; None: of all, and the one list of all is None). one: a point sees one ray everywhere. Kept for the lists that are asked for again: no edit of a pose changes them."""
+        if one and among is None:
+            return [(None, 1)]
+        kept = self._lists.get((id(among), one))
+        if kept is None or kept[0] is not split or kept[1] is not unread or kept[2] is not among:
+            fine = torch.zeros_like(split.flat) if one else ~split.flat     # (a copy)
             if unread is not None:
                 fine[unread] = False
-            index = lambda mask: torch.nonzero(mask)[:, 0].to(torch.int32)
-            some = [k for k in index(fine).split(max(1, LANES // (self.cells * self.rays))) if len(k)]
-            self._lists = split, unread, (index(~fine) if some else None, some)
-        return self._lists[2]
+            index = lambda mask: torch.nonzero(mask if among is None else mask & among)[:, 0].to(torch.int32)
+            some = [(k, self.rays) for k in index(fine).split(max(1, LANES // (self.cells * self.rays))) if len(k)]
+            rest = index(~fine)
+            if len(self._lists) > 8:
+                self._lists.clear()
+            kept = self._lists[id(among), one] = split, unread, among, ([(rest if some or among is not None else None, 1)] if len(rest) else []) + some
+        return kept[3]
 
-    def _lay(self, incident, part, patches, rays, landing, flat=True):
-        """The light of _arriving(.., patches, rays) into a split state, on lobed patches into its ``landing``. flat: whether flat patches are among these."""
+    def _lay(self, incident, part, patches, rays, landing, flat=True, rows=None, scale=1.):
+        """The light of _arriving(.., patches, rays) into a split state, on lobed patches into its ``landing``. flat: whether flat patches are among these. rows: where the light of these patches lies
+        in ``part`` (None: one after the other). scale: what it counts for."""
         car, split, (S, A), run = self.car, incident.split, incident.nodes, self.program
         if self.side % (S - 1):
             raise ValueError("the cells must divide the intervals between the state's nodes")
         if incident.dtype != torch.float32:
             raise TypeError("a split state in single precision is expected")
         many = int(car.NP) if patches is None else len(patches)
-        light = run.struct("Light", side=self.side, rays=rays, patches=patches, **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
+        light = run.struct("Light", side=self.side, rays=rays, patches=patches, rows=rows, scale=float(scale), **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
         light_apart, plan = (None, None) if landing is None else landing
         state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=len(split.full_patches), lands=None if plan is None else plan.row,
                            flat=incident.flat if len(incident.flat) else None, full=None if incident.full is None else incident.full.values, apart=light_apart, moments=incident.moments)
