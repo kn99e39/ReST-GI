@@ -57,8 +57,9 @@ class SkyMap:
     def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=4):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
-        open: see the module text. suns: how many directions towards the sun the camera draws a pixel, at its read points (they cost a shadow ray each, no other camera ray): shared out among the samples
-        of the pixel, one a sample at least. (Dining Room, four samples: 0.81 % off in the median with one a sample, 0.77 % with four, for 2.5 and 3.4 ms of rays; WL152.)"""
+        open: see the module text. suns: how many directions towards the sun the camera draws at a read point (they cost a shadow ray each, no other camera ray). Shared out among the samples of a
+        pixel they are too few: Dining Room, four samples, 28.5 dB against path tracing with four a pixel, 29.5 with eight, 30.0 with sixteen, for 1.4, 1.7 and 2.2 ms of rays. What is noisy is whether the sun is
+        hidden (blinds, legs of chairs), so to choose one of four directions by its light and to ask that one alone is worse yet (27.8 dB); WL152."""
         if points.scene is None or points.scene is not light.scene:
             raise ValueError("the points ask another scene than the one whose sky this is")
         if points.side % BLOCKS or points.side % (NODES - 1) or points.side > MOST_ROWS:
