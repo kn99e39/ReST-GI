@@ -38,7 +38,7 @@ class StandingLight:
 
     def follow(self, incident, unread):
         """Brings the light past the shapes that stand to the present division of the scene, one more pass included where some are missing. incident: a split state of the kind that is asked for.
-        Returns the patches that stand ([NP] bool), or None where nothing can be kept."""
+        Returns the patches that stand (``stands``, [NP] bool; the others: ``moves``), or None where nothing can be kept."""
         points, sky = self.points, self.points.sky
         points.scene.follow()
         if points.scene.lights_move:
@@ -63,7 +63,7 @@ class StandingLight:
         car = self.points.car
         self.sum = self._boxes = None                                           # (first: a state can be large)
         stands = ~np.isin(on_host(car.patch_surface), self.points.scene.moving_surfaces)
-        self.stands, self.count = upload(stands, torch.bool), 0
+        self.stands, self.moves, self.count = upload(stands, torch.bool), upload(~stands, torch.bool), 0
         self.sum = SplitField(incident.split, *incident.nodes, moments=incident.moments is not None)
         self.sum.received = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
         if sky is not None:

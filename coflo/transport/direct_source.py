@@ -225,7 +225,7 @@ class DirectSource:
             standing.give(incident)
         if sky is not None:
             sky.aim()
-        for some, rays in self._kinds(incident.split, unread, None if stands is None else ~stands, one=len(adapter.spots) or self.rays == 1):
+        for some, rays in self._kinds(incident.split, unread, None if stands is None else standing.moves, one=len(adapter.spots) or self.rays == 1):
             landing = incident.landing(unread, some)
             if sky is None:
                 for part in self._arriving(adapter, seed, some, rays):
@@ -279,7 +279,8 @@ class DirectSource:
 
     def _kinds(self, split, unread, among=None, one=False):
         """[(patches (int32), rays)]: the patches whose points see one ray, together, and in pieces those whose points see several (light by direction takes much room). among: of these patches alone
-        ([NP] bool; None: of all, and the one list of all is None). one: a point sees one ray everywhere. Kept for the lists that are asked for again: no edit of a pose changes them."""
+        ([NP] bool; None: of all, and the one list of all is None). one: a point sees one ray everywhere. Kept for the lists that are asked for again, by the mask itself (the same tensor, not one of the
+        same values: to make a list waits for the device): no edit of a pose changes them."""
         if one and among is None:
             return [(None, 1)]
         kept = self._lists.get((id(among), one))

@@ -484,6 +484,12 @@ class StandingLightTest(SkyMapTest):
             rows.append((state.received.clone(), sky.node.clone(), sky.block.clone(), sky.cosine.clone()))
         lost = source.ask_apart(0, None, 1, 4, 2)
         self.assertEqual(source.standing.count, 4)
+        lists, kinds = [], source._kinds
+        source._kinds = lambda *a, **k: lists.append(kinds(*a, **k)) or lists[-1]
+        for _ in range(2):                                                                                   # no list of patches is made again
+            source.add(self.adapter, self.state())
+        del source._kinds
+        self.assertEqual((len(lists), lists[0] is lists[2], lists[1] is lists[3]), (4, True, True))
         same = torch.stack([(a.view(len(a), -1) == b.view(len(b), -1)).all(1) for one in rows[1:] for a, b in zip(rows[0], one)]).all(0)
         self.assertGreater(int((same & source.standing.stands).sum()), int(source.standing.stands.sum()) // 2)
         self.assertFalse(bool(same[~source.standing.stands].any()))
