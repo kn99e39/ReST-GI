@@ -105,3 +105,7 @@ How many factors no longer hold is now asked at the start of the composition, ha
 ## Tests
 
 57 files OK, none not (every test file of the package, on an exported copy of `49b2c847`; the package at the measured commit is the same, but for the scripts and a document. After the measurement a comment in `half.cuh` was corrected; the tests of the Reconstructor and of the camera were run once more).
+
+## Addendum, 2026-12-29
+
+The work ended at 02:20, not at 02:30 as the head of this record says.
