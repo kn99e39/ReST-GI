@@ -1,0 +1,180 @@
+{
+ "status": "development measurements, no frozen protocol",
+ "worklog": "docs/worklogs/151_WORKLOG_THE_SKY_FROM_THE_POINTS_OF_THE_SOURCE_STATE.md",
+ "date": "2026-12-28",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_one_sample_path_tracer_vs_before_vs_now_vs_reference_frame_12.png",
+  "02_one_sample_path_tracer_vs_before_vs_now_vs_reference_frame_36.png",
+  "03_without_noise_before_and_now_error_maps_against_path_tracing.png",
+  "04_walls_brightened_before_vs_one_ray_a_build_vs_now_vs_reference.png",
+  "05_pixels_visibly_off_and_median_error_frame_by_frame.png",
+  "06_frame_time_by_stage_before_vs_now.png",
+  "07_motion_at_one_sample_path_tracer_beside_before_beside_now.gif"
+ ],
+ "one_sample": {
+  "small": {
+   "path": {
+    "visible": 0.7136573791503906,
+    "display": 32.58347956946198,
+    "median": 0.1708880541129725,
+    "rms": 1.2365288321895906,
+    "blocks": 0.11638226099504126,
+    "light": 0.00037701428164937933
+   },
+   "camera": {
+    "visible": 0.2666301727294922,
+    "display": 18.047422715271377,
+    "median": 0.04535092824404993,
+    "rms": 1.6081586561844206,
+    "blocks": 0.1455540097480394,
+    "light": -0.001917935450821251
+   },
+   "camera, without noise": {
+    "visible": 0.014190673828125,
+    "display": 2.9346433970991725,
+    "median": 0.01907480522422618,
+    "rms": 0.1922126918591956,
+    "blocks": 0.02815874746755865,
+    "light": -0.0016737937118268542
+   },
+   "points": {
+    "visible": 0.06162834167480469,
+    "display": 5.473128056138479,
+    "median": 0.020120484788493077,
+    "rms": 0.6584107913758213,
+    "blocks": 0.05561049910742788,
+    "light": -0.0027373534388752674
+   },
+   "points, without noise": {
+    "visible": 0.013734817504882812,
+    "display": 2.5204595924474673,
+    "median": 0.015511646248581186,
+    "rms": 0.1888530005706841,
+    "blocks": 0.02854445825796912,
+    "light": -0.0019698548501160817
+   },
+   "path, equal time": {
+    "visible": 0.09077072143554688,
+    "display": 7.182401768021061,
+    "median": 0.05470139836113573,
+    "rms": 0.27085201262998493,
+    "blocks": 0.022934617255282366,
+    "light": -0.0012283247809212194
+   }
+  },
+  "exact": {
+   "path": {
+    "visible": 0.7136573791503906,
+    "display": 32.58347956824339,
+    "median": 0.17088805405101765,
+    "rms": 1.2365288320918963,
+    "blocks": 0.1163822610600247,
+    "light": 0.0003770141302992802
+   },
+   "camera": {
+    "visible": 0.2664813995361328,
+    "display": 18.030732007893803,
+    "median": 0.0451881087132635,
+    "rms": 1.6085829305034975,
+    "blocks": 0.14571418992238794,
+    "light": -0.0017402414422798551
+   },
+   "camera, without noise": {
+    "visible": 0.0141754150390625,
+    "display": 2.933165333143141,
+    "median": 0.01906909790936872,
+    "rms": 0.19287868043433948,
+    "blocks": 0.028521603312421286,
+    "light": -0.0014861690683244388
+   },
+   "points": {
+    "visible": 0.06158256530761719,
+    "display": 5.472167955031709,
+    "median": 0.020125848134737914,
+    "rms": 0.6589389367107541,
+    "blocks": 0.05574730244856853,
+    "light": -0.00255355657179851
+   },
+   "points, without noise": {
+    "visible": 0.013719558715820312,
+    "display": 2.5204096454090497,
+    "median": 0.015515301894772947,
+    "rms": 0.18969682821570355,
+    "blocks": 0.028927181286522774,
+    "light": -0.0017548940732257656
+   },
+   "path, equal time": {
+    "visible": 0.09077072143554688,
+    "display": 7.182401762419486,
+    "median": 0.05470139974316285,
+    "rms": 0.2708520129389069,
+    "blocks": 0.022934617617398713,
+    "light": -0.001228324876992426
+   }
+  }
+ },
+ "frame_ms": {
+  "small": {
+   "camera": {
+    "edit": 1.0596500005704002,
+    "build": 58.68364999969344,
+    "image": 3.849600000648934,
+    "total": 63.711849999890546,
+    "update": 17.353679656982422,
+    "geometry": 2.9324159622192383,
+    "generator": 3.250639945268631,
+    "source": 7.0035200119018555,
+    "response": 3.608096018433571,
+    "coupling": 17.251807928085327,
+    "chains": 6.593536138534546,
+    "assemble": 0.6523360013961792
+   },
+   "points": {
+    "edit": 1.0415500009912648,
+    "build": 62.185300000237476,
+    "image": 4.071000000294589,
+    "total": 67.37814999996772,
+    "update": 17.351840019226074,
+    "geometry": 2.929983973503113,
+    "generator": 3.2767519652843475,
+    "source": 9.72815990447998,
+    "response": 3.5937120765447617,
+    "coupling": 17.82427215576172,
+    "chains": 6.535680055618286,
+    "assemble": 0.6595200002193451
+   }
+  },
+  "exact": {
+   "camera": {
+    "edit": 1.1142000003019348,
+    "build": 125.36315000033937,
+    "image": 4.185050000160118,
+    "total": 130.81459999921208,
+    "update": 17.73139190673828,
+    "geometry": 3.1308640241622925,
+    "generator": 8.150847971439362,
+    "source": 21.81407928466797,
+    "response": 12.1279838681221,
+    "coupling": 50.815247535705566,
+    "chains": 6.64575982093811,
+    "assemble": 4.52561616897583
+   },
+   "points": {
+    "edit": 1.0830000001078588,
+    "build": 129.57284999902186,
+    "image": 4.504600000473147,
+    "total": 135.16765000076703,
+    "update": 17.61774444580078,
+    "geometry": 3.123072028160095,
+    "generator": 9.070975869894028,
+    "source": 21.969039916992188,
+    "response": 15.194191813468933,
+    "coupling": 50.88420867919922,
+    "chains": 6.615024089813232,
+    "assemble": 4.519151926040649
+   }
+  }
+ },
+ "tests": "All 52 test files of the package pass, one of them new (tests/test_coflo_sky_map.py, 26 tests). On the measured commit 51 of them did (results/coflo150b/merge/sky4/tests/summary.txt); the other one looked for the wording of a generated program, which has got one more argument, and was adapted with the next commit (results/coflo151/t_cuda.log)."
+}

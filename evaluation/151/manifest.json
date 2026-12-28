@@ -1,0 +1,55 @@
+{
+ "worklog": "docs/worklogs/151_WORKLOG_THE_SKY_FROM_THE_POINTS_OF_THE_SOURCE_STATE.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-28",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/: commit 3390385a, with ten uncommitted files of worklog 140A (results/coflo150/overlay_sha256.txt)",
+ "sources": "results/coflo151/ and results/coflo150/movie.npz (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-25 % of each frame's image mean",
+ "files": {
+  "01_one_sample_path_tracer_vs_before_vs_now_vs_reference_frame_12.png": {
+   "sha256": "bb8940066c3c7936634327908cc805ae41f91cb1ab7eb6eedf21d60551b7f4f4",
+   "bytes": 3632130
+  },
+  "02_one_sample_path_tracer_vs_before_vs_now_vs_reference_frame_36.png": {
+   "sha256": "4952057791bf8aa9bcc10e8d7c42d5a76cc4a6e987cbc4a308608ac7d1f1a6b5",
+   "bytes": 3630048
+  },
+  "03_without_noise_before_and_now_error_maps_against_path_tracing.png": {
+   "sha256": "d5341b35ce5903911ba7f3331b5f0d70ed812bd1eeef79fa0999693887022ca0",
+   "bytes": 3320330
+  },
+  "04_walls_brightened_before_vs_one_ray_a_build_vs_now_vs_reference.png": {
+   "sha256": "a317e4df9670e035c400789ccb3ad1a5f9507278428dd5adf70d590ea920bc84",
+   "bytes": 384818
+  },
+  "05_pixels_visibly_off_and_median_error_frame_by_frame.png": {
+   "sha256": "bc78c45cf0d9d0836e5a4cabf966236fef66a519384029f318bcbff36198394d",
+   "bytes": 50700
+  },
+  "06_frame_time_by_stage_before_vs_now.png": {
+   "sha256": "836a5b250c7d8659e7b90b7eeea7a46d32c59db0fb7543bed098cf4cb23b6735",
+   "bytes": 58742
+  },
+  "07_motion_at_one_sample_path_tracer_beside_before_beside_now.gif": {
+   "sha256": "d9b869dbd3580949c211d761bfe660d8aec70727a6d1f136466931657aea208c",
+   "bytes": 5967068
+  },
+  "index.html": {
+   "sha256": "665b59ba1acec9f29d67d3ef5b4e8757c660899a6c0a8cf5bfb11efba89c8118",
+   "bytes": 8126
+  },
+  "index.pdf": {
+   "sha256": "eb2946f16881fb55b524ece8d895d8521d6e187693f5af2196d1e904864d519d",
+   "bytes": 11514246
+  },
+  "numbers.json": {
+   "sha256": "a688f2b6bd0ae0a350f9c30341ee0c1ccf6341aea70f8b2d7d158096fc3488b2",
+   "bytes": 100015
+  },
+  "summary.json": {
+   "sha256": "5aaa1888756be3d8ef4b6192940592f5ad715e3c0a110bbffd30f68f6f99f545",
+   "bytes": 5859
+  }
+ }
+}
