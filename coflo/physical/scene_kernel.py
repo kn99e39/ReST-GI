@@ -684,6 +684,21 @@ class KernelScene:
         read from. No pose of the carrier shows such an edit. It costs some microseconds an emitter."""
         return self.parts.watch.edited()
 
+    def moving_boxes(self, margin=2e-4):
+        """[loose, 6] (float64, host): a box of the world around every shape that moves (``loose``) where it stands now, least and largest, wider by ``margin``."""
+        if not self.loose:
+            return np.zeros((0, 6))
+        if getattr(self, "_corners", None) is None or self._corners[0] != self.structures:                  # (the corners of their boxes where they were loaded)
+            corners = []
+            for k in self.loose:
+                x = self.parts.positions[self.parts.first_vertex[k]:self.parts.first_vertex[k + 1]]
+                ends = x.amin(0).tolist(), x.amax(0).tolist()
+                corners.append([[ends[a][0], ends[b][1], ends[c][2]] for a in (0, 1) for b in (0, 1) for c in (0, 1)])
+            self._corners = self.structures, np.array(corners)
+        pose = self._poses[self.loose]
+        x = np.einsum("nij,nkj->nki", pose[:, :, :3], self._corners[1]) + pose[:, None, :, 3]
+        return np.concatenate((x.min(1) - margin, x.max(1) + margin), 1)
+
     @property
     def moving_surfaces(self):
         """The carrier's surfaces among the shapes that move (``loose``)."""

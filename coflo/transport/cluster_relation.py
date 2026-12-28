@@ -238,7 +238,6 @@ class ClusterRelation:
             self._look_from(len(some) * rays, upload(some, torch.int32), None, None, STANDING, None, None, self.hits_stood, self.away)
         self.hits = self.hits_stood.clone()
         self._reach_around()
-        self._local_boxes()
         # for the updates: the pairs of surfaces that are not done once, the rays of the moving patches, and how wide the launches were
         self._pairs_moved = np.concatenate((self._pairs(self.moving, self.moving + self.standing), self._pairs(self.standing, self.moving)))
         self._pairs_given, self._moves_given = upload(self._pairs_moved, torch.int32), upload(self._moves, torch.int32)
@@ -263,27 +262,10 @@ class ClusterRelation:
         self._around = ball[self._still, :3], reach[self._still]
         self._limit = upload(reach.max(1, initial=0.) + ball[:, 3] + ball[self._moves, 3].max(initial=0.), torch.float32)          # .. along a ray, which goes from a cell to some place of the other patch
 
-    def _local_boxes(self):
-        """The boxes of the moving shapes where they were loaded, corner by corner (host) [shapes, 8, 3]."""
-        parts, out = self.scene.parts, []
-        for k in self.scene.loose:
-            x = parts.positions[parts.first_vertex[k]:parts.first_vertex[k + 1]]
-            low, high = x.amin(0).tolist(), x.amax(0).tolist()
-            out.append([[(low, high)[a][0], (low, high)[b][1], (low, high)[c][2]] for a in (0, 1) for b in (0, 1) for c in (0, 1)])
-        self._corners = np.array(out, dtype=np.float64).reshape(-1, 8, 3)
-
-    def _boxes(self):
-        """[moving shapes, 6]: boxes of the world around them at their present poses, least and largest (host)."""
-        if not len(self.scene.loose):
-            return np.zeros((0, 6))
-        pose = self.scene._poses[self.scene.loose]
-        x = np.einsum("nij,nkj->nki", pose[:, :, :3], self._corners) + pose[:, None, :, 3]
-        return np.concatenate((x.min(1) - 2 * LIFT, x.max(1) + 2 * LIFT), 1)
-
     def _move(self):
         """What the moving shapes make of the relation at the present poses. The launches are as wide as those of the last update and an eighth more: what they found is read once, at the end, and where one was too narrow all is done again."""
         dev, run, stood, C = self.car.device, self.program, self.stood, self._given[1]
-        boxes = self._boxes()
+        boxes = self.scene.moving_boxes(2 * LIFT)
         movers = run.struct("Movers", boxes=upload(boxes, torch.float32) if len(boxes) else None, count=len(boxes))
         # near: the patches with a moving shape in their reach, now or at the last update
         centre, reach = self._around

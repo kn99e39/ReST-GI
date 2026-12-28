@@ -309,13 +309,13 @@ class SkyMapTest(unittest.TestCase):
         divided, two = torch.zeros((P, side * side), dtype=torch.uint8, device="cuda"), lambda x, y: run.struct("Parts", apart=x, parted=y)
         divided[:40] = torch.tensor(beside.reshape(40, -1), device="cuda")
         given = torch.tensor(cuts.reshape(40, -1, 3), device="cuda").contiguous()
-        run.parts_of(40, self.source.asked(some, 1), given, two(divided, divided.amax(1).contiguous()), two(apart, parted))
+        run.parts_of(40, self.source.asked(some, 1), given, two(divided, divided.amax(1).contiguous()), two(apart, parted), None)
         np.testing.assert_array_equal(apart[:40].cpu().numpy().reshape(want.shape), want)
         np.testing.assert_array_equal(parted[:40].cpu().numpy(), any_)
         self.assertEqual(int(apart[40:].min()), 1)                                                            # the others are left alone
         rest = torch.tensor([k for k in range(40) if k not in (5, 31, 37, 8)], device="cuda")
         again, any_again = torch.ones_like(apart), torch.ones_like(parted)
-        run.parts_of(40, self.source.asked(some, 1), given, two(None, None), two(again, any_again))                      # no such division: the same on the patches that had none
+        run.parts_of(40, self.source.asked(some, 1), given, two(None, None), two(again, any_again), None)                      # no such division: the same on the patches that had none
         self.assertTrue(torch.equal(again[rest], apart[rest]) and torch.equal(any_again[rest], parted[rest]))
 
     def test_the_kernels_smooth_as_the_text_says(self):

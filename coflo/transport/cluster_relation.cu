@@ -1,6 +1,7 @@
 // The relation among the surfaces of a scene in two parts: what is far, by links between clusters of patches, and what is near, by rays. See cluster_relation.py.
 #include "../physical/scene_kernel.cuh"
 #include "../geometry/mesh_address.cuh"
+#include "../physical/movers.cuh"
 #include "clusters.cuh"
 
 constexpr int LINK = 8;                 // numbers of a link (cluster_relation.LINK)
@@ -130,21 +131,6 @@ FN void aimed(const Clusters &c, int node, int way, int *to) {
     for (; next < SEGMENTS; ++next) to[next] = last;
 }
 
-// Whether the way from a along d (unit), up to ``far``, meets one of the boxes [movers, 6] (least and largest) of the shapes that move
-struct Movers { const float *boxes; int count; };
-FN bool on_its_way(const Movers &m, vec a, vec d, float far) {
-    const float x[3] = {float(a.x), float(a.y), float(a.z)}, e[3] = {1 / (fabsf(d.x) < 1e-20f ? 1e-20f : float(d.x)), 1 / (fabsf(d.y) < 1e-20f ? 1e-20f : float(d.y)), 1 / (fabsf(d.z) < 1e-20f ? 1e-20f : float(d.z))};
-    for (int k = 0; k < m.count; ++k) {
-        const float *box = m.boxes + 6 * k;
-        float near = 0, end = far;
-        for (int j = 0; j < 3; ++j) {
-            const float t0 = (box[j] - x[j]) * e[j], t1 = (box[j + 3] - x[j]) * e[j];
-            near = most(near, least(t0, t1)), end = least(end, most(t0, t1));
-        }
-        if (near <= end) return true;
-    }
-    return false;
-}
 FN int partner(int k) { return SEGMENTS + (7 * k + 3) % SEGMENTS; }     // the segment from the k-th place of the one node ends at this one of the other
 
 // Where the segments of links end: spots [n, 2, SEGMENTS]. The links from ``first`` on, tally[MADE] of them

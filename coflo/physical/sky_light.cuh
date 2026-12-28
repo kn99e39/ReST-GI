@@ -101,8 +101,9 @@ FN real sun_density(const Scene &scene, const SkyLight &K, const Surface &x, vec
 
 // A direction of the sky. view: [down across], the share of a patch's light from each field of the map, up to and with each (coflo.transport.sky_map). Returns its density per
 // solid angle (0: nothing was drawn) and into L the radiance that arrives from there if nothing is in the way: 0 where the direction meets the sun.
-FN real from_sky(const Scene &scene, const SkyLight &K, const float *view, real r1, real r2, vec &d, float *L) {
-    const int W = K.width, H = K.height, f = chosen(view, K.across * K.down, r1);
+FN real from_sky(const Scene &scene, const SkyLight &K, const float *view, real r1, real r2, vec &d, float *L, int &f) {       // f: the field that it was drawn from
+    const int W = K.width, H = K.height;
+    f = chosen(view, K.across * K.down, r1);
     const real share = view[f] - (f ? view[f - 1] : 0.f);
     const int left = first_of(f % K.across, K.across, W - 1), right = first_of(f % K.across + 1, K.across, W - 1), top = first_of(f / K.across, K.down, H - 1), bottom = first_of(f / K.across + 1, K.down, H - 1);
     const int j = top + chosen(K.row + size_t(f) * K.tall, bottom - top, r1), i = left + chosen(K.cell + size_t(j) * (W - 1) + left, right - left, r2);
@@ -115,6 +116,10 @@ FN real from_sky(const Scene &scene, const SkyLight &K, const float *view, real 
     if (above(K, L)) L[0] = L[1] = L[2] = 0;
     const real pdf = share * between_nodes(v, W, x, y) / K.mass[f] * measure;
     return share > 0 && K.mass[f] > 0 ? pdf : 0;
+}
+FN real from_sky(const Scene &scene, const SkyLight &K, const float *view, real r1, real r2, vec &d, float *L) {
+    int f;
+    return from_sky(scene, K, view, r1, r2, d, L, f);
 }
 
 }   // namespace tracer

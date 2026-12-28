@@ -44,7 +44,7 @@ import drjit as dr
 import mitsuba as mi
 import torch
 
-from ..physical.cuda_kernel import Program
+from ..physical.cuda_kernel import Program, upload
 from ..physical.emission import direct_light
 from ..physical.interop import array
 from ..physical.ray_kernel import ray_kernel
@@ -107,7 +107,7 @@ class DirectSource:
         self.sky, self.standing = None, None                                                    # a SkyMap and a StandingLight of these points, or None (see the module text)
         self._surface = car.patch_surface.to(torch.int32).contiguous()
         self.surface = mi.UInt32(mi.Int32(self._surface))
-        self.program, self._lists, self._asked, self._lit = Program(Path(__file__).with_suffix(".cu")), {}, None, LitShare()
+        self.program, self._lists, self._asked, self._lit, self._wide = Program(Path(__file__).with_suffix(".cu")), {}, None, LitShare(), {}
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
@@ -200,10 +200,36 @@ class DirectSource:
         """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters. light: NOW, STOOD or TAKEN."""
         return self._launch("arriving", patches, rays, seed, after=(light,))
 
-    def ask_apart(self, seed, patches, suns, skies, light=NOW):
+    def ask_apart(self, seed, patches, suns, skies, light=NOW, found=None):
         """The light in two parts (``sky``): every point has ``suns`` rays to the sun and to the emitters that are no environment, and then ``skies`` rays to the sky, by the
-        shares of its fields that the patch has (SkyMap.aim). light: NOW, STOOD or TAKEN."""
-        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(light, self.sky.view, suns))
+        shares of its fields that the patch has (SkyMap.aim). light: NOW, STOOD or TAKEN. found: [NP, fields + 1] (uint8) or None: set where a patch gets light from a field of the sky (the last: from the sun)."""
+        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(light, self._halves(patches, suns), found))
+
+    def _halves(self, patches, suns):
+        return self.program.struct("Halves", view=self.sky.view, suns=suns, points=(int(self.car.NP) if patches is None else len(patches)) * self.cells)
+
+    def _ask_shaded(self, seed, patches, suns, skies):
+        """ask_apart(seed, patches, suns, skies, TAKEN) for patches that stand, by those rays alone that a moving shape can stop: light has come from there past the shapes that stand (StandingLight.found), and the ray meets the box of
+        a moving shape. The launch is as wide as the one before it and an eighth more. Returns the numbers of _launch, and what finishes them: a function to call when the device has been waited for, which asks the
+        rays beyond that and says whether there were any."""
+        run, scene, rays = self.program, self.scene, suns + skies
+        boxes = scene.moving_boxes()
+        movers = run.struct("Movers", boxes=upload(boxes, torch.float32), count=len(boxes))
+        can = self.standing.shaded(movers)
+        n, points, halves, light = len(patches) * self.cells * rays, self.asked(patches, rays, seed), self._halves(patches, suns), self.sky.light.given(run)
+        out = [torch.empty(n, dtype=torch.int32 if k == 3 else torch.float32, device=self.car.device) for k in range(6)]
+        listed, tally, wide = torch.empty(n, dtype=torch.int32, device=self.car.device), torch.zeros(1, dtype=torch.int32, device=self.car.device), min(n, self._wide.get(rays, n))
+        run.picked(n, scene.given(run), light, points, halves, can, movers, *out[:3], listed, tally)
+        ask = lambda first, lanes: ray_kernel(run, "taken_apart")(lanes, scene.given(run), light, self.asked(patches, rays, seed), halves, listed, first, tally, *out)
+        ask(0, wide)
+
+        def finish():
+            many = int(tally)
+            self._wide[rays] = many + many // 8 + 4096
+            if many > wide:
+                ask(wide, many - wide)
+            return many > wide
+        return out, finish
 
     # ------------------------------------------------------------------------------------------------ the state
     def add(self, adapter, incident, seed=0, unread=None):
@@ -239,8 +265,8 @@ class DirectSource:
             if landing is not None:
                 incident.take(landing)
             del landing
-        if stands is not None:
-            for some, rays in self._kinds(incident.split, unread, stands, one=self.rays == 1):
+        if stands is not None and self.scene.loose:
+            for some, rays in self._kinds(incident.split, unread, stands if sky is None else standing.lit, one=self.rays == 1):
                 self._take_away(incident, seed, unread, some, rays)
         incident.unlit = incident.received == 0
         if stands is not None:
@@ -259,11 +285,14 @@ class DirectSource:
         """incident -= what the moving shapes take of the light on the patches ``some``, which stand (StandingLight); and so for the maps of the sky."""
         run, sky = self.program, self.sky
         suns, skies = (rays, 0) if sky is None else self._ways(rays)
-        part = self._ask(seed, some, rays, TAKEN) if sky is None else self.ask_apart(seed, some, suns, skies, TAKEN)
+        part, finish = (self._ask(seed, some, rays, TAKEN), lambda: False) if sky is None else self._ask_shaded(seed, some, suns, skies)
         light = run.struct("Light", side=self.side, rays=suns + skies, patches=some, rows=None, scale=1., **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
         sums = torch.empty((len(some), self.side), dtype=torch.float32, device=self.car.device)
         run.received(sums.numel(), light, sums)
         rows = torch.nonzero(sums.sum(1) > 0)[:, 0]                                                     # (waits for the device: most patches lose nothing, and all that follows is for the others)
+        if finish():                                                                                    # (some rays had no lane)
+            run.received(sums.numel(), light, sums)
+            rows = torch.nonzero(sums.sum(1) > 0)[:, 0]
         if not len(rows):
             return
         patches, rows = some[rows], rows.to(torch.int32)

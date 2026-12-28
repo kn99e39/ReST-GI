@@ -35,6 +35,7 @@ class StandingLight:
             raise ValueError("the points need a scene for kernels")
         self.points, self.passes, self.first = points, int(passes), max(1, int(first))
         self.count, self.sum, self.maps, self._of = 0, None, None, None         # passes gathered; their sum, a split state; (node, block, cosine, plane) of the sky; what they belong to
+        self.found, self.lit, self._cones, self._can = None, None, None, None   # with a sky: from which of its fields, and whether from the sun, light has come to a patch; the patches with any ([NP] bool)
 
     def follow(self, incident, unread):
         """Brings the light past the shapes that stand to the present division of the scene, one more pass included where some are missing. incident: a split state of the kind that is asked for.
@@ -57,13 +58,31 @@ class StandingLight:
                 self._pass(unread, sky)
             if sky is not None:
                 self._settle(sky)
+                if self.count >= self.passes:                                   # (from now on those that never had any are not asked what they lose)
+                    self.lit = self.stands & self.found.any(1)
+        self._can = None
         return self.stands
+
+    def shaded(self, movers):
+        """[NP, 2] (uint8), once a build: the patches that can lose light of the sky, and of the sun, to the moving shapes (their boxes: the kernels' Movers): one of these can stand between the patch and a field from which light has
+        come to it (direct_source.cu)."""
+        if self._can is None:
+            points, light, car = self.points, self.points.sky.light, self.points.car
+            if self._cones is None or self._cones[0] is not light:
+                x = points.frames[:, :, :3]
+                middle = (x.amin(1) + x.amax(1)) / 2
+                self._cones = light, light.cones(), torch.cat((middle, ((x - middle[:, None]).norm(dim=2).amax(1) * 1.0001 + 1e-5)[:, None]), 1).contiguous()
+            self._can = torch.zeros((int(car.NP), 2), dtype=torch.uint8, device=car.device)
+            points.program.shaded(self.found.numel(), points.asked(None, 1), light.fields, self._cones[2], self._cones[1], self.found, movers, self._can)
+        return self._can
 
     def _start(self, incident, sky):
         car = self.points.car
         self.sum = self._boxes = None                                           # (first: a state can be large)
         stands = ~np.isin(on_host(car.patch_surface), self.points.scene.moving_surfaces)
         self.stands, self.moves, self.count = upload(stands, torch.bool), upload(~stands, torch.bool), 0
+        self.lit = self.stands
+        self.found = None if sky is None else torch.zeros((int(car.NP), sky.light.fields + 1), dtype=torch.uint8, device=car.device)
         self.sum = SplitField(incident.split, *incident.nodes, moments=incident.moments is not None)
         self.sum.received = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
         if sky is not None:
@@ -79,7 +98,7 @@ class StandingLight:
                 part = points._ask(seed, some, 1, STOOD)
                 points._lay(self.sum, part, some, 1, landing, flat=rays == 1)
             else:
-                part = points.ask_apart(seed, some, suns, 1, STOOD)
+                part = points.ask_apart(seed, some, suns, 1, STOOD, self.found)
                 points._lay(self.sum, part, some, suns + 1, landing, flat=rays == 1)
                 sky.gather(part, some, suns, suns + 1, parts=sky.within, into=self._boxes)
             del part

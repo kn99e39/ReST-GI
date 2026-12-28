@@ -73,6 +73,8 @@ class SkyMap:
         self._on = [slice(int(k[0]), int(k[-1]) + 1) if len(k) and k[-1] - k[0] == len(k) - 1 else k for k in self._on]
         self._rows = np.arange(P)
         self.revision, self._worlds, self._given, self._of = None, None, {}, {}
+        self._any = (torch.arange(light.fields, dtype=torch.float64, device=car.device) + 1) / light.fields
+        self._cut = torch.zeros((P, points.cells, 3), dtype=torch.uint8, device=car.device)     # what stood between the points of the patches when their parts were found last
         self.stands, self.within = None, None                                       # divide: the patches that stand ([NP] bool, on the host), and their parts (apart, parted) among the shapes that stand
 
     def divide(self, stands):
@@ -97,7 +99,7 @@ class SkyMap:
                 self._look(move, self.look)
                 self.within = torch.zeros_like(self.apart), torch.zeros_like(self.parted)
                 self._part(stand, STANDING, None, self.within)
-            self._part(everything, ALL, self.within)
+            self._part(everything, ALL, self.within, anew=True)
         else:
             moved = tuple(i for i, (a, b) in enumerate(zip(self._worlds, worlds)) if a is not b and not torch.equal(a, b))
             if not moved:
@@ -115,16 +117,23 @@ class SkyMap:
             part, weight = part.contiguous(), torch.empty((len(part), fields), dtype=torch.float32, device=some.device)
             points = self.points.asked(part, 1)
             ray_kernel(run, "looking")(weight.numel(), scene.given(run), self.light.given(run), points, per, self.open, 20151, kinds, weight)
-            run.shares_of(len(part), points, fields, weight, self.view)
+            sums = torch.cumsum(weight, 1, dtype=torch.float64)                 # the shares up to and with each field; a patch that looks at no light at all: any field will do
+            total = sums[:, -1:]
+            self.view[part.long()] = torch.where(total > 0, sums / total.clamp_min(1e-300), self._any).float()
 
-    def _part(self, some, kinds=ALL, within=None, out=None):
-        """Which cells of these patches do not belong to the part that the map is made of (out: (apart, parted); default: the map's own). within: (apart, parted), a division that is there already."""
+    def _part(self, some, kinds=ALL, within=None, out=None, anew=False):
+        """Which cells of these patches do not belong to the part that the map is made of (out: (apart, parted); default: the map's own). within: (apart, parted), a division that is there already.
+        anew: also of patches that are cut as they were (the division within them is another one)."""
         run, scene, cells, two = self.points.program, self.points.scene, self.points.cells, lambda x: run.struct("Parts", **dict(zip(("apart", "parted"), x if x is not None else (None, None))))
         for part in some.split(max(1, LOOKS // (3 * cells))) if len(some) else ():
             part = part.contiguous()
             cut, points = torch.empty((len(part), cells, 3), dtype=torch.uint8, device=some.device), self.points.asked(part, 1)
             ray_kernel(run, "ways")(cut.numel(), scene.given(run), points, kinds, cut)
-            run.parts_of(len(part), points, cut, two(within), two((self.apart, self.parted) if out is None else out))
+            same = None
+            if out is None:                                                     # (most patches that something has come near are cut as they were: their parts are the same)
+                same = torch.zeros(len(part), dtype=torch.uint8, device=some.device)
+                run.other(cut.numel() // 4, points, cut, self._cut, int(anew), same)
+            run.parts_of(len(part), points, cut, two(within), two((self.apart, self.parted) if out is None else out), same)
 
     def _near(self, moved, worlds):
         """The patches (on the host) whose boxes meet that of a moved surface on its way from where it stood to where it stands, and those of the moved surfaces."""

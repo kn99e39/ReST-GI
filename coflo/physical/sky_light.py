@@ -112,6 +112,30 @@ class SkyLight:
         self.others = bool((np.delete(chance, parts.sky) > 0).any())
         self._given = {}
 
+    def cones(self):
+        """[fields + 1, 4] (float32): of every field of the sky, and last of the sun, the direction of its middle in the world and the tangent of the angle between it and the farthest place of the field; -1 where that is wide,
+        and for the last where other emitters stand beside the sun: light can come from anywhere."""
+        m, turn = self.members, self.members["turn"][0].cpu().numpy().astype(np.float64)
+        W, H, across, down = m["width"], m["height"], m["across"], m["down"]
+
+        def way(i, j):                                                          # sky_light.cuh, sky_way: the direction of a place of the map, in cells from its corner
+            theta, phi = np.asarray(j) / (H - 1) * math.pi, (np.asarray(i) + .5) / (W - 1) * 2 * math.pi
+            return np.stack((np.sin(theta) * np.sin(phi), np.cos(theta), -np.sin(theta) * np.cos(phi)), -1) @ turn.T
+
+        def cone(places):
+            middle = places.reshape(-1, 3).sum(0)
+            middle = middle / max(np.linalg.norm(middle), 1e-30)
+            least = float((places.reshape(-1, 3) @ middle).min())
+            return np.append(middle, math.sqrt(1 - min(least, 1.) ** 2) / least * 1.001 + 1e-4 if least > .5 else -1.)
+        first, s = lambda k, fields, n: (k * n + fields - 1) // fields, np.linspace(0, 1, 5)
+        out = [cone(way(*(v.reshape(-1) for v in np.meshgrid(first(c, across, W - 1) * (1 - s) + first(c + 1, across, W - 1) * s, first(r, down, H - 1) * (1 - s) + first(r + 1, down, H - 1) * s))))
+               for r in range(down) for c in range(across)]
+        sun = np.array([0., 0., 1., -1.])
+        if self.sun_cells and not self.others:
+            k = m["sun"].cpu().numpy()
+            sun = cone(np.stack([way(k % (W - 1) + a, k // (W - 1) + b) for a in (0, 1) for b in (0, 1)]))
+        return upload(np.stack((*out, sun)), torch.float32)
+
     def given(self, program):
         """The kernels' ``SkyLight`` for a program whose source includes sky_light.cuh."""
         if program not in self._given:
