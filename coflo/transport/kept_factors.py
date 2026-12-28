@@ -31,9 +31,8 @@ because the latent g joins every receiver with every sender: a change of the lig
 split state (coflo.transport.split_states) need the sum over the bins alone. On the others the modes are the direction nodes of a full patch, or what the numbers of
 a lobed one make of them.
 
-Which factors no longer hold is known on the device. The host does not wait for it: the patches are sorted, those whose factors are gone first, and as many are made again as the builds
-before had to (LANES: their number goes up and down with the motion; what is made for a patch whose factors hold is thrown away). ``settle`` waits for how many there were, and says whether they were all made. follow() asks it itself, but for a
-caller that said wait=False and asks when its composition is on its way (coflo.rendering.first_hit).
+Which factors no longer hold is known on the device; how many there are, the host has to know before it can send off their making. ``ahead`` asks it as soon as the geometry is there: a composition does so first
+of all (compose.coflo_total), and when it comes to the generator, half a frame later, the answer has arrived. So exactly the factors that do not hold are made again.
 """
 
 from pathlib import Path
@@ -46,15 +45,6 @@ from .generator import GlobalGenerator
 from .split_states import INCIDENT, Modes, SplitField
 
 AXES = slice(3, 9)                  # of a patch's features: its normal and its tangent (PatchGeometry)
-
-
-LANES = 32                          # follow() has lanes for an eighth more patches than the last one needed, and for no fewer than the one before had, less a share of 1 / LANES
-_LEFT = object()                    # KeptFactors.geometry where some factors do not hold at any
-
-
-def _put(rows, at, values, new):
-    """rows[at] = values, for those that are new ([len(at)] bool; None: for all). at: no row twice."""
-    rows[at] = values if new is None else torch.where(new.view(-1, *[1] * (values.dim() - 1)), values, rows[at])
 
 
 def keeps_factors(model):
@@ -72,7 +62,7 @@ class KeptFactors:
 
     start = "s"
 
-    def __init__(self, model, states, tolerance=.1, chunk=256, wait=True):
+    def __init__(self, model, states, tolerance=.1, chunk=256):
         if not keeps_factors(model):
             raise ValueError("the factors of this generator are not functions of a token and the bin directions")
         self.model, self.states, self.split, self.tolerance, self.chunk = model, states, states.split, float(tolerance), int(chunk)
@@ -86,9 +76,8 @@ class KeptFactors:
         self.full = new(len(self.directed), self.NB, 3, self.R, self.K)                              # a on these
         self.modes = Modes(self.split, model)
         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
-        self.wait, self.geometry, self._asked, self._many, self._sent = bool(wait), None, None, (0, 0), None               # _many: how many flat and other patches the last follow() found without their factors
+        self.geometry, self._asked, self._answer, self.renewed = None, None, None, 0                 # renewed: how many patches had c and a made again by the last follow()
         self.program = Program(Path(__file__).with_suffix(".cu"))
-        self._answer, self._lanes = None, (0, 0)
         self._sets = torch.zeros(self.P, dtype=torch.uint8, device=car.device)                      # of every patch in the order of ``_all``: 0: a flat one, 2: another
         self._all = torch.cat((self.split.flat_patches, self.directed))
         self._sets[len(self.split.flat_patches):] = 2
@@ -100,98 +89,57 @@ class KeptFactors:
         if geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry):
             return self
         token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
-        asked = self._asked = dict(geometry=geometry, token=token, axes=axes, change=None, hold=None)
+        asked = self._asked = dict(geometry=geometry, token=token, axes=axes)
         if self.geometry is not None:
             change = torch.linalg.vector_norm(token - self.token, dim=1) / torch.linalg.vector_norm(self.token, dim=1)
             turn = torch.linalg.vector_norm((axes - self.axes).view(self.P, 2, 3), dim=2).amax(1)
             change = torch.maximum(change, turn)
-            hold = asked["hold"] = change <= self.tolerance
+            hold, flat = change <= self.tolerance, len(self.split.flat_patches)
             asked["change"] = torch.where(hold, change, torch.zeros_like(change))
+            gone = ~hold[self._all]
+            asked["order"] = torch.argsort(self._sets + (~gone).to(torch.uint8), stable=True)       # the flat ones without factors, the other flat ones, the others in the same way
+            asked["many"] = self._answer = Told(torch.stack((gone[:flat].sum(), gone[flat:].sum())).to(torch.int32), self._answer)
         return self
 
     @torch.no_grad()
     def follow(self, geometry):
-        """Brings the factors to this geometry (PatchGeometry): makes those again that do not hold there. Without ``wait`` as many as there are lanes for, and settle() has to be asked."""
+        """Brings the factors to this geometry (PatchGeometry): makes those again that do not hold there. It waits until the device has said how many (see ahead)."""
         if geometry is self.geometry:
-            if self._sent is None:
-                self._many = 0, 0
+            self.renewed = 0
             return self
-        self._follow(geometry)
-        while self.wait and not self.settle():
-            self._follow(geometry)
-        return self
-
-    def _follow(self, geometry):
-        self.settle()                                                                               # (of the one before: how many lanes this one gets)
         self.ahead(geometry)
         asked, self._asked = self._asked, None
         m, token = self.model, asked["token"]
         self.Q = Fn.softplus(m.head_Q(token)).view(self.P, 3, m.RHO, self.K)
         self.receive = Fn.softplus(m.head_P(token)).view(self.P, 3, self.K, m.RHO)
-        flat, first, rest = len(self.split.flat_patches), self.geometry is None, self.geometry is _LEFT      # (rest: those that the follow() before had no lanes for)
-        self.geometry = geometry
-        if first:
-            self._renew(asked, None, (flat, self.P - flat))
-            self._many, self._lanes = (flat, self.P - flat), (flat // 16, (self.P - flat) // 4)      # (a first guess; settle() corrects it)
-            return
-        self.change = asked["change"]
-        gone = ~asked["hold"][self._all]
-        many = torch.stack((gone[:flat].sum(), gone[flat:].sum()))
-        order = torch.argsort(self._sets + (~gone).to(torch.uint8), stable=True)                    # the flat ones without factors, the other flat ones, the others in the same way
-        lanes = tuple(min(n, k) for n, k in zip((flat, self.P - flat), self._lanes))
-        self._renew(asked, (order, gone), lanes)
-        self._answer = Told(many.to(torch.int32), self._answer)
-        self._sent = lanes, rest
+        flat = len(self.split.flat_patches)
+        if self.geometry is None:
+            order, many = torch.arange(self.P, device=token.device), (flat, self.P - flat)
+        else:
+            order, many, self.change = asked["order"], asked["many"].numbers().tolist(), asked["change"]
+        self.geometry, self.renewed = geometry, sum(many)
+        self._renew(asked, order, many)
+        return self
 
-    def _renew(self, asked, which, lanes):
-        """Makes c and a of so many flat and other patches again. which: None (of all), or (their order, those without factors first; whether one has none, in the order of ``_all``): the others of these
-        patches keep what they have."""
-        token, axes, geometry, flat = asked["token"], asked["axes"], self.geometry, len(self.split.flat_patches)
+    def _renew(self, asked, order, many):
+        """Makes c and a of so many flat and other patches again, the first ones of their kind in ``order`` (places in ``_all``)."""
+        token, axes, flat = asked["token"], asked["axes"], len(self.split.flat_patches)
         zero = getattr(self.model, "zero_patches", None)
-        made = []
-        for begin, n, of in ((0, lanes[0], self.flat), (flat, lanes[1], self.full)):
-            for first in range(begin, begin + n, self.chunk):
-                at = slice(first, min(first + self.chunk, begin + n))
-                at = torch.arange(at.start, at.stop, device=token.device) if which is None else which[0][at]
-                patches, new = self._all[at], None if which is None else which[1][at]
-                a = self._make(token, geometry, patches, new)
+        for begin, n, of in ((0, many[0], self.flat), (flat, many[1], self.full)):
+            for at in order[begin:begin + n].split(self.chunk) if n else ():
+                patches = self._all[at]
+                a = self._make(token, self.geometry, patches)
                 if zero is not None:
                     a = a * (~zero[patches]).to(a.dtype).view(-1, 1, 1, 1, 1)
-                _put(of, at - begin, a.sum(1) if of is self.flat else a, new)
-                made.append((patches, new))
-        if which is None:
-            self.token[:], self.axes[:] = token, axes
-        elif made:
-            patches, new = (torch.cat(x) for x in zip(*made))
-            _put(self.token, patches, token[patches], new)
-            _put(self.axes, patches, axes[patches], new)
+                of[at - begin] = a.sum(1) if of is self.flat else a
+                self.token[patches], self.axes[patches] = token[patches], axes[patches]
 
-    def _make(self, token, geometry, patches, new):
-        """Makes c of these patches again (of those that are ``new``; None: of all) and returns their a [n, NB, 3, R, K]."""
+    def _make(self, token, geometry, patches):
+        """Makes c of these patches again and returns their a [n, NB, 3, R, K]."""
         m, n = self.model, len(patches)
         tb = m._tb(token, geometry, patches)
-        _put(self.c, patches, Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5), new)
+        self.c[patches] = Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5)
         return Fn.softplus(m.head_a(tb)).view(n, self.NB, 3, self.R, self.K)
-
-    def settle(self):
-        """Waits until the device has come to the end of the last follow(). Returns whether it made all factors again that did not hold; if not, those that are left are made by the next one, which then takes
-        the geometry for another one."""
-        if self._sent is None:
-            return True
-        (lanes, rest), self._sent = self._sent, None
-        many = tuple(self._answer.numbers().tolist())
-        if not rest:
-            self._many, self._lanes = many, tuple(max(k + k // 8 + 16, n - n // LANES) for k, n in zip(many, self._lanes))
-        if all(k <= n for k, n in zip(many, lanes)):
-            return True
-        self.geometry = _LEFT
-        return False
-
-    @property
-    def renewed(self):
-        """How many patches had c and a made again by the last follow()."""
-        self.settle()
-        return sum(self._many)
 
     def report(self):
         """What the last follow() did: patches, how many of them had c and a made again, and how far the patches are now from where those in use were

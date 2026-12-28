@@ -197,7 +197,7 @@ class FirstHitRenderer:
         self._sky = None if sky is None else {} if sky == "points" else dict(sky)
         self._take_sky()
         self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
-        self.factors = KeptFactors(generator, self.states, factors, wait=False) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
+        self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         if coupling is None:
             if source == "relation" and not relation_holds_emitters(adapter):
                 raise ValueError("the link relation does not hold every emitter of this scene")
@@ -365,8 +365,8 @@ class FirstHitRenderer:
         stages.lap("update")
         self.state = None
         R = self._composed(points, stages)
-        for _ in range(4):                              # a relation or factors for which the launches had too few lanes (as many as at the last build, and an eighth more) are there now: once more with them
-            if self.coupling.settle() & (not hasattr(self.factors, "settle") or self.factors.settle()):
+        for _ in range(4):                              # a relation for which the launches had too few lanes (as many as at the last build, and an eighth more) is there now: once more with it
+            if self.coupling.settle():
                 break
             R = self._composed(points, stages)
         if self.chains is not None:                     # (the camera reads their maps, also where no state took their light)

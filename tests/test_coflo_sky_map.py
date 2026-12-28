@@ -774,7 +774,7 @@ class SkyInTheImageTest(unittest.TestCase):
                 R.update()
                 composed, whole = [], R._composed
                 R._composed = lambda *a: composed.append(1) or whole(*a)
-                R.chains.standing.lanes, R.points._kept.wide, R.factors._lanes, R.coupling.rel._told = 3, 3, (0, 0), [k // 9 for k in R.coupling.rel._told]
+                R.chains.standing.lanes, R.points._kept.wide, R.coupling.rel._told = 3, 3, [k // 9 for k in R.coupling.rel._told]
                 self.adapter.place(self.carrier, shift(.32), mitsuba=False)
                 R.update(view=view)
                 again = R.image(**view)
