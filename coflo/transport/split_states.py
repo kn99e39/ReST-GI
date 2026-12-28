@@ -198,6 +198,7 @@ class StateSplit:
         for part in self.parts:
             part.patches = upload(order[part.at], torch.long)
         self.place = {id(part.op): k for k, part in enumerate(self.parts)}
+        self.black = None                                                       # [NP] bool: the patches that never send anything (set by the responses that know of any)
         self._lattices, self._sorted, self._landings = {}, WeakTensorKeyDictionary(), {}
 
     def sizes(self, spatial, angular):
@@ -267,7 +268,8 @@ class SplitField:
         self.full = PatchField(split.carrier, split.full_patches, *self.nodes, values=full, lattices=split.lattices(*self.nodes)) if len(full) else None
         self.held = [v.view(len(p), p.numbers(self.nodes[1]), s, 3) for v, p in zip(held, split.parts)]
         self.hidden = None                          # [NP] bool: the patches that without() leaves out
-        self.dark = None                            # [NP] bool: patches on which the state is known to hold nothing
+        self.dark = None                            # [NP] bool: patches on which the state is known to hold nothing, the same ones at every build
+        self.unlit = None                           # .. those of this build (on the device: nobody lists them)
         car = split.carrier
         self.moments = torch.zeros((car.NP * car.NB * 5, 3), dtype=dtype, device=car.device) if moments else None
 
@@ -504,6 +506,9 @@ class SplitResponse:
             self._responds.append(np.zeros(len(part), dtype=bool))
             self._weighs.append(None)
         self._whole, self._without = self._steps(None), WeakTensorKeyDictionary()
+        black = torch.zeros(car.NP, dtype=torch.bool, device=car.device)       # patches that send nothing, whatever arrives
+        black[split.flat_patches] = self.matrix.abs().amax((1, 2, 3)) == 0
+        split.black = black if bool(black.any()) and not self.domains and not len(split.full_patches) else None
 
     def holds(self, domain):
         """Whether the states hold the numbers of this domain operator, which then works on them (its ``respond``)."""
@@ -552,6 +557,10 @@ class SplitResponse:
             if weigh is not None:
                 weigh(x, y, add=not new)
         out.dark = dark if new else None
+        # what is without light sends none (but the operators of the domains write on their own patches)
+        black = self.split.black
+        unlit = None if not new else incident.unlit if black is None or incident.unlit is None else incident.unlit | black
+        out.unlit = None if out.full is not None or self.domains else black if unlit is None else unlit
         return out
 
     # ------------------------------------------------------------------------------------------------ learned Global state
@@ -583,8 +592,8 @@ class SplitResponse:
         modes.directed(E, torch.cat([of(patches) for patches in directed.split(chunk)]) if len(directed) else None)
         return E
 
-    def readout(self, unread=None):
-        return SplitReadout(self, unread)
+    def readout(self, unread=None, borders=False):
+        return SplitReadout(self, unread, borders)
 
 
 class Modes:
@@ -661,9 +670,13 @@ class SplitReadout(MaterialReadout):
     what a covered part of a patch does to its nodes: they act on the few numbers of a lobe, before its direction nodes are written.
 
     unread: [NP] bool, whole surfaces that the reader never reads (the chain surfaces of a first-hit reader, where it
-    continues the path, coflo.transport.compose). They have no rows."""
+    continues the path, coflo.transport.compose). They have no rows.
 
-    def __init__(self, response, unread=None):
+    borders: the patches of a mesh surface are joined at all borders at which the surface is smooth, also where their lattices do not meet node by node, and where one holds its flux alone and the
+    other the light by direction (coflo.transport.borders). Without it an assembly is that of the dense read state: it joins the nodes that are one point with one frame, and only on a surface whose
+    patches all hold the same."""
+
+    def __init__(self, response, unread=None, borders=False):
         super().__init__(response.carrier, response.spatial)
         self.response, split = response, response.split
         self.unread = unread if unread is not None and bool(unread.any()) else None
@@ -702,7 +715,7 @@ class SplitReadout(MaterialReadout):
             for patches in further(g):
                 blocks.append((first, patches))
                 first += len(patches)
-        self.flat_joins = FlatJoins(car, [b for b in blocks if len(b[1])], self.S, self.S)
+        self.flat_joins = FlatJoins(car, [b for b in blocks if len(b[1])], self.S, self.S, meshes=not borders)
         self.domain = self.row_patch[by_group[0]]                                                # the patches whose rows a domain operator writes
         self.own, self.present = _SomePatches(car, self.domain, self.S, self.A), _present(car, self.domain)
         self.lobes, first = [], len(self.domain)
@@ -714,14 +727,17 @@ class SplitReadout(MaterialReadout):
                 place[on_host(split.parts[k].patches)] = np.arange(len(split.parts[k]))
                 weigh = Weigh(self.plain.expand(len(some), -1, -1), of=run(place[on_host(patches)]))
                 two = [b for b in ((0, patches[:own]), (own, patches[own:])) if len(b[1])]
-                self.lobes.append(_Lobe(k, op.joined(), weigh, first, patches, own, FlatJoins(car, two, self.S, self.S), [_present(car, p) for p in (patches[:own], patches[own:])]))
+                self.lobes.append(_Lobe(k, op.joined(), weigh, first, patches, own, FlatJoins(car, two, self.S, self.S, meshes=not borders), [_present(car, p) for p in (patches[:own], patches[own:])]))
                 first += len(some)
         for some, domain in zip(media, response.domains):
             if len(some):
                 patches, (form, across) = self.row_patch[some], domain.forms
                 self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
                 first += len(some)
-        self._reader = None
+        self._reader, self.borders = None, None
+        if borders and any(face[1] == "mesh" for face in car._faces):
+            from .borders import Borders
+            self.borders = Borders(self)
 
     def respond(self, incident, operators=None):
         dev, per = self.carrier.device, self.S ** 2
@@ -888,17 +904,25 @@ class SplitReadField:
         """As MaterialField.assemble."""
         r, car = self.readout, self.carrier
         self._nodes = self._rest = None
+        common = None
+        if r.borders is not None:
+            if reconstruct or self._pool is None:
+                raise ValueError("the borders of a state are joined once, as it comes from its response, and without the reconstruction at open edges")
+            common = r.borders.common(self)
         r.flat_joins.apply(self.flat.view(-1, 3), poles, reconstruct)
         sizes = r.S, r.S, r.A, r.A
         if self.base is not None:                               # not made by a joined operator
             for part in self.base.values.view(-1, car.nz, car.nphi, r.S ** 2, r.A, r.A, 3).split(256):
                 join_directions(part)
             assemble_values(self.base.values, car, sizes, patches=r.domain, reconstruct=reconstruct, poles=poles, directions=False, present=r.present)
+        if common is not None:
+            r.borders.put(self, common)
         if self._across or (reconstruct and any(lobe.joins.edges for lobe in r.lobes)):          # (the reconstruction cuts single values off: it needs the direction nodes)
             self._write()
         if self.numbers is not None:                            # the joins between patches are the same for every number; those at a pole wait for the direction nodes
             for lobe, z in zip(r.lobes, self.numbers):
-                z.copy_(r._joined(lobe, z))
+                if lobe.joins:
+                    z.copy_(r._joined(lobe, z))
             self._polar = bool(poles)
             return self
         for lobe in r.lobes:

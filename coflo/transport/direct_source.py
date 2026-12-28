@@ -209,7 +209,7 @@ class DirectSource:
     def add(self, adapter, incident, seed=0, unread=None):
         """incident += s at the poses at which the adapter's scene and the carrier stand. seed: other points on the area
         emitters. unread: patches (indices) whose rows nobody reads by direction: one ray a point is enough there, and the numbers of a lobe are left
-        out. Returns the state; a split one has ``received`` then, the flux (sum of RGB) that every patch receives [NP]."""
+        out. Returns the state; a split one has ``received`` then, the flux (sum of RGB) that every patch receives [NP], and knows the patches that receive none (``unlit``)."""
         if not hasattr(incident, "split"):
             for red, green, blue, bins, zz, pp in self._arriving(adapter, seed):
                 flux = torch.stack((red, green, blue), -1)
@@ -242,6 +242,8 @@ class DirectSource:
         if stands is not None:
             for some, rays in self._kinds(incident.split, unread, stands, one=self.rays == 1):
                 self._take_away(incident, seed, unread, some, rays)
+        incident.unlit = incident.received == 0
+        if stands is not None:
             incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two estimates is left)
         if sky is not None:
             sky.finish()

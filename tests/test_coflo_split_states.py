@@ -411,6 +411,57 @@ class SplitStatesTest(unittest.TestCase):
             check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, kinds))
         check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, (), ("ball", "floor")), 1e-4)
 
+    def test_light_that_is_looked_at_lies_on_curved_receivers_as_the_links_say(self):
+        """C with ``seen``, for a relation that keeps the fans of its links: the kernel against the tensor path; on lobed patches the light of all directions together."""
+        car = mesh_carrier()
+        C, plain = (LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, fans=fans, **CFG)) for fans in (True, False))
+        ball = car.patch_surface == car.index["ball"]
+        flux = lambda dense: dense.values.view(car.NP, car.NB, 49, 49, 3).sum((1, 3))
+        for split in (self.split_of(car, ()), self.split_of(car, ("floor",)), self.split_of(car, (), ("ball", "floor"))):
+            out = self.outgoing(split)
+            even, want, got = C.apply(out), C.apply(out.dense(), seen=True), C.apply(out, seen=True)
+            for state in (plain.apply(out, seen=True), plain.apply(out)):        # .. without fans it is what it was
+                torch.testing.assert_close(state.values, even.values, rtol=0, atol=2e-5 * float(even.values.max()))
+            near = lambda a, b: torch.testing.assert_close(a, b, rtol=0, atol=2e-5 * float(b.max()))
+            want, before = flux(want), flux(C.apply(out.dense()))
+            near(got.flat, want[split.flat_patches])
+            if got.full is not None:
+                near(got.full.values.view(len(split.full_patches), car.NB, 49, 49, 3).sum((1, 3)), want[split.full_patches])
+            for part, z in zip(split.parts, got.held):
+                if isinstance(part.op, Mirror) or part.op.numbers == 1:         # (the others do not hold the flux)
+                    near(z.sum(1), want[part.patches])
+            torch.testing.assert_close(want[~ball], before[~ball], rtol=0, atol=2e-5 * float(before.max()))
+            self.assertGreater(float((want[ball] - before[ball]).norm() / before[ball].norm()), .05)
+            total = lambda x: x[ball].sum((0, 1))                               # as much light, but for what the uneven cells of a chart weigh
+            torch.testing.assert_close(total(want), total(before), rtol=.03, atol=0)
+
+    def test_a_patch_without_light_is_known_to_send_none(self):
+        """``unlit``: what a state says of the light that it does not have; the coupling then passes over the entries that leave these patches."""
+        r = self.short
+        for lobed in (False, True):
+            incident = self.split_state(r, self.state(INCIDENT, 5))
+            incident.unlit = torch.zeros(self.car.NP, dtype=torch.bool, device="cuda")
+            incident.unlit[r.split.lobed_patches[::2] if lobed else r.split.flat_patches[::3]] = True
+            if lobed:
+                for part, z in zip(r.split.parts, incident.held):
+                    z[incident.unlit[part.patches]] = 0
+            else:
+                incident.flat[incident.unlit[r.split.flat_patches]] = 0
+            out = r.respond(incident)
+            self.assertTrue(torch.equal(out.unlit, incident.unlit))
+            self.assertEqual(float(out.flat[out.unlit[r.split.flat_patches]].abs().sum() + sum(z[out.unlit[p.patches]].abs().sum() for p, z in zip(r.split.parts, out.held))), 0.)
+            got = self.coupling.apply(out).values.clone()
+            out.unlit = None
+            torch.testing.assert_close(got, self.coupling.apply(out).values, rtol=1e-5, atol=1e-6 * float(got.max()))
+            r.respond(incident, out)                                            # on top of what is there: nothing is known of it
+            self.assertIsNone(out.unlit)
+        # a black surface sends nothing, whatever arrives
+        dark = SplitResponse(self.car, rotation_operators({0: diffuse(self.car, (0., 0., 0.)), 1: self.ops[1], 2: diffuse(self.car, RHO[2])}, self.car), self.spatial, reduce=.1)
+        out = dark.respond(self.split_state(dark, self.state(INCIDENT, 5)))
+        self.assertGreater(int(out.unlit.sum()), 0)
+        self.assertEqual(float(out.flat[out.unlit[dark.split.flat_patches]].abs().sum()), 0.)
+        self.assertTrue(torch.equal(dark.respond(self.split_state(dark, self.state(INCIDENT, 6)), out).unlit, out.unlit))
+
     def test_entries_listed_by_their_sender_give_what_they_give_where_they_lie(self):
         """The entries that read the numbers of a lobed sender are done sender after sender, by lanes of their own."""
         car = mesh_carrier()
@@ -418,11 +469,11 @@ class SplitStatesTest(unittest.TestCase):
         out = self.outgoing(self.split_of(car, (), ("ball", "floor")))
         got = C.apply(out)
         kernel = C._kernel
-        order, listed = kernel._ordered(C.rel, entry_rows(C.rel))
+        order, listed, *_ = kernel._ordered(C.rel, entry_rows(C.rel))
         listed = int(listed)
         self.assertTrue(0 < listed < len(order))
         self.assertEqual(len(torch.unique(order[:listed])), listed)
-        kernel._ordered = lambda rel, rows: None                                # every entry where it lies
+        kernel._ordered = lambda rel, rows: (None,) * 4                         # every entry where it lies
         plain = C.apply(out)
         del kernel._ordered
         torch.testing.assert_close(got.values, plain.values, rtol=0, atol=2e-6 * float(plain.values.max()))     # the same sums in another order (measured 3e-7)

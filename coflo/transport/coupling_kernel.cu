@@ -41,7 +41,18 @@ struct Coupling {
     const float *state, *exposed, *rest;
     const float *at_lobe;                   // 1 / volume of the nodes of the lobed patches [1 or n, S^2]
     int each;                               // .. whether every patch has its own
+    const bool *unlit;                      // null, or of a patch: it sends nothing now
     const int *order, *listed;              // the entries that read the numbers of their sender, sender after sender, and how many they are [1]; null: every entry in its place
+    // For a result that is looked at (LinkCoupling.apply, seen): how the light of an entry lies over its receiver's element where that bends (links_kernels.Links, fans). What such an entry brings is
+    // written down (brings [entries, 3]; null: the result is not looked at) and laid on the 4 x 4 cells of the second level by ``lie``, receiver after receiver
+    const int *bends;                       // null, or of a patch its number among those that bend and are looked at, or -1
+    const bool *black;                      // null, or of a patch: it never sends anything
+    const int *arrives, *arriving;          // the entries whose receivers bend, receiver after receiver, and how many they are [1]
+    float *brings;
+    const int *fans;
+    const float *profile;                   // null on uniform charts; else [patches, 2^(finest + 1) - 1]: the shares of a patch's area by level and column
+    int finest;
+    float *amounts;                         // the light of all directions on the cells of the lobed patches, first as it lies, then as if it lay evenly [lobed patches, 2, many, 3]
 };
 
 struct Cell {
@@ -68,17 +79,26 @@ FN int reader(const Coupling &c, const int *entry) {
     return (entry[3] >> 16) < c.levels && c.tabled[lobed] ? -1 : lobed;
 }
 
-// A counting sort of these entries by their sender: how many every lobed patch has; then, with the first place of each (next), the entries in their places.
-KERNEL tally(unsigned n, Coupling c, int *count) {
-    LANE(n);
-    const int k = reader(c, c.rows + size_t(lane) * 12);
-    if (k >= 0) atomicAdd(count + k, 1);
+// The number of an entry's receiver among the patches that bend and are looked at, or -1; also for an entry whose sender never sends anything
+FN int bent(const Coupling &c, const int *entry) {
+    const int rp = entry[0] / c.NB, sp = entry[1] / c.NB;
+    return c.bends && rp < c.NP && c.bends[rp] >= 0 && sp < c.NP && !(c.black && c.black[sp]) ? c.bends[rp] : -1;
 }
 
-KERNEL sort(unsigned n, Coupling c, int *next, int *order) {
+// Two counting sorts, of these entries by their sender and of those whose receivers bend by their receiver: how many every such patch has; then, with the first place of each (next, to), the entries in their
+// places. (One pass for both: what takes the time is to read the entries)
+KERNEL tally(unsigned n, Coupling c, int *count, int *arriving) {
     LANE(n);
-    const int k = reader(c, c.rows + size_t(lane) * 12);
-    if (k >= 0) order[atomicAdd(next + k, 1)] = lane;
+    const int *entry = c.rows + size_t(lane) * 12, k = reader(c, entry), r = bent(c, entry);
+    if (k >= 0) atomicAdd(count + k, 1);
+    if (r >= 0) atomicAdd(arriving + r, 1);
+}
+
+KERNEL sort(unsigned n, Coupling c, int *next, int *order, int *to, int *arrives) {
+    LANE(n);
+    const int *entry = c.rows + size_t(lane) * 12, k = reader(c, entry), r = bent(c, entry);
+    if (order && k >= 0) order[atomicAdd(next + k, 1)] = lane;
+    if (arrives && r >= 0) arrives[atomicAdd(to + r, 1)] = lane;
 }
 
 // What one entry adds. listed: it is one of ``order``, which the lanes that go through the entries in their places leave out.
@@ -86,10 +106,14 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
     const int *entry = c.rows + size_t(number) * 12;
     const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
     const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
-    if (!c.inside && (rp >= c.NP || sp >= c.NP)) return;
-    const int to = c.takes[rp], from = c.sends[sp];
-    if (to == NOBODY || from == NOBODY) return;
-    if (c.order && !listed && reader(c, entry) >= 0) return;
+    if (!c.inside && rp >= c.NP) return;
+    const int to = c.takes[rp];
+    if (to == NOBODY || (c.order && !listed && reader(c, entry) >= 0)) return;
+    float *brings = c.brings && c.bends[rp] >= 0 && (to >= 0 || -1 - to >= c.wholes) ? c.brings + size_t(number) * 3 : nullptr;
+    if (brings) brings[0] = brings[1] = brings[2] = 0;
+    if (!c.inside && sp >= c.NP) return;
+    const int from = c.sends[sp];
+    if (from == NOBODY || (c.unlit && c.unlit[sp])) return;
 
     // the radiance of the sender's cell towards the receiver
     float L[3] = {0, 0, 0};
@@ -158,9 +182,15 @@ FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed
     }
     const float flux = c.area[rp] * c.projected[rb] * shape[0];
     for (int k = 0; k < 3; ++k) L[k] *= flux;
+    if (L[0] == 0 && L[1] == 0 && L[2] == 0) return;                            // (a quarter to a half of the entries, in the Dining Room)
 
     // onto the receiver's cell and, where the direction counts, onto the nodes that the footprint's box touches
     const Cell r(entry[2]);
+    if (brings) {
+        for (int k = 0; k < 3; ++k) brings[k] = L[k];
+        if (to >= 0) return;
+        give(c.amounts + ((size_t(-1 - to - c.wholes) * 2 + 1) * c.many + r.number) * 3, 1, L);
+    }
     if (to >= 0) return give(c.onto_flat + (size_t(to) * c.many + r.number) * 3, 1, L);
     const int slot = -1 - to, inner = c.Ai * c.Ai, top = c.Ai - 1;
     float *cell;
@@ -187,6 +217,56 @@ KERNEL apply(unsigned n, Coupling c, Senders l) {
 KERNEL apply_listed(unsigned n, Coupling c, Senders l) {
     LANE(n);
     if (int(lane) < c.listed[0]) couple(c, l, c.order[lane], true);
+}
+
+// The share of an entry's light that lies on the cell (i, j) of the 4 x 4 of its receiver's patch, as the segments of its link say; evenly where they do not
+FN float lies(const Coupling &c, const int *fan, int rp, const Cell &r, int i, int j) {
+    const int fine = most(r.level - 2, 0), under = 2 - least(r.level, 2);       // an element of a finer level lies within one of the cells; a coarser one holds 1 << under of them along an axis
+    if ((i >> under) != (r.i >> fine) || (j >> under) != (r.j >> fine)) return 0;
+    if (!under) return 1;
+    const float *share = c.profile ? c.profile + size_t(rp) * ((2 << c.finest) - 1) : nullptr;
+    const float whole = share ? most(share[(1 << r.level) - 1 + r.i], 1e-20f) : 0;
+    int sum = 0;
+    for (int k = 0; k < 4; ++k) {
+        const unsigned two = (fan[k] & 0xff00ff) + (unsigned(fan[k]) >> 8 & 0xff00ff);
+        sum += (two & 0xffff) + (two >> 16);
+    }
+    if (!sum) return share ? share[3 + i] / whole / (1 << under) : 1.f / (1 << 2 * under);
+    // what a segment says is light for a unit of area: its cell takes it by its size. The segments start in 4 x 4 cells of the element: one in each of these, or four
+    const int side = 1 << r.level, a0 = (i & (4 >> r.level) - 1) * side, b0 = (j & (4 >> r.level) - 1) * side;
+    float w = 0;
+    for (int a = a0; a < a0 + side; ++a) {
+        int row = 0;
+        for (int b = b0; b < b0 + side; ++b) row += fan[a] >> 8 * b & 255;
+        w += row * (share ? 4 * share[(4 << r.level) - 1 + 4 * r.i + a] / whole : 1.f);
+    }
+    return w / sum;
+}
+
+// The light of the entries whose receivers bend, onto 4 x 4 cells of every one of these. They lie receiver after receiver (arrives): a lane adds up one cell over RUN of them, and gives what it has at the end of
+// each receiver. (An entry by itself would give to sixteen cells at a time that all entries beside it give to: 3.6 ms in place of 0.4, Dining Room, 4.9 M such entries.) n: 16 lanes for every RUN of a bound of their number
+constexpr int RUN = 128;
+KERNEL lie(unsigned n, Coupling c) {
+    LANE(n);
+    const int cell = lane % 16, first = lane / 16 * RUN, last = least(first + RUN, c.arriving[0]);
+    float sum[3] = {0, 0, 0};
+    int now = -1;
+    const auto done = [&]() {
+        if (now < 0 || (sum[0] == 0 && sum[1] == 0 && sum[2] == 0)) return;
+        const int to = c.takes[now];
+        give((to >= 0 ? c.onto_flat + (size_t(to) * c.many + 5 + cell) * 3 : c.amounts + (size_t(-1 - to - c.wholes) * 2 * c.many + 5 + cell) * 3), 1, sum);
+        sum[0] = sum[1] = sum[2] = 0;
+    };
+    for (int k = first; k < last; ++k) {
+        const int number = c.arrives[k], *entry = c.rows + size_t(number) * 12, rp = entry[0] / c.NB, to = c.takes[rp];
+        if (rp != now) done(), now = rp;
+        if (to == NOBODY || (to < 0 && -1 - to < c.wholes)) continue;
+        const float *L = c.brings + size_t(number) * 3;
+        if (L[0] == 0 && L[1] == 0 && L[2] == 0) continue;
+        const float w = lies(c, c.fans + size_t(number) * 4, rp, Cell(entry[2]), cell >> 2, cell & 3);
+        if (w > 0) take(sum, w, L);
+    }
+    done();
 }
 
 struct Mix {

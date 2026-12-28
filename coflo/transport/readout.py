@@ -548,8 +548,9 @@ class FlatJoins:
     """What assemble_values does to a state without direction, for all of its faces in one step: the nodes that are joined, found
     once for the rows of a state (they hold no pose)."""
 
-    def __init__(self, carrier, blocks, ns0, ns1):
-        """blocks: [(first row, patches)] of the state; a block is joined with itself only."""
+    def __init__(self, carrier, blocks, ns0, ns1, meshes=True):
+        """blocks: [(first row, patches)] of the state; a block is joined with itself only. meshes=False: the mesh faces are left as they are, for a state whose borders on
+        them somebody else joins (coflo.transport.borders)."""
         dev = carrier.device
         per = ns0 * ns1
         first, second = ([], []), ([], [])                                   # along u and along v
@@ -563,7 +564,7 @@ class FlatJoins:
         for row, patches in blocks:
             whole, some = _present(carrier, patches)
             mesh = {f: k0 for f, k0 in whole.items() if carrier._faces[f][1] == "mesh"}
-            if mesh:                                                         # as _assemble_mesh
+            if mesh and meshes:                                              # as _assemble_mesh
                 if ns0 != ns1:
                     raise ValueError("Mesh faces need a spatial lattice with equal node counts on both axes")
                 table = node_correspondence(carrier, ns0)
@@ -602,6 +603,10 @@ class FlatJoins:
         self.rings = rings
         self.edges = [together(e) for e in edges if e]                       # of mesh faces: (node, the next one inwards, gain, loss)
         self.groups, self.count = together(groups) if groups else None, count          # (node, its group, its share of the group)
+
+    def __bool__(self):
+        """Whether apply() without options changes anything."""
+        return bool(self.pairs) or self.groups is not None
 
     def apply(self, values, poles=False, reconstruct=False):
         """In place on values [rows * ns0 * ns1, 3], or as many numbers a node as there are, but then without the options. poles, reconstruct: as for

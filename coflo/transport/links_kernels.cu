@@ -22,6 +22,7 @@ struct Patches {
     const int *cover;                   // null without an exposure; else of a patch -1: exposed, -2: hidden, or its row in ``exposed``
     const bool *exposed;                // [.., grid, grid]
     int covers, grid;                   // patches that the exposure knows (the others are exposed)
+    const bool *bends;                  // null, or of a patch: its normals turn, so that the light of a link lies unevenly over it (Links.fans)
 };
 
 struct Rules {                          // LinkRelation's
@@ -46,6 +47,8 @@ struct Links {
     real *term;                         // and their closed forms
     int *asks;                          // those of them whose segments are to be traced (tally ASKERS: how many)
     int *census;                        // null, or counts for whoever wants to know what an update did
+    int *fans;                          // null, or of an entry how its light lies over the receiver's element, [entry_room, 4]: a byte for each of 4 x 4 cells (cell 4 i + j: byte j of
+                                        // number i), the light of the segment that starts there as a share of the largest, in 255ths. All zero where the receiver does not bend: evenly
 };
 
 struct Movers {                         // the shapes that are not of the body that stands: they have moved or were placed anew (links_kernels, shapes.Shapes.moved)
@@ -402,25 +405,32 @@ FN int bits(real x) { return __float_as_int(float(x)); }
 // The entries of a link: its term over the direction bins of the footprint, a box of the element's solid angle around its direction in the (cos,
 // azimuth) plane (links.LinkRelation._emit). The rows are counted first and taken at once. term: the closed form, times the visible share; of a link
 // with a loose element it is found here, from the segments that are not in ``out``; its direction is that between the mean ends of these segments, in the
-// frames at the ends of the one that carries most
+// frames at the ends of the one that carries most. The light of the single segments, which start side by side all over the receiver's element, is kept where the receiver bends (fans)
 FN void write(const Patches &P, const Rules &R, const Links &l, const Pair &e, real term, unsigned out, int leaf) {
     const real area = e.s.area * share(P, e.s, e.at_s);
     Spot x = {e.er.x, e.er.n, e.er.t}, y = {e.es.x, e.es.n, e.es.t};
-    if (e.r.loose || e.s.loose) {
+    const bool loose = e.r.loose || e.s.loose, bends = l.fans && P.bends[e.r.p];
+    int fan[4] = {0, 0, 0, 0};
+    if (loose || bends) {
         const real both = areas(P, e);
         vec from = {0, 0, 0}, to = {0, 0, 0};
-        real sum = 0, top = 0;
+        real sum = 0, top = 0, largest = 0, light[25];
         for (int k = 0; k < R.side * R.side; ++k) {
+            light[k] = 0;
             if (out >> k & 1) continue;
             const Segment g = segment(k, R.side);
             const Spot a = spot(P, e.r, e.at_r, g.fu, g.fv), b = spot(P, e.s, e.at_s, g.gu, g.gv);
             const real w = joined(R, a, b, both);
             sum += w, from = from + w * a.x, to = to + w * b.x;
-            if (w * (1 - 1e-4_r * k) > top) top = w * (1 - 1e-4_r * k), x = a, y = b;           // (of equal ones the first)
+            light[k] = w, largest = most(largest, w);
+            if (loose && w * (1 - 1e-4_r * k) > top) top = w * (1 - 1e-4_r * k), x = a, y = b;          // (of equal ones the first)
         }
-        if (!(sum > 0)) return;
-        x.x = 1 / sum * from, y.x = 1 / sum * to;
-        term = area * sum / (R.side * R.side);
+        if (loose) {
+            if (!(sum > 0)) return;
+            x.x = 1 / sum * from, y.x = 1 / sum * to;
+            term = area * sum / (R.side * R.side);
+        }
+        if (bends && largest > 0) for (int k = 0; k < 16; ++k) fan[k >> 2] |= int(light[k] / largest * 255 + .5_r) << 8 * (k & 3);
     }
     const real G = term * share(P, e.r, e.at_r);
     if (!(term > 1e-12_r) || !(G > 0)) return;
@@ -467,6 +477,7 @@ FN void write(const Patches &P, const Rules &R, const Links &l, const Pair &e, r
                 to[9] = bits(most((phi - plo) * nphi / 2, 0_r));
                 to[10] = bits(zzs);
                 to[11] = bits(pps);
+                if (l.fans) for (int a = 0; a < 4; ++a) l.fans[4 * size_t(k) + a] = fan[a];
             }
         if (!pass) {
             if (!end) return;
@@ -819,6 +830,7 @@ KERNEL fill(unsigned n, Links l, const int *low, const int *high) {
     const int *from = l.data + size_t(high[lane]) * WIDTH;
     int *to = l.data + size_t(low[lane]) * WIDTH;
     for (int k = 0; k < WIDTH; ++k) to[k] = from[k];
+    if (l.fans) for (int k = 0; k < 4; ++k) l.fans[4 * size_t(low[lane]) + k] = l.fans[4 * size_t(high[lane]) + k];
 }
 
 // what every entry adds to the share of its receiver's directions, in projected solid angle, that its sender's patch fills: F [P, P] (receiver, sender)

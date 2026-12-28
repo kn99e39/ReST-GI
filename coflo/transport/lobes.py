@@ -261,18 +261,24 @@ class Weigh:
         self.product[at] = self._product(new)
         self._ending, self.edits = None, self.edits + 1                         # edits: how often matrices were written
 
-    def __call__(self, source, target, add=False):
+    def __call__(self, source, target, add=False, scale=None):
+        """scale: None, or [jobs, rows, 3]: what every node of the target, in every colour, is taken by."""
         x = source if self.of is None else source[self.of]
-        x = x.view(self.jobs, x.shape[1], -1)
+        x, product = x.view(self.jobs, x.shape[1], -1), self.product if scale is None else self.product * scale.reshape(self.jobs, 1, -1)
         if self.to is None or isinstance(self.to, slice):
             y = (target if self.to is None else target[self.to]).view(self.jobs, x.shape[1], -1)
-            y.baddbmm_(x, self.product) if add else torch.bmm(x, self.product, out=y)
+            y.baddbmm_(x, product) if add else torch.bmm(x, product, out=y)
         else:
             step = max(1, (1 << 26) // (x.shape[1] * self.rows * 3))            # products of 256 MB at a time (that of the Dining Room's mirrors is 0.9 GB as a whole)
             for k in range(0, self.jobs, step):
-                y = torch.bmm(x[k:k + step], self.product[k:k + step]).view(-1, x.shape[1], self.rows, 3)
+                y = torch.bmm(x[k:k + step], product[k:k + step]).view(-1, x.shape[1], self.rows, 3)
                 target.index_add_(0, self.to[k:k + step], y) if add else target.index_copy_(0, self.to[k:k + step], y)
         return target
+
+
+def _even(sends, z):
+    """[3, numbers] (float32): the numbers z [numbers] of light that arrives evenly from all directions, as much of it as makes an operator that sends ``sends`` for a unit of each send a unit of flux in every colour."""
+    return (z / (sends * z).sum(1, keepdim=True)).float()
 
 
 def _spectrum(operator, tolerance):
@@ -453,6 +459,16 @@ class Columns:
         """[3, outgoing, incident nodes]: the operator that the columns hold."""
         return (self._whole(self._sent) @ self.E.to(DT).T).expand(3, -1, -1)
 
+    def leaves(self):
+        """[3, numbers] (float32): the flux that a unit of every number sends, in all directions together: only the columns that are the same in every sector send any."""
+        level = torch.tensor(self.frequency, device=self._sent.device) == 0
+        return (self._sent.sum(1) * self.nphi * level).expand(3, -1).float()
+
+    def even(self):
+        """[3, numbers] (float32): the numbers with which the operator answers light that arrives evenly from all directions, for a unit of flux that it sends in every colour."""
+        m = node_shares(self.nz, self.nphi, round(math.sqrt(len(self.E) // (self.nz * self.nphi))), self.E.device)
+        return _even(self.leaves().to(DT), m.view(self.nz, 1, -1).expand(-1, self.nphi, -1).reshape(-1) @ self.E.to(DT))
+
     def joined(self):
         """The operator followed by the readout's joins between direction bins (coflo.transport.readout.join_directions). They treat all sectors
         alike, so its columns are again what one sector says."""
@@ -547,6 +563,16 @@ class Mirror:
 
     def dense(self):
         return self.rotation.dense()
+
+    def leaves(self):
+        """As Columns.leaves."""
+        level = self.rotation.spectrum[:, 0].real.sum(1)                                        # [3, nz x incident nodes of a bin]: the same in every sector
+        return level.view(3, self.nz, 1, -1).expand(-1, -1, self.nphi, -1).reshape(3, -1).float()
+
+    def even(self):
+        """As Columns.even: the shares of the direction nodes themselves."""
+        m = node_shares(self.nz, self.nphi, round(math.sqrt(self.numbers // (self.nz * self.nphi))), self.rotation.spectrum.device)
+        return _even(self.leaves().to(DT), m.view(self.nz, 1, -1).expand(-1, self.nphi, -1).reshape(-1))
 
     def joined(self):
         """As Columns.joined."""

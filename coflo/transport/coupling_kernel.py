@@ -25,6 +25,13 @@ lanes beside them read the same sender: they are listed sender after sender when
 their own; the other entries are done where they lie (Dining Room, 10 M entries, 1.4 to 1.8 M of this kind: 12.3 and 20.0 ms for the two couplings of a build as the
 entries lie, 7.6 and 8.2 with these last and by sender; WL150B).
 
+What the light of an entry looks like on its receiver matters to who looks at the receiver from close by. ``fans`` (LinkCoupling.apply, ``seen``): on a curved patch the light of an entry goes to
+the 4 x 4 cells of the second level as the segments of its link say that it lies there (coflo.transport.links_kernels, ``fans``), and not evenly to its whole element: a jug that is lit from one side
+is dark on the other, though both are one patch. An entry would give to sixteen cells at a time that the entries beside it give to as well; so what it brings is written down, and the entries, listed
+receiver after receiver (in the same launches as those by their sender), are added up cell by cell (kernel ``lie``). On a patch without direction the cells take the light itself. A lobed patch has its light by direction, thousands of numbers a cell: there the light of
+all directions together is gathered twice, as it lies and evenly, and the numbers of every node are taken by the ratio of the two. What a lobe does with the directions is then that of the
+whole element, as before; how much light there is goes with the place.
+
 Before the entries the outgoing state is brought to this form, after them the flux on the cells goes to the spatial nodes that
 the cells cover. Both are one matrix a patch on its spatial nodes or cells, the same for every direction or number (kernel ``mix``;
 Weigh for the lobed patches). The matrices hold what belongs to the surfaces (areas, node volumes, the hats' means over cells) and to
@@ -44,6 +51,8 @@ from ..physical.cuda_kernel import Program, on_host, upload
 from .link_coupling import _first_cell, cell_means, chart_cell_means, node_mass_ratio
 from .lobes import Columns, Mirror, Senders, Weigh, sector_waves
 from .split_states import NOBODY, flat_radiance, run
+
+RUN = 128                               # coupling_kernel.cu: the entries that a lane of ``lie`` adds up
 
 
 def entry_rows(rel):
@@ -170,9 +179,12 @@ class SplitCoupling:
         for part in split.parts:
             if not isinstance(part.op, Columns):
                 tabled[part.at] = False
-        self.data.set(slots=self.slots, tabled=upload(tabled, torch.int32), order=None, listed=None, at_lobe=self.lobe_place.float().contiguous(), each=int(len(self.lobe_place) > 1))
+        self.data.set(slots=self.slots, tabled=upload(tabled, torch.int32), order=None, listed=None, unlit=None, at_lobe=self.lobe_place.float().contiguous(), each=int(len(self.lobe_place) > 1))
         self._kept, self._spread, self._left, self._order, self._now, self._flat_sent = {}, {}, {}, None, None, None
         self._others, self.layouts = np.concatenate((on_host(full), on_host(lobed))), 0              # layouts: how often the places of the entries were laid out
+        self.data.set(bends=None, black=None, arrives=None, arriving=None, brings=None, fans=None, profile=None, finest=0, amounts=None)
+        self._bends = None                                                                           # of the relation at hand: (it, the numbers of the patches that bend and are looked at, how many, the shares of the charts' cells)
+        self._overlooked = None                                                                      # .. those that nobody looks at (``unread``), as the last coupling with fans was told
 
     def _means(self, levels, n):
         """[1 or NP, cells, n^2]: the means of the hats over the cells of these levels."""
@@ -187,9 +199,9 @@ class SplitCoupling:
         return table if len(table) == 1 else table[patches]
 
     # ------------------------------------------------------------------------------------------------ what a cover makes of it
-    def _tables(self, rel, ex, unread):
+    def _tables(self, rel, ex, unread, fans=False):
         """(where the entries land and the steps after them, the steps before them), for the present covered parts of patches (ex) and the patches that receive
-        nothing (unread).
+        nothing (unread). fans: the light of the entries lies on the cells of the second level where they say so.
 
         Where the entries land (``_layout``) depends on the patches that have cells of the finer levels, those with a covered part. It is made when a patch has such
         a part that had none since the layout was made, and stays while patches lose theirs: a patch without a covered part takes its light on the first cells of the
@@ -199,7 +211,8 @@ class SplitCoupling:
         version = None if ex is None else ex.version
         if self._now is None or self._now["ex"] is not ex or self._now["version"] != version:
             self._now = dict(ex=ex, version=version, sent=self._sent(ex), exposed={}, since=_stamps(ex))
-        kept, levels = self._kept.get(id(unread)), (max(rel.r0, rel.max_r, rel.vis_level), rel.cover_level)
+        low = max(rel.r0, rel.max_r, rel.vis_level)
+        kept, levels = self._kept.get((id(unread), fans)), (low, max(rel.cover_level, 2 - low) if fans else rel.cover_level)
         fine = np.zeros(len(self._others), bool) if ex is None or not rel.cover_level else ex.counts[self._others] > 0
         if kept is not None and (kept["of"][0] is not rel or kept["of"][1] is not unread or kept["levels"] != levels):
             kept = None
@@ -207,7 +220,7 @@ class SplitCoupling:
         if kept is None or stale or (fine & ~kept["fine"]).any():
             if len(self._kept) > 8:
                 self._kept.clear()
-            kept = self._kept[id(unread)] = self._layout(rel, unread, levels, fine if kept is None or stale else fine | kept["fine"])
+            kept = self._kept[id(unread), fans] = self._layout(rel, unread, levels, fine if kept is None or stale else fine | kept["fine"], fans)
             self.layouts += 1
         if kept["cover"] is not self._now:
             self._cover(kept, ex, self._other_than(kept["cover"]))
@@ -313,7 +326,7 @@ class SplitCoupling:
             self._flat_sent = _Mix(self.program, self.flat_sent, n, 1, 3)
         return dict(flat=self._flat_sent.of(flat) if n else None, full=_Mix(self.program, full, m, car.NB, A * A * 3, which=which) if m else None, own=own, bare=bare, lobed=lobed)
 
-    def _layout(self, rel, unread, levels, fine):
+    def _layout(self, rel, unread, levels, fine, fans=False):
         """Where the entries land and the steps after them, with the surfaces' own matrices. Cells are counted per patch (per direction bin of a full patch, per
         direction node of a lobed one), level after level; the patches ``fine`` (of the full ones, then the lobed ones; on the host) have elements of finer levels
         (LinkRelation, cover_level). Unread patches receive nothing.
@@ -329,11 +342,13 @@ class SplitCoupling:
             self._spread[many] = self._means(range(low + cover_level + 1), S).mT                     # [1 or NP, S^2, many]
         spread = self._spread[many]
         own = lambda patches, cells: self._own(spread, upload(patches, torch.long) if len(spread) > 1 else None)[:, :, :cells]
-        out = dict(of=(rel, unread), levels=levels, fine=fine, cover=None, takes=self.slots if unread is None else torch.where(unread, NOBODY, self.slots).to(torch.int32), many=many,
+        out = dict(of=(rel, unread), levels=levels, fine=fine, cover=None, takes=self.slots if unread is None else torch.where(unread, NOBODY, self.slots).to(torch.int32), many=many, amounts=None,
                    flat=None, full=[], base=None, span=None, idle=[], lobed=[], lands=None, strides=None)
         flat, full, lobed = (on_host(k) for k in (split.flat_patches, split.full_patches, split.lobed_patches))
         if len(flat):
             out["flat"] = _Covered(self.program, own(flat, many), flat, many, bins=1, numbers=3)
+        if fans and len(lobed):                                                 # from the cells of the amounts, those that lie and the even ones, to the nodes
+            out["amounts"] = _Covered(self.program, own(lobed, many), lobed, many, bins=2, numbers=3)
         m, inner = len(full), NB * A * A
         takes = np.ones(m + len(lobed), bool) if unread is None else ~on_host(unread)[self._others]
         base, first = np.zeros(m, np.int32), 0
@@ -370,7 +385,7 @@ class SplitCoupling:
                     if len(on):
                         there, patches = here[other.at[on]], lobed[other.at[on]]
                         whole = len(on) == len(rows) and (there == np.arange(len(rows))).all()
-                        steps.append(dict(part=j, there=None if whole else run(there), patches=patches, weigh=Weigh(own(patches, cells).expand(len(on), -1, -1), to=run(on), covers=True),
+                        steps.append(dict(part=j, there=None if whole else run(there), patches=patches, rows=run(other.at[on]), weigh=Weigh(own(patches, cells).expand(len(on), -1, -1), to=run(on), covers=True),
                                           waves=waves and isinstance(other.op, Columns) and len(other.op.E) == inner and other.op.waves is not None))
                 out["lobed"].append(dict(first=first, count=len(rows), cells=cells, waves=waves, steps=steps))
                 first += len(rows) * inner * cells * 3
@@ -395,7 +410,7 @@ class SplitCoupling:
             if kept["levels"] not in self._now["exposed"]:
                 self._now["exposed"][kept["levels"]] = torch.cat([ex.cell_means(l, S) for l in range(low + cover_level + 1)], 1).mT
             return on, self._now["exposed"][kept["levels"]][upload(rows[patches[on]], torch.long)][:, :, :cells]
-        for step in ([] if kept["flat"] is None else [kept["flat"]]) + [step for _, step in kept["full"]]:
+        for step in [kept[k] for k in ("flat", "amounts") if kept[k] is not None] + [step for _, step in kept["full"]]:
             if other(step.patches).any():
                 step.cover(*matrices(step.patches, step.cells))
         for group in kept["lobed"]:
@@ -405,9 +420,9 @@ class SplitCoupling:
                     step["weigh"].other(*matrices(step["patches"], group["cells"], new), np.flatnonzero((rows[step["patches"]] >= 0) & ~new) if rows is not None else ())
 
     # ------------------------------------------------------------------------------------------------ the coupling
-    def apply(self, outgoing, incident, unread=None, over=False):
+    def apply(self, outgoing, incident, unread=None, over=False, fans=False):
         """incident += C outgoing (over: = in place of +=, whatever it holds). unread: [NP] bool, patches on which the result is
-        not used; they receive nothing."""
+        not used; they receive nothing. fans: the light lies on curved receivers as the segments of the links say (see the module text); for a relation that keeps their fans."""
         C, split, NB, dev = self.coupling, self.split, self.coupling.car.NB, self.coupling.car.device
         rel, ex = C.rel, C._exposed()
         rows = entry_rows(rel)
@@ -415,10 +430,11 @@ class SplitCoupling:
             if over:
                 incident.values.zero_()
             return incident
-        (t, sent), (S, A), inner = self._tables(rel, ex, unread), self.nodes_out, NB * self.nodes_in[1] ** 2
+        fans = bool(fans) and getattr(rel, "fans", None) is not None
+        (t, sent), (S, A), inner = self._tables(rel, ex, unread, fans), self.nodes_out, NB * self.nodes_in[1] ** 2
         n, m, nphi = len(split.flat_patches), len(split.full_patches), C.car.nphi
         new, zeros = (lambda *size: make(size, dtype=torch.float32, device=dev) for make in (torch.empty, torch.zeros))
-        flat = wide = bare = onto_flat = onto_full = onto_lobed = more = None
+        flat = wide = bare = onto_flat = onto_full = onto_lobed = more = amounts = lies = None
         leaving, senders = dict(sends=split.slots, **dict.fromkeys(("holds", "part", "stride", "begins", "line", "numbers", "table", "reads", "lies", "rests", "state", "exposed", "rest"))), None
         if n:
             flat, onto_flat = new(n, S * S + self.wide, 3), zeros(n, t["many"], 3)
@@ -434,22 +450,33 @@ class SplitCoupling:
             more, senders = self._lobes(outgoing)
             leaving.update(more)
             onto_lobed = zeros(t["lobed_numbers"])
+            amounts = zeros(len(split.lobed_patches), 2, t["many"], 3) if fans else None
         self.data.set(rows=rows, inside=int(rel.car is C.car), takes=t["takes"], flat=flat, wide=wide, values=outgoing.full.values if m else None, bare=bare,
                       own=sent["own"], many=t["many"], base=t["base"], span=t["span"], lands=t["lands"], strides=t["strides"], onto_flat=onto_flat, onto_full=onto_full, onto_lobed=onto_lobed,
-                      order=None, listed=None, **leaving)
-        order = self._ordered(rel, rows) if senders is not None else None
-        if order is not None:
-            self.data.set(order=order[0], listed=order[1])
+                      order=None, listed=None, unlit=outgoing.unlit, **leaving)
+        if fans:
+            self._overlooked = unread
+        order, listed, arrives, arriving = self._ordered(rel, rows)
+        if order is not None and senders is not None:
+            self.data.set(order=order, listed=listed)
+        if fans:
+            self.data.set(arrives=arrives, arriving=arriving, brings=new(len(rows), 3), fans=rel.fans, profile=self._bends[3], finest=rel.tab.L, amounts=amounts)
         self.program.apply(len(rows), self.data, self.nobody if senders is None else senders)
-        if order is not None:
+        if order is not None and senders is not None:
             self.program.apply_listed(len(rows), self.data, senders)
+        if fans:
+            self.program.lie(-(-len(rows) // RUN) * 16, self.data)
         self.data.set(rows=None, flat=None, wide=None, values=None, bare=None, onto_flat=None, onto_full=None, onto_lobed=None, numbers=None, table=None, state=None, exposed=None, rest=None,
-                      order=None, listed=None)
+                      order=None, listed=None, unlit=None, bends=None, arrives=None, arriving=None, brings=None, fans=None, profile=None, amounts=None)
         del flat, wide, bare, leaving, more                                     # (what the senders hold for the entries is GBs: the steps below work in that memory)
         if n:
             t["flat"](onto_flat, incident.flat, add=not over)
         for first, step in t["full"]:
             step(onto_full[first:], incident.full.values, add=not over)
+        if amounts is not None:                                                 # how much more or less light a node of a lobed patch has than if it lay evenly
+            at = new(len(amounts), 2, self.nodes_in[0] ** 2, 3)
+            t["amounts"](amounts, at)
+            lies = torch.where(at[:, 1] > 0, at[:, 0] / at[:, 1], 1.)
         for group in t["lobed"]:
             count, cells = group["count"], group["cells"]
             light = onto_lobed[group["first"]:group["first"] + count * inner * cells * 3]
@@ -468,27 +495,36 @@ class SplitCoupling:
                     else:
                         x = light if there is None else light[there]
                     x = x if isinstance(op, Mirror) else op.encode(x)
-                step["weigh"](x, incident.held[step["part"]], add=not over)
+                step["weigh"](x, incident.held[step["part"]], add=not over, scale=None if lies is None else lies[step["rows"]])
             light = waves = by_sector = x = None
         for k, some in t["idle"] if over else ():
             (incident.full.values.view(m, -1) if k is None else incident.held[k])[some] = 0
         return incident
 
     def _ordered(self, rel, rows):
-        """(the entries that read the numbers of a lobed sender, sender after sender; how many they are [1]), on the device, for the present entries of a relation
-        that numbers their states (``version``); None for another one. Made when the entries have changed: two launches over them (kernels ``tally`` and ``sort``).
-        The kernels' data hold the entries."""
-        state = getattr(rel, "version", None), len(rows)
-        if state[0] is None:
-            return None
-        if self._order is None or self._order[0] is not rel or self._order[1] != state:
-            n = len(self.split.lobed_patches)
-            count = torch.zeros(n + 1, dtype=torch.int32, device=rows.device)
-            self.program.tally(len(rows), self.data, count)
-            first = torch.cumsum(count, 0, dtype=torch.int32) - count                               # the last one: how many there are
-            order = torch.empty(len(rows), dtype=torch.int32, device=rows.device)
-            self.program.sort(len(rows), self.data, first.clone(), order)
-            self._order = rel, state, order, first[n:]
+        """(the entries that read the numbers of a lobed sender, sender after sender; how many they are [1]; for a relation with fans the entries whose receivers bend and are looked at, receiver after receiver;
+        how many they are [1]), on the device, for the present entries of a relation that numbers their states (``version``). None in place of a pair that is not wanted; without the numbers of the states the
+        first pair is not, and the second is made anew every time. Made when the entries have changed: two launches over them (kernels ``tally`` and ``sort``), as a rule before the first coupling of a build; the
+        patches that nobody looks at are then those of the build before. The kernels' data hold the entries."""
+        fans, version, n = getattr(rel, "fans", None) is not None, getattr(rel, "version", None), len(self.split.lobed_patches)
+        if fans and (self._bends is None or self._bends[0] is not rel or self._bends[4] is not self._overlooked):
+            bends = rel.bends[:self.coupling.car.NP]
+            bends = bends if self._overlooked is None else bends & ~self._overlooked
+            number = torch.where(bends, torch.cumsum(bends, 0) - 1, -1).to(torch.int32).contiguous()
+            self._bends = rel, number, int(bends.sum()), None if rel.tab.profile is None else rel.tab.profile.float().contiguous(), self._overlooked
+        self.data.set(bends=self._bends[1] if fans else None, black=self.split.black)
+        listed = n > 0 and version is not None
+        if not listed and not fans:
+            return None, None, None, None
+        state = version, len(rows), id(self._overlooked) if fans else None
+        if version is None or self._order is None or self._order[0] is not rel or self._order[1] != state:
+            m = self._bends[2] if fans else 0
+            count, arriving = (torch.zeros(k + 1, dtype=torch.int32, device=rows.device) for k in (n, m))
+            self.program.tally(len(rows), self.data, count, arriving)
+            first, to = (torch.cumsum(k, 0, dtype=torch.int32) - k for k in (count, arriving))      # the last one: how many there are
+            order, arrives = (torch.empty(len(rows), dtype=torch.int32, device=rows.device) if on else None for on in (listed, fans))
+            self.program.sort(len(rows), self.data, first.clone() if listed else None, order, to.clone() if fans else None, arrives)
+            self._order = rel, state, order, first[n:] if listed else None, arrives, to[m:] if fans else None
         return self._order[2:]
 
     def _lobes(self, outgoing):

@@ -315,15 +315,46 @@ class LinkCoupling:
             out[sl_] = value
         return out
 
-    def apply(self, outgoing, incident=None, chunk=1 << 18, unread=None, over=False):
+    @property
+    def fans(self):
+        """Whether the relation keeps how the light of its links lies over curved receivers (KernelLinkRelation, ``fans``)."""
+        return getattr(self.rel, "fans", None) is not None
+
+    def apply(self, outgoing, incident=None, chunk=1 << 18, unread=None, over=False, seen=False):
         """incident += C outgoing (a new incident (7, 7) state without ``incident``; over: = in place of +=). unread: [NP] bool,
-        patches on which the result is not used; split states receive nothing there."""
+        patches on which the result is not used; split states receive nothing there. seen: the result is looked at, point by point, and not coupled on: where the relation
+        keeps ``fans``, the light of an entry then lies on a curved receiver as its link says, not evenly over the element."""
+        seen = seen and self.fans
         if hasattr(outgoing, "split"):
-            return self._apply_split(outgoing, incident, unread, over)
+            return self._apply_split(outgoing, incident, unread, over, seen)
         if over:
             incident.values.zero_()
         entries = self._entries(False)
-        return self._deposit(self.radiance(outgoing, entries=entries), entries, incident, chunk)
+        L, cells = self.radiance(outgoing, entries=entries), None
+        if seen:
+            L, entries, cells = self._laid(L, entries)
+        return self._deposit(L, entries, incident, chunk, cells=cells)
+
+    def _laid(self, L, entries):
+        """The entries with the radiance L, those with a fan as one for every cell of the second level that they reach: (L, entries, their cells as Links' elements)."""
+        rel, car = self.rel, self.car
+        entries = torch.arange(len(rel.row), device=car.device) if entries is None else entries
+        code, fan = rel.cell[entries].long(), rel.fans[entries].long()
+        level, i, j = code >> 16, (code >> 8) & 255, code & 255
+        light = (fan[:, :, None] >> torch.tensor([0, 8, 16, 24], device=car.device)) & 255                      # [n, 4, 4]: byte j of number i
+        has = (light.sum((1, 2)) > 0) & (level <= 1)
+        k = torch.nonzero(has)[:, 0]
+        light, level, i, j = light[k].float(), level[k], i[k], j[k]
+        sub = torch.arange(4, device=car.device)
+        size = torch.full((len(k), 4), .25, device=car.device)                                                  # the area of the four columns of an element, as shares of its own
+        if rel.tab.profile is not None:
+            p, prof = torch.div(rel.row[entries[k]], car.NB, rounding_mode="floor").long(), rel.tab.profile.float()
+            size = prof[p[:, None], (4 << level)[:, None] - 1 + 4 * i[:, None] + sub] / prof[p, (1 << level) - 1 + i][:, None].clamp_min(1e-20)
+        share = light / light.mean((1, 2), keepdim=True) * size[:, :, None] * .25                                # of the entry's light, on 4 x 4 cells of its element
+        cell = (2 << 16) | (((4 * i[:, None] + sub) >> level[:, None])[:, :, None] << 8) | ((4 * j[:, None] + sub) >> level[:, None])[:, None]
+        rest = torch.nonzero(~has)[:, 0]
+        return (torch.cat((L[rest], (L[k][:, None, None] * share[..., None]).reshape(-1, 3))), torch.cat((entries[rest], entries[k].repeat_interleave(16))),
+                torch.cat((code[rest], cell.reshape(-1))).to(rel.cell.dtype))
 
     def source(self, incident=None, chunk=1 << 18):
         """incident += s, the light arriving straight from the emitting surfaces (a new incident (7, 7) state without
@@ -335,8 +366,8 @@ class LinkCoupling:
         entries = self._entries(True)
         return self._deposit(self.emitted[self.src.col[entries] // self.car.NB], entries, incident, chunk, self.src)
 
-    def _deposit(self, L, entries, incident, chunk, relation=None):
-        """The flux of the entries with sender radiance L, spread over their receiver cells and footprint boxes."""
+    def _deposit(self, L, entries, incident, chunk, relation=None, cells=None):
+        """The flux of the entries with sender radiance L, spread over their receiver cells and footprint boxes. cells: other receiver cells than the entries' own, one for each of L."""
         car, NB = self.car, self.car.NB
         rel = relation if relation is not None else self.rel
         if incident is None:
@@ -346,7 +377,7 @@ class LinkCoupling:
         S, A = incident.lattice.sizes[0], incident.lattice.sizes[2]
         held = getattr(incident, "patches", None)                                # the patches the state has rows for
         at_ = (lambda k: k) if entries is None else (lambda k: entries[k])       # number among L -> entry of the relation
-        level = torch.cat([(rel.cell[slice(c0, c0 + (1 << 22)) if entries is None else entries[c0:c0 + (1 << 22)]] >> 16).to(torch.int8)
+        level = (cells >> 16).to(torch.int8) if cells is not None else torch.cat([(rel.cell[slice(c0, c0 + (1 << 22)) if entries is None else entries[c0:c0 + (1 << 22)]] >> 16).to(torch.int8)
                            for c0 in range(0, len(L), 1 << 22)])
         out = incident.values.view(-1, NB, S * S, A * A * 3)
         weighted = getattr(car, "node_mass", lambda size: None)(S) is not None
@@ -365,7 +396,7 @@ class LinkCoupling:
             for c0 in range(0, len(sel), chunk):
                 k = sel[c0:c0 + chunk]
                 e = at_(k)
-                row, code = rel.row[e], rel.cell[e]
+                row, code = rel.row[e], rel.cell[e] if cells is None else cells[k]
                 patch = torch.div(row, NB, rounding_mode="floor")
                 bins = row - patch * NB
                 flux = (car.patch_area[patch] * car.bin_projected[bins]).float()[:, None] * rel.coef[e][:, None] * L[k]
@@ -423,7 +454,7 @@ class LinkCoupling:
                 out[at] = part
         incident.flat.add_(out)
 
-    def _apply_split(self, outgoing, incident, unread=None, over=False):
+    def _apply_split(self, outgoing, incident, unread=None, over=False, fans=False):
         """C on split states, in one kernel (coflo.transport.coupling_kernel)."""
         from .coupling_kernel import SplitCoupling
         split = outgoing.split
@@ -432,7 +463,7 @@ class LinkCoupling:
             incident, over = SplitField.unset(split, INCIDENT), True
         if self._kernel is None or self._kernel.split is not split:
             self._kernel = SplitCoupling(self, split, incident.nodes, outgoing.nodes)
-        return self._kernel.apply(outgoing, incident, unread, over)
+        return self._kernel.apply(outgoing, incident, unread, over, fans)
 
     def _source_split(self, incident, chunk):
         split, car, rel = incident.split, self.car, self.src
@@ -488,7 +519,7 @@ def _first_cell(level):
 
 
 def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, lobe_floor=.25, exposure=None,
-                   **settings):
+                   fans=False, **settings):
     """The link coupling of an adapter's scene: the relation among the carrier's surfaces, with the scene's emitting
     surfaces (adapter.emitters) as fixed blockers, and, with ``source``, a second relation of the links that leave the
     emitting surfaces, which gives the source state. settings: the relation's parameters (eps, max_level, ...).
@@ -501,7 +532,8 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     Every rectangle of the carrier blocks (the relation's ``free``), unless settings name the blocking rectangles: a
     rectangle that stands in the scene hides what is behind it, and one that closes the scene hides nothing, at no
     measured cost (WL101 near-mirror room, 2026-12-25: its standing panel left out made the image 15 % too bright).
-    exposure: the carrier's Exposure (coflo.transport.exposure), for the covered parts of its patches."""
+    exposure: the carrier's Exposure (coflo.transport.exposure), for the covered parts of its patches.
+    fans: the relation among the carrier's surfaces keeps how the light of its links lies over curved receivers, for states that are looked at (LinkCoupling.apply, ``seen``)."""
     from .links_kernels import KernelLinkRelation
     settings.setdefault("free", [s.shape_id for s in carrier.specs if s.kind == "rect"])
     settings.setdefault("occluder", any(s.kind == "mesh" for s in carrier.specs))            # meshes block
@@ -512,7 +544,7 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
         lobe = torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)
         lobe = (lobe.clamp(max=1.) ** 2).clamp_min(lobe_floor)
     settings = dict(settings, exposure=exposure)
-    relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, lobe_s=lobe, **settings,
+    relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, lobe_s=lobe, fans=fans, **settings,
                                   fixed=[(s.kind, torch.linalg.inv(poses[s.shape_id])) for s, _ in lights])
     if not (source and lights):
         coupling = LinkCoupling(relation, exposure=exposure)

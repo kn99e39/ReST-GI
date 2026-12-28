@@ -115,7 +115,7 @@ def _outgoing(carrier, layout, host):
 
 
 def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None,
-            coupling=None, into=None, over=False, states=None, unread=None):
+            coupling=None, into=None, over=False, states=None, unread=None, seen=False):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
     state, which are excluded from the sampled coupling.
@@ -124,14 +124,15 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
     (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used.
     into: an incident state to add E to (dense states) in place of a new one; over: E takes the place of what it holds.
     states: the SplitResponse of split states; packets are drawn from the dense form of the outgoing state.
-    unread: [NP] bool, patches on which E is not used (a coupling object may leave them out)."""
+    unread: [NP] bool, patches on which E is not used (a coupling object may leave them out).
+    seen: E is looked at point by point and not coupled on (a coupling object may say more of how it lies over a patch, LinkCoupling.apply)."""
     if coupling is not None:
         if layout is not None:
             raise NotImplementedError("a coupling object on a state layout")
         if _ray_specs(medium) or getattr(outgoing, "exits", None) is not None:
             raise NotImplementedError("a coupling object with ray-interface domains or exit rays")
         return coupling.apply(outgoing, *(() if into is None else (into,)), **({} if unread is None else dict(unread=unread)),
-                              **({} if not over else dict(over=True)))
+                              **({} if not over else dict(over=True)), **(dict(seen=True) if seen and getattr(coupling, "fans", False) else {}))
     if over:
         into.values.zero_()
     if states is not None:
@@ -501,7 +502,7 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     received = getattr(s, "received", None)
     del s
     lap("response")
-    incident = C(out, 101, incident); lap("coupling")           # E1 + E, or E1 alone
+    incident = C(out, 101, incident, seen=generator is None); lap("coupling")           # E1 + E, or E1 alone
     if chain.trace(received):
         lap("chains")
     if generator is not None:
@@ -512,7 +513,7 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
             del E
             _trim(); lap("generator")
         S(incident, 3, seen=False, out=out); lap("response")    # q + G
-        C(out, 303, incident, over=True, unread=None if states is None else chain.unread); lap("coupling")       # C (q + G) = E1 + C G
+        C(out, 303, incident, over=True, unread=None if states is None else chain.unread, seen=True); lap("coupling")       # C (q + G) = E1 + C G
     del out
     chain.add_read(incident)
     _trim()

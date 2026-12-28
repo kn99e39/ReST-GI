@@ -61,6 +61,11 @@ Where an object rests on a surface, the covered part of the surface is left out 
 (coflo.transport.exposure, ``exposure``): the surface beside the object would otherwise be read, and would send,
 too dark over one node spacing.
 
+Curved surfaces (``curved``). A patch of a jug goes round half of its body, and the light that a link brings is one number for the patch or a quarter of it. Spread evenly, it leaves the patch without
+shape, and the next patch begins with another light: the image showed the patches of a lamp, a jug, a chair (WL153). So the last coupling, whose result the camera looks at, lays the light of a link
+on a curved receiver where the segments of the link start (coflo.transport.links_kernels, ``fans``; no ray and no link more), and the read state joins the patches at every border at which the surface is
+smooth (coflo.transport.borders). Both follow from the surfaces and the links alone. On split states and links of the kernels; elsewhere it is as without.
+
 Limits. Those of coflo_total (states on the device, domains on the state interface only) and of the link relation (analytic
 surfaces and meshes). A scene with a medium boundary (adapter.medium) is refused: the camera reads the order n = 1 there
 from the state q, which this entry point does not keep.
@@ -116,7 +121,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -155,7 +160,9 @@ class FirstHitRenderer:
         sky: who finds the light that arrives straight from an environment at the camera's read points (see the module text). None (default): the camera's light sample.
         "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
         coflo.transport.standing_light.StandingLight, passes=0 for none): that sample asks the sun alone, and the sky is read from what the points of the source state find of it, on the patches that
-        stand over many builds; ValueError where Mitsuba traces, without an environment or without such points."""
+        stand over many builds; ValueError where Mitsuba traces, without an environment or without such points.
+        curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
+        link lies evenly on its element, and the read state joins what the dense one does."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
         self.generator, self.local, self.medium = generator, local, medium
@@ -175,7 +182,7 @@ class FirstHitRenderer:
                 self.chains = None
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if self.states is not None:                     # the camera continues its paths on the chain surfaces: no rows there
-            self.read = self.states.readout(None if self.chains is None else self.chains.unread)
+            self.read = self.states.readout(None if self.chains is None else self.chains.unread, borders=curved)
         else:
             self.read = MaterialReadout(carrier, spatial) if material else None
         if source is None:
@@ -203,8 +210,9 @@ class FirstHitRenderer:
                 from ..transport.exposure import scene_exposure
                 cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
                 self._ask_by_kernels(cover)
-            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover,
-                                      **(links or {}))
+            settings = dict(links or {})
+            settings.setdefault("fans", bool(curved) and self.states is not None and settings.get("segments", 4) == 4)
+            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)
         self.coupling = coupling
         if (medium is not None or source == "traced") and (launches is None or packets is None):
             raise ValueError("a traced source and domain operators need launches and packets")

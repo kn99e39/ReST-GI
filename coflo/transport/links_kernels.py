@@ -56,6 +56,11 @@ Storage. An entry is a row of ``data``: twelve numbers of 32 bits (COLUMNS), of 
 addresses of 32 bits (``codes``; the highest bit of each is a mark, CARRIED and SPLIT, and both are -1 in an empty row), and the bits of its
 segments (``seen``). New rows take the places of dropped ones, so an update touches the rows that change.
 
+``fans`` (off by default) keeps with every entry how its light lies over the receiver's element, where the receiver is a curved patch. An entry is one number for the whole element, and on a flat
+wall seen from afar the light is the same all over it. A patch of a jug goes round half of its body: a window lights one side of it and not the other. The segments of the link know
+that (they start in the 4 x 4 cells of the element, with the normal that the surface has there, and pass or do not), and the coefficient is their mean. With ``fans`` they are written down one by one
+(Links.fans, sixteen bytes an entry), for a reader that looks at the surface from close by (LinkCoupling.apply, ``seen``). No ray and no other link is asked for that; the coefficients are the same.
+
 Blockers. Spheres, boxes and rectangles are met in closed form, meshes by the ray tracing units, which hold their triangles
 (coflo.physical.shapes, ray_kernel). ``occluder`` only says whether meshes hide anything: any true value.
 
@@ -71,6 +76,7 @@ The surface data of the kernels (``Grids``): a patch that is a parallelogram of 
 others (on spheres and meshes) have tables of points.
 """
 
+import math
 import time
 from pathlib import Path
 
@@ -81,6 +87,7 @@ from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import Shapes
 from .links import DT, INSIDE, Elements, LinkRelation, made_at, plane_patches, reaches, rest_frames, rest_planes, rest_poses
 
+BENDS = .05                             # radians: a patch whose normals leave their mean by no more counts as flat for its fans
 COLUMNS = ("row", "col", "cell", "sender", "owner", "coef", "zz", "hz", "pp", "hp", "zs", "ps")     # five integers, seven floats
 WIDTH = len(COLUMNS)
 SPLIT = 1 << 31                         # in a leaf's sender address: the leaf is split further for its visibility
@@ -135,13 +142,15 @@ class Grids:
 
 
 class KernelLinkRelation(LinkRelation):
-    def __init__(self, car, *args, double=False, probe=0, within=False, **settings):
+    def __init__(self, car, *args, double=False, probe=0, within=False, fans=False, **settings):
         """As LinkRelation (``tables``: Grids; the footprints, ``ang``, are always kept). double: arithmetic of the
         kernels in double precision. probe: 0, or how many of a link's segments are traced first (see the module text): the
         relation is then another one, not exact. within: an update keeps the leaves within a moved body whose segments meet what
-        they met (see there). census: set it to have ``told`` say what the kernels of the last update did."""
+        they met (see there). fans: keep with the entries of curved receivers how their light lies over them (see there). census: set it to have ``told`` say
+        what the kernels of the last update did."""
         self.dt = torch.float64 if double else torch.float32
         self.probe, self.within, self.census, self.told = int(probe), bool(within), False, {}
+        self.with_fans, self.fans = bool(fans), None                               # .. [entries' room, 4] int32: sixteen bytes a row (links_kernels.cu, Links.fans)
         self.program = Program(Path(__file__).with_suffix(".cu"), real="double" if double else "float")
         reach = float(made_at(car).abs().max()) + 4 * float(car.patch_area.max()) ** .5
         # (heights over a plane [m], cosines, places along a segment and size of a blocker in its own frame)
@@ -165,6 +174,12 @@ class KernelLinkRelation(LinkRelation):
         side = round(len(self._at_r[0]) ** .5)
         if side > 5:
             raise ValueError("the segments of a link are kept as the bits of a 32-bit number: segments <= 5")
+        if self.with_fans and side != 4:
+            raise ValueError("a fan has a byte for each of 4 x 4 segments: segments=4")
+        self.bends = torch.zeros(self.P, dtype=torch.bool, device=dev)
+        if len(T.curved):
+            n = T.bent[:, :, 1]
+            self.bends[T.curved] = (n * torch.nn.functional.normalize(n.mean(1), dim=1)[:, None]).sum(2).amin(1) < math.cos(BENDS)
         self._patches_of = per_surface(torch.arange(self.P, device=dev))
         self._bent_of = {s: index(T.row[k]) for s, k in per_surface(T.curved).items()}
         self._surface, self._bent_surface = index(self.surf), index(self.surf[T.curved])
@@ -173,7 +188,7 @@ class KernelLinkRelation(LinkRelation):
         self._patches = new("Patches", NP=self.P, nz=car.nz, nphi=car.nphi, L=T.L, points=T.points, surface=self._surface, row=index(T.row), loose=self.loose.contiguous(),
                             area=real(self.area), plane=self.planes, bent=self.bent, radius=T.radius if len(T.curved) else None, profile=real(T.profile),
                             projected=real(car.bin_projected.view(car.nz, car.nphi)[:, 0]),
-                            cover=None, exposed=None, covers=0, grid=0)
+                            cover=None, exposed=None, covers=0, grid=0, bends=self.bends)
         flat, cosine, small, inside = self.margin
         self._rules = new("Rules", fine_s=self.eps * self.obin, fine_r=self.eps_r * self.obin, min_level=self.min_level, max_level=self.max_level, max_r=self.max_r,
                           curve=self.curve, vis_level=self.vis_level, cover_level=self.cover_level, side=side, probe=self.probe, within=int(self.within), lobe_s=real(self.lobe_s),
@@ -283,8 +298,12 @@ class KernelLinkRelation(LinkRelation):
         def room():
             if self.seen is not None and len(self.seen) < len(self.codes):
                 self.seen = torch.cat((self.seen[:self.rows], index(len(self.codes) - self.rows)))
+            if self.with_fans and (self.fans is None or len(self.fans) != len(self.data)):
+                old, self.fans = self.fans, torch.zeros((len(self.data), 4), dtype=torch.int32, device=dev)
+                if old is not None and self.count:
+                    self.fans[:self.count] = old[:self.count]
             L.set(codes=self.codes, data=self.data, seen=self.seen, leaf_room=len(self.codes), entry_room=len(self.data), even=index(3 * self.queued), odd=index(3 * self.queued),
-                  queue_room=self.queued)
+                  queue_room=self.queued, fans=self.fans)
         roots, items = self._roots(moves)
         room()
         if self.rows:
@@ -381,7 +400,10 @@ class KernelLinkRelation(LinkRelation):
         self.first = None
         if self.ordered:
             patch = torch.div(self.data[:self.count, 0], self.NB, rounding_mode="floor")
-            self.data[:self.count] = self.data[torch.argsort(patch, stable=True)]
+            order = torch.argsort(patch, stable=True)
+            self.data[:self.count] = self.data[order]
+            if self.fans is not None:
+                self.fans[:self.count] = self.fans[order]
             patch = torch.div(self.data[:self.count, 0], self.NB, rounding_mode="floor").contiguous()
             self.first = torch.searchsorted(patch, torch.arange(self.P + 1, dtype=torch.int32, device=patch.device))
         whole = self.data[:self.count]

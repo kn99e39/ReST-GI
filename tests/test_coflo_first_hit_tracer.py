@@ -85,6 +85,27 @@ class FirstHitTracerTest(unittest.TestCase):
         renderer.seed = renderer.chains.seed = 0
         return {part: torch.stack(x) for part, x in out.items()}
 
+    def test_curved_surfaces_are_seen_as_a_whole(self):
+        """``curved``, on by default: the links keep how their light lies over the balls and the lamp, and the read state joins the patches of the meshes. The image has as much light, and where the camera
+        looks at flat sheets it is the same."""
+        R, plain = self.ours, self.renderer(curved=False)
+        self.assertTrue(R.coupling.fans and R.read.borders is not None)
+        self.assertFalse(plain.coupling.fans or plain.read.borders is not None)
+        seen = []
+        for r in (R, plain):
+            r.update()
+            seen.append(r.image(64, 5)[1]["H"].sum(1))
+        x, y = seen
+        records = fh.KernelCamera(self.adapter, self.carrier, 1, 1, scene=R.tracer, middle=True, material=R._material(), chains=R.chains).trace_first()[1]
+        patch = torch.full((len(x),), -1, dtype=torch.long, device="cuda")
+        patch[records["pixel"]] = records["address"][1]
+        bends = R.coupling.rel.bends
+        on, off = (patch >= 0) & bends[patch.clamp_min(0)], (patch >= 0) & ~bends[patch.clamp_min(0)]
+        self.assertGreater(int(on.sum()), 300)
+        self.assertLess(abs(float(x.mean() / y.mean()) - 1), .02)
+        apart = lambda k: float((x[k] - y[k]).norm() / y[k].norm())
+        self.assertGreater(apart(on), 3 * apart(off))
+
     def test_the_renderer_takes_the_kernels_where_they_know_the_scene(self):
         R, S = self.ours, self.theirs
         self.assertIsInstance(R.tracer, sk.KernelScene)

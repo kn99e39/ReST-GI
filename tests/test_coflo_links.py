@@ -101,6 +101,39 @@ class LinkRelationTest(unittest.TestCase):
             self.assertIn("ang", diff)
             self.assertTrue(ok, diff)
 
+    def test_an_entry_can_keep_how_its_light_lies_over_a_curved_receiver(self):
+        """``fans``: the light of the sixteen segments, one by one, on receivers that bend; the entries themselves are the same. Of a build, of an update, and in the order of the receivers."""
+        car = mesh_carrier()
+        make = lambda **kw: KernelLinkRelation(car, angles=True, double=True, **dict(dict(ordered=False, fans=True), **kw), **CFG)
+        rel, plain = make(), make(fans=False)
+        self.assertTrue(same_entries(rel, plain)[0])
+        self.assertIsNone(plain.fans)
+        self.assertTrue(torch.equal(rel.bends, car.patch_surface == car.index["ball"]))
+
+        def bytes_of(r):
+            return ((r.fans[:r.count, :, None] >> torch.tensor([0, 8, 16, 24], device="cuda")) & 255).view(-1, 16).double()
+        parts = lambda code: ((code >> 16).long(), (code >> 8 & 255).long(), (code & 255).long())
+        for _ in range(2):
+            ref = LinkRelation(car, angles=True, **CFG)
+            patch, sender = torch.div(rel.row, car.NB, rounding_mode="floor").long(), torch.div(rel.col, car.NB, rounding_mode="floor").long()
+            on, got = rel.bends[patch], bytes_of(rel)
+            self.assertGreater(int(on.sum()), 1000)
+            self.assertEqual(float(got[~on].abs().max()), 0.)
+            r, s = (patch[on], *parts(rel.cell[on])), (sender[on], *parts(rel.sender[on]))
+            w = ref._joined(ref._spots(*r, ref._at_r), ref._spots(*s, ref._at_s), ref._area(*r) + ref._area(*s))         # (nothing stands in between, or the segment does not count: 0)
+            self.assertLessEqual(float((got[on] - 255 * w / w.amax(1, keepdim=True)).abs().max()), .51)
+            self.assertGreater(float((got[on] == 0).double().mean()), .02)       # some cells look away from the sender
+            sorted_ = make(ordered=True)
+            for other in (make(), sorted_):
+                a, b = torch.argsort(rel.ent["key"]), torch.argsort(other.ent["key"])
+                self.assertTrue(torch.equal(rel.ent["key"][a], other.ent["key"][b]))
+                self.assertLessEqual(float((got[a] - bytes_of(other)[b]).abs().max()), 1.)
+            self.assertGreaterEqual(int(torch.div(sorted_.row, car.NB, rounding_mode="floor").diff().min()), 0)
+            move(car, "ball", pose(1., (.1, 0., .9)), pose(1., (-.2, .1, 1.05), about_z(.4)))
+            rel.update()
+        with self.assertRaises(ValueError):
+            make(segments=3)
+
     def test_what_moves_as_one_body_keeps_the_links_within_it(self):
         from tests.test_coflo_mesh_carrier import sheet
         spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
