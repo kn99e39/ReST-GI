@@ -1,0 +1,33 @@
+{
+ "worklog": "docs/worklogs/155_WORKLOG_THE_RECONSTRUCTOR_ON_THE_MOVING_DINING_ROOM.md",
+ "files": {
+  "01_psnr_over_frame_time.png": "0fd489afb23da229727b8233040971fe514d768ef6daa196acfeb58a9f6509d3",
+  "02_images_with_and_without_the_reconstructor_frame_0.png": "bb24da02757b0e7eff2dd60237588add9844ce1f82ef55dc5404df844c41cf57",
+  "03_images_with_and_without_the_reconstructor_frame_16.png": "64f75bde28a8c911b2fadf490ac09af43f1c95755167390cde0bb05faad82768",
+  "04_images_with_and_without_the_reconstructor_frame_32.png": "834f9d4087769fe9b04b9cbd37162750660acb0411bd279f50dd71a63e88fe3d",
+  "05_error_maps.png": "75fc74f04f96d92e758c744a5fef0bfd48bc61477363f0fbccde2d952cd275e4",
+  "06_light_and_objects_turned.png": "4b3173571a8a3f6306fa5af80a16c5cbbd7900bc9c41fe57d2deda4a54e63090",
+  "07_motion_with_1_sample_with_and_without_the_reconstructor.webp": "5d8c646e155de0a3800b91a3c5042b194fb2034d1c28c07098fd268201d18334",
+  "08_patch_partition_with_the_smallest_patches_flat.png": "a8d3f6ffff23340c37c62764050df0ec74ec1df64b3b7483e380ad534088e06b",
+  "index.html": "2a941d4dfaf159f4bc5fa5319401faf09dfa1512dfd3e28d006cdbee7a4935de",
+  "index.pdf": "940f3ed03b9b0531399b3a114d30e8e7bf851969330ccd4cadf73190ebff5a90",
+  "numbers.json": "25056ec1e793287a8216a806da9187b9773cda73d6e85db9bc3207f6663e88e5",
+  "summary.json": "9070f6ff60a83ab64f8ec9f339f622094eb703d103beee37a29b145805722d57"
+ },
+ "made_from": {
+  "C:/Projects/ReST-GI/results/coflo155/final/quality.npz": "f72fd34de145c465212a9337c113a2cd3c45c22bd397986526a92c935dbc0f4d",
+  "C:/Projects/ReST-GI/results/coflo155/final/quality.json": "a58b12ab8dace471c49368cc97699d31796e66366a44882fa377c3374c4ad39e",
+  "C:/Projects/ReST-GI/results/coflo155/final/time.json": "418154e2e885ebb24aef39f5e5de443c1480051b17d9b2b22be1d83b200767a8",
+  "C:/Projects/ReST-GI/results/coflo155/final/film.npz": "53fa15d27cc7e84b0ebb36ed097952419676e917b61ad21a7e45a473c1cc9e11",
+  "C:/Projects/ReST-GI/results/coflo155/final/turned.npz": "dd9f6e5c3b0922ba5794ecdd601137bd9951d7584ab50508b90d83e6dd259084",
+  "C:/Projects/ReST-GI/results/coflo155/final/turned.json": "d56c4ca360afc200870ed10d40af31ca650812231d4cd5ab8c490e544cd3694f",
+  "C:/Projects/ReST-GI/results/coflo155/final/denoised.npz": "bccba2fed07cfdfffb9dcc01dee4f9ce03b10c1e22cdfdd5c961c4745bfb58dd",
+  "C:/Projects/ReST-GI/results/coflo155/final/denoise.json": "648cb7df2969f557604b35d4be45bc7ca3dcc000f2462d140c2a35eb7cd315a9",
+  "C:/Projects/ReST-GI/results/coflo155/final/light.pt": "6d99b230a1bedb20e429d569609826391e583d4dacc35816635c277e513beb46",
+  "C:/Projects/ReST-GI/results/coflo155/final/folded.pt": "d02d1fef686df5a866db96abf818402cf788186540843385c7ee386494ab6cce",
+  "C:/Projects/ReST-GI/results/coflo155/final/full.pt": "792665e36c10b1b083ea06a3fa19992f54edbdc89abd5cbce02f68aef8350f9a",
+  "C:/Projects/ReST-GI/results/coflo154/final/picture_small.npz": "8197a7697d3edb1f6a262868797d7692c9aa5446f165e211f22b7ec5c8fcaaa6",
+  "C:/Projects/NRC_DiningRoom/DiningRoom/runs/mitsuba_8192.npz": "71b701b0e8726bbddbb73f5b09b1ed114e8f86d0ee509942baea88a8db3c08f1",
+  "C:/Projects/ReST-GI/results/coflo150/movie.npz": "ea450accb02cda99dc3abdf013fcceb4cc478108ff87a801459660e65f2e3300"
+ }
+}
