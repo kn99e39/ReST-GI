@@ -240,9 +240,10 @@ class DirectSource:
         out. Returns the state; a split one has ``received`` then, the flux (sum of RGB) that every patch receives [NP], and knows the patches that receive none (``unlit``)."""
         return self.ahead(adapter, incident, seed, unread)()
 
-    def ahead(self, adapter, incident, seed=0, unread=None):
+    def ahead(self, adapter, incident, seed=0, unread=None, apart=False):
         """add() in two steps, for a caller whose device has nothing else to do yet: sends off what it can and returns a function that gives the state (coflo.transport.kept_rays; where that does not serve
-        all is done here). The poses must not change in between."""
+        all is done here). The poses must not change in between. apart: the state may hold on its lobed patches the difference from the light that stands alone (split_states.Stood): for who reads it by
+        SplitResponse.respond; ``incident`` is then one of ``blank``."""
         if not hasattr(incident, "split") or not self.on_kernels(adapter) or self.sky is None or self.standing is None:
             state = self._added(adapter, incident, seed, unread)
             return lambda: state
@@ -252,15 +253,19 @@ class DirectSource:
         if stands is None or not self.scene.loose or not self._kept.serves(incident, unread):
             state = self._added(adapter, incident, seed, unread, stands)
             return lambda: state
-        ready = self._kept.start(incident, unread, seed)
+        ready = self._kept.start(incident, unread, seed, apart)
         self.sky.finish()                                                                               # (its maps are on their way: who launches something now finds them; see ``builds``)
 
         def finish():
-            ready()
+            incident = ready()
             incident.unlit = incident.received == 0
             incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
             return incident
         return finish
+
+    def blank(self, make, split, moments):
+        """An empty incident state for ``ahead(.., apart=True)``: a new one of make(), or the one that is kept for the differences from the light that stands."""
+        return make() if self.standing is None or self.sky is None else self._kept.blank(make, split, moments)
 
     @property
     def builds(self):

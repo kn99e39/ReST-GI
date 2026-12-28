@@ -254,6 +254,17 @@ class StateSplit:
         return self._sorted[patches]
 
 
+class Stood:
+    """What an incident state differs from, on its lobed patches: the light that stands (coflo.transport.standing_light). Such a state (SplitField.stood) holds on them the difference alone, nothing on the patches
+    without one; the flat patches, the moments and all else are those of the whole. SplitResponse.respond answers the light that stands once and the differences at every build.
+
+    key: the light that stands: another object when it is another light. light: a function that gives it as a whole split state. marks [NP] (uint8): not 0 for the patches with a difference, a tensor that is
+    not written to again. many: None, or the patches that have one at every build ([NP] bool, on the host)."""
+
+    def __init__(self, key, light, marks, many=None):
+        self.key, self.light, self.marks, self.many = key, light, marks, many
+
+
 class SplitField:
     """A split state: ``values`` [n, 3] holds the flat patches' nodes, then the rows of the full patches, then the numbers of the lobed
     ones, part after part; ``flat`` [flat patches, s^2, 3], ``full`` (a PatchField, or None) and ``held`` (for every part [patches, numbers,
@@ -279,6 +290,7 @@ class SplitField:
         self.hidden = None                          # [NP] bool: the patches that without() leaves out
         self.dark = None                            # [NP] bool: patches on which the state is known to hold nothing, the same ones at every build
         self.unlit = None                           # .. those of this build (on the device: nobody lists them)
+        self.stood = None                           # an incident state that holds the difference from the light that stands (Stood); an answer that is kept from build to build (True): nobody adds to it
         car = split.carrier
         self.moments = torch.zeros((car.NP * car.NB * 5, 3), dtype=dtype, device=car.device) if moments else None
 
@@ -514,7 +526,7 @@ class SplitResponse:
         for part in split.parts[surfaces:]:
             self._responds.append(np.zeros(len(part), dtype=bool))
             self._weighs.append(None)
-        self._whole, self._without = self._steps(None), WeakTensorKeyDictionary()
+        self._whole, self._without, self._answer = self._steps(None), WeakTensorKeyDictionary(), None
         black = torch.zeros(car.NP, dtype=torch.bool, device=car.device)       # patches that send nothing, whatever arrives
         black[split.flat_patches] = self.matrix.abs().amax((1, 2, 3)) == 0
         split.black = black if bool(black.any()) and not self.domains and not len(split.full_patches) else None
@@ -551,25 +563,62 @@ class SplitResponse:
         return SplitField(self.split, *OUTGOING)
 
     def respond(self, incident, out=None):
-        """out (an outgoing split state) += S incident, without the patches that without() hides."""
-        new, hidden = out is None, incident.hidden
+        """out (an outgoing split state) += S incident, without the patches that without() hides. Returns it: another state than ``out`` where that is kept (``stood``)."""
+        new, hidden, before = out is None, incident.hidden, None
+        if new and incident.stood is not None:
+            return self._differs(incident, hidden)
+        if not new and out.stood is not None:
+            before, out = out, SplitField.unset(self.split, OUTGOING)
         out = SplitField.unset(self.split, OUTGOING) if new else out
         x = incident.flat if hidden is None else incident.flat * ~hidden[self.split.flat_patches][:, None, None]
         part = torch.einsum("pcoi,pic->poc", self.matrix, x)
-        out.flat.copy_(part) if new else out.flat.add_(part)
+        if before is not None:
+            torch.add(before.flat, part, out=out.flat)
+        else:
+            out.flat.copy_(part) if new else out.flat.add_(part)
         if new and out.full is not None:                                        # (the operators of the domains write there)
             out.full.values.zero_()
         steps, dark = self._responses(hidden)
-        for (weigh, rest), x, y in zip(steps, incident.held, out.held):
-            if new and rest is not None:
-                y[rest] = 0
+        for k, ((weigh, rest), x, y) in enumerate(zip(steps, incident.held, out.held)):
+            if rest is not None and (new or before is not None):
+                y[rest] = 0 if new else before.held[k][rest]
             if weigh is not None:
-                weigh(x, y, add=not new)
+                weigh(x, y, add=not new, onto=None if before is None else before.held[k])
         out.dark = dark if new else None
         # what is without light sends none (but the operators of the domains write on their own patches)
         black = self.split.black
         unlit = None if not new else incident.unlit if black is None or incident.unlit is None else incident.unlit | black
         out.unlit = None if out.full is not None or self.domains else black if unlit is None else unlit
+        return out
+
+    def _differs(self, incident, hidden):
+        """respond() to a state that differs from light that stands on some of its lobed patches (Stood): the answer to that light is kept, and only the patches that have a difference now or had one at the
+        build before are answered again. The state returned is kept too, for the next build: whoever adds to it gets another one."""
+        about, (steps, dark) = incident.stood, self._responses(hidden)
+        kept = self._answer
+        if kept is None or kept["key"] is not about.key or kept["hidden"] is not hidden:
+            whole = about.light()
+            whole.hidden = hidden
+            answer, now = self.respond(whole), SplitField.unset(self.split, OUTGOING)
+            now.values.copy_(answer.values)
+            now.stood = True
+            kept = self._answer = dict(key=about.key, hidden=hidden, stood=answer, now=now, marks=torch.zeros_like(about.marks),
+                                       jobs=[None if weigh is None else (upload(on_host(part.patches)[_listed(weigh.to, len(part))], torch.int32), *_places(weigh)) for part, (weigh, _) in zip(self.split.parts, steps)])
+        out = kept["now"]
+        x = incident.flat if hidden is None else incident.flat * ~hidden[self.split.flat_patches][:, None, None]
+        out.flat.copy_(torch.einsum("pcoi,pic->poc", self.matrix, x))
+        for job, (weigh, _), part, x, stood, y in zip(kept["jobs"], steps, self.split.parts, incident.held, kept["stood"].held, out.held):
+            if weigh is None:
+                continue
+            patches, of, to = job
+            if about.many is not None and 2 * int(about.many[on_host(part.patches)].sum()) > weigh.jobs:      # (most have a difference at every build: all of them by one product)
+                weigh(x, y, onto=stood)
+            else:
+                matrix = weigh.matrix if weigh.matrix.dim() == 4 else weigh.matrix[:, None].expand(-1, 3, -1, -1)
+                part.op.run.renewed(weigh.jobs * x.shape[1] * weigh.rows, patches, about.marks, kept["marks"], of, to, matrix.contiguous(), weigh.rows, weigh.matrix.shape[-1], x, stood, x.shape[1], y)
+        kept["marks"], black = about.marks, self.split.black
+        out.dark, unlit = dark, incident.unlit if black is None or incident.unlit is None else incident.unlit | black
+        out.unlit = None if self.domains else black if unlit is None else unlit
         return out
 
     # ------------------------------------------------------------------------------------------------ learned Global state
@@ -603,6 +652,17 @@ class SplitResponse:
 
     def readout(self, unread=None, borders=False):
         return SplitReadout(self, unread, borders)
+
+
+def _listed(rows, many):
+    """Rows (a slice, index tensor or None: all) as an array on the host."""
+    return np.arange(many) if rows is None else np.arange(many)[rows] if isinstance(rows, slice) else on_host(rows)
+
+
+def _places(weigh):
+    """(of, to) of a Weigh as lists for a kernel (int32; None: every job has the row of its number)."""
+    return tuple(None if rows is None or (isinstance(rows, slice) and not rows.start) else upload(np.arange(rows.start, rows.start + weigh.jobs) if isinstance(rows, slice) else on_host(rows), torch.int32)
+                 for rows in (weigh.of, weigh.to))
 
 
 class Modes:

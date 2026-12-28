@@ -676,6 +676,7 @@ KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first,
     const float u = (i + .5f) / P.side, v = (j + .5f) / P.side;
     const Between x(u * (s.S - 1), s.S), y(v * (s.S - 1), s.S);
     atomicAdd(received + p, f[0] + f[1] + f[2]);
+    if (which) which[p] = (unsigned char)mark;
     if (s.moments) {
         float *to = s.moments + (size_t(p) * s.NB + r.bin[k]) * 15;
         give(to, 1, f), give(to + 3, u, f), give(to + 6, v, f), give(to + 9, q[0], f), give(to + 12, q[1], f);
@@ -693,7 +694,6 @@ KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first,
     }
     const float area = P.area[size_t(p) * P.side + i];
     if (!box || !(r.cell[k] & 1) || !(area > 0)) return;
-    which[p] = (unsigned char)mark;
     if (parts.parted[p] && parts.apart[size_t(p) * P.side * P.side + cell]) return;
     const int step = P.side / BOXES;
     const float one[3] = {light[0] / area, light[1] / area, light[2] / area};

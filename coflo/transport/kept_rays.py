@@ -18,8 +18,10 @@ import torch
 
 from ..physical.cuda_kernel import GROUP, Told, on_host, upload
 from ..physical.ray_kernel import ray_kernel
+from .lobes import program as lobe_program
 from .single_rays import Singles
 from .sky_map import BOX, FAR, NODES
+from .split_states import Stood
 
 STOOD, NOW = 1, 0                                           # direct_source.cu
 LANES = 1 << 22                                             # rays of a launch
@@ -31,7 +33,7 @@ class KeptRays:
     def __init__(self, points):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene, a SkyMap and a StandingLight."""
         self.points, self._of, self.wide = points, None, None
-        self.singles, self._told = None, None
+        self.singles, self._told, self.field = None, None, None        # field: the state of the differences (_apart)
         self.near, self.stopped, self.made = 0, 0, 0        # rays of the last build that met a box, and that were stopped; how often the light was made
 
     def serves(self, incident, unread):
@@ -92,10 +94,14 @@ class KeptRays:
         self.singles = Singles(SINGLES) if self.singles is None else self.singles
 
     # ------------------------------------------------------------------------------------------------ a build
-    def start(self, incident, unread, seed):
+    def start(self, incident, unread, seed, apart=False):
         """Sends off all that makes incident (zeros) the light now, on all patches, and the maps of the sky; waits for nothing (but at the first build of a division of the scene). The scene, the light that
-        stands and the shares of the sky's fields are those of the present poses. Returns a function to call before the state is read: it waits for how many rays were found, and gives the state."""
+        stands and the shares of the sky's fields are those of the present poses. Returns a function to call before the state is read: it waits for how many rays were found, and gives the state.
+        apart: once the light that stands is gathered the state holds on its lobed patches what is different from it (split_states.Stood); it is then one that is kept here, and not ``incident``."""
         self.follow(incident, unread, seed)
+        apart = apart and self.points.standing.whole and self.points.standing.sum.dtype == torch.float32
+        if apart:
+            incident = self._apart(incident)
         self._put(incident, unread, seed)
 
         def finish():
@@ -104,12 +110,28 @@ class KeptRays:
             return incident
         return finish
 
+    def _apart(self, like):
+        """The state of the differences: the one of the build before, without them."""
+        if self.field is not like:
+            standing = self.points.standing
+            self.field, none = like, torch.zeros(int(self.points.car.NP), dtype=torch.uint8, device=self.points.car.device)
+            self._rows = [upload(on_host(part.patches), torch.int32) for part in like.split.parts]
+            like.stood = Stood(standing.sum, standing.light, none, on_host(standing.moves))
+        return like
+
+    def blank(self, make, split, moments):
+        """An incident state to start from: the one of the differences where it is still that of the light that stands, else a new one (make())."""
+        f = self.field
+        return f if f is not None and f.stood.key is self.points.standing.sum and f.split is split and (f.moments is not None) == moments else make()
+
     def _put(self, incident, unread, seed):
         points, split, (S, A) = self.points, incident.split, incident.nodes
         run, scene, standing, sky, car = points.program, points.scene, points.standing, points.sky, points.car
         P, dev = int(car.NP), car.device
         self.made += 1
-        standing.give(incident)
+        standing.give(incident, lobed=incident.stood is None)
+        for rows, z in zip(self._rows, incident.held) if incident.stood is not None else ():               # (nothing on the patches that had a difference at the build before)
+            lobe_program(car.nphi).emptied(len(rows) * GROUP, rows, incident.stood.marks, z[0].numel(), z)
         boxes, zeros = scene.moving_boxes(), lambda *size, dtype=torch.float32: torch.zeros(size, dtype=dtype, device=dev)
         tally, wide = zeros(2, dtype=torch.int32), min(self.count, self.wide)
         near, stopped = tally[:1], tally[1:]
@@ -126,6 +148,8 @@ class KeptRays:
         run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, box, which, 1, singles.given_to(run))
         run.deposit(self.fresh._given["patch"].numel(), self.fresh, None, self._fresh["tally"], 0, 1., asked, parts, state, incident.received, self.skies, box, which, 2, singles.given_to(run))
         run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
+        if incident.stood is not None:
+            incident.stood.marks = which
         if landing is not None:
             incident.take(landing)
         self._told = Told(tally, self._told)

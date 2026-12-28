@@ -249,6 +249,30 @@ KERNEL uncover(unsigned n, const int *list, const float *table, int places, cons
     for (int c = 0; c < 3; ++c) to[c] = sum[c];
 }
 
+// ---------------------------------------------------------------------------------------------------- light that differs from what stands on some patches (split_states.Stood)
+// Answers brought up to date: target [.., numbers, rows, 3] = stood + matrix [jobs, 3, rows, cols] x source [.., numbers, cols, 3] on the patches where there is a difference now, or was one before; the
+// others keep what they have. patch [jobs]; now, before [patches of the carrier]; of, to: the rows of a job in the source, and in stood and the target (null: its number)
+KERNEL renewed(unsigned n, const int *patch, const unsigned char *now, const unsigned char *before, const int *of, const int *to, const float *matrix, int rows, int cols, const float *source, const float *stood, int numbers, float *target) {
+    LANE(n);
+    const int job = lane / (numbers * rows), number = lane / rows % numbers, r = lane % rows, p = patch[job];
+    if (!now[p] && !before[p]) return;
+    const size_t at = ((size_t(to ? to[job] : job) * numbers + number) * rows + r) * 3;
+    float sum[3] = {0, 0, 0};
+    if (now[p]) {
+        const float *m = matrix + size_t(job) * 3 * rows * cols + r * cols, *x = source + (size_t(of ? of[job] : job) * numbers + number) * cols * 3;
+        for (int k = 0; k < cols; ++k) for (int c = 0; c < 3; ++c) sum[c] += m[c * rows * cols + k] * x[3 * k + c];
+    }
+    for (int c = 0; c < 3; ++c) target[at + c] = stood[at + c] + sum[c];
+}
+// Nothing in the rows (values [rows, size]) of the patches that are marked. A block of lanes a row
+KERNEL emptied(unsigned n, const int *patch, const unsigned char *marked, int size, float *values) {
+#ifndef RAYS
+    const int row = blockIdx.x;
+    if (!marked[patch[row]]) return;
+    for (int k = threadIdx.x; k < size; k += blockDim.x) values[size_t(row) * size + k] = 0;
+#endif
+}
+
 // ---------------------------------------------------------------------------------------------------- light that arrives in rays one by one
 // Rays onto the numbers that a part of a split state holds of the light on its patches (target [patches of the part, R, S^2, 3]): what landing by direction and the product with the
 // operator's incident directions make of them together. row, wholes: of the split state (StateSplit.slots, the number of its full patches); of [lobed patches]: the row in the part (-1: in others

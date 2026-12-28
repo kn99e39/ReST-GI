@@ -38,7 +38,7 @@ C = {"int": (ctypes.c_int32, (torch.int32,)), "unsigned": (ctypes.c_uint32, (tor
      "double": (ctypes.c_double, (torch.float64,)), "long long": (ctypes.c_int64, (torch.int64,)), "unsigned char": (ctypes.c_uint8, (torch.uint8, torch.bool)),
      "unsigned short": (ctypes.c_uint16, (torch.int16, torch.uint16)),
      "bool": (ctypes.c_uint8, (torch.bool,))}            # type in the source -> of a number, of a tensor's elements
-_programs, _thread, _lock = {}, threading.local(), threading.RLock()
+_programs, _where, _thread, _lock = {}, {}, threading.local(), threading.RLock()
 _on_host = WeakTensorKeyDictionary()
 
 
@@ -117,6 +117,9 @@ def upload(x, dtype):
     return torch.as_tensor(x, dtype=dtype).contiguous().to("cuda", non_blocking=True)
 
 
+_TOLD = Path(__file__).with_name("told.cu")
+
+
 class Told:
     """Numbers of the device on their way to the host: Told(x) sends a tensor off, numbers() waits until the device has come to that place in the present stream (not to what was sent after it, or by another
     stream) and gives them as an array, which holds until ``again`` is used for the next ones. A kernel writes them (told.cu): the copies of all streams stand in one line, and one that waits for its
@@ -131,7 +134,7 @@ class Told:
         self.shape, self.there = tuple(x.shape), None
         x, memory = x.reshape(-1), self.memory[:x.numel()]
         if x.is_cuda and x.dtype in (torch.int32, torch.bool, torch.uint8):
-            run = Program(Path(__file__).with_name("told.cu"))
+            run = Program(_TOLD)
             (run.tell_numbers if x.dtype == torch.int32 else run.tell_bytes)(x.numel(), x.contiguous(), memory)
         else:
             memory.copy_(x, non_blocking=True)
@@ -401,7 +404,10 @@ def Program(path, real="float", **defines):
     """The kernels of a source file for the present device. The same file with the same settings is one program."""
     if real not in ("float", "double"):
         raise ValueError(real)
-    key = (str(Path(path).resolve()), real, tuple(sorted(defines.items())))
+    name = str(path)
+    if name not in _where:                                                      # (to resolve a path takes 0.1 ms, and some ask at every frame)
+        _where[name] = str(Path(path).resolve())
+    key = (_where[name], real, tuple(sorted(defines.items())))
     with _lock:
         if key not in _programs:
             _programs[key] = _Program(path, real, defines)

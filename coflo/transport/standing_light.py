@@ -114,10 +114,21 @@ class StandingLight:
         plane = sky.smooth(None, self.count, self._boxes / self.count, self.maps[:3], parts=sky.within)
         self.maps = *self.maps[:3], plane
 
-    def give(self, incident):
-        """incident (zeros) = the light past the shapes that stand, on the patches that stand; and their maps of the sky."""
+    @property
+    def whole(self):
+        """Whether all passes are gathered: the light does not change any more."""
+        return self.count >= self.passes
+
+    def light(self):
+        """The light past the shapes that stand as a state of its own."""
+        out = SplitField.unset(self.sum.split, self.sum.nodes)
+        torch.mul(self.sum.values, 1 / self.count, out=out.values)
+        return out
+
+    def give(self, incident, lobed=True):
+        """incident (zeros) = the light past the shapes that stand, on the patches that stand; and their maps of the sky. lobed=False: nothing on the lobed patches (SplitField.stood)."""
         share, sum, sky = 1 / self.count, self.sum, self.points.sky
-        torch.mul(sum.values, share, out=incident.values)
+        torch.mul(sum.values, share, out=incident.values) if lobed else torch.mul(sum.flat, share, out=incident.flat)
         if incident.moments is not None:
             torch.mul(sum.moments, share, out=incident.moments)
         incident.received = sum.received * share

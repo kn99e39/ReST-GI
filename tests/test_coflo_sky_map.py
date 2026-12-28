@@ -695,6 +695,30 @@ class SkyInTheImageTest(unittest.TestCase):
         finally:
             self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 
+    def test_the_answer_to_the_light_that_stands_is_kept(self):
+        """Once the light past the standing shapes is gathered, the source state holds what a build changes of it alone, and the first response answers that: against a renderer that puts together the whole
+        light and answers all of it."""
+        shift = lambda x, z=.2: dict(ball=np.array([[1, 0, 0, x], [0, 1, 0, -.4], [0, 0, 1, z], [0, 0, 0, 1]], np.float64))
+        kept, whole = (self.renderer(sky=dict(suns=4, passes=3, first=1)) for _ in range(2))
+        ahead = whole.points.ahead
+        whole.points.ahead = lambda *a, apart=False: ahead(*a)
+        try:
+            for k, step in enumerate((shift(.3), shift(.32), shift(.34), shift(.3), shift(.5, .1), shift(.5, .1), shift(-.4), shift(.3))):
+                self.adapter.place(self.carrier, step, mitsuba=False)
+                for r in (kept, whole):
+                    r.update()
+                self.assertEqual(kept.points._kept.field is None, k < 2)                                     # (three passes)
+                a, b = (r.state.values.double() for r in (kept, whole))
+                self.assertLess(float((a - b).abs().max() / b.abs().max()), 2e-5, k)
+            self.assertGreater(len(kept.states.split.lobed_patches), 0)
+            self.assertIsNone(whole.points._kept.field)
+            answer = kept.states._answer
+            self.adapter.place(self.carrier, shift(.31), mitsuba=False)
+            kept.update()
+            self.assertIs(kept.states._answer, answer)                                                       # (not made again)
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+
     def test_an_update_that_knows_the_view_sends_the_camera_s_rays_off_first(self):
         """update(view=): the image is the one that image() makes by itself, to the bit; other arguments, a later edit or light that was made once more afterwards send the rays again. The launches of a build
         are as wide as the build before needed: one that needs more is composed once more, with the same result."""

@@ -51,6 +51,7 @@ from .operator import RotationOperator
 from .readout import join_directions
 
 DT = torch.float64
+_SOURCE = Path(__file__).with_suffix(".cu")
 
 
 def node_shares(nz, nphi, nodes, device="cuda"):
@@ -65,7 +66,7 @@ def node_shares(nz, nphi, nodes, device="cuda"):
 
 
 def program(nphi):
-    return Program(Path(__file__).with_suffix(".cu"), NPHI=int(nphi))
+    return Program(_SOURCE, NPHI=int(nphi))
 
 
 _WAVES = {}
@@ -253,13 +254,19 @@ class Weigh:
         if some is not None and len(some):
             run.covered(len(some) * self.rows * self.matrix.shape[-1], some, self._own, table, self.rows, self.matrix.shape[-1], 0 if table is None else table.shape[-1], self.matrix, self.product)
 
-    def __call__(self, source, target, add=False, scale=None):
-        """scale: None, or [jobs, rows, 3]: what every node of the target, in every colour, is taken by."""
+    def __call__(self, source, target, add=False, scale=None, onto=None):
+        """scale: None, or [jobs, rows, 3]: what every node of the target, in every colour, is taken by. onto: a state like the target, to which it is added in place of the target's own (which is overwritten)."""
+        if onto is not None and not (self.to is None or isinstance(self.to, slice)):
+            target.index_copy_(0, self.to, onto[self.to])
+            return self(source, target, True, scale)
         x = source if self.of is None else source[self.of]
         x, product = x.view(self.jobs, x.shape[1], -1), self.product if scale is None else self.product * scale.reshape(self.jobs, 1, -1)
         if self.to is None or isinstance(self.to, slice):
             y = (target if self.to is None else target[self.to]).view(self.jobs, x.shape[1], -1)
-            y.baddbmm_(x, product) if add else torch.bmm(x, product, out=y)
+            if onto is not None:
+                torch.baddbmm((onto if self.to is None else onto[self.to]).view(y.shape), x, product, out=y)
+            else:
+                y.baddbmm_(x, product) if add else torch.bmm(x, product, out=y)
         else:
             step = max(1, (1 << 26) // (x.shape[1] * self.rows * 3))            # products of 256 MB at a time (that of the Dining Room's mirrors is 0.9 GB as a whole)
             for k in range(0, self.jobs, step):

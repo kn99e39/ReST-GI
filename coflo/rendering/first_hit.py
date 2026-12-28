@@ -334,7 +334,9 @@ class FirstHitRenderer:
                 stages.lap("chains")
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
         if points is not None and self.states is not None and self.points.sky is not None:           # .. and so does the source state
-            ready, held = self.points.ahead(self.adapter, self.states.incident(moments=self.factors is not None), self.seed, None if self.chains is None else self.chains.patches), []
+            learned = self.factors is not None
+            blank = self.points.blank(lambda: self.states.incident(moments=learned), self.states.split, learned)
+            ready, held = self.points.ahead(self.adapter, blank, self.seed, None if self.chains is None else self.chains.patches, apart=True), []
 
             def points(adapter, incident, unread):
                 if not held:

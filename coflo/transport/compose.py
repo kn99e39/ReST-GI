@@ -514,7 +514,7 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
             incident.values.add_(E.values.to(incident.values.dtype))
             del E
             _trim(); lap("generator")
-        S(incident, 3, seen=False, out=out); lap("response")    # q + G
+        out = S(incident, 3, seen=False, out=out); lap("response")                            # q + G
         C(out, 303, incident, over=True, unread=None if states is None else chain.unread, seen=True); lap("coupling")       # C (q + G) = E1 + C G
     del out
     chain.add_read(incident)
