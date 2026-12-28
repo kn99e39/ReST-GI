@@ -1,0 +1,75 @@
+{
+ "worklog": "docs/worklogs/152_WORKLOG_A_FRAME_OF_THE_MOVING_DINING_ROOM_UNDER_TWENTY_MILLISECONDS.md",
+ "commits": {
+  "before": "b3a21e2e",
+  "after": "1dd2ae47"
+ },
+ "date": "2026-12-28",
+ "scene": "Dining Room (Su et al. 2024)",
+ "machine": "local RTX 5080",
+ "options": "clusters=True, sky=\"points\", small=0.04: all off by default",
+ "frame_ms": {
+  "before": {
+   "small": {
+    "1 spp": 40.769700000964804,
+    "4 spp": 45.175200000812765
+   },
+   "exact": {
+    "1 spp": 83.19680000204244,
+    "4 spp": 86.66484999776003
+   }
+  },
+  "after": {
+   "small": {
+    "1 spp": 17.896850000397535,
+    "4 spp": 19.270550001238007
+   },
+   "exact": {
+    "1 spp": 58.79524999909336,
+    "4 spp": 60.07260000114911
+   }
+  }
+ },
+ "errors": {
+  "before": {
+   "small": {
+    "median": 0.009169558683908266,
+    "blocks": 0.05512847283142732,
+    "l2": 0.11916803269471458,
+    "light": 0.9978763577651635
+   },
+   "exact": {
+    "median": 0.009152163758132955,
+    "blocks": 0.0551709045165879,
+    "l2": 0.11941608778964559,
+    "light": 0.9979640983414195
+   }
+  },
+  "after": {
+   "small": {
+    "median": 0.009155933000089442,
+    "blocks": 0.05476958082052022,
+    "l2": 0.11886762493766963,
+    "light": 0.9978926667156139
+   },
+   "exact": {
+    "median": 0.009141240730349385,
+    "blocks": 0.05480658083716553,
+    "l2": 0.11912926611643467,
+    "light": 0.9979760213860286
+   }
+  }
+ },
+ "change": {
+  "small": {
+   "median": 2.709922101388493e-05,
+   "l2": 0.004452106842798579
+  },
+  "exact": {
+   "median": 2.734444480581042e-05,
+   "l2": 0.004452476189825339
+  }
+ },
+ "tests": "56 files OK, none not (every test file of the package, on an exported copy of the measured commit). In an earlier run, on abb4dd88, `tests.test_coflo_transport_b1` missed a limit: its Lambert check draws samples without a seed and allows a deviation of 3 %, and it came out at 3.3 %. Repeated 400 times the same check is above the limit 18 times on this branch and 15 times on the commit before the batch (`results/coflo152/lambert_chance.py`); the code under it was not changed.",
+ "status": "development measurement, nothing adopted or closed"
+}
