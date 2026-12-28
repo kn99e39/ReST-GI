@@ -243,21 +243,23 @@ class LobesTest(unittest.TestCase):
     def test_weigh_takes_other_matrices_for_some_jobs_and_gives_the_own_ones_back(self):
         """What the covered parts of patches need: after an edit the matrices of those patches are written, and the ones of the edit before are the surface's own again."""
         import numpy as np
-        for shape in ((5, 30, 25), (5, 3, 25, 49)):
-            W, x = self.draw(*shape), self.draw(5, 6, shape[-1], 3)
-            given = W.clone()
-            weigh = Weigh(W, covers=True)
-            part = weigh.some(slice(1, 4))                                                           # (the same memory)
-            apply = lambda w, v: torch.einsum("jcrk,jikc->jirc" if w.dim() == 4 else "jrk,jikc->jirc", w, v)
-            now = W.clone()
-            for jobs, kept in (([1, 3], []), ([0, 4], [3]), ([3], [0]), ([], []), ([2], [])):       # kept: they have what an earlier call gave them
-                new, before = self.draw(len(jobs), *shape[1:]), now
-                now = W.clone()
-                now[jobs], now[kept] = new, before[kept]
-                weigh.other(np.array(jobs, dtype=np.int64), new, np.array(kept, dtype=np.int64))
-                torch.testing.assert_close(weigh(x, torch.empty((5, 6, shape[-2], 3), device="cuda")), apply(now, x), rtol=1e-5, atol=1e-5)
-                torch.testing.assert_close(part(x[1:4].contiguous(), torch.empty((3, 6, shape[-2], 3), device="cuda")), apply(now[1:4], x[1:4]), rtol=1e-5, atol=1e-5)
-            torch.testing.assert_close(W, given, rtol=0, atol=0)                                     # the given matrices stay
+        W, x = self.draw(5, 30, 25), self.draw(5, 6, 25, 3)
+        given, weigh, run = W.clone(), Weigh(W, covers=True), self.columns.run
+        part = weigh.some(slice(1, 4))                                                               # (the same memory)
+        apply, now = lambda w, v: torch.einsum("jrk,jikc->jirc", w, v), W.clone()
+        for covered, new in (({1: 0, 3: 2}, (1, 3)), ({0: 1, 3: 0, 4: 2}, (0, 4)), ({0: 1, 3: 2}, (3,)), ({}, ()), ({2: 1}, (2,))):       # job: row of the table; those that are others than before
+            table, before, rows = self.draw(3, 30, 28), now, np.full(5, -1)                          # (a table can have more columns)
+            now, changed = W.clone(), np.zeros(5, bool)
+            changed[list(new)] = True
+            for job, row in covered.items():
+                rows[job], now[job] = row, table[row, :, :25] if job in new else before[job]
+            some = weigh.others(rows, changed)
+            weigh.cover(run, torch.from_numpy(some).cuda(), table)
+            torch.testing.assert_close(weigh.matrix, now, rtol=0, atol=0)
+            torch.testing.assert_close(weigh(x, torch.empty((5, 6, 30, 3), device="cuda")), apply(now, x), rtol=1e-5, atol=1e-5)
+            torch.testing.assert_close(part(x[1:4].contiguous(), torch.empty((3, 6, 30, 3), device="cuda")), apply(now[1:4], x[1:4]), rtol=1e-5, atol=1e-5)
+            torch.testing.assert_close(torch.bmm(x.view(5, 6, 75), weigh.ending(4)).view(5, 6, 4, 3), apply(now[:, 26:], x), rtol=1e-5, atol=1e-5)
+        torch.testing.assert_close(W, given, rtol=0, atol=0)                                         # the given matrices stay
 
     def test_columns_arranged_by_the_kernel_are_those_of_the_product(self):
         op, places, wide = self.columns, 30, 5

@@ -48,7 +48,7 @@ import numpy as np
 import torch
 
 from ..geometry.surfaces import _stretch
-from ..physical.cuda_kernel import Program, on_host, upload
+from ..physical.cuda_kernel import GROUP, Program, on_host, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.shapes import KINDS, Shapes
 from .links import rest_frames, rest_planes, rest_poses
@@ -240,10 +240,12 @@ class Exposure:
         self.revision, self.version = None, 0                                   # version: counts the states of the cover
         self._count, self._row, self._since = (np.full(NP, k, np.int32) for k in (0, -1, 0))    # covered points, row in ``e``, version
         self.partial, self.e = torch.zeros(0, dtype=torch.long, device=dev), torch.zeros((0, G, G), dtype=torch.bool, device=dev)
+        self._partial32 = self.partial.to(torch.int32)
         self._cache, self._earlier = {}, {}
         self._rest = {}                                                         # what belongs to grid, lattices and charts
         self._middles = (torch.arange(G, dtype=DT, device=dev) + .5) / G
-        self._density = None                                                    # [NP, G]: a chart's density at the grid's columns
+        self._density = self._density32 = None                                  # [NP, G]: a chart's density at the grid's columns
+        self.program = Program(Path(__file__).with_suffix(".cu"))
         if not getattr(car, "uniform_measure", True):
             q = torch.full((NP * G, 4), .5, dtype=DT, device=dev)
             q[:, 0] = self._middles.repeat(NP)
@@ -282,6 +284,7 @@ class Exposure:
         self._since[changed] = self.version
         self.row, self.code, self.stamp, self._covered = upload(np.stack((self._row, np.where(count == G * G, -2, self._row), self._since, count)), torch.int32)
         self.partial, self._source, self._fresh = (upload(x, torch.int64) for x in (partial, source, np.flatnonzero(fresh)))
+        self._partial32 = self.partial.to(torch.int32)
         e = ~found[upload(np.searchsorted(patches, partial[fresh]), torch.int64)].view(-1, G, G)
         self.e = torch.cat((self.e, e))[self._source]
         self._earlier, self._cache = self._cache, {}
@@ -370,37 +373,25 @@ class Exposure:
             return torch.where(bottom > 0, top / bottom.clamp_min(1e-300), torch.zeros_like(bottom))
         return self._made(("pushed", s_in, s_out), make)
 
-    def cell_means(self, level, n):
-        """[partial, 4^level, n * n] (float32): mean of every hat over the exposed part of each cell of a patch at a
-        level (cells in (i, j) order, i along u), under the chart's area density; a cell without exposed area takes
-        the mean over the whole cell. Rows sum to one."""
-        m, G, dev = 1 << level, self.grid, self.car.device
-        sub = max(2, -(-G // m))                                                 # grid points per cell and axis
-        K = m * sub
+    def _grid_of(self):
+        """The kernels' Grid: the exposed points of the patches with a covered part."""
+        if self._density is not None and self._density32 is None:
+            self._density32 = self._density.float().contiguous()
+        return self.program.struct("Grid", e=self.e, patch=self._partial32, density=self._density32, G=self.grid)
 
-        def rest():
-            u = (torch.arange(K, dtype=DT, device=dev) + .5) / K
-            at = (u * G).long().clamp_max(G - 1)                                 # nearest sample of the exposure
-            hats = torch.zeros((K, m, n), dtype=DT, device=dev)                  # every point under the hats, in its cell's column
-            hats[torch.arange(K, device=dev), torch.arange(K, device=dev) // sub] = _hats(n, u).T
-            mean = hats.sum(0) / sub                                             # of the hats over whole cells: along v, and along u
-            along = mean[None]
-            if self._density is not None:
-                d = self._density[:, at]
-                total = d.view(-1, m, sub).sum(2)[..., None]
-                along = torch.where(total > 0, (d @ hats.view(K, -1)).view(-1, m, n) / total.clamp_min(1e-300), along)
-            return at[:, None], at, hats.view(K, -1), (along[:, :, None, :, None] * mean[None, None, :, None, :])
-
+    def spread(self, levels, n, first=0):
+        """[partial, n * n, cells] (float32): mean of every hat over the exposed part of each cell of a patch, for the cells of the levels from ``first`` up to ``levels``, not included, level after
+        level (cells in (i, j) order, i along u), under the chart's area density; a cell without exposed area takes the mean over the whole cell. The numbers of a cell sum to one."""
         def make(rows):
-            i, j, hats, whole = self._once(("cells", level, n), rest)
-            out = torch.empty((len(rows), m * m, n * n), dtype=torch.float32, device=dev)
-            for some in torch.arange(len(rows), device=dev).split(max(1, (1 << 24) // (m * n) ** 2)):
-                w = self._weights(rows[some])[:, i, j]                           # [P, K, K]
-                total = w.view(-1, m, sub, m, sub).sum((2, 4))[..., None, None]
-                top = (hats.T @ w @ hats).view(-1, m, n, m, n).transpose(2, 3)
-                out[some] = torch.where(total > 0, top / total.clamp_min(1e-300), self._of(rows[some], whole)).reshape(-1, m * m, n * n).float()
+            cells = sum(1 << 2 * l for l in range(first, levels))
+            out = torch.empty((len(rows), n * n, cells), dtype=torch.float32, device=self.car.device)
+            self.program.spread(out.numel(), self._grid_of(), rows.to(torch.int32), first, cells, n, out)
             return out
-        return self._made(("cells", level, n), make)
+        return self._made(("spread", first, levels, n), make)
+
+    def cell_means(self, level, n):
+        """[partial, 4^level, n * n]: spread() of one level, cell by cell."""
+        return self.spread(level + 1, n, level).mT
 
     def covered(self, patch, u, v):
         """Whether the points (patch, u, v) are covered (bool, the shape of the arguments). Patches beyond the
@@ -426,33 +417,24 @@ class Exposure:
         at = np.flatnonzero(r >= 0)
         if not len(at):
             return values
-        M = self.operator(s_in, s_out)
+        M, N = self.operator(s_in, s_out), s_out ** 2
+        if values.dtype == torch.float32 and values.is_contiguous() and values.shape[3] == 1:
+            jobs, numbers = upload(np.stack((at, r[at]), 1), torch.int32), values.shape[1]
+            out = torch.empty((len(at), numbers, N, 3), dtype=torch.float32, device=values.device)
+            self.program.normalised(len(at) * numbers * N, jobs, M, numbers, N, values, out)
+            self.program.put_back(out.numel(), jobs, numbers * N * 3, out, values)
+            return values
         for k, row in zip(upload(at, torch.long).split(64), upload(r[at], torch.long).split(64)):
             values[k] = torch.einsum("pjk,pbkax->pbjax", M[row], values[k].to(M.dtype)).to(values.dtype)
         return values
 
     def operator(self, s_in, s_out):
-        """[partial, s_out^2, s_out^2] (float32): ``normalise`` as a matrix on the spatial nodes of a patch."""
-        share = self.pushed(s_in, s_out)
-        return self._made(("operator", s_in, s_out), lambda rows: self._spread_shares(share[rows], s_out))
-
-    def _spread_shares(self, share, S):
-        """The matrices of ``operator`` for patches with these exposed shares [n, S * S]."""
-        def rest():
-            dev = self.car.device
-            axis = torch.full((S,), 1 / (S - 1), dtype=DT, device=dev)
-            axis[0] *= .5
-            axis[-1] *= .5
-            line = torch.arange(S, device=dev)
-            near = ((line[:, None] - line).abs() <= 1).to(DT)                    # the same node or the next one along an axis
-            eye = torch.eye(S * S, dtype=DT, device=dev)
-            return (axis[:, None] * axis[None, :]).reshape(-1), eye, torch.kron(near, near) - eye
-        volume, eye, around = self._once(("spread", S), rest)
-        live = share >= self.floor
-        num = eye[None] * live[:, :, None]                                       # [n, node, source node]
-        den = share * volume[None] * live
-        for _ in range(S - 1):                                                   # grow from the nodes that have a share: the whole patch
-            empty = den <= 0
-            num = torch.where(empty[:, :, None], around @ num, num)
-            den = torch.where(empty, den @ around, den)
-        return (torch.where((den > 0)[:, :, None], num / den.clamp_min(1e-300)[:, :, None], torch.zeros_like(num)) * volume[None, :, None]).float()
+        """[partial, s_out^2, s_out^2] (float32): ``normalise`` as a matrix on the spatial nodes of a patch: every node's moment over its pushed share; a node whose share is under ``floor`` takes the
+        nodes around it, which grow from those that have more, by their exposed volumes."""
+        def make(rows):
+            from .material_readout import plain_weights
+            plain = self._once(("plain32", s_in, s_out), lambda: plain_weights(s_in, s_out, self.car.device, DT).float().contiguous())
+            out = torch.empty((len(rows), s_out ** 2, s_out ** 2), dtype=torch.float32, device=self.car.device)
+            self.program.operators(len(rows) * GROUP, self._grid_of(), rows.to(torch.int32), plain, s_in, s_out, self.floor, out)
+            return out
+        return self._made(("operator", s_in, s_out), make)

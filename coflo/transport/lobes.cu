@@ -182,6 +182,29 @@ KERNEL decode(unsigned n, Columns d, const float *held, float *values) {
     for (int k = 0; k < NPHI; ++k) { float *at = target + size_t(k) * d.rows * size; *at = d.add ? *at + out[k] : out[k]; }
 }
 
+// ---------------------------------------------------------------------------------------------------- matrices of patches with a covered part
+// Jobs of a Weigh (lobes.py) that get another matrix: list [.., 2]: the job, and the row of the table [.., rows, stride] that holds it (its first cols columns; -1: the job's own again, own [jobs, rows,
+// cols]). matrix [jobs, rows, cols]; product [jobs, cols x 3, rows x 3]: the same with the colours innermost
+KERNEL covered(unsigned n, const int *list, const float *own, const float *table, int rows, int cols, int stride, float *matrix, float *product) {
+    LANE(n);
+    const int e = lane / (rows * cols), r = lane / cols % rows, c = lane % cols, from = list[2 * e + 1];
+    const size_t job = list[2 * e];
+    const float x = from < 0 ? own[(job * rows + r) * cols + c] : table[(size_t(from) * rows + r) * stride + c];
+    matrix[(job * rows + r) * cols + c] = x;
+    float *to = product + (job * cols + c) * 3 * (rows * 3) + 3 * r;
+    for (int k = 0; k < 3; ++k) to[k * (rows * 3) + k] = x;
+}
+// The exposed part of the nodes of some patches: target [.., numbers, N, 3] = table [.., places, N] (its first N places) x source [patches, numbers, N, 3]. list [.., 2]: the patch in the source, the row of
+// the table. The target has a row for every entry of the list, or (there) that of the patch
+KERNEL uncover(unsigned n, const int *list, const float *table, int places, const float *source, int numbers, int N, int there, float *target) {
+    LANE(n);
+    const int e = lane / (numbers * N), number = lane / N % numbers, node = lane % N, patch = list[2 * e];
+    const float *m = table + (size_t(list[2 * e + 1]) * places + node) * N, *x = source + (size_t(patch) * numbers + number) * N * 3;
+    float sum[3] = {0, 0, 0}, *to = target + ((size_t(there ? patch : e) * numbers + number) * N + node) * 3;
+    for (int k = 0; k < N; ++k) take(sum, m[k], x + 3 * k);
+    for (int c = 0; c < 3; ++c) to[c] = sum[c];
+}
+
 // ---------------------------------------------------------------------------------------------------- light that arrives in rays one by one
 // Rays onto the numbers that a part of a split state holds of the light on its patches (target [patches of the part, R, S^2, 3]): what landing by direction and the product with the
 // operator's incident directions make of them together. row, wholes: of the split state (StateSplit.slots, the number of its full patches); of [lobed patches]: the row in the part (-1: in others

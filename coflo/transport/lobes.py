@@ -211,12 +211,12 @@ class Weigh:
     With the colours innermost this is one product a patch, [numbers, cols x 3] x [cols x 3, rows x 3]: the state stays where it lies."""
 
     def __init__(self, matrix, of=None, to=None, covers=False):
-        """covers: some of the matrices will be others for a while (``other``); the given ones are kept."""
+        """covers: some of the matrices will be others for a while (``cover``); the given ones are kept."""
         self.jobs, self.rows = len(matrix), matrix.shape[-2]
         self.matrix, self.of, self.to = matrix.float(), of, to
-        self._own, self._other, self._ending, self.edits = (self.matrix, np.zeros(0, np.int64), None, 0) if covers else (None, None, None, 0)
+        self._own, self._other = (self.matrix.contiguous(), np.zeros(0, np.int64)) if covers else (None, None)
         if covers:
-            self.matrix = self.matrix.contiguous().clone()
+            self.matrix = self._own.clone()
         self.product = self._product(self.matrix)
 
     @staticmethod
@@ -229,37 +229,29 @@ class Weigh:
         return product.view(jobs, cols * 3, rows * 3)
 
     def some(self, places, of=None, to=None):
-        """The jobs at these places (a slice or indices), with other rows of the states. Those at a slice are the same memory: what ``other`` writes there is theirs too."""
+        """The jobs at these places (a slice or indices), with other rows of the states. Those at a slice are the same memory: what ``cover`` writes there is theirs too."""
         out = object.__new__(Weigh)
         out.matrix, out.product, out.of, out.to, out.rows = self.matrix[places], self.product[places], of, to, self.rows
-        out.jobs, out._own, out._other, out._ending, out.edits = len(out.product), None, None, None, 0
+        out.jobs, out._own, out._other = len(out.product), None, None
         return out
 
     def ending(self, last):
-        """[jobs, cols x 3, last x 3]: the product (see the class) of the last so many rows of the matrices alone; one that was made with ``covers`` keeps it until
-        ``other`` writes matrices."""
-        if self._own is None:
-            return self._product(self.matrix[..., self.rows - last:, :])
-        if self._ending is None or self._ending[0] != last:
-            self._ending = last, self._product(self.matrix[..., self.rows - last:, :])
-        return self._ending[1]
+        """[jobs, cols x 3, last x 3]: the product (see the class) of the last so many rows of the matrices alone, a part of the whole one."""
+        return self.product[:, :, (self.rows - last) * 3:]
 
-    def other(self, jobs, matrices, kept=()):
-        """From now on the jobs ``jobs`` (indices on the host) have these matrices [len(jobs), .., rows, cols], the jobs ``kept`` the ones that an earlier call gave
-        them, and every other job its own again. For matrices that hold the covered part of a patch (coflo.transport.exposure): after an edit they are written
-        for the patches whose covered part is another one, and the rest stays. Of a Weigh that was made with ``covers``."""
-        named = np.union1d(jobs, kept).astype(np.int64)
-        back = np.setdiff1d(self._other, named)
+    def others(self, rows, new):
+        """Which jobs need another matrix, [.., 2] int32 on the host, for ``cover``: rows [jobs]: the row of a table that holds a job's matrix, -1 for its own one; new [jobs] bool: whether that is another
+        one than at the last call. For matrices that hold the covered part of a patch (coflo.transport.exposure): after an edit they are written for the patches whose covered part is another one, and the
+        rest stays. Of a Weigh that was made with ``covers``."""
+        named = np.flatnonzero(rows >= 0)
+        jobs, back = named[new[named]], np.setdiff1d(self._other, named)
         self._other = named
-        if not len(jobs) and not len(back):
-            return
-        index = lambda rows: torch.as_tensor(rows, dtype=torch.long).to(self.matrix.device, non_blocking=True)
-        at, new = index(np.concatenate((jobs, back))), self._own[index(back)]
-        if len(jobs):
-            new = torch.cat((matrices.float(), new))
-        self.matrix[at] = new
-        self.product[at] = self._product(new)
-        self._ending, self.edits = None, self.edits + 1                         # edits: how often matrices were written
+        return np.stack((np.concatenate((jobs, back)), np.concatenate((rows[jobs], np.full(len(back), -1)))), 1).astype(np.int32)
+
+    def cover(self, run, some, table):
+        """Writes these matrices: some: the list of ``others`` on the device (or None: it is empty), table [.., rows, at least cols] (None: no job has another matrix). run: the kernels (program)."""
+        if some is not None and len(some):
+            run.covered(len(some) * self.rows * self.matrix.shape[-1], some, self._own, table, self.rows, self.matrix.shape[-1], 0 if table is None else table.shape[-1], self.matrix, self.product)
 
     def __call__(self, source, target, add=False, scale=None):
         """scale: None, or [jobs, rows, 3]: what every node of the target, in every colour, is taken by."""

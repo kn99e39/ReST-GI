@@ -391,7 +391,9 @@ KERNEL fall_directed(unsigned n, Coupling c, Clusters k, Links f, const int *dir
 struct Mix {
     const float *matrix;                    // [.., rows, cols]
     int rows, cols, bins, numbers;          // numbers: what a node or cell of a direction bin holds
-    const int *which, *of, *to;             // per job: its matrix (-1: zeros; null: the first), its row in the source and in the target (null: its own number)
+    const int *which, *of, *to;             // per job: its matrix (-1: zeros; -2 - k: the k-th of ``covered``; null: the first), its row in the source and in the target (null: its own number)
+    const float *covered;                   // [.., rows, stride]: matrices of patches with a covered part, their first cols columns
+    int stride;
     const float *source;                    // [.., bins, cols, numbers]
     float *target;                          // [.., bins, rows, numbers]
     int add;                                // onto what the target holds, or in its place
@@ -407,10 +409,22 @@ KERNEL mix(unsigned n, Mix m) {
     const int which = m.which ? m.which[job] : 0;
     float *to = m.target + (size_t((m.to ? m.to[job] : job) * m.bins + bin) * m.rows + row) * m.numbers + x;
     float sum = 0;
-    if (which >= 0) {
-        const float *matrix = m.matrix + (size_t(which) * m.rows + row) * m.cols;
+    if (which != -1) {
+        const float *matrix = which >= 0 ? m.matrix + (size_t(which) * m.rows + row) * m.cols : m.covered + (size_t(-2 - which) * m.rows + row) * m.stride;
         const float *from = m.source + size_t((m.of ? m.of[job] : job) * m.bins + bin) * m.cols * m.numbers + x;
         for (int k = 0; k < m.cols; ++k) if (matrix[k] != 0) sum += matrix[k] * from[k * m.numbers];
     }
     *to = m.add ? *to + sum : sum;
+}
+
+// What patches with a covered part send from their nodes and from the cells that are read: out [rows, N + wide, N]. The state is first that of the exposed part of the nodes (exposed [rows, N, N]:
+// Exposure.operator), a cell's mean is taken over its exposed part (means [rows, N, wide]: Exposure.spread), and factor [patches, N] is what a node's number counts for in the radiance
+KERNEL covered_sent(unsigned n, const int *patch, const float *factor, const float *exposed, const float *means, int N, int wide, float *out) {
+    LANE(n);
+    const int row = lane / ((N + wide) * N), place = lane / N % (N + wide), c = lane % N;
+    const float *f = factor + size_t(patch[row]) * N, *e = exposed + size_t(row) * N * N;
+    if (place < N) { out[lane] = f[place] * e[place * N + c]; return; }
+    float sum = 0;
+    for (int k = 0; k < N; ++k) sum += means[(size_t(row) * N + k) * wide + place - N] * f[k] * e[k * N + c];
+    out[lane] = sum;
 }
