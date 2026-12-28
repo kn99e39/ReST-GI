@@ -3,7 +3,7 @@
 The link relation (coflo.transport.links) has a link, or several, for every two patches that can face each other, however small and far apart they are: 18 M links and 9.4 M entries for the 4,055 patches of the Dining Room, two thirds of
 them between patches that a direction bin of the other one's state does not tell from their neighbours. Here the rule by which that relation stops to split a patch is asked also above the patch:
 
-  far    Two things are far enough apart when the one that sends fills no more than ``eps`` direction bins as the other one sees it, and the one that receives no more than ``eps_r``. A thing is a patch or a cluster of patches of one
+  far    Two things are far enough apart when the one that sends fills no more than ``eps`` direction bins as the other one sees it, and the one that receives no more than ``eps_r`` (1 and 4). A thing is a patch or a cluster of patches of one
          surface (coflo.transport.clusters). A pair of clusters of which this is true, and of all pairs of their patches, stands as one link: one direction, one distance, and the share of sixteen segments that pass. They end at places
          that the clusters show each other, one for each sixteenth of the area shown. What each patch of a cluster has of the link is what it shows in its direction (Clusters.seen). A cluster that receives is no larger than half of
          the scene's area has its patches, so that the light on a wall keeps the resolution that its patches give it
@@ -43,6 +43,7 @@ MADE, OPEN, ASKED, LOOKED, ENTRIES, QUEUE = range(6)       # what an update coun
 STEPS, ROUNDS = 12, 24                          # steps of a lane of ``descend``; rounds of it, at most
 LINKS = 1 << 18                                 # links of a launch with rays (sixteen each: the display waits for them)
 LOOKS = 1 << 12                                 # patches of a launch with rays (a thousand each)
+MOVED = 1 << 17                                 # room for the links of the moving shapes, and for the pairs of a round, before one knows how many there are
 SAMPLES, PLACES = 32, 1 << 23                   # of the patches of the scene's triangles: along the edge of a patch; at most in all
 
 
@@ -55,7 +56,7 @@ class ClusterRelation:
     angles, ordered, first = True, False, None
     r0 = max_r = vis_level = cover_level = 0                                    # an entry lands on the whole patch, where its fan says
 
-    def __init__(self, scene, carrier, eps=2., eps_r=4., lobe_s=None, exposure=None, directions=16):
+    def __init__(self, scene, carrier, eps=1., eps_r=4., lobe_s=None, exposure=None, directions=16):
         car, self.scene, self.exposure, address = carrier, scene, exposure, mesh_address(carrier)
         strange = [s.shape_id for i, s in enumerate(car.specs) if s.kind != "rect" and (address is None or i not in address.surfaces or i in address.untabled)]
         if strange or address is None or car.NP > 1 << 15:
@@ -104,6 +105,8 @@ class ClusterRelation:
     def update(self):
         """Brings the relation to the carrier's present poses. Returns what was kept and what was asked."""
         car, scene, ex = self.car, self.scene, self.exposure
+        if scene is None:
+            raise ValueError("links between clusters need the scene for kernels, which does not know the present one")
         scene.follow()
         if ex is not None:
             ex.update()
@@ -156,10 +159,12 @@ class ClusterRelation:
         """[NP] int32: of every patch the cells (as bits) more than half of which no other surface lies on."""
         code, out = ex.code[:self.P].long(), self._open_all.clone()
         out[code == -2] = 0
-        G = ex.grid // 4
         at = ex.partial[ex.partial < self.P]
         if len(at):
-            share = ex.e[code[at]].to(torch.float32).view(len(at), 4, G, 4, G).mean((2, 4)).view(len(at), CELLS)
+            cell = torch.arange(ex.grid, device=out.device) * 4 // ex.grid                          # of the grid's points along an axis
+            mean = torch.nn.functional.one_hot(cell, 4).to(torch.float32)
+            mean = mean / mean.sum(0)
+            share = (mean.T @ ex.e[code[at]].to(torch.float32) @ mean).view(len(at), CELLS)
             out[at] = ((share > .5).to(torch.int32) << torch.arange(CELLS, dtype=torch.int32, device=out.device)).sum(1, dtype=torch.int32)
         return out
 
@@ -286,9 +291,10 @@ class ClusterRelation:
         now = (gap <= reach).any(1)
         near, rays, bins = self._still[now | self._near_before], self.NB * SEGMENTS, self.P * self.NB
         near_given = upload(near, torch.int32) if len(near) else None
-        while True:
-            wide = lambda k, room: room if self._told is None else min(room, self._told[k] + self._told[k] // 8 + 1024)
-            made, open_, asked, looked = wide(MADE, 1 << 17), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, len(near) * rays)
+        for attempt in range(ROUNDS):
+            wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 8 + 1024)
+            made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, len(near) * rays)
+            queue = MOVED if self._told is None else max(MOVED, 2 * max(self._told[QUEUE:]))
             if self.links is None or len(self.links) < stood + made:
                 self.links = torch.empty((stood + made + made // 4, LINK), dtype=torch.int32, device=dev)
                 self.links[:stood] = self._stood_links
@@ -296,9 +302,9 @@ class ClusterRelation:
             list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, len(near) * rays))
             run.pick(len(near) * rays, C, self.rays, near_given, self._limit, movers, self.hits_stood, self.away, self.hits, picked, tally)
             run.review(stood, C, self.links, movers, list_, tally)
-            rounds = 12 if self._told is None else max(2, sum(k > 0 for k in self._told[QUEUE:]) + 1)
+            rounds = ROUNDS // 2 if self._told is None else min(ROUNDS, max(2, sum(k > 0 for k in self._told[QUEUE:]) + 1))
             if len(self._pairs_moved):
-                self._descend(self._pairs_given, self.links, stood, tally, 1 << 17, [len(self._pairs_moved)] + [wide(QUEUE + k, 1 << 17) for k in range(1, rounds)])
+                self._descend(self._pairs_given, self.links, stood, tally, max(queue, len(self._pairs_moved)), [len(self._pairs_moved)] + [wide(QUEUE + k, queue) for k in range(1, rounds)])
             spots, spots_again = self._spots_for(made + open_)[:made], self._spots[made:made + open_]
             run.aim_again(open_, C, self.links, list_, movers, tally, spots_again, some)
             run.aim(made, C, self.links, stood, tally, spots)
@@ -315,10 +321,8 @@ class ClusterRelation:
             self.used = self._used.clone()                                      # [2, nodes]: whether a link arrives at a node; whether one leaves it
             tally[ENTRIES] = ends[-1]
             told = tally.tolist()                                               # (waits for the device)
-            enough = (told[MADE] <= made and told[OPEN] <= open_ and told[ASKED] <= asked and told[LOOKED] <= looked and not told[QUEUE + rounds] and max(told[QUEUE:]) <= 1 << 17
-                      and all(told[QUEUE + k] <= wide(QUEUE + k, 1 << 17) for k in range(1, rounds)))
-            if max(told[QUEUE:]) > 1 << 17 or (told[QUEUE + rounds] and rounds == ROUNDS):
-                raise RuntimeError(f"too many pairs of clusters of the moving shapes: {told}")
+            enough = (told[MADE] <= made and told[OPEN] <= open_ and told[ASKED] <= asked and told[LOOKED] <= looked and (rounds == ROUNDS or not told[QUEUE + rounds])
+                      and all(told[QUEUE + k] <= wide(QUEUE + k, queue) for k in range(1, rounds)))
             self._told = told
             if told[ENTRIES] > len(self.data):
                 del self.data, self.fans
@@ -326,6 +330,8 @@ class ClusterRelation:
                 enough = False
             if enough:
                 break
+        else:
+            raise RuntimeError(f"an update that finds more at every attempt: {told}")
         self._near_before, self.held, self.count = now, stood + told[MADE], told[ENTRIES]
         run.mark(told[MADE], self.links[stood:], self.clusters.N, self.used)
         self.stats = dict(links=self.held, links_kept=stood, links_made=told[MADE], links_asked=told[ASKED] + told[MADE], links_reviewed=told[OPEN], entries=self.count, leaves=self.held, patches_near=len(near), rays_asked=told[LOOKED] + len(self._moves) * rays)
@@ -357,17 +363,8 @@ class ClusterRelation:
 
 
 # ---------------------------------------------------------------------------------------------------- on tensors, for dense states: the reference of the kernels
-def on_map(d, T):
-    """The four texels around directions d [n, 3] and their weights [n, 4] (clusters.cuh, on_map and Four)."""
-    d = d / d.abs().sum(1, keepdim=True)
-    sign = lambda v: torch.where(v < 0, -1., 1.)
-    u, v, under = d[:, 0], d[:, 1], d[:, 2] < 0
-    x, y = torch.where(under, (1 - v.abs()) * sign(u), u), torch.where(under, (1 - u.abs()) * sign(v), v)
-    return around((x * .5 + .5) * T - .5, (y * .5 + .5) * T - .5, T)
-
-
 def around(x, y, T):
-    """The four texels around a place on the map, and their weights [n, 4]."""
+    """The four texels around a place on the map of directions, and their weights [n, 4] (clusters.cuh, Four)."""
     def texel(i, j):
         out = (i < 0) | (i >= T)
         i, j = torch.where(i < 0, -1 - i, torch.where(i >= T, 2 * T - 1 - i, i)), torch.where(out, T - 1 - j, j)

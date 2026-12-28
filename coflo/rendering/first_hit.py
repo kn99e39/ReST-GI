@@ -161,6 +161,8 @@ class FirstHitRenderer:
         "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
         coflo.transport.standing_light.StandingLight, passes=0 for none): that sample asks the sun alone, and the sky is read from what the points of the source state find of it, on the patches that
         stand over many builds; ValueError where Mitsuba traces, without an environment or without such points.
+        clusters: the relation among the surfaces in another form (coflo.transport.cluster_relation): links between clusters of patches for what is far, and for what is near rays from the patches, in place of links between every two patches. True, or a
+        dict of its settings (eps, eps_r); ``links`` is then not used. It needs the scene for kernels (``tracer``) with surfaces that are meshes in atlas charts, or rectangles; ValueError where it cannot be.
         curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
         link lies evenly on its element, and the read state joins what the dense one does."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
@@ -214,7 +216,7 @@ class FirstHitRenderer:
             if clusters:
                 if self.tracer is None or source == "relation" or not isinstance(local, tuple):
                     raise ValueError("links between clusters need the scene for kernels, a source that is not the relation's, and a generator that reads form factors" + (f" ({self.untraced})" if self.tracer is None else ""))
-                coupling = cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **{k: settings[k] for k in ("eps", "eps_r") if k in settings})
+                coupling = cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **(clusters if isinstance(clusters, dict) else {}))
             else:
                 settings.setdefault("fans", bool(curved) and self.states is not None and settings.get("segments", 4) == 4)
                 coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)

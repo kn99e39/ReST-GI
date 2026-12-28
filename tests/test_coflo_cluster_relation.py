@@ -187,6 +187,19 @@ class ClusterRelationTest(unittest.TestCase):
         rel.update()                                                                                # nothing has moved
         self.assertEqual(rel.version, version)
 
+    def test_an_update_that_needs_more_room_than_there_is_makes_it(self):
+        from unittest import mock
+        from coflo.transport import cluster_relation as module
+        self.put(ball=shift(.4, .2, 0))
+        want = self.relation(["ball"])
+        with mock.patch.object(module, "MOVED", 512):                                               # (fewer than the first update finds)
+            rel = self.relation(["ball"])
+            self.same(rel, want)
+            rel._told = [k // 9 for k in rel._told]                                                 # as if the last update had found next to nothing
+            self.put(ball=shift(.9, .1, -.1))
+            rel.update()
+        self.same(rel, self.relation(["ball"]))
+
     def test_which_shapes_count_as_moving_ones_changes_nothing(self):
         """What stands is asked once for the shapes that stand and at every update for the others: together they stop the segments that a single question to all of them finds stopped."""
         self.put(ball=shift(.9, .1, -.1))
