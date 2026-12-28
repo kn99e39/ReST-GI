@@ -1,5 +1,5 @@
-// Numbers in half precision, for what is written for others to look at (images, what a network is told). Two of them make one word, eight one store: rows of small stores that lie apart cost many times what one
-// wide store costs (what the Reconstructor is told of an image: 0.25 ms with a store a number, 0.07 with the same bytes in three).
+// Numbers in half precision, for what is written for others to look at (images, what a network is told). Two of them make one word, eight one store: a row of small stores that lies apart from those of the other lanes
+// costs many times what wide stores cost (what the Reconstructor is told of an image of one sample a pixel: 0.20 ms with a store a number, 0.06 with the same bytes in three).
 #pragma once
 #include "kernel.cuh"
 #ifndef __CUDACC_RTC__                  // (for an editor, see kernel.cuh)

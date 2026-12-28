@@ -95,18 +95,19 @@ def film(z, movie, best, out):
 
 
 def chart(n, arms, out):
-    """PSNR over the time of a whole frame: a line a way, a point for 1, 2 and 4 samples."""
+    """PSNR over the time of a whole frame: a line a way, a point for 1, 2 and 4 samples. (The three networks lie within 0.4 dB and 0.2 ms of each other: one of them is drawn, the others are in the tables.)"""
     fig, ax = plt.subplots(figsize=(11, 6))
     for a in arms:
         xs, ys = [n["frame"][a][str(s)] for s in SPPS], [n["images"][a][str(s)]["psnr"] for s in SPPS]
         ax.plot(xs, ys, color=COLOURS[a], linewidth=2, marker="o", markersize=8, markeredgecolor="white", markeredgewidth=1.5, label=NAMES[a])
         for s, x, y in zip(SPPS, xs, ys):
-            ax.annotate(f"{s} spp: {y:.1f}", (x, y), textcoords="offset points", xytext=(0, 10), ha="center", fontsize=9.5, color="#444444")
+            ax.annotate(f"{s} spp: {y:.1f} dB, {x:.1f} ms", (x, y), textcoords="offset points", xytext=(-8, 8) if a not in ("none", "optix") else (6, -17), ha="right" if a not in ("none", "optix") else "left", fontsize=9.5, color="#444444")
     ax.axvline(20, color="#b0b0b0", linewidth=1)
-    ax.text(20.03, ax.get_ylim()[0], " 20 ms", color="#6b6b6b", fontsize=9.5, va="bottom")
-    ax.set_xlabel("ms a whole frame, all five groups move, 512 x 512 (medians of 40 frames, nothing awaited inside)", color="#444444")
+    ax.margins(x=.09, y=.14)
+    ax.text(19.985, ax.get_ylim()[0] + .15, "20 ms", color="#6b6b6b", fontsize=9.5, va="bottom", ha="right")
+    ax.set_xlabel("ms a whole frame, all five groups move, 512 x 512 (medians of 80 frames, nothing awaited inside)", color="#444444")
     ax.set_ylabel("PSNR, sRGB, white at 1, dB\n(mean of frames 0, 16, 32)", color="#444444")
-    ax.margins(y=.12), bare(ax), ax.legend(frameon=False, fontsize=10.5, loc="lower right")
+    bare(ax), ax.legend(frameon=False, fontsize=10.5, loc="upper left")
     fig.tight_layout()
     fig.savefig(out, dpi=110)
     plt.close(fig)
@@ -115,7 +116,7 @@ def chart(n, arms, out):
 def page(n, figures, a, arms, best):
     pct = lambda x: f"{100 * x:.2f}"
     heads = [f"{NAMES[x]}" for x in arms]
-    t = table(["whole frame, ms (medians of 40 frames, nothing awaited inside)", *heads], [[f"{s} sample{'s' if s > 1 else ''} a pixel", *(f"{n['frame'][x][str(s)]:.1f}" for x in arms)] for s in SPPS])
+    t = table(["whole frame, ms (medians of 80 frames, nothing awaited inside, the ways by turns)", *heads], [[f"{s} sample{'s' if s > 1 else ''} a pixel", *(f"{n['frame'][x][str(s)]:.1f}" for x in arms)] for s in SPPS])
     alone = table(["the step after the image by itself, ms", *heads[1:]], [[f"{s} sample{'s' if s > 1 else ''} a pixel", *(f"{n['alone'][x][str(s)]:.2f}" for x in arms[1:])] for s in SPPS])
     left = table(["left from image to image of what stands still, steps of 255 (rms, eight images)", *heads[:-1]], [[f"{s} sample{'s' if s > 1 else ''} a pixel", *(f"{n['eight'][x][str(s)]['flicker']:.2f}" for x in arms[:-1])] for s in SPPS])
     away = table(["4 samples against the same state without noise, PSNR, dB", *heads[:-1]], [[c, *(f"{v[f'{x}, 4']:.1f}" for x in arms[:-1])] for c, v in n["turned"].items()])
@@ -175,7 +176,7 @@ def main():
     def add(name, text, draw, *args):
         draw(*args, a.out / name)
         figures.append((a.out / name, text))
-    add("01_psnr_over_frame_time.png", "PSNR over the time of a whole frame, with 1, 2 and 4 samples a pixel.", chart, n, arms)
+    add("01_psnr_over_frame_time.png", "PSNR over the time of a whole frame, with 1, 2 and 4 samples a pixel (one image a frame, mean of frames 0, 16 and 32).", chart, n, ("none", a.best, "optix"))
     for i, k in enumerate(FRAMES):
         add(f"0{i + 2}_images_with_and_without_the_reconstructor_frame_{k}.png", f"Frame {k}: 1 and 4 samples as they are and with the Reconstructor ({NAMES[a.best].split(', ')[1]}), 4 samples with the OptiX denoiser, and path traced; below, two parts of each.", images_figure, pics, M, i, a.best)
     add("05_error_maps.png", "Images against path tracing (8,192 samples); one scale.", errors_figure, pics, M, a.best)
