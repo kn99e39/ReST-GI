@@ -1,0 +1,437 @@
+"""The environment in two parts (coflo.physical.sky_light), the sky's light on the patches from the points of the source state (coflo.transport.sky_map), and the camera that reads it
+(coflo.rendering.kernel_camera, ``sky``): do the parts add up to the whole, are the maps the irradiance that rays find, is what stands on a patch seen, and is the image the one of a camera
+that asks the environment itself."""
+import gc
+import math
+import shutil
+import tempfile
+import unittest
+
+import numpy as np
+import torch
+
+import coflo                                                            # noqa: F401  (first: sets the environment of Dr.Jit)
+import mitsuba as mi
+
+mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
+
+from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.physical import scene_kernel as sk                           # noqa: E402
+from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: E402
+from coflo.physical.response_sampling import point_response             # noqa: E402
+from coflo.physical.sky_light import SkyLight                           # noqa: E402
+from coflo.rendering import first_hit as fh                             # noqa: E402
+from coflo.transport import sky_map as sm                               # noqa: E402
+from coflo.transport.direct_source import DirectSource                  # noqa: E402
+from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.split_states import SplitField, StateSplit         # noqa: E402
+from tests.test_coflo_kernel_camera import seen_shapes                  # noqa: E402
+from tests.test_coflo_scene_kernel import made, quad, write_obj         # noqa: E402
+
+DT = torch.float64
+LINKS = dict(eps=1., max_level=4, vis_level=1, r0=1, eps_r=4., max_r=1)
+GPU = unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+
+
+def heaven(sun=2000.):
+    """An environment map, 96 x 192: brighter above, bluer to one side, and a sun of 2 x 2 texels."""
+    H, W = 96, 192
+    down, around = (np.arange(H) + .5) / H, (np.arange(W) + .5) / W
+    x = (.15 + .5 * np.exp(-3 * down))[:, None, None] * (1 + .4 * np.cos(2 * math.pi * around)[None, :, None] * np.array([1., .6, .2])) * np.array([.8, .9, 1.1])
+    x[20:22, 60:62] = sun * np.array([1., .9, .7])
+    return dict(type="envmap", bitmap=mi.Bitmap(x.astype(np.float32)), scale=1.3, to_world=mi.ScalarTransform4f.rotate([1, 0, 0], 90.))
+
+
+def shed(folder):
+    """An open floor, and on it a shed without a floor of its own: four walls and a roof, thin sheets that stand between the lines of the floor's patches, with an opening under the roof of one wall;
+    and a block that lies on the floor outside."""
+    a, b = .83, 1.2                                                     # half the width, the height
+    sheets = dict(floor=quad((-2.5, -2.5, 0.), (5, 0, 0), (0, 5, 0), 4, 4), left=quad((-a, a, 0.), (0, -2 * a, 0), (0, 0, b)), right=quad((a, -a, 0.), (0, 2 * a, 0), (0, 0, b)),
+                  rear=quad((a, a, 0.), (-2 * a, 0, 0), (0, 0, b)), front=quad((-a, -a, 0.), (2 * a, 0, 0), (0, 0, .7)), roof=quad((-a, -a, b), (2 * a, 0, 0), (0, 2 * a, 0)))
+    out = dict(type="scene", sky=heaven(), sensor=dict(type="perspective", fov=50, to_world=mi.ScalarTransform4f.look_at(origin=[0, -4, 2], target=[0, 0, .3], up=[0, 0, 1]),
+                                                     film=dict(type="hdrfilm", width=48, height=32, rfilter=dict(type="box"))))
+    bsdf = dict(type="twosided", material=dict(type="diffuse", reflectance=dict(type="rgb", value=[.5, .5, .5])))
+    for name, (V, F, N, T) in sheets.items():
+        write_obj(f"{folder}/{name}.obj", V, F, N, T)
+        out[name] = dict(type="obj", filename=f"{folder}/{name}.obj", face_normals=True, bsdf=bsdf)
+    out["block"] = dict(type="cube", to_world=mi.ScalarTransform4f.translate([1.62, 1.4, .15]) @ mi.ScalarTransform4f.scale([.21, .27, .15]), bsdf=bsdf)
+    adapter = MeshSceneAdapter(mi.load_dict(out), .5, mesh=dict(partition="atlas"))
+    return adapter, SurfaceCarrier(adapter.specs, device="cuda")
+
+
+def points_on(source, patch, uv):
+    """World points and normals [n, 3] at the places uv of the patches (float32)."""
+    car = source.car
+    q = torch.full((len(patch), 4), .5, dtype=DT, device="cuda")
+    q[:, :2] = uv
+    x, n = car.rays(patch.long(), torch.zeros(len(patch), dtype=torch.long, device="cuda"), q)[:2]
+    return x.float(), n.float()
+
+
+def found(light, x, n, rays=4096, seed=3):
+    """The irradiance of the sky at the points x with the normals n [k, 3]: the mean over ``rays`` directions drawn by the cosine."""
+    k, scene = len(x), light.scene
+    gen = torch.Generator(device="cuda").manual_seed(seed)
+    r = torch.rand((k, rays, 2), generator=gen, device="cuda")
+    t = torch.nn.functional.normalize(torch.linalg.cross(n, torch.where(n[:, :1].abs() < .6, torch.tensor([[1., 0, 0]], device="cuda"), torch.tensor([[0., 1, 0]], device="cuda"))), dim=1)
+    b, s = torch.linalg.cross(n, t), r[..., 0].sqrt()
+    d = (s * torch.cos(2 * math.pi * r[..., 1]))[..., None] * t[:, None] + (s * torch.sin(2 * math.pi * r[..., 1]))[..., None] * b[:, None] + (1 - r[..., 0]).sqrt()[..., None] * n[:, None]
+    d, o = d.reshape(-1, 3).contiguous(), (x + 1e-3 * n).repeat_interleave(rays, 0).contiguous()
+    L, sun, _, _ = light.parts(d)
+    free = scene.free_ways(o, d, torch.full((len(o),), 1e30, device="cuda"))
+    return math.pi * (L * (free & ~sun)[:, None]).view(k, rays, 3).double().mean(1)
+
+
+@GPU
+class SkyLightTest(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.folder, ignore_errors=True)
+        gc.collect()
+
+    def test_sun_and_sky_add_up_to_the_environment(self):
+        """Measured: the sun's flux 1e-4 off, the sky's 2e-4, with 4 million directions."""
+        scene, adapter, carrier = made(self.folder, more=dict(sky=heaven()))
+        ks, n = sk.KernelScene(adapter, carrier), 1 << 22
+        gen = torch.Generator(device="cuda").manual_seed(1)
+        rand = lambda k: torch.rand((n, k), generator=gen, device="cuda")
+        light = SkyLight(ks)
+        self.assertTrue(.5 < light.sun_total < .99, light.sun_total)                                        # (its four texels, and the brightest of the rest up to a thousandth of the sphere)
+        marked = light.members["marked"].view(95, 192)
+        self.assertTrue(bool(marked[19:22, 59:62].all()))
+        self.assertLess(float(light.parts(torch.nn.functional.normalize(torch.randn((n, 3), generator=gen, device="cuda"), dim=1).contiguous())[1].double().mean()), 1.3e-3)
+        self.assertTrue(light.asks and light.others)                                                        # (lamp and sign)
+        # the whole, by the density of the whole; what of it is the sun's
+        way, L, pdf, _, which = ks.glows(torch.zeros((n, 3), device="cuda"), rand(3))
+        at = which == ks.parts.sky
+        way, y = way[at].contiguous(), L[at] / pdf[at][:, None]
+        of_sun = light.parts(way)[1]
+        whole, sun = y.sum(0) / n, (y * of_sun[:, None]).sum(0) / n
+        # the sun by its own draws
+        d, L, pdf, which = light.suns(torch.zeros((n, 3), device="cuda"), rand(3))
+        ok = (which == ks.parts.sky) & (pdf > 0)
+        torch.testing.assert_close((L[ok].double() / pdf[ok].double()[:, None]).sum(0) / n, sun, rtol=3e-3, atol=0)
+        _, is_sun, density, _ = light.parts(d[ok].contiguous())
+        self.assertTrue(bool(is_sun.all()))
+        off = (density / pdf[ok] - 1).abs()                                                                  # (between the sun and its dark neighbours the last bits of a place show)
+        self.assertLess(float(off.max()), .05)
+        self.assertLess(float(torch.quantile(off[:1000000], .99)), 2e-3)
+        # the sky by shares of its fields: whatever they are
+        for shares in (light.members["mass"], torch.ones(light.fields, device="cuda"), torch.rand(light.fields, generator=gen, device="cuda")):
+            view = torch.cumsum(shares.double(), 0)
+            d, L, pdf = light.skies((view / view[-1]).float(), rand(2))
+            mean = torch.where(pdf[:, None] > 0, L.double() / pdf.double()[:, None].clamp_min(1e-30), 0.).mean(0)
+            torch.testing.assert_close(mean, whole - sun, rtol=6e-3, atol=0)
+            self.assertFalse(bool(light.parts(d[:100000].contiguous())[1][L[:100000].sum(1) > 0].any()))
+            share = torch.bincount(light.parts(d.contiguous())[3], minlength=light.fields) / n                # a field is drawn as often as its share says
+            self.assertLess(float((share - shares / shares.sum()).abs().max()), 2e-3)
+
+    def test_all_of_it_can_be_sun_or_sky(self):
+        scene, adapter, carrier = made(self.folder, more=dict(sky=heaven()))
+        ks, n = sk.KernelScene(adapter, carrier), 200000
+        r = torch.rand((n, 3), generator=torch.Generator(device="cuda").manual_seed(2), device="cuda")
+        p = torch.zeros((n, 3), device="cuda")
+        every, none = SkyLight(ks, share=1.), SkyLight(ks, share=0.)
+        d, L, pdf, which = every.suns(p, r)
+        whole = ks.glows(p, r)
+        self.assertTrue(torch.equal(which, whole[4]))
+        sky = (which == ks.parts.sky) & (pdf > 0)
+        self.assertGreater(float(sky.double().mean()), .3)
+        flux = lambda L, pdf, at: (L[at].double() / pdf[at].double()[:, None]).sum(0) / n
+        torch.testing.assert_close(flux(L, pdf, sky), flux(whole[1], whole[2], whole[4] == ks.parts.sky), rtol=2e-3, atol=0)
+        self.assertEqual(float(every.skies(torch.arange(1, every.fields + 1, device="cuda") / every.fields, r[:, :2].contiguous())[1].sum()), 0.)
+        self.assertEqual((none.sun_cells, float(none.members["chance"][ks.parts.sky])), (0, 0.))
+        self.assertFalse(bool((none.suns(p, r)[3] == ks.parts.sky).any()))
+        del scene, adapter, carrier, ks
+        gc.collect()
+        scene, adapter, carrier = made(self.folder, sky="constant", more=dict(lamp=None, sign=None))          # one colour everywhere, and no other light
+        light = SkyLight(sk.KernelScene(adapter, carrier))
+        self.assertFalse(light.asks or light.others)
+        self.assertEqual(float(light.suns(p, r)[2].max()), 0.)
+        d, L, pdf = light.skies(torch.arange(1, light.fields + 1, device="cuda") / light.fields, r[:, :2].contiguous())
+        torch.testing.assert_close((L / pdf[:, None]).double().mean(0), 4 * math.pi * torch.tensor([.3, .4, .6], dtype=DT, device="cuda"), rtol=5e-3, atol=0)
+        del scene, adapter, carrier, light
+        gc.collect()
+        scene, adapter, carrier = made(self.folder, sky=None)
+        with self.assertRaisesRegex(ValueError, "no sky"):
+            SkyLight(sk.KernelScene(adapter, carrier))
+
+
+def smoothed(E, Q, rays, side):
+    """The layers of a map on tensors (sky_map, module text): E [P, side, side, 3] the irradiance of the points, Q [P, side, side] the second moment of a ray's part. Returns nodes and blocks."""
+    conv, pool = torch.nn.functional.conv2d, torch.nn.functional.avg_pool2d
+    around = lambda z: conv(z, torch.ones(1, 1, 3, 3, dtype=DT, device=z.device), padding=1)
+    x, q = E.permute(0, 3, 1, 2), Q[:, None]
+    grey = lambda z: z.mean(1, keepdim=True)
+    kept = lambda d, v, far: (1 - far ** 2 * around(v) / around(grey(d).square()).clamp_min(1e-300)).clamp_min(0)
+    c = (torch.arange(side, dtype=DT, device=E.device) + .5) / side - .5
+    one, flat, line = (q.mean((2, 3)) - grey(x).mean((2, 3)).square()).clamp_min(0), x.mean((2, 3), keepdim=True), torch.linspace(-.5, .5, sm.NODES, dtype=DT, device=E.device)
+    plane, corner = flat.expand_as(x), flat.expand(-1, -1, sm.NODES, sm.NODES)
+    for a, b in ((c[:, None], line[:, None]), (c[None], line[None])):
+        slope = (x * a).mean((2, 3), keepdim=True) / a.square().mean()
+        keep = (1 - sm.FAR[0] ** 2 * one[..., None, None] / (side ** 2 * rays) / (grey(slope).square() * a.square().mean()).clamp_min(1e-300)).clamp_min(0)
+        plane, corner = plane + slope * keep * a, corner + slope * keep * b
+    hat = (1 - ((c + .5)[None] * (sm.NODES - 1) - torch.arange(sm.NODES, dtype=DT, device=E.device)[:, None]).abs()).clamp_min(0)
+    share = hat / hat.sum(1, keepdim=True)
+    under = lambda z: torch.einsum("ai,bj,pcij->pcab", share, share, z)
+    d, ray = under(x - plane), (under(q) - under(grey(x)).square()).clamp_min(0)
+    squares = share.square().sum(1)
+    nodes = corner + d * kept(d, ray * squares[:, None] * squares[None] / rays, sm.FAR[1])
+    size = side // sm.BLOCKS
+    rest = pool(x - torch.einsum("ai,bj,pcab->pcij", hat, hat, nodes), size)
+    count = around(torch.ones_like(ray[:1]))
+    noise = pool(torch.einsum("ai,bj,pcab->pcij", hat, hat, around(ray) / count), size) / (size ** 2 * rays)
+    return nodes.permute(0, 2, 3, 1).flatten(1, 2), (rest * kept(rest, noise, sm.FAR[2])).permute(0, 2, 3, 1).flatten(1, 2)
+
+
+@GPU
+class SkyMapTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.mkdtemp()
+        cls.adapter, cls.carrier = shed(cls.folder)
+        cls.kernels = sk.KernelScene(cls.adapter, cls.carrier)
+        cls.light = SkyLight(cls.kernels)
+        cls.source, cls.sky = cls.asked()
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
+        cls.adapter = cls.carrier = cls.kernels = cls.light = cls.source = cls.sky = None
+        gc.collect()
+
+    @classmethod
+    def asked(cls, **settings):
+        source = DirectSource(cls.carrier, scene=cls.kernels)
+        source.sky = sm.SkyMap(source, cls.light, **settings)
+        return source, source.sky
+
+    def flat_state(self):
+        car = self.carrier
+        split = StateSplit(car, torch.ones(car.NP, dtype=torch.bool, device="cuda"), [])
+        return SplitField(split, 7, 7, moments=True)
+
+    def places(self, patches, count, seed=0, low=0., high=1.):
+        gen = torch.Generator(device="cuda").manual_seed(seed)
+        pick = patches[torch.randint(len(patches), (count,), generator=gen, device="cuda")]
+        return pick.to(torch.int32), low + (high - low) * torch.rand((count, 2), generator=gen, device="cuda")
+
+    def of(self, *names):
+        return torch.nonzero(torch.isin(self.carrier.patch_surface, torch.tensor([self.carrier.index[n] for n in names], device="cuda")))[:, 0]
+
+    def held(self, patch, uv):
+        side = self.source.side
+        i = (uv * side).long().clamp(0, side - 1)
+        return self.sky.apart[patch.long(), i[:, 0] * side + i[:, 1]] == 0
+
+    def test_a_map_is_the_irradiance_that_rays_find(self):
+        """On the open floor and inside the shed, against 4,096 rays a place."""
+        self.source.add(self.adapter, self.flat_state())
+        patch, uv = self.places(self.of("floor", "left", "right", "rear", "front", "roof", "block"), 1500)
+        x, n = points_on(self.source, patch, uv)
+        want, have, ok = found(self.light, x, n), self.sky.read(patch, uv.contiguous()).double(), self.held(patch, uv)
+        inside = (x[:, 0].abs() < .8) & (x[:, 1].abs() < .8) & (x[:, 2] < 1.15)
+        for name, at, most in (("outside", ok & ~inside & (want.sum(1) > .5), .05), ("inside", ok & inside & (want.sum(1) > .02), .15)):
+            off = ((have - want).abs().sum(1) / want.sum(1))[at]
+            print(f"{name}: {int(at.sum())} places, median {float(off.median()):.3f} off, light {float(have[at].sum() / want[at].sum()) - 1:+.4f}")
+            self.assertGreater(int(at.sum()), 50)
+            self.assertLess(float(off.median()), most)                                                       # .01, .07
+            self.assertLess(abs(float(have[at].sum() / want[at].sum()) - 1), .03)
+
+    def test_what_stands_on_a_patch_cuts_it(self):
+        """The floor goes on under the walls of the shed and under the block: no daylight inside at the foot of a wall, no night beside the block."""
+        self.source.add(self.adapter, self.flat_state())
+        floor = self.of("floor")
+        self.assertGreater(int(self.sky.parted[floor].sum()), 10)
+        self.assertEqual(int(self.sky.parted[self.of("roof")].sum()), 0)
+        gen = torch.Generator(device="cuda").manual_seed(5)
+        t, near = 1.5 * torch.rand(4000, generator=gen, device="cuda") - .75, .005 + .06 * torch.rand(4000, generator=gen, device="cuda")
+        zero = torch.zeros_like(t)
+        for name, x in dict(inside=torch.stack((.83 - near, t, zero), 1), outside=torch.stack((.83 + near, t, zero), 1), block=torch.stack((1.62 - .21 - near, 1.4 + .3 * t, zero), 1)).items():
+            surface = torch.full((len(x),), self.carrier.index["floor"], device="cuda")
+            up = torch.tensor([0., 0., 1.], dtype=DT, device="cuda").expand(len(x), 3)
+            patch, u, v = self.carrier.locate(surface, x.to(DT), up)[:3]
+            uv, patch = torch.stack((u, v), 1).float(), patch.to(torch.int32)
+            ok = self.held(patch, uv)
+            want, have = found(self.light, x[ok].contiguous(), up[ok].float()), self.sky.read(patch[ok].contiguous(), uv[ok].contiguous()).double()
+            print(f"{name}: {float(ok.double().mean()):.2f} of the places on the largest part, map over rays there {float(have.sum() / want.sum()):.3f}")
+            self.assertLess(abs(float(have.sum() / want.sum()) - 1), .25 if name == "inside" else .12)           # 1.05, .99, .97
+        self.assertGreater(float(found(self.light, torch.tensor([[1.2, 0., 0.]], device="cuda"), torch.tensor([[0., 0., 1.]], device="cuda")).sum()
+                                 / found(self.light, torch.tensor([[.5, 0., 0.]], device="cuda"), torch.tensor([[0., 0., 1.]], device="cuda")).sum()), 5.)       # (day and night)
+
+    def test_the_parts_are_those_of_a_flood_fill(self):
+        run, side, gen = self.source.program, self.source.side, np.random.default_rng(3)
+        cuts = np.zeros((40, side, side, 2), np.uint8)
+        for k in range(40):
+            if k < 30:
+                cuts[k] = gen.random((side, side, 2)) < (.02 + .02 * k)
+            elif k < 36:                                                                                     # a line across, a ring
+                cuts[k, 5 * (k - 29), :, 0] = 1
+            elif k < 39:
+                a, b = 8, 20 + k - 36
+                cuts[k, a - 1, a:b, 0] = cuts[k, b - 1, a:b, 0] = cuts[k, a:b, a - 1, 1] = cuts[k, a:b, b - 1, 1] = 1
+        want, any_ = np.zeros((40, side, side), np.uint8), np.zeros(40, np.uint8)
+        for k in range(40):
+            label = -np.ones((side, side), int)
+            sizes = []
+            for start in np.ndindex(side, side):
+                if label[start] >= 0:
+                    continue
+                stack, label[start], count = [start], len(sizes), 0
+                while stack:
+                    i, j = stack.pop()
+                    count += 1
+                    for a, b, open_ in ((i + 1, j, i + 1 < side and not cuts[k, i, j, 0]), (i, j + 1, j + 1 < side and not cuts[k, i, j, 1]),
+                                        (i - 1, j, i > 0 and not cuts[k, i - 1, j, 0]), (i, j - 1, j > 0 and not cuts[k, i, j - 1, 1])):
+                        if open_ and label[a, b] < 0:
+                            label[a, b] = len(sizes)
+                            stack.append((a, b))
+                sizes.append(count)
+            want[k], any_[k] = label != int(np.argmax(sizes)), len(sizes) > 1
+        P = int(self.carrier.NP)
+        self.assertGreaterEqual(P, 40)
+        apart, parted = torch.ones((P, side * side), dtype=torch.uint8, device="cuda"), torch.ones(P, dtype=torch.uint8, device="cuda")
+        some = torch.arange(40, dtype=torch.int32, device="cuda")
+        run.parts_of(40, self.source.asked(some, 1), torch.tensor(cuts.reshape(40, -1, 2), device="cuda").contiguous(), apart, parted)
+        np.testing.assert_array_equal(apart[:40].cpu().numpy().reshape(want.shape), want)
+        np.testing.assert_array_equal(parted[:40].cpu().numpy(), any_)
+        self.assertEqual(int(apart[40:].min()), 1)                                                            # the others are left alone
+
+    def test_the_kernels_smooth_as_the_text_says(self):
+        """Against the layers on tensors, on the patches that nothing cuts."""
+        source, sky, P, side = self.source, self.sky, int(self.carrier.NP), self.source.side
+        for suns, skies in ((1, 1), (0, 3)):
+            sky.aim()
+            part = source.ask_apart(0, None, suns, skies)
+            sky.take(part, None, suns, suns + skies)
+            area = source._tables[1].view(P, side, 1, 1).double()
+            y = torch.stack(part[:3], -1).view(P, side, side, suns + skies, 3)[..., suns:, :].double() / area[..., None]
+            nodes, blocks = smoothed(y.sum(3), skies * y.mean(-1).square().sum(3), skies, side)
+            whole = sky.parted == 0
+            self.assertGreater(int(whole.sum()), P // 2)
+            size = nodes[whole].abs().max()
+            self.assertLess(float((sky.node[whole] - nodes[whole]).abs().max() / size), 2e-4)
+            self.assertLess(float((sky.block[whole] - blocks[whole]).abs().max() / size), 5e-4)
+
+    def test_the_source_state_is_the_same_in_the_mean(self):
+        plain, flux, seeds = DirectSource(self.carrier, scene=self.kernels), [], 24
+        for source in (plain, self.source):
+            each = torch.stack([source.add(self.adapter, self.flat_state(), seed=k).received.double() for k in range(seeds)])
+            flux.append((each.mean(0), each.std(0) / seeds ** .5))
+        (a, da), (b, db) = flux
+        z = (a - b) / (da ** 2 + db ** 2).sqrt().clamp_min(1e-6 * a.max())
+        print(f"flux of the patches: largest |z| {float(z.abs().max()):.1f}, all {float(b.sum() / a.sum()) - 1:+.5f}; scatter of a build {float((db.square().sum() / da.square().sum()).sqrt()):.2f} of the former way's")
+        self.assertLess(float(z.abs().max()), 6.)
+        self.assertLess(abs(float(b.sum() / a.sum()) - 1), 2e-3)
+        self.assertLess(float((db.square().sum() / da.square().sum()).sqrt()), .7)                             # .2
+
+    def test_the_way_to_a_pose_does_not_matter(self):
+        at = lambda x, y: dict(block=np.array([[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64))
+        maps = []
+        try:
+            for way in ((at(-.5, -.3),), (at(.3, .2), at(-3.2, -1.4), at(-.5, -.3))):
+                self.adapter.place(self.carrier, at(0, 0))
+                source, sky = self.asked()
+                source.add(self.adapter, self.flat_state())
+                for pose in way:
+                    self.adapter.place(self.carrier, pose)
+                    source.add(self.adapter, self.flat_state())
+                maps.append([x.clone() for x in (sky.node, sky.block, sky.apart, sky.parted, sky.view)])
+            for a, b in zip(*maps):
+                self.assertTrue(torch.equal(a, b))
+            fresh, _ = self.asked()
+            fresh.add(self.adapter, self.flat_state())                                                         # what is asked at the first build where the block stands now
+            self.assertTrue(torch.equal(fresh.sky.apart, maps[0][2]))
+        finally:
+            self.adapter.place(self.carrier, at(0, 0))
+
+
+@GPU
+class SkyInTheImageTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.mkdtemp()
+        cls.scene, cls.adapter, cls.carrier = made(cls.folder, more=dict(sky=heaven(), sign=None))
+        a, car = cls.adapter, cls.carrier
+        cls.groups = MaterialGroups(a, car)
+        compiler, cls.operators = AngularCompiler(car.nz, car.nphi, 7, 11), {}
+        for g, points in cls.groups.representatives(per_group=1, seed=1).items():
+            patch, q, scale = points[0]
+            cls.operators[g] = compiler.compile([point_response(a, car, patch, q, scale, seed=17)], 16, seed=5 + g)
+        cls.spatial = SpatialWeights(car, 7, 5, cls.groups.group_scale, per_node=64, seed=2, stratified=True)
+        cls.camera, cls.points = cls.renderer(), cls.renderer(sky=dict(suns=4))
+        cls.seen, cls.names = seen_shapes(cls.camera.tracer, a)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
+        cls.scene = cls.adapter = cls.carrier = cls.groups = cls.spatial = cls.operators = cls.camera = cls.points = None
+        gc.collect()
+
+    @classmethod
+    def renderer(cls, **settings):
+        return fh.FirstHitRenderer(cls.adapter, cls.carrier, cls.operators, cls.spatial, None, None, links=LINKS, **settings)
+
+    def test_the_image_is_that_of_a_camera_that_asks_the_environment(self):
+        """Shape by shape: the light that a pixel gets straight from the emitters, over 16 builds with other points; and at one sample far less noise."""
+        means, one = [], []
+        for r in (self.camera, self.points):
+            each = []
+            for k in range(16):
+                r.seed = r.chains.seed = k
+                r.update()
+                each.append(r.image(256, 100 + k)[1]["L1"].sum(1))
+            r.seed = r.chains.seed = 0
+            r.update()
+            means.append(torch.stack(each))
+            one.append(torch.stack([r.image(1, 500 + k)[1]["L1"].sum(1) for k in range(8)]))
+        a, b = means
+        for k, name in enumerate(self.names, -1):
+            rows = self.seen == k
+            if name in ("nothing", "lamp") or not bool(rows.any()):
+                continue
+            x, y = a[:, rows].mean(1), b[:, rows].mean(1)
+            if float(x.max()) == 0:                                                                          # (a sheet seen from behind)
+                self.assertEqual(float(y.max()), 0., name)
+                continue
+            ratio, noise = float(y.mean() / x.mean()), float((x.std() ** 2 + y.std() ** 2).sqrt() / 4 / x.mean())
+            print(f"   {name:8s} {int(rows.sum()):5d} pixels: {ratio:.4f} of the camera's own, noise {noise:.4f}")
+            self.assertLess(abs(ratio - 1), .015 + 4 * noise, name)
+        want = a.mean(0)
+        noise = [float((x - want).abs().mean() / want.mean()) for x in one]
+        print(f"one sample: the mean pixel is {noise[0]:.3f} off by the camera's light sample, {noise[1]:.3f} with the sky from the points")
+        self.assertLess(noise[1], .5 * noise[0])
+
+    def test_fewer_reads_than_samples_and_a_state_from_before_an_edit(self):
+        r = self.points
+        r.update()
+        every, few = (torch.stack([r.image(32, 40 + k, reads=n)[1]["L1"].sum(1) for k in range(8)]).mean(0) for n in (None, 2))
+        self.assertLess(abs(float(few.mean() / every.mean()) - 1), .01)
+        with self.assertRaisesRegex(ValueError, "reads must not be 0"):
+            r.image(4, 1, reads=0)
+        shift = np.eye(4)
+        shift[:3, 3] = .3, -.4, .2
+        try:
+            self.adapter.place(self.carrier, dict(ball=shift))
+            self.assertTrue(r.stale and r.points.sky.revision != self.carrier.pose_revision)
+            stale = r.image(64, 7)[1]["L1"]
+            self.assertEqual(r.points.sky.revision, self.carrier.pose_revision)
+            self.camera.update()
+            fresh = self.camera.image(1024, 8)[1]["L1"]
+            self.assertLess(abs(float(stale.mean() / fresh.mean()) - 1), .03)                                    # the camera's part is that of the present poses
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+
+    def test_where_it_cannot_be_had_it_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "Mitsuba was asked for"):
+            self.renderer(sky="points", tracer="mitsuba")
+        with self.assertRaisesRegex(ValueError, "'points' or a dict"):
+            self.renderer(sky="map")
+        with self.assertRaises(TypeError):
+            self.renderer(sky=dict(rayz=2))
+
+
+if __name__ == "__main__":
+    unittest.main()

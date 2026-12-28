@@ -10,8 +10,16 @@
 //
 // A chain surface (View.narrow: a lobe narrower than a direction bin) continues the path by a direction drawn from its material. On any other surface with a
 // glossy part the path is read, and the drawn direction is followed to its next hit for the emitters alone.
+//
+// With -DSKY=1 the light of the environment that arrives straight at the read point is taken in two parts (sky_light.cuh). The direction towards the emitters asks the sun (or an
+// emitter that is no environment). The sky comes from the map of the patch (sky_map.cuh), for the diffuse part of the response; for its glossy part it is what the direction
+// drawn from the material meets. On a chain surface nothing changes.
 #include "../physical/scene_kernel.cuh"
 #include "../geometry/mesh_address.cuh"
+#include "../transport/sky_map.cuh"
+#ifndef SKY
+#define SKY 0
+#endif
 
 using namespace tracer;
 
@@ -25,6 +33,7 @@ struct View {
     int depths;                     // hits at which a path may go on (DEPTHS - 1 at most count)
     int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences
     unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
+    int suns;                       // SKY: directions towards the sun at a read point
     float share;                    // camera samples a record: spp / reads
 };
 
@@ -123,6 +132,30 @@ FN void glint(const Scene &scene, const Glints &G, const Surface &x, vec wi, lon
     gain(sum, beta, weight / arrival.z, E);                 // (the irradiance holds the arrival's cosine, and so does f)
 }
 
+// The sky's light that arrives at the point x of a patch and leaves along wi by the diffuse part of the response: the irradiance of the patch's map at (u, v) times that part
+// for its mean cosine of arrival. At a place for which the map does not speak (sky_map.cuh, holds) the sky is asked by ``rays`` directions, drawn by what the patch sees of it.
+// lane: of the random numbers
+FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, const Surface &x, vec wi, long long patch, float u, float v, int rays, unsigned lane, unsigned seed, const float *beta,
+                 real weight, float *sum) {
+    const real mu = map.cosine[patch];
+    float f[3], E[3];
+    if (!holds(map, patch, u, v)) {
+        for (int k = 0; k < rays && k < 4096; ++k) {
+            vec d;
+            const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, uniform(lane, 2048 + 2 * k, seed), uniform(lane, 2049 + 2 * k, seed), d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
+            if (!(c > real(1e-7)) || !(E[0] + E[1] + E[2] > 0) || !reaches(scene, x, d, FAR)) continue;
+            matte(scene, x.material, x.u, x.v, wi, c, f);
+            for (int a = 0; a < 3; ++a) E[a] *= f[a];
+            gain(sum, beta, weight / (pdf * rays), E);
+        }
+        return;
+    }
+    matte(scene, x.material, x.u, x.v, wi, mu, f);
+    sky_on(map, patch, u, v, E);
+    for (int c = 0; c < 3; ++c) E[c] *= f[c];
+    gain(sum, beta, weight / mu, E);
+}
+
 FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
 
 // sum += x, by a lane among others that add to the same sum
@@ -132,7 +165,7 @@ FN void add(double *sum, const float *x) {
 }
 
 // ---------------------------------------------------------------------------------------------------- the pass
-KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints glints, Sums sums, Records records) {
+KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records) {
     LANE(n);
     const unsigned pixel = unsigned(view.offset) + lane / unsigned(view.per);
     const int number = view.first + int(lane % unsigned(view.per));         // of the sample, among those of its pixel
@@ -152,6 +185,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
     bool own = true, part = false, ending = false;      // own: no scattering yet, an emitter met is the camera's; part: the direction was drawn from a material and shares
     real part_pdf = 0;                                  // the emitters' light with the next-event estimate at its origin; ending: it is followed for that alone
     vec part_from = eye;
+    float coat[3] = {0, 0, 0};                          // SKY: of a direction drawn at the read point, beta for the glossy part of the response alone
     const int depths = least(view.depths, DEPTHS - 1);
     for (int depth = 0; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
@@ -160,14 +194,17 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         if (hit.prim < 0) {
             escaped(scene, way, L);
             if (own) gain(emit, beta, 1, L);
-            if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way)), L);
+            if (part && SKY && ending) {
+                if (above(sky, L)) gain(direct, beta, share(part_pdf, view.suns * sun_density(scene, sky, way)), L);
+                else gain(direct, coat, 1, L);
+            } else if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way)), L);
             break;
         }
         Surface x = surface(scene, hit);
         if (x.light >= 0) {
             emitted(scene, x, -1 * way, L);
             if (own) gain(emit, beta, 1, L);
-            if (part) gain(direct, beta, share(part_pdf, towards_density(scene, x, part_from)), L);
+            if (part) gain(direct, beta, share(part_pdf, SKY && ending ? view.suns * sun_density(scene, sky, x, part_from) : towards_density(scene, x, part_from)), L);
         }
         if (ending) break;
         face(x, way);
@@ -176,15 +213,18 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);
         // the light that comes straight from the emitters
-        const Pair to_light = depth ? Pair{uniform(id, dimension, view.seed), uniform(id, dimension + 1, view.seed)} : point(index, pixel, view.key, 1);
-        const Lit lit = lit_by(scene, x.p, to_light.x, to_light.y);
-        const vec to = to_local(x, lit.d);
-        if (lit.pdf > 0 && to.z > real(1e-7)) {
-            float f[3];
-            const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
-            if (f[0] + f[1] + f[2] > 0 && reaches(scene, x, lit.d, lit.distance)) {
-                for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
-                gain(direct, beta, (shared ? share(lit.pdf, other) : 1_r) / lit.pdf, f);
+        const bool apart = SKY && !narrow;
+        for (int k = 0, many = apart ? view.suns : 1; k < many; ++k) {
+            const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, view.seed), uniform(id, dimension + 32 * k + 1, view.seed)} : point(index * many + k, pixel, view.key, 1);
+            const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, sun_again(scene, sky, to_light.x), to_light.y) : lit_by(scene, x.p, to_light.x, to_light.y);
+            const vec to = to_local(x, lit.d);
+            if (lit.pdf > 0 && to.z > real(1e-7)) {
+                float f[3];
+                const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
+                if (f[0] + f[1] + f[2] > 0 && reaches(scene, x, lit.d, lit.distance)) {
+                    for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
+                    gain(direct, beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
+                }
             }
         }
         // the read point: its record, and the light that the chains bring there
@@ -209,6 +249,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
                 if (glints.has) glint(scene, glints, x, wi, a.patch, float(a.q[0]), float(a.q[1]), uniform(id, dimension + 2, view.seed), beta, view.share, direct);
+                if (SKY) from_map(scene, sky, map, x, wi, a.patch, float(a.q[0]), float(a.q[1]), view.suns, id, view.seed, beta, view.share, direct);
             } else
                 sums.left[0] = 1;
         }
@@ -221,6 +262,10 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         const Pair onward = depth ? Pair{uniform(id, dimension + 4, view.seed), uniform(id, dimension + 5, view.seed)} : point(index, pixel, view.key, 2);
         const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, view.seed), onward.x, onward.y);
         if (!(drawn.pdf > 0) || !(drawn.wo.z > real(1e-7))) break;
+        if (SKY && !narrow) {
+            matte(scene, x.material, x.u, x.v, wi, drawn.wo.z, coat);
+            for (int c = 0; c < 3; ++c) coat[c] = beta[c] * most(drawn.weight[c] - float(coat[c] / drawn.pdf), 0.f);
+        }
         for (int c = 0; c < 3; ++c) beta[c] *= drawn.weight[c];
         if (!(isfinite(beta[0]) && isfinite(beta[1]) && isfinite(beta[2]))) break;
         way = to_world(x, drawn.wo), o = leave(x, way);
@@ -230,9 +275,9 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
     add(sums.emit + 3 * size_t(pixel), emit), add(sums.direct + 3 * size_t(pixel), direct), add(sums.open + 3 * size_t(pixel), opened);
 }
 
-// The chains' light at read points whose address the carrier gave after the pass (rows of the records, which hold the addresses now): the ray from just above
+// The chains' light, and that of the sky's maps, at read points whose address the carrier gave after the pass (rows of the records, which hold the addresses now): the ray from just above
 // the point finds the surface again, as TransportCamera._chain_light_open does. Several rows can belong to one pixel.
-KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, Sums sums, Records records, const long long *rows) {
+KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records, const long long *rows) {
     LANE(n);
     const size_t row = size_t(rows[lane]);
     const vec back = read3(records.direction + 3 * row), way = -1 * back;
@@ -243,6 +288,7 @@ KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, Sums sums,
     const vec wi = to_local(x, back);
     if (x.surface != records.surface[row] || !(wi.z > real(1e-6))) return;
     float sum[3] = {0, 0, 0};
-    glint(scene, glints, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
+    if (glints.has) glint(scene, glints, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
+    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], float(records.q[4 * row]), float(records.q[4 * row + 1]), view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum);
     for (int c = 0; c < 3; ++c) atomicAdd(sums.direct + 3 * size_t(records.pixel[row]) + c, double(sum[c]));
 }

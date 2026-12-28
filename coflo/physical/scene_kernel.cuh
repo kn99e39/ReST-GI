@@ -260,6 +260,25 @@ FN real eval_pdf(const Scene &scene, int material, real u, real v, vec wi, vec w
     return lobe * share + (1 - share) * matte;
 }
 
+// The diffuse part of that alone: f(wi, wo) cos(wo) for a direction wo with the cosine mu, on the side of wi; it depends on nothing else of wo. 0 for a conductor
+FN void matte(const Scene &scene, int material, real u, real v, vec wi, real mu, float *value) {
+    const int *row = scene.material + size_t(material) * M_COLUMNS;
+    const float *matter = scene.matter + size_t(material) * F_COLUMNS;
+    value[0] = value[1] = value[2] = 0;
+    if (wi.z < 0) {
+        if (!(row[M_FLAGS] & BOTH_SIDES)) return;
+        wi.z = -wi.z;
+    }
+    if (row[M_KIND] == CONDUCTOR || !(wi.z > 0 && mu > 0)) return;
+    float body[3];
+    colour(scene, matter + F_DIFFUSE, row[M_DIFFUSE], u, v, body);
+    const real under = row[M_KIND] == DIFFUSE ? INV_PI * mu : INV_PI * matter[F_INV_ETA_2] * mu * through(matter, wi.z) * through(matter, mu);
+    for (int c = 0; c < 3; ++c) {
+        const real inside = row[M_KIND] == DIFFUSE ? 0_r : (row[M_FLAGS] & NONLINEAR) ? body[c] * matter[F_INSIDE] : real(matter[F_INSIDE]);
+        value[c] = float(body[c] / (1 - inside) * under);
+    }
+}
+
 FN void eval(const Scene &scene, int material, real u, real v, vec wi, vec wo, float *value) { eval_pdf(scene, material, u, v, wi, wo, value); }
 FN real pdf(const Scene &scene, int material, real u, real v, vec wi, vec wo) { float value[3]; return eval_pdf(scene, material, u, v, wi, wo, value); }
 
@@ -425,19 +444,11 @@ FN int chosen(const float *share, int n, real &r) {
 // a place t of [0, 1] with a density in proportion to a + (b - a) t
 FN real slanted(real r, real a, real b) { return a + b > 0 ? between(r * (a + b) / (a + sqrt(most(fma(r, b * b - a * a, a * a), 0_r))), 0_r, 1_r) : r; }
 
-// A direction drawn from p towards the emitters. pick, r1, r2: three numbers in [0, 1). An emitter is chosen with its probability (G_CHANCE:
-// Mitsuba's, the same for each unless the scene weights them), then a point of it: of an area light uniformly on its triangles, of an environment
-// map in proportion to its luminance, as Mitsuba draws them (the numbers map to other points than Mitsuba's, the densities are the same).
-FN Lit towards(const Scene &scene, vec p, real pick, real r1, real r2) {
-    Lit out = {vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1};
-    real chance = 0;
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        chance = scene.glow[size_t(k) * G_COLUMNS + G_CHANCE];
-        out.light = k;
-        if (pick < chance) break;
-        pick -= chance;
-    }
-    if (out.light < 0) return out;
+// A direction drawn from p towards the emitter ``light`` by two numbers in [0, 1): of an area light a point uniformly on its triangles, of an environment
+// map in proportion to its luminance, as Mitsuba draws them (the numbers map to other points than Mitsuba's, the densities are the same). chance: the probability
+// that it was this emitter.
+FN Lit towards_one(const Scene &scene, vec p, int light, real chance, real r1, real r2) {
+    Lit out = {vec{0, 0, 1}, FAR, 0, {0, 0, 0}, light};
     const int *row = scene.light + size_t(out.light) * L_COLUMNS;
     const float *glow = scene.glow + size_t(out.light) * G_COLUMNS;
     if (row[L_KIND] == AREA) {
@@ -463,6 +474,20 @@ FN Lit towards(const Scene &scene, vec p, real pick, real r1, real r2) {
         sky_at(scene, around, b, out.L);
     }
     return out;
+}
+
+// A direction drawn from p towards the emitters. pick, r1, r2: three numbers in [0, 1). An emitter is chosen with its probability (G_CHANCE:
+// Mitsuba's, the same for each unless the scene weights them), then a point of it (towards_one).
+FN Lit towards(const Scene &scene, vec p, real pick, real r1, real r2) {
+    int light = -1;
+    real chance = 0;
+    for (int k = 0; k < scene.lights && k < 4096; ++k) {
+        chance = scene.glow[size_t(k) * G_COLUMNS + G_CHANCE];
+        light = k;
+        if (pick < chance) break;
+        pick -= chance;
+    }
+    return light < 0 ? Lit{vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1} : towards_one(scene, p, light, chance, r1, r2);
 }
 
 // The density per solid angle with which ``towards`` draws, from the point ``from``, the direction of a ray that was found another way: one that

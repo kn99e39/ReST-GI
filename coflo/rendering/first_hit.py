@@ -38,6 +38,11 @@ the next update() on either way (scene_kernel reads its tables again then, some 
 the adapter by the next image(); materials belong to the renderer (its responses are made of them), whose edit needs a new one,
 which reads them anew.
 
+The sky (``sky="points"``). One light sample a pixel is what an image of one sample is noisy by: it asks an environment, of which a point in a room sees a few hundredths. On
+request the camera's sample asks the sun alone, the environment's brightest spots (coflo.physical.sky_light), and the light of the sky at the read point is read from the map
+that the points of the source state leave on every patch (coflo.transport.sky_map); the rays of these points then go where their patch sees the sky. Who owns which light path does not
+change. The maps are smoothed, so the image has a small error that more samples do not take away; the images of a camera that Mitsuba traces are as without.
+
 In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
 that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,
 read by the camera as direct light, and left out of the state's source.
@@ -68,6 +73,7 @@ import torch
 from ..physical import scene_kernel
 from ..physical.mesh_scene import MeshSceneAdapter
 from ..physical.response_sampling import scene_lobes
+from ..physical.sky_light import SkyLight
 from ..physical.stages import Stages
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
@@ -77,6 +83,7 @@ from ..transport.link_coupling import scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
+from ..transport.sky_map import SkyMap
 from ..transport.split_states import SplitResponse, smallest_patches
 from .kernel_camera import KernelCamera
 from .kernel_camera import supported as camera_supported
@@ -108,7 +115,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto"):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -143,7 +150,10 @@ class FirstHitRenderer:
         than those of a diffuse one. The camera and the chains go on as the responses themselves say.
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
-        adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones)."""
+        adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
+        sky: who finds the light that arrives straight from an environment at the camera's read points (see the module text). None (default): the camera's light sample.
+        "points", or a dict of settings (share: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open: coflo.transport.sky_map.SkyMap): that sample asks the
+        sun alone, and the sky is read from what the points of the source state find of it; ValueError where Mitsuba traces, without an environment or without such points."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
         self.generator, self.local, self.medium = generator, local, medium
@@ -171,6 +181,10 @@ class FirstHitRenderer:
         if source not in ("points", "relation", "traced"):
             raise ValueError("source must be 'points', 'relation' or 'traced'")
         self.points = DirectSource(carrier, rays=rays, scene=self.tracer) if source == "points" else None
+        if sky not in (None, "points") and not isinstance(sky, dict):
+            raise ValueError("sky must be None, 'points' or a dict of settings")
+        self._sky = None if sky is None else {} if sky == "points" else dict(sky)
+        self._take_sky()
         self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
         self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         if coupling is None:
@@ -214,6 +228,16 @@ class FirstHitRenderer:
         else:
             raise ValueError("tracer must be 'auto', 'kernels', 'mitsuba' or a KernelScene")
 
+    def _take_sky(self):
+        """The maps of the sky for the present scene for kernels, where the renderer was asked for them (``sky``)."""
+        if self._sky is None:
+            return
+        if self.tracer is None or self.points is None:
+            raise ValueError("the sky from the points of the source state needs the scene for kernels and a source state from points" + (f" ({self.untraced})" if self.tracer is None else ""))
+        settings = dict(self._sky)
+        light = SkyLight(self.tracer, **{k: settings.pop(k) for k in ("share", "fields") if k in settings})
+        self.points.sky = SkyMap(self.points, light, **settings)
+
     def _follow(self):
         """Brings the scene for kernels to the carrier's present poses, and to the emitters as they are."""
         old = self.tracer
@@ -226,6 +250,7 @@ class FirstHitRenderer:
             for part in (self.chains, self.points):
                 if part is not None and part.scene is old:
                     part.scene = self.tracer
+            self._take_sky()
         else:
             old.follow()
 
@@ -321,7 +346,10 @@ class FirstHitRenderer:
             self.chains.trace()                         # a state from before an edit: the camera's part is up to date
         stages, how = Stages(), dict(batch=batch, material=material, chains=self.chains if self._with_chains else None)
         if self._by_kernels(adapter, material):
-            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, **how)
+            sky = None if self.points is None else self.points.sky
+            if sky is not None:
+                sky.follow(self.seed)                   # (as the chains: the camera's part is up to date also with a state from before an edit)
+            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, sky=sky, **how)
         else:
             camera = TransportCamera(adapter, self.carrier, spp, seed, **how)
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)

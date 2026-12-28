@@ -28,6 +28,10 @@ asked by one of them (direct_source.cu, ``arriving``), compiled once: the caller
 chains and this module share one. Any other scene, and an adapter that lists spots, is asked through Mitsuba in a kernel that Dr.Jit records at every
 launch. Points, numbers and densities are the same in both; the map from the numbers to a point of an emitter is the kernel scene's own, so the two
 agree as two estimates of one integral do (tests/test_coflo_light_kernels.py).
+
+With ``sky`` (coflo.transport.sky_map.SkyMap) the light of an environment is asked in two parts (coflo.physical.sky_light): every point sends one ray to the sun, or towards the emitters
+that are no environment, and rays of its own to the sky, where its patch sees it. The state is the same in the mean and less noisy; what the rays to the sky say is
+kept as the map that the camera reads.
 """
 
 import math
@@ -94,6 +98,7 @@ class DirectSource:
         self.along = numbers(torch.stack([torch.fmod(code.to(DT) * a, 1.) for a in GOLDEN], -1))
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         self.shift = numbers(torch.rand((P, 2), dtype=DT, device=dev, generator=gen))
+        self.sky = None                                                                         # a SkyMap of these points, or None (see the module text)
         self._surface = car.patch_surface.to(torch.int32).contiguous()
         self.surface = mi.UInt32(mi.Int32(self._surface))
         self.program, self._lists, self._asked = Program(Path(__file__).with_suffix(".cu")), None, None
@@ -154,10 +159,20 @@ class DirectSource:
             raise ValueError("the kernel scene belongs to another adapter")
         return True
 
-    def _ask(self, seed, patches, rays):
-        """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters."""
-        car, run, scene = self.car, self.program, self.scene
-        scene.follow()
+    @property
+    def frames(self):
+        """[NP, cells, 9]: the points with their normals and tangents, in the rest frames of their surfaces."""
+        return self._tables[0].view(int(self.car.NP), self.cells, 9)
+
+    def pose_of(self, surface, world):
+        """[4, 4] on the host: the rigid motion from the rest frame of a surface to where ``world`` (a matrix of carrier.world) puts it (rest_poses, of one)."""
+        rest_poses(self.car)
+        return (world.cpu() @ self.car.__dict__["_rest_poses"]["unstretch"][surface]).numpy()
+
+    def asked(self, patches, rays, seed=0):
+        """The kernels' ``Points`` for these patches (int32; None: all) with so many rays a point, at the present poses."""
+        car, run = self.car, self.program
+        self.scene.follow()
         if self._asked is None:
             frame, area, along, shift = self._tables
             self._asked = run.struct("Points", frame=frame, area=area, along=along, shift=shift, surface=self._surface, pose=None, patches=None, side=self.side, rays=1,
@@ -166,11 +181,23 @@ class DirectSource:
         if revision != car.pose_revision:
             points.set(pose=rest_poses(car)[:, :3].float().contiguous())
             self._asked = points, car.pose_revision
-        n = (int(car.NP) if patches is None else len(patches)) * self.cells * rays
-        points.set(patches=patches, rays=rays, turn=math.fmod(seed * SEEDS[0], 1.), other=math.fmod(seed * SEEDS[1], 1.))
-        out = [torch.empty(n, dtype=torch.int32 if k == 3 else torch.float32, device=car.device) for k in range(6)]
-        ray_kernel(run, "arriving")(n, scene.given(run), points, *out)
+        return points.set(patches=patches, rays=rays, turn=math.fmod(seed * SEEDS[0], 1.), other=math.fmod(seed * SEEDS[1], 1.))
+
+    def _launch(self, name, patches, rays, seed, *more, after=()):
+        n, run = (int(self.car.NP) if patches is None else len(patches)) * self.cells * rays, self.program
+        points = self.asked(patches, rays, seed)
+        out = [torch.empty(n, dtype=torch.int32 if k == 3 else torch.float32, device=self.car.device) for k in range(6)]
+        ray_kernel(run, name)(n, self.scene.given(run), *more, points, *after, *out)
         return out
+
+    def _ask(self, seed, patches, rays):
+        """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters."""
+        return self._launch("arriving", patches, rays, seed)
+
+    def ask_apart(self, seed, patches, suns, skies):
+        """The light in two parts (``sky``): every point has ``suns`` rays to the sun and to the emitters that are no environment, and then ``skies`` rays to the sky, by the
+        shares of its fields that the patch has (SkyMap.aim)."""
+        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(self.sky.view, suns))
 
     # ------------------------------------------------------------------------------------------------ the state
     def add(self, adapter, incident, seed=0, unread=None):
@@ -187,13 +214,25 @@ class DirectSource:
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         rest, fine = (None, ()) if len(adapter.spots) or self.rays == 1 else self._kinds(incident.split, unread)
         pieces = [(rest, 1)] if rest is None or len(rest) else []
+        sky = self.sky if self.sky is not None and self.on_kernels(adapter) else None
+        if sky is not None:
+            sky.aim()
         for some, rays in pieces + [(some, self.rays) for some in fine]:                                # (light by direction takes much room: a piece at a time)
             landing = incident.landing(unread, some)
-            for part in self._arriving(adapter, seed, some, rays):
-                self._lay(incident, part, some, rays, landing)
+            if sky is None:
+                for part in self._arriving(adapter, seed, some, rays):
+                    self._lay(incident, part, some, rays, landing, flat=rays == 1)
+            else:
+                suns, skies = (rays if sky.light.others else 1) if sky.light.asks else 0, sky.rays if rays == 1 else sky.fine        # (the sun is as good as one direction: one ray finds it)
+                part = self.ask_apart(seed, some, suns, skies)
+                self._lay(incident, part, some, suns + skies, landing, flat=rays == 1)
+                sky.take(part, some, suns, suns + skies)
+                del part
             if landing is not None:
                 incident.take(landing)
             del landing
+        if sky is not None:
+            sky.finish()
         return incident
 
     def _kinds(self, split, unread):
@@ -207,9 +246,8 @@ class DirectSource:
             self._lists = split, unread, (index(~fine) if some else None, some)
         return self._lists[2]
 
-    def _lay(self, incident, part, patches, rays, landing):
-        """The light of _arriving(.., patches, rays) into a split state, on lobed patches into its ``landing``. The flat patches are among those that see one
-        ray a point."""
+    def _lay(self, incident, part, patches, rays, landing, flat=True):
+        """The light of _arriving(.., patches, rays) into a split state, on lobed patches into its ``landing``. flat: whether flat patches are among these."""
         car, split, (S, A), run = self.car, incident.split, incident.nodes, self.program
         if self.side % (S - 1):
             raise ValueError("the cells must divide the intervals between the state's nodes")
@@ -226,7 +264,7 @@ class DirectSource:
             incident.received += sums.sum(1)
         else:
             incident.received.index_add_(0, patches, sums.sum(1))
-        if rays == 1 and len(incident.flat):
+        if flat and len(incident.flat):
             run.flat(many * S * S, light, state)
         if incident.moments is not None or incident.full is not None or landing is not None:
             run.lay(many * self.cells, light, state)

@@ -21,6 +21,11 @@ random numbers are not. What a scene that the kernels support leaves of it (no r
         (DeltaChains.tables, the arithmetic of look_up): the irradiance there times the response without its cosine, for one of the kept directions of arrival.
   H     read(): the state at the read point, state.radiance(patch, bin, q, material), times the throughput of the path.
 
+The sky from the points of the source state (``sky``, coflo.transport.sky_map). One light sample of an environment is mostly noise: in a room it asks the sun or a sky of
+which the point sees a few hundredths. With the maps of the sky the sample at the read point is left to the sun and to the emitters that are no environment, and the light
+of the sky comes from the map of the patch, times the diffuse part of the response; what the glossy part mirrors of the sky is found by the direction drawn from the
+material, whose ray is traced anyway. The camera owns the same paths as without. L1 is then no longer free of error in the mean: the maps are smoothed. No ray is added.
+
 The path is continued at chain surfaces: with ``chains`` their surfaces (DeltaChains.surfaces), else the surfaces whose lobe is narrower than min_lobe
 (coflo.physical.response_sampling.scene_lobes, measured once an adapter). It is read at its first hit on any other carrier surface. A path that is still on
 a chain surface after max_delta continuations, or after DEPTHS - 1 = 63 of them, is given up and counted in ``open``.
@@ -77,6 +82,8 @@ SOURCE = Path(__file__).with_suffix(".cu")
 LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 13 ms in the Dining Room)
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
+NO_SKY = dict(dict.fromkeys(("chance", "sun", "sun_share", "marked", "node", "cell", "row", "mass", "turn")), suns=0, across=0, down=0, tall=0, width=0, height=0, sun_total=1., level=0.)        # (a kernel without SKY)
+NO_MAP = dict(dict.fromkeys(("node", "block", "cosine", "parted", "apart", "view")), side=0, fields=0)
 DT = torch.float64
 
 
@@ -162,14 +169,15 @@ def supported(adapter, carrier, material=None, scene=None):
 class KernelCamera:
     """Buffers are [pixels, 3] float64 in the adapter's pixel order (row-major: pixel = y * width + x), as TransportCamera's."""
 
-    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None):
+    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None, sky=None):
         """As TransportCamera(adapter, carrier, spp, seed, batch=, material=, chains=, sequence=), with the scene for kernels.
         scene: the KernelScene of this carrier (coflo.physical.scene_kernel), of this adapter or of another adapter of the same Mitsuba scene (another view).
         batch: samples a pixel in one launch, at most (default: all of them; a launch takes LAUNCH samples at most whatever it is).
         material: the group_scale function of the scene's spatial weights at a hit (MaterialGroups.at_hit); its tables are read, it is not called. None: the
         records hold no material and a read state finds it from the addresses.
         chains: the DeltaChains of the scene at its current poses; the states that are read must be composed with the same chains.
-        sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles."""
+        sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles.
+        sky: None, or the coflo.transport.sky_map.SkyMap of this carrier at its current poses: the light of the sky at the read points is then read from it (see the module text)."""
         ok, why = supported(adapter, carrier, material, scene)
         if not ok:
             raise Unsupported(why)
@@ -183,7 +191,10 @@ class KernelCamera:
         self.pixels = pixel_count(adapter.resolution)
         self.width, self.height = (int(adapter.resolution[0]), int(adapter.resolution[1])) if isinstance(adapter.resolution, (tuple, list)) else (int(adapter.resolution),) * 2
         self.batch = max(1, min(int(batch) if batch else self.spp, LAUNCH))
-        self.program = Program(SOURCE)
+        if sky is not None and sky.light.scene is not scene:
+            raise ValueError("the sky's maps belong to another scene for kernels")
+        self.sky = sky
+        self.program = Program(SOURCE) if sky is None else Program(SOURCE, SKY=1)
         self.left = 0                                   # records of the last pass whose address the carrier gave
 
     def _narrow(self, min_lobe):
@@ -205,7 +216,12 @@ class KernelCamera:
         is waited for where the records are gathered."""
         car, n, program = self.car, self.pixels, self.program
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
-        chains = self.chains
+        chains, sky = self.chains, self.sky
+        if sky is not None:
+            if reads == 0:
+                raise ValueError("the sky's light at the read points is taken with their records: reads must not be 0")
+            if sky.revision != car.pose_revision:
+                raise RuntimeError("the sky's maps belong to other poses of the carrier: follow() makes them anew")
         if chains is not None:
             if reads == 0:
                 raise ValueError("the chains' light at the read points is taken with their records: reads must not be 0")
@@ -223,7 +239,8 @@ class KernelCamera:
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
         view = program.struct("View", lens=self.lens, narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
-                              depths=int(max_delta), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, share=self.spp / reads if reads else 0.)
+                              depths=int(max_delta), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, share=self.spp / reads if reads else 0.)
+        light, map_ = (program.struct("SkyLight", **NO_SKY), program.struct("SkyMap", **NO_MAP)) if sky is None else (sky.light.given(program), sky.given(program))
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
         records = program.struct("Records", count=count, **rec)
         given, charts, run = self.scene.given(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
@@ -234,9 +251,9 @@ class KernelCamera:
             step = max(1, LAUNCH // per)                                        # pixels of a launch
             for offset in range(0, n, step):
                 view.set(offset=offset)
-                run(min(step, n - offset) * per, given, charts, view, glints, sums, records)
+                run(min(step, n - offset) * per, given, charts, view, glints, light, map_, sums, records)
             done += per
-        samples = self._gather(rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, sums, records, rows) if tables else None)
+        samples = self._gather(rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, light, map_, sums, records, rows) if tables or sky is not None else None)
         return {k: v / self.spp for k, v in out.items()}, samples
 
     def _gather(self, rec, reads, count, left, late):
