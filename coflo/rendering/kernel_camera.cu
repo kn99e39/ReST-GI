@@ -14,6 +14,7 @@
 // With -DSKY=1 the light of the environment that arrives straight at the read point is taken in two parts (sky_light.cuh). The direction towards the emitters asks the sun (or an
 // emitter that is no environment). The sky comes from the map of the patch (sky_map.cuh), for the diffuse part of the response; for its glossy part it is what the direction
 // drawn from the material meets. On a chain surface nothing changes.
+#include "../physical/half.cuh"
 #include "../physical/scene_kernel.cuh"
 #include "../geometry/hit_address.cuh"
 #include "../transport/sky_map.cuh"
@@ -54,6 +55,11 @@ struct Records {                    // one row a record, in the order in which t
     int *count;                     // [1]: the rows that are taken
     int *surface, *prim, *pixel, *patch, *bin, *group;
     float *point, *direction, *weight, *scale, *q;
+};
+
+struct Shots {                      // what the rays of the image meet first, for who looks at the image afterwards (reconstructor.cu); null: nobody asks
+    int *key;                       // [pixels, spp]: the shape, -1: none
+    unsigned short *shade;          // [pixels, spp, 8], half precision: its normal (towards the camera), the distance from the eye, the albedo of its diffuse part, 0
 };
 
 enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
@@ -166,7 +172,7 @@ FN void add(double *sum, const float *x) {
 }
 
 // ---------------------------------------------------------------------------------------------------- the pass
-KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records) {
+KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records, Shots shots) {
     LANE(n);
     const unsigned pixel = unsigned(view.offset) + lane / unsigned(view.per);
     const int number = view.first + int(lane % unsigned(view.per));         // of the sample, among those of its pixel
@@ -188,6 +194,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     vec part_from = eye;
     float coat[3] = {0, 0, 0};                          // SKY: of a direction drawn at the read point, beta for the glossy part of the response alone
     const int depths = least(view.depths, DEPTHS - 1);
+    if (shots.key) shots.key[id] = -1;
     for (int depth = 0; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
         float L[3];
@@ -210,6 +217,13 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         if (ending) break;
         face(x, way);
         const vec back = -1 * way, wi = to_local(x, back);
+        if (shots.key && !depth) {
+            float s[8];
+            shots.key[id] = x.shape;
+            put(s, x.n), s[3] = float(norm(x.p - eye)), s[7] = 0;
+            diffuse_reflectance(scene, x.material, x.u, x.v, wi, s + 4);
+            ((uint4 *)shots.shade)[id] = eight(s);
+        }
         if (x.surface < 0 || x.light >= 0 || !(wi.z > real(1e-6))) break;
         const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);

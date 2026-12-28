@@ -36,7 +36,7 @@ from torch.utils.weak import WeakTensorKeyDictionary
 GROUP = 256                                             # lanes of a block
 C = {"int": (ctypes.c_int32, (torch.int32,)), "unsigned": (ctypes.c_uint32, (torch.int32,)), "float": (ctypes.c_float, (torch.float32,)),
      "double": (ctypes.c_double, (torch.float64,)), "long long": (ctypes.c_int64, (torch.int64,)), "unsigned char": (ctypes.c_uint8, (torch.uint8, torch.bool)),
-     "unsigned short": (ctypes.c_uint16, (torch.int16, torch.uint16)),
+     "unsigned short": (ctypes.c_uint16, (torch.int16, torch.uint16, torch.float16)),
      "bool": (ctypes.c_uint8, (torch.bool,))}            # type in the source -> of a number, of a tensor's elements
 _programs, _where, _thread, _lock = {}, {}, threading.local(), threading.RLock()
 _on_host = WeakTensorKeyDictionary()

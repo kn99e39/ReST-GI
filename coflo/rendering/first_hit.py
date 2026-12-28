@@ -395,33 +395,34 @@ class FirstHitRenderer:
         for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
         self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
-    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False):
+    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=None):
         """The arguments of image(), those that were not given filled in."""
         adapter = self.adapter if adapter is None else adapter
         if getattr(adapter, "medium", None) is not None:
             raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
         batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution))) if batch is None else batch
-        return dict(spp=spp, seed=seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle)
+        return dict(spp=spp, seed=seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle, reconstructor=reconstructor)
 
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains)
+                            material=self._material(), chains=chains, shots=view["reconstructor"] is not None)
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
         return (self.carrier.pose_revision, None if self.chains is None or self.chains.standing is None else self.chains.standing.now, None if self.points is None or self.points.sky is None else self.points.builds)
 
-    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False):
+    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=None):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
         Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
         max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass. middle: the one sample of a pixel (spp=1) goes through its middle
-        and not through a random point of it (KernelCamera; ValueError where Mitsuba traces). Rays that update(view=) sent off for these arguments are not sent again."""
+        and not through a random point of it (KernelCamera; ValueError where Mitsuba traces). Rays that update(view=) sent off for these arguments are not sent again.
+        reconstructor: a coflo.rendering.reconstructor.Reconstructor of this scene, which takes the noise out of the image; its parts stay as they were traced. None (default): the image as it is."""
         if self.state is None:
             raise RuntimeError("no state: call update() first")
-        view, (drawn, self._drawn), stages = self._view(spp, seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle), (self._drawn, None), Stages()
+        view, (drawn, self._drawn), stages = self._view(spp, seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle, reconstructor=reconstructor), (self._drawn, None), Stages()
         kernels = passed = None
         if drawn is not None and drawn[0] == view and drawn[1] == self._read_by_camera() and not self.stale and self._with_chains == (self.chains is not None):
             kernels, (*_, camera, passed) = True, drawn
@@ -436,16 +437,18 @@ class FirstHitRenderer:
                     self.points.sky.follow(self.seed)   # (as the chains: the camera's part is up to date also with a state from before an edit)
                 camera = self._camera(view, self.chains if self._with_chains else None)
             else:
-                if middle:
-                    raise ValueError("the camera through Mitsuba draws its place in the pixel")
+                if middle or reconstructor is not None:
+                    raise ValueError("the camera through Mitsuba draws its place in the pixel, and does not keep what the Reconstructor asks")
                 camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None)
+        together = lambda base, H: base["EMIT"] + base["L1"] + H
         if kernels:
-            base, H, count = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads, passed=passed)
+            made = together if reconstructor is None else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height))
+            base, H, count, image = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads, passed=passed, made=made)
             stages.lap("trace")
         else:
             base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
             stages.lap("trace")
             H, count = camera.read(records, self.state), 0 if records["pixel"] is None else len(records["pixel"])
-        image = base["EMIT"] + base["L1"] + H
+            image = together(base, H)
         stages.lap("read")
         return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count, seconds=stages)
