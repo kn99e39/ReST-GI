@@ -369,9 +369,8 @@ class Columns:
         Dining Room, the light of the sources and of the caustic chains on its lobed patches: the source and response stages of a frame 53.7 -> 33.4 ms, 14.6 -> 10.7
         with the small patches flat; WL150B."""
         if self._lit is None:
-            wide = torch.zeros((len(self.E), -(-self.numbers // 32) * 32), dtype=torch.float32, device=self.E.device)      # (lobes.cu: TILE numbers a lane)
-            wide[:, :self.numbers] = self.E
-            self._lit = self.run.struct("Lit", columns=wide, R=self.numbers, width=wide.shape[1], nodes=len(self.E))
+            wide, width = self.wide
+            self._lit = self.run.struct("Lit", columns=wide, R=self.numbers, width=width, nodes=len(self.E))
         index = lambda x: (None, x.start or 0) if isinstance(x, slice) else (x.to(torch.int32).contiguous(), 0)
         (of, first_of), (to, first_to), values = index(rows), index(places), light[0, 0].numel()
         jobs = len(range(*rows.indices(len(light)))) if isinstance(rows, slice) else len(rows)
@@ -382,6 +381,14 @@ class Columns:
             data.set(of=None if of is None else of[first:first + some], to=None if to is None else to[first:first + some], first_of=first_of + first, first_to=first_to + first)
             self.run.gather_lit(some * (-(-self.numbers // 32)) * width, data)
         data.set(light=None, place=None, order=None, target=None, of=None, to=None)
+
+    @property
+    def wide(self):
+        """(E with its rows filled up by zeros to whole TILEs of 32 numbers (lobes.cu), the length of such a row)."""
+        if getattr(self, "_filled", None) is None:
+            self._filled = torch.zeros((len(self.E), -(-self.numbers // 32) * 32), dtype=torch.float32, device=self.E.device)
+            self._filled[:, :self.numbers] = self.E
+        return self._filled, self._filled.shape[1]
 
     @property
     def waves(self):

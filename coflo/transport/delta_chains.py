@@ -633,16 +633,9 @@ class DeltaChains:
         if split is not None and field.moments is None and field.nodes[0] == NODES and field.dtype == torch.float32 and events in (None, 1):
             onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]
             field.flat.add_(onto if patches is None else onto * patches[split.flat_patches][:, None, None])
-            records, full = self.program.struct("Records", **self._kept), None if field.full is None else field.full.values
-            plans = self._landings(split) if field.held else []
-            for k, plan in enumerate(plans or [None]):                            # the lobed patches some at a time: their light by direction takes 1.8 MB a patch
-                if plan is None and full is None:
-                    break
-                light = None if plan is None else torch.zeros((plan.count, self.carrier.NB * field.nodes[1] ** 2, field.nodes[0] ** 2, 3), dtype=torch.float32, device=field.values.device)
-                self.program.project(len(self._kept["patch"]), records, self.carrier.NP, self.carrier.NB, *field.nodes, events or self.events, patches, split.slots, len(split.full_patches),
-                                     None if k else full, None if plan is None else plan.row, light)
-                if plan is not None:
-                    field.take((light, plan))
+            if patches is None and field.full is None and self.standing is not None and self.standing.bring(field, events or self.events):
+                return field
+            self._project(field, self._kept, events or self.events, patches)
             return field
         rec = self.records
         keep = torch.ones(len(rec["patch"]), dtype=torch.bool, device=rec["patch"].device)
@@ -656,14 +649,28 @@ class DeltaChains:
             field.add(rec["patch"][r].long(), rec["bin"][r].long(), rec["q"][r].to(DT), rec["flux"][r])
         return field
 
-    def _landings(self, split, most=256):
-        """The Landings (coflo.transport.split_states) of the lobed patches that the kept records arrive on, ``most`` patches each; made once for a trace and a split."""
-        if self._lands is None or self._lands[0] is not split:
+    def _project(self, field, kept, events, patches=None):
+        """The records ``kept`` onto the full and the lobed patches of a split state."""
+        split, records, full = field.split, self.program.struct("Records", **kept), None if field.full is None else field.full.values
+        plans = self._landings(split, kept["patch"]) if field.held else []
+        for k, plan in enumerate(plans or [None]):                                # the lobed patches some at a time: their light by direction takes 1.8 MB a patch
+            if plan is None and full is None:
+                break
+            light = None if plan is None else torch.zeros((plan.count, self.carrier.NB * field.nodes[1] ** 2, field.nodes[0] ** 2, 3), dtype=torch.float32, device=field.values.device)
+            self.program.project(len(kept["patch"]), records, self.carrier.NP, self.carrier.NB, *field.nodes, events, patches, split.slots, len(split.full_patches),
+                                 None if k else full, None if plan is None else plan.row, light)
+            if plan is not None:
+                field.take((light, plan))
+
+    def _landings(self, split, patch, most=256):
+        """The Landings (coflo.transport.split_states) of the lobed patches that records with these patches arrive on, ``most`` patches each; those of the last trace's records are
+        made once for a split."""
+        if self._lands is None or self._lands[0] is not split or self._lands[2] is not patch:
             from .split_states import Landing
-            arrived = torch.unique(self._kept["patch"])
+            arrived = torch.unique(patch)
             lobed = on_host(split.lobed_patches)
             takers = lobed[np.isin(lobed, arrived.cpu().numpy())]                 # (no chain ends on a chain surface)
-            self._lands = split, [Landing(split, None, upload(takers[k:k + most], torch.long)) for k in range(0, len(takers), most)]
+            self._lands = split, [Landing(split, None, upload(takers[k:k + most], torch.long)) for k in range(0, len(takers), most)], patch
         return self._lands[1]
 
     def flux(self, events=None):

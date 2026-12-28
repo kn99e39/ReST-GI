@@ -7,7 +7,9 @@ the shapes that move were away (the kernel scene's division: coflo.physical.scen
   asks which segments meet a box of a moving shape (``review``: the boxes of coflo.physical.movers), and walks their start points again, through the whole scene, with the same numbers;
   puts beside each other what such a start point brought and what it brings now (``renew``): the same, something else, nothing;
   walks the start points on chain surfaces that move, all of them;
-  makes the maps of the patches anew that lost or gained an arrival; the maps of all others stay.
+  makes the maps of the patches anew that lost or gained an arrival; the maps of all others stay;
+  gives a split state (coflo.transport.split_states) the numbers that its lobed patches hold of the light that stands, and brings to them the arrivals alone in which the build differs
+  from it (``bring``): a patch that keeps the direction takes 1.8 MB for its light by direction, and the numbers of all of them made anew were a third of the response stage.
 
 What comes out is what a walk of all start points through the scene as it stands brings (tests/test_coflo_standing_chains.py), but for the order in which a sum adds up. It depends on
 the present poses and on which shapes have moved so far, not on the poses in between.
@@ -25,8 +27,10 @@ from ..geometry.mesh_address import mesh_address
 from ..physical.cuda_kernel import on_host, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.scene_kernel import ALL, STANDING
+from .lobes import Columns, Mirror
 
 DT = torch.float64
+MOST = 1 << 15                                      # changed records on lobed patches up to which they are brought to the numbers one by one
 MARGIN = 1.2e-3                                     # the boxes of the moving shapes are wider by this: what lies on a start point (delta_chains.PROBE) takes its light too
 INTS = "patch", "bin", "events", "at"
 REALS = "u", "v", "zz", "pp", "wx", "wy", "wz", "red", "green", "blue"
@@ -35,7 +39,8 @@ REALS = "u", "v", "zz", "pp", "wx", "wy", "wz", "red", "green", "blue"
 class StandingChains:
     def __init__(self, chains, room=1 << 17):
         """chains: a DeltaChains. room: rows for the arrivals of start points that are walked again; it grows with them."""
-        self.chains, self.room, self.now, self._of, self._able = chains, int(room), 0, None, None
+        self.chains, self.room, self.now, self._of, self._able, self._split, self._numbers = chains, int(room), 0, None, None, None, {}
+        self._told, self._pinned, self._list = None, None, None
 
     # ------------------------------------------------------------------------------------------------ what stands
     def able(self):
@@ -57,6 +62,7 @@ class StandingChains:
         of = c.scene, None if c.scene is None else c.scene.structures, seed
         if self._of is None or self._of[0] is not of[0] or self._of[1:] != of[1:]:
             self._of = self.held = None
+            self._numbers = {}
             if self.able():
                 self._stand(seed)
             self._of = of
@@ -167,7 +173,59 @@ class StandingChains:
         run.record(len(self.kept) + n, arrivals, self.kept, len(self.kept), self.held, self.step, self._records)
         c._kept = {k: x[:len(self.kept) + n] for k, x in self.records.items()}
         self.again, self.more, self.touched = again, more, touched             # of the last build
+        self._told = None
+        if self._split is not None:
+            self._compare(*self._split)
+
+    # ------------------------------------------------------------------------------------------------ what a state holds of it
+    def _compare(self, split, events):
+        """The records on the lobed patches of this split in which the build differs from what stands; their number is on its way to the host."""
+        c, n = self.chains, len(self.chains._kept["patch"])
+        tally = torch.zeros(1, dtype=torch.int32, device=self.list.device)
+        self._list = torch.empty(n, dtype=torch.int32, device=self.list.device) if self._list is None or len(self._list) < n else self._list
+        c.program.changed(n, self.arrivals, self._records, self.kept, len(self.kept), events, split.slots, len(split.full_patches), self._list, tally)
+        if self._pinned is None:
+            self._pinned = torch.empty(1, dtype=torch.int32).pin_memory()
+        self._pinned.copy_(tally, non_blocking=True)
+        there = torch.cuda.Event()
+        there.record()
+        self._told = self._pinned, there, split, events
+
+    def bring(self, field, events):
+        """field (an incident split state) += the projection of the records on its lobed patches, for DeltaChains.incident: chains of at most ``events`` events. Returns whether it was done here."""
+        split, c, run = field.split, self.chains, self.chains.program
+        if self.held is None or any(not isinstance(part.op, (Columns, Mirror)) for part in split.parts) or c._kept is None:
+            return False
+        if self._told is None or self._told[2] is not split or self._told[3] != events:
+            self._split = split, events
+            self._compare(split, events)
+        told, there = self._told[:2]
+        there.synchronize()
+        many = int(told[0])
+        if many > MOST:
+            return False
+        key = id(split), events, field.nodes
+        if key not in self._numbers or self._numbers[key][0] is not split:
+            self._numbers[key] = split, self._stands_on(field, events)
+        for z, rows, numbers in ((field.held[k], *x) for k, x in enumerate(self._numbers[key][1]) if x is not None):
+            z[rows].add_(numbers) if isinstance(rows, slice) else z.index_add_(0, rows, numbers)
+        for part, z in zip(split.parts, field.held) if many else ():
+            E, width = (None, 0) if isinstance(part.op, Mirror) else part.op.wide
+            run.bring(many * (1 if E is None else part.op.numbers), self.arrivals, self._records, self.kept, self._list, split.slots, len(split.full_patches), part.place(len(split.lobed_patches)),
+                      E, z.shape[1], width, *field.nodes, z)
+        return True
+
+    def _stands_on(self, field, events):
+        """For every part of the split state: None, or which of its patches the light that stands arrives on (a slice or indices), and the numbers they hold of it."""
+        c, split, out = self.chains, field.split, []
+        whole = type(field)(split, *field.nodes)
+        c._project(whole, {k: x[:len(self.kept)] if k != "patch" else self.rows["patch"][self.kept.long()] for k, x in self.records.items()}, events)
+        for part, z in zip(split.parts, whole.held):
+            on = np.flatnonzero((z.abs().amax((1, 2, 3)) > 0).cpu().numpy())
+            out.append((slice(int(on[0]), int(on[-1]) + 1) if on[-1] - on[0] == len(on) - 1 else upload(on, torch.long), z[upload(on, torch.long)].clone()) if len(on) else None)
+        return out
 
     def nbytes(self):
-        held = [] if self.held is None else [*self.rows.values(), *self.records.values(), *self.stood["room"], self.stood["onto"], self.seen, self.list, self.place, self.gone, *self._segments.values()]
+        held = [] if self.held is None else [*self.rows.values(), *self.records.values(), *self.stood["room"], self.stood["onto"], self.seen, self.list, self.place, self.gone, *self._segments.values(),
+                                             *(x[1] for _, kept in self._numbers.values() for x in kept if x is not None)]
         return sum(x.numel() * x.element_size() for x in held)

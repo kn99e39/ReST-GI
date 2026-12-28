@@ -1,6 +1,8 @@
 """The chains that are kept past the shapes that stand (coflo.transport.standing_chains): after an edit they are those of a walk of all start points through the scene as it stands."""
 
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 import torch
@@ -9,7 +11,10 @@ import coflo                                                            # noqa: 
 from coflo.geometry.mesh_address import mesh_address
 from coflo.physical import scene_kernel as sk
 from coflo.physical.ray_kernel import ray_kernel
+from coflo.transport import standing_chains
 from coflo.transport.delta_chains import DeltaChains
+from coflo.transport.lobes import Columns, Mirror
+from coflo.transport.split_states import SplitField, StateSplit
 from tests.test_coflo_light_kernels import COUNT, EVENTS, GOLD, MOVES, T, chains_apart, made, traced
 
 DT = torch.float64
@@ -107,6 +112,36 @@ class StandingChainsTest(unittest.TestCase):
             for k, x in held(chains).items():
                 self.assertTrue(torch.equal(x, first[k]), k)
             self.same(chains)
+
+    def test_a_split_state_holds_what_the_present_records_bring(self):
+        """The numbers of the lobed patches: those of what stands, and the records in which the build differs, against the projection of all records of the build."""
+        a, car = made()
+        scene = sk.KernelScene(a, car, loose=sorted(MOVES))
+        chains = self.chains(a, car, scene)
+        on = lambda *names: torch.nonzero(torch.isin(car.patch_surface, torch.tensor([car.index[k] for k in names], device="cuda")))[:, 0]
+        gen, columns = torch.Generator(device="cuda").manual_seed(4), Columns.uniform(car.nz, car.nphi, 11, 7)
+        columns.E = torch.rand((car.NB * 49, 45), device="cuda", generator=gen)
+        mirror = Mirror(SimpleNamespace(nz=car.nz, nphi=car.nphi, shape=(3, car.NB * 121, car.NB * 49)), .01)
+        back, front = on("back", "block"), on("side", "back")           # (the patches of one surface are in both parts)
+        flat = torch.ones(car.NP, dtype=torch.bool, device="cuda")
+        flat[on("back", "block", "side")] = False
+        split = StateSplit(car, flat, [(columns, back), (mirror, front)])
+        off = lambda: mock.patch.object(standing_chains, "MOST", -1)
+        for moves in (None, MOVES, dict(MOVES, block=np.eye(4))):
+            if moves is not None:
+                a.place(car, moves)
+            chains.trace()
+            for events in (1, None):
+                have = chains.incident(SplitField(split, 7, 7), events)
+                with off():
+                    want = chains.incident(SplitField(split, 7, 7), events)
+                    self.assertFalse(chains.standing.bring(SplitField(split, 7, 7), events or chains.events))
+                self.assertGreater(float(want.held[0].abs().max()), 0.)
+                torch.testing.assert_close(have.flat, want.flat, rtol=0, atol=0)
+                for x, y in zip(have.held, want.held):
+                    torch.testing.assert_close(x, y, rtol=0, atol=5e-6 * float(y.abs().max()))
+            brought = int(chains.standing._told[0][0])
+            self.assertGreater(brought, 20)                             # (what the mirror brings, which moves, is no part of what stands)
 
     def test_a_shape_that_moves_for_the_first_time_is_one_that_moves_from_then_on(self):
         a, car = made()

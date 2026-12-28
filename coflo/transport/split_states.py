@@ -146,6 +146,14 @@ class Part:
     def __len__(self):
         return len(self.at)
 
+    def place(self, lobed):
+        """[lobed patches] (int32): the row of a lobed patch in this part, -1 where it is not in it. Kept."""
+        if getattr(self, "_place", None) is None or len(self._place) != lobed:
+            place = np.full(lobed, -1)
+            place[self.at] = np.arange(len(self))
+            self._place = upload(place, torch.int32)
+        return self._place
+
     def numbers(self, angular):
         """How many a node of a state with these angular nodes has: an outgoing or an incident one."""
         return self.op.leaving if angular == OUTGOING[1] else self.op.numbers
