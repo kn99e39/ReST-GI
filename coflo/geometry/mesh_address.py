@@ -103,6 +103,7 @@ class MeshAddress:
         self.given, self._given = self.program.struct("MeshCharts", pose=None, **self._members), {}
         self._rest = torch.stack([carrier._charts[i][1].cpu() for i in self.surfaces])                   # from the rest frames to the frames that the poses move
         self._revision, self.answered = None, 0
+        self._poses = torch.zeros((len(carrier.specs), 2, 3, 4), dtype=DT), [None] * len(carrier.specs)      # on the host: from the rest frames to the world, and back; of which pairs of carrier.world
 
     def given_to(self, program):
         """The charts at the carrier's present poses for a program that includes mesh_address.cuh: its MeshCharts. Ask again after an edit of the poses (the
@@ -116,12 +117,17 @@ class MeshAddress:
     def _pose(self):
         car = self.car
         if self._revision != car.pose_revision:
-            pose = torch.zeros((len(car.specs), 2, 4, 4), dtype=DT)
-            pose[self.surfaces, 0] = torch.stack([car.world[i][0] for i in self.surfaces]) @ self._rest
-            pose[self.surfaces, 1] = torch.from_numpy(inverse(pose[self.surfaces, 0].numpy()))
+            pose, of = self._poses
+            moved = [k for k, i in enumerate(self.surfaces) if of[i] is not car.world[i]]              # (what has not moved stands where it stood)
+            if moved:
+                at = [self.surfaces[k] for k in moved]
+                there = torch.stack([car.world[i][0] for i in at]) @ self._rest[moved]
+                pose[at, 0], pose[at, 1] = there[:, :3], torch.from_numpy(inverse(there.numpy()))[:, :3]
             for i in self.flats:
-                pose[i, 0], pose[i, 1] = car.world[i]
-            pose = pose[:, :, :3].contiguous().to(car.device, non_blocking=True)
+                if of[i] is not car.world[i]:
+                    pose[i, 0], pose[i, 1] = (m[:3] for m in car.world[i])
+            of[:] = car.world
+            pose = pose.to(car.device, non_blocking=True)
             for given in (self.given, *self._given.values()):
                 given.set(pose=pose)
             self._revision = car.pose_revision

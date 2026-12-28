@@ -254,10 +254,24 @@ FN vec ray(const Rays &q, const float *cell, int bin, int place) {
 }
 FN int eighth(double x) { return between(int(x * 256), 0, 255); }
 
-// The rays of the patches ``some``, which stand: those whose way meets the box of a moving shape before it ends, or gets as far from the patch as anything near can be (reach), are listed. The others end as they end without these shapes
-KERNEL pick(unsigned n, Clusters c, Rays q, const int *some, const float *reach, Movers m, const int *stands, const float *before, int *hits, int *list, int *tally) {
+// The patches with a moving shape in their reach (near: now, or at the update before): around [patches, 3 + shapes]: the middle of a patch and how far from it each of the shapes matters (below zero: never)
+KERNEL reached(unsigned n, const float *around, Movers m, unsigned char *now, unsigned char *near) {
     LANE(n);
-    const int all = q.nz * q.nphi * SEGMENTS, p = some[lane / all], k = lane % all, bin = k / SEGMENTS, cell = k % SEGMENTS;
+    const float *a = around + size_t(lane) * (3 + m.count);
+    const bool before = now[lane];
+    bool is = false;
+    for (int k = 0; k < m.count && !is; ++k) {
+        float gap = 0;
+        for (int j = 0; j < 3; ++j) { const float d = fmaxf(fmaxf(m.boxes[6 * k + j] - a[j], a[j] - m.boxes[6 * k + 3 + j]), 0.f); gap += d * d; }
+        is = sqrtf(gap) <= a[3 + k];
+    }
+    now[lane] = is, near[lane] = is || before;
+}
+// The rays of the patches ``near``, which stand: those whose way meets the box of a moving shape before it ends, or gets as far from the patch as anything near can be (reach), are listed. The others end as they end without these shapes
+KERNEL pick(unsigned n, Clusters c, Rays q, const unsigned char *near, const float *reach, Movers m, const int *stands, const float *before, int *hits, int *list, int *tally) {
+    LANE(n);
+    const int all = q.nz * q.nphi * SEGMENTS, p = lane / all, k = lane % all, bin = k / SEGMENTS, cell = k % SEGMENTS;
+    if (!near[p]) return;
     const size_t at = size_t(p) * all + k;
     const float *x = c.cell + (size_t(p) * CELLS + cell) * 9;
     if (on_its_way(m, read(x), ray(q, x, bin, place_in_bin(bin, cell)), least(before[at], reach[p]))) list[atomicAdd(tally + LOOKED, 1)] = int(at);

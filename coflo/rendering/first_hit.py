@@ -227,7 +227,7 @@ class FirstHitRenderer:
             raise ValueError("a traced source and domain operators need launches and packets")
         self.launches, self.packets, self.seed = launches or 1, packets or 1, seed
         self.state, self.seconds = None, None
-        self._relation_revision, self._state_revision = carrier.pose_revision, None
+        self._relation_revision, self._state_revision, self._drawn = carrier.pose_revision, None, None
 
     def _take_tracer(self, asked):
         """``tracer`` (the KernelScene, or None where Mitsuba traces) and ``untraced`` (then: why)."""
@@ -319,11 +319,13 @@ class FirstHitRenderer:
         """Whether the carrier was edited after the state was built (the state is then the stale-transport arm)."""
         return self.state is not None and self._state_revision != self.carrier.pose_revision
 
-    def update(self):
+    def update(self, view=None):
         """Bring the relation (and the scene for kernels) to the carrier's current poses (when they changed) and rebuild the state. Returns the
         seconds per kind of step: update (relation), geometry (the generator's inputs), source, response, coupling, generator, chains, assemble. The device
-        may still be at work then; reading the times waits for it (coflo.physical.stages.Stages)."""
-        stages = Stages()
+        may still be at work then; reading the times waits for it (coflo.physical.stages.Stages).
+        view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state, and are sent off while the host prepares the relation, for which
+        the device would wait."""
+        stages, self._drawn = Stages(), None
         self._follow()
         if self.chains is not None:                     # an edit of a light, which the poses do not show, changes them too
             self.chains.revision = None
@@ -340,6 +342,15 @@ class FirstHitRenderer:
                 return held[0]
             points.own = True
             stages.lap("source")
+            if view is not None and self.points.sky.revision == self.carrier.pose_revision and (self.chains is None or self.chains.revision == self.carrier.pose_revision):
+                view, cover = self._view(**view), getattr(self.coupling, "exposure", None)
+                if cover is not None:                   # (the host waits for the covered points: their small launches go before the long one of the camera)
+                    cover.update()
+                    stages.lap("update")
+                if self._by_kernels(view["adapter"], self._material()):
+                    camera = self._camera(view, self.chains)
+                    self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"])
+                    stages.lap("trace")
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update(wait=False)
             self._relation_revision = self.carrier.pose_revision
@@ -350,6 +361,8 @@ class FirstHitRenderer:
             if self.coupling.settle() & (not hasattr(self.factors, "settle") or self.factors.settle()):
                 break
             R = self._composed(points, stages)
+        if self.chains is not None:                     # (the camera reads their maps, also where no state took their light)
+            self.chains.settle()
         self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
         self.seconds = stages
         return stages
@@ -374,37 +387,52 @@ class FirstHitRenderer:
         for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
         self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
+    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False):
+        """The arguments of image(), those that were not given filled in."""
+        adapter = self.adapter if adapter is None else adapter
+        if getattr(adapter, "medium", None) is not None:
+            raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
+        batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution))) if batch is None else batch
+        return dict(spp=spp, seed=seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle)
+
+    def _camera(self, view, chains):
+        """The camera of a view, by kernels."""
+        return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
+                            material=self._material(), chains=chains)
+
+    def _read_by_camera(self):
+        """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
+        return (self.carrier.pose_revision, None if self.chains is None or self.chains.standing is None else self.chains.standing.now, None if self.points is None or self.points.sky is None else self.points.builds)
+
     def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
         Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
         max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass. middle: the one sample of a pixel (spp=1) goes through its middle
-        and not through a random point of it (KernelCamera; ValueError where Mitsuba traces)."""
+        and not through a random point of it (KernelCamera; ValueError where Mitsuba traces). Rays that update(view=) sent off for these arguments are not sent again."""
         if self.state is None:
             raise RuntimeError("no state: call update() first")
-        adapter = self.adapter if adapter is None else adapter
-        if getattr(adapter, "medium", None) is not None:
-            raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
-        if batch is None:
-            batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution)))
-        material = self._material()
-        self._follow()
-        if self._with_chains and self.chains.revision != self.carrier.pose_revision:
-            self.chains.trace()                         # a state from before an edit: the camera's part is up to date
-        stages, how = Stages(), dict(batch=batch, material=material, chains=self.chains if self._with_chains else None)
-        kernels = self._by_kernels(adapter, material)
-        if kernels:
-            sky = None if self.points is None else self.points.sky
-            if sky is not None:
-                sky.follow(self.seed)                   # (as the chains: the camera's part is up to date also with a state from before an edit)
-            camera = KernelCamera(adapter, self.carrier, spp, seed, scene=self.tracer, sky=sky, middle=middle, **how)
+        view, (drawn, self._drawn), stages = self._view(spp, seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle), (self._drawn, None), Stages()
+        kernels = passed = None
+        if drawn is not None and drawn[0] == view and drawn[1] == self._read_by_camera() and not self.stale and self._with_chains == (self.chains is not None):
+            kernels, (*_, camera, passed) = True, drawn
         else:
-            if middle:
-                raise ValueError("the camera through Mitsuba draws its place in the pixel")
-            camera = TransportCamera(adapter, self.carrier, spp, seed, **how)
+            material = self._material()
+            self._follow()
+            if self._with_chains and self.chains.revision != self.carrier.pose_revision:
+                self.chains.trace()                     # a state from before an edit: the camera's part is up to date
+            kernels = self._by_kernels(view["adapter"], material)
+            if kernels:
+                if self.points is not None and self.points.sky is not None:
+                    self.points.sky.follow(self.seed)   # (as the chains: the camera's part is up to date also with a state from before an edit)
+                camera = self._camera(view, self.chains if self._with_chains else None)
+            else:
+                if middle:
+                    raise ValueError("the camera through Mitsuba draws its place in the pixel")
+                camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None)
         if kernels:
-            base, H, count = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads)
+            base, H, count = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads, passed=passed)
             stages.lap("trace")
         else:
             base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)

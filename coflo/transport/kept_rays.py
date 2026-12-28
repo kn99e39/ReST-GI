@@ -32,7 +32,7 @@ class KeptRays:
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene, a SkyMap and a StandingLight."""
         self.points, self._of, self.wide = points, None, None
         self.singles, self._told = None, None
-        self.near, self.stopped = 0, 0                      # rays of the last build that met a box, and that were stopped
+        self.near, self.stopped, self.made = 0, 0, 0        # rays of the last build that met a box, and that were stopped; how often the light was made
 
     def serves(self, incident, unread):
         """Whether this way knows all that the state is made of."""
@@ -108,6 +108,7 @@ class KeptRays:
         points, split, (S, A) = self.points, incident.split, incident.nodes
         run, scene, standing, sky, car = points.program, points.scene, points.standing, points.sky, points.car
         P, dev = int(car.NP), car.device
+        self.made += 1
         standing.give(incident)
         boxes, zeros = scene.moving_boxes(), lambda *size, dtype=torch.float32: torch.zeros(size, dtype=dtype, device=dev)
         tally, wide = zeros(2, dtype=torch.int32), min(self.count, self.wide)

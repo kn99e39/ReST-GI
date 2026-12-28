@@ -147,16 +147,13 @@ class SkyMap:
         old = [self._around(i) for i in moved]
         for i in moved:
             self._place(i, worlds[i])
-        low, high = self._boxes
+        ways = [(np.minimum(a[0], b[0]), np.maximum(a[1], b[1])) for a, b in zip(old, map(self._around, moved))]        # the box that a surface keeps to on its way
+        low, high = self._boxes[0] - self._reach, self._boxes[1] + self._reach
+        meets = lambda least, largest, some: np.flatnonzero(((high[:, some] >= least[:, None]) & (low[:, some] <= largest[:, None])).all(0))
+        some = meets(np.min([a for a, _ in ways], 0), np.max([b for _, b in ways], 0), slice(None))                     # (first with all of them as one)
         near = np.zeros(self.P, bool)
-        for i, a in zip(moved, old):
-            b = self._around(i)
-            least, largest = np.minimum(a[0], b[0]), np.maximum(a[1], b[1])
-            here = low[0] - self._reach <= largest[0]
-            for k in range(3):
-                here &= high[k] + self._reach >= least[k]
-                here &= low[k] - self._reach <= largest[k]
-            near |= here
+        for least, largest in ways:
+            near[some[meets(least, largest, some)]] = True
         return np.flatnonzero(near)
 
     def _around(self, i):

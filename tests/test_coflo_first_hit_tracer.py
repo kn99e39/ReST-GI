@@ -236,14 +236,14 @@ class FirstHitTracerTest(unittest.TestCase):
                 self.assertLess(float((whole[name] - base[name]).abs().max()), 1e-9 * max(1., float(base[name].abs().max())), name)
         one = camera(2, 4)                                                                              # some records are told to have no address
         base, records = camera(2, 4).trace_first()
-        H, send = camera(2, 4).read(records, R.state), one._pass
+        H, send = camera(2, 4).read(records, R.state), one.start
         def without(*args):
             out, rec, reads, count, left, late = send(*args)
             some = torch.nonzero(rec["patch"][:int(count)] >= 0)[::7, 0]
             rec["patch"][some] = LEFT
             left += len(some)
             return out, rec, reads, count, left, (lambda rows, records: None)                           # (their light through chains is in the sums already)
-        one._pass = without
+        one.start = without
         _, seen, count = one.whole(R.state)
         self.assertEqual((count, one.left), (len(records["pixel"]), -(-len(records["pixel"]) // 7)))
         self.assertLess(float((seen - H).abs().max() / H.abs().max()), 2e-6)

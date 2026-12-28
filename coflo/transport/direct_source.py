@@ -253,14 +253,19 @@ class DirectSource:
             state = self._added(adapter, incident, seed, unread, stands)
             return lambda: state
         ready = self._kept.start(incident, unread, seed)
+        self.sky.finish()                                                                               # (its maps are on their way: who launches something now finds them; see ``builds``)
 
         def finish():
             ready()
             incident.unlit = incident.received == 0
             incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
-            self.sky.finish()
             return incident
         return finish
+
+    @property
+    def builds(self):
+        """How often the maps of the sky were made by rays that are kept: another number after ``ahead`` was finished says that they were made once more, and what was launched in between has read the first."""
+        return self._kept.made
 
     def _added(self, adapter, incident, seed, unread, stands=False):
         """add() without the rays that are kept. stands: what StandingLight.follow answered for this build, where it was asked already."""

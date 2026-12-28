@@ -239,7 +239,7 @@ class ClusterRelation:
         # for the updates: the pairs of surfaces that are not done once, the rays of the moving patches, and how wide the launches were
         self._pairs_moved = np.concatenate((self._pairs(self.moving, self.moving + self.standing), self._pairs(self.standing, self.moving)))
         self._pairs_given, self._moves_given = upload(self._pairs_moved, torch.int32), upload(self._moves, torch.int32)
-        self._near_before, self._told = np.zeros(len(self._still), bool), None                     # (as many lanes as at the last update do not say anything of this one)
+        self._near_now, self._told = torch.zeros(self.P, dtype=torch.uint8, device=dev), None                     # (as many lanes as at the last update do not say anything of this one)
 
     def _reach_around(self):
         """How far from a standing patch something of a moving shape can matter to what its rays find near it: as far as the farthest near thing that one of them meets of what stands (it could come before that), and as far as a patch of
@@ -257,34 +257,30 @@ class ClusterRelation:
         of_shape = np.array([until(area[surface == s], fine[surface == s]).max(initial=0.) if s >= 0 else 0. for s in (int(self.scene.surface[k]) for k in self.scene.loose)])
         own = np.maximum(seen + ball[:, 3], until(area, self._wide))
         reach = np.maximum(own[:, None], of_shape[None])
-        self._around = ball[self._still, :3], reach[self._still]
+        reach_of, reach_of[self._still] = np.full_like(reach, -1.), reach[self._still]
+        self._around = upload(np.concatenate((ball[:, :3], reach_of), 1), torch.float32).contiguous()
         self._limit = upload(reach.max(1, initial=0.) + ball[:, 3] + ball[self._moves, 3].max(initial=0.), torch.float32)          # .. along a ray, which goes from a cell to some place of the other patch
 
     def _begin(self):
-        """What a build asks, on the host: the boxes of the moving shapes, and the patches with one of these in their reach, now or at the last update."""
-        self._movers_at = boxes = self.scene.moving_boxes(2 * LIFT)
-        centre, reach = self._around
-        gap = np.linalg.norm(np.maximum(np.maximum(boxes[None, :, :3] - centre[:, None], centre[:, None] - boxes[None, :, 3:]), 0), axis=2)
-        now = (gap <= reach).any(1)
-        self._near = self._still[now | self._near_before]
-        self._near_before = now
+        """The boxes of the moving shapes, and which patches have one of these in their reach, now or at the last update."""
+        boxes = self.scene.moving_boxes(2 * LIFT)
+        self._movers = self.program.struct("Movers", boxes=upload(boxes, torch.float32) if len(boxes) else None, count=len(boxes))
+        self._near = torch.empty(self.P, dtype=torch.uint8, device=self.car.device)
+        self.program.reached(self.P, self._around, self._movers, self._near_now, self._near)
 
     def _move(self):
         """What the moving shapes make of the relation at the present poses. The launches are as wide as those of the last update and an eighth more; what they found is on its way to the host then (settle)."""
         dev, run, stood, C = self.car.device, self.program, self.stood, self._given[1]
-        boxes, near = self._movers_at, self._near
-        movers = run.struct("Movers", boxes=upload(boxes, torch.float32) if len(boxes) else None, count=len(boxes))
-        rays, bins = self.NB * SEGMENTS, self.P * self.NB
-        near_given = upload(near, torch.int32) if len(near) else None
+        movers, rays, bins = self._movers, self.NB * SEGMENTS, self.P * self.NB
         wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 8 + 1024)
-        made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, len(near) * rays)
+        made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, self.P * rays, LOOKS * SEGMENTS)
         queue = MOVED if self._told is None else max(MOVED, 2 * max(self._told[QUEUE:]))
         if self.links is None or len(self.links) < stood + made:
             self.links = torch.empty((stood + made + made // 4, LINK), dtype=torch.int32, device=dev)
             self.links[:stood] = self._stood_links
         tally = self._counts(len(self._pairs_moved))
-        list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, len(near) * rays))
-        run.pick(len(near) * rays, C, self.rays, near_given, self._limit, movers, self.hits_stood, self.away, self.hits, picked, tally)
+        list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, self.P * rays))
+        run.pick(self.P * rays, C, self.rays, self._near, self._limit, movers, self.hits_stood, self.away, self.hits, picked, tally)
         run.review(stood, C, self.links, movers, list_, tally)
         rounds = ROUNDS // 2 if self._told is None else min(ROUNDS, max(2, sum(k > 0 for k in self._told[QUEUE:]) + 1))
         queues = [wide(QUEUE + k, queue) for k in range(1, rounds)]
@@ -310,7 +306,7 @@ class ClusterRelation:
         self.used = self._used.clone()                                          # [2, nodes]: whether a link arrives at a node; whether one leaves it
         run.mark(made, self.links[stood:], self.clusters.N, self.used)
         self._answer = Told(tally, self._answer)
-        self._pending = dict(made=made, open=open_, asked=asked, looked=looked, queues=queues, rounds=rounds, near=len(near))
+        self._pending = dict(made=made, open=open_, asked=asked, looked=looked, queues=queues, rounds=rounds)
         self.version += 1
 
     def settle(self):
@@ -331,7 +327,7 @@ class ClusterRelation:
             if enough:
                 self._counted = self.stood + told[MADE], told[ENTRIES]
                 self._stats = dict(links=self._counted[0], links_kept=self.stood, links_made=told[MADE], links_asked=told[ASKED] + told[MADE], links_reviewed=told[OPEN], entries=self._counted[1],
-                                   leaves=self._counted[0], patches_near=had["near"], rays_asked=told[LOOKED] + len(self._moves) * self.NB * SEGMENTS)
+                                   leaves=self._counted[0], rays_asked=told[LOOKED] + len(self._moves) * self.NB * SEGMENTS)
                 return first
             first = False
             self._move()

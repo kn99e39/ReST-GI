@@ -209,23 +209,23 @@ class KernelCamera:
             return None
         return marks.to(torch.int32).contiguous()
 
-    def trace_first(self, max_delta=8, min_lobe="bin", reads=None):
+    def trace_first(self, max_delta=8, min_lobe="bin", reads=None, passed=None):
         """The camera-side pass, without any state: ({EMIT, L1, medium_first, open: [pixels, 3] sample means}, the read records). As
         TransportCamera.trace_first: max_delta continuations of a path at most; min_lobe (radians, "bin" for one direction bin of the carrier, None for no
         continuation) is not used with ``chains``; reads: the samples a pixel that leave a record (default: all; 0: the camera's own part alone). The device
-        is waited for where the records are gathered."""
-        out, rec, reads, count, left, late = self._pass(max_delta, min_lobe, reads)
+        is waited for where the records are gathered. passed: what start() with these settings gave."""
+        out, rec, reads, count, left, late = self.start(max_delta, min_lobe, reads) if passed is None else passed
         samples = self._gather(rec, reads, count, left, late)                   # (a record that gets its address there adds to the sums)
         return {k: v / self.spp for k, v in out.items()}, samples
 
-    def whole(self, field, max_delta=8, min_lobe="bin", reads=None):
+    def whole(self, field, max_delta=8, min_lobe="bin", reads=None, passed=None):
         """trace_first() and read() of a state in one go: ({EMIT, L1, medium_first, open}, H, the number of read records). A state that can (SplitReadField.sees) answers the records by a launch of
-        its own, and the device is waited for once, at the end."""
+        its own, and the device is waited for once, at the end. passed: what start() with these settings gave."""
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         if not reads or self.material is None or not hasattr(field, "sees") or not getattr(field, "reads_material", False) or not field.sees(self.pixels * reads):
-            base, samples = self.trace_first(max_delta, min_lobe, reads)
+            base, samples = self.trace_first(max_delta, min_lobe, reads, passed)
             return base, self.read(samples, field), 0 if samples["pixel"] is None else len(samples["pixel"])
-        out, rec, reads, count, left, late = self._pass(max_delta, min_lobe, reads)
+        out, rec, reads, count, left, late = self.start(max_delta, min_lobe, reads) if passed is None else passed
         H, bad = torch.zeros((self.pixels, 3), dtype=DT, device="cuda"), torch.zeros(1, dtype=torch.int32, device="cuda")
         field.seen(rec, self.pixels * reads, count, H, bad)
         rows, missing, wrong = torch.cat((count, left, bad)).tolist()           # (waits for the device)
@@ -240,8 +240,9 @@ class KernelCamera:
         mean = lambda x, many: x if many == 1 else x / many
         return {k: mean(v, self.spp) for k, v in out.items()}, mean(H, reads), rows
 
-    def _pass(self, max_delta, min_lobe, reads):
-        """The launches of trace_first: (sums, the records' tensors, reads, how many records there are and how many of them have no address [1] each, on the device, late: see _gather)."""
+    def start(self, max_delta=8, min_lobe="bin", reads=None):
+        """Sends off the rays of trace_first (or of ``whole``), which ask no state: a caller that knows its view before the state is there gives the device this work while it prepares the state, and hands the
+        answer over later (``passed``). It is (sums, the records' tensors, reads, how many records there are and how many of them have no address, [1] each on the device, late: see _gather)."""
         car, n, program = self.car, self.pixels, self.program
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         chains, sky = self.chains, self.sky

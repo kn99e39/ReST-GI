@@ -6,6 +6,7 @@ import math
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
 import numpy as np
@@ -25,6 +26,7 @@ from coflo.rendering import first_hit as fh                             # noqa: 
 from coflo.transport import sky_map as sm                               # noqa: E402
 from coflo.transport.direct_source import DirectSource                  # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.generator import GlobalGenerator                  # noqa: E402
 from coflo.transport.lobes import Columns, Mirror                       # noqa: E402
 from coflo.transport.split_states import SplitField, StateSplit         # noqa: E402
 from coflo.transport.standing_light import StandingLight                # noqa: E402
@@ -690,6 +692,50 @@ class SkyInTheImageTest(unittest.TestCase):
             self.assertEqual((kept.points.standing.count, bool(kept.points.standing.stands.all())), (1, False))
             a, b = (x.values.double() for x in states)
             self.assertLess(float((a - b).norm() / b.norm()), 1e-5)
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+
+    def test_an_update_that_knows_the_view_sends_the_camera_s_rays_off_first(self):
+        """update(view=): the image is the one that image() makes by itself, to the bit; other arguments, a later edit or light that was made once more afterwards send the rays again. The launches of a build
+        are as wide as the build before needed: one that needs more is composed once more, with the same result."""
+        torch.manual_seed(0)
+        local = torch.zeros((self.carrier.NP, 16), dtype=torch.float32, device="cuda"), ((0., 0., 1.5), 3.)
+        R = fh.FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, GlobalGenerator().to("cuda").eval(), local, links=LINKS, sky=dict(suns=4, first=64), clusters=True)
+        view, shift = dict(spp=1, seed=5), lambda x: dict(ball=np.array([[1, 0, 0, x], [0, 1, 0, -.4], [0, 0, 1, .2], [0, 0, 0, 1]], np.float64))
+        try:
+            for x in (.3, .32):
+                self.adapter.place(self.carrier, shift(x), mitsuba=False)
+                R.update()
+            sent, start = [], fh.KernelCamera.start
+            with mock.patch.object(fh.KernelCamera, "start", lambda *a, **k: sent.append(1) or start(*a, **k)):
+                want = R.image(**view)
+                self.adapter.place(self.carrier, shift(.3), mitsuba=False)
+                R.update()
+                self.adapter.place(self.carrier, shift(.32), mitsuba=False)
+                R.update(view=view)
+                self.assertEqual(len(sent), 2)
+                have = R.image(**view)
+                self.assertEqual(len(sent), 2)                                                              # (not sent again)
+                self.assertLess(float((have[0] - want[0]).abs().max()), 1e-5 * float(want[0].max()))
+                R.update(view=view)
+                other = R.image(1, 6)                                                                       # another view than was announced
+                self.assertEqual(len(sent), 4)
+                self.assertGreater(float((other[0] - have[0]).abs().max()), 0)
+                R.update(view=view)                                                                         # the chains are traced once more, by who asks for more lanes than there were
+                R.chains.standing.now += 1
+                R.image(**view)
+                self.assertEqual(len(sent), 6)
+                # too few lanes everywhere: what was launched with them is launched again
+                self.adapter.place(self.carrier, shift(.3), mitsuba=False)
+                R.update()
+                composed, whole = [], R._composed
+                R._composed = lambda *a: composed.append(1) or whole(*a)
+                R.chains.standing.lanes, R.points._kept.wide, R.factors._lanes, R.coupling.rel._told = 3, 3, (0, 0), [k // 9 for k in R.coupling.rel._told]
+                self.adapter.place(self.carrier, shift(.32), mitsuba=False)
+                R.update(view=view)
+                again = R.image(**view)
+                self.assertGreater(len(composed), 1)
+                self.assertLess(float((again[0] - want[0]).abs().max()), 1e-5 * float(want[0].max()))
         finally:
             self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 
