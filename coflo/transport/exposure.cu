@@ -36,9 +36,39 @@ KERNEL ask(unsigned n, Charts C, Shapes B, Moves m, bool *out) {
     out[lane] = near;
 }
 
+// What the shapes are whose meshes a ray asks: which one a triangle belongs to, and from which side a ray out of it meets it (KernelScene.sides). Null: not known
+struct Bodies { const int *owner; const unsigned char *side; };
+FN bool from_within(const Bodies &w, const Hit &hit) {
+    if (hit.prim < 0) return false;
+    const int side = w.side[w.owner[hit.prim]];
+    return side == 0 ? hit.back : side == 1 && !hit.back;
+}
+// Whether a point lies in a thing, of which the ray along its normal has met a side from within (first): in sixteen directions around the normal, too, a side is met from within before the way is AROUND times the size of
+// the patch long. (The way is up to a thing's far side: a skirting board, a shelf, a hollow picture frame on a wall. In a room some of these ways are longer.) A thing can reach into the floor or the wall that it stands
+// on: what is met from outside is passed if the thing itself, and nothing before it, is then met from within
+constexpr real AROUND = 2;
+FN bool enclosed(const Bodies &w, long long meshes, vec from, vec up, real size, const Hit &first) {
+    const real s = copysign(1_r, up.z), a = -1 / (s + up.z), b = up.x * up.y * a;
+    const vec x = {1 + s * up.x * up.x * a, s * b, -s * up.x}, y = {b, s + up.y * up.y * a, -up.y};
+    const int thing = w.owner[first.prim];
+    for (int k = 0; k < 16; ++k) {
+        const real tilt = k < 8 ? .6108652_r : 1.0471976_r, turn = PI / 4 * (k % 8 + (k < 8 ? 0 : .5_r));         // 35 and 60 degrees from the normal
+        const vec d = real(cos(tilt)) * up + real(sin(tilt)) * (real(cos(turn)) * x + real(sin(turn)) * y);
+        const Hit hit = nearest(meshes, from, d, 0, AROUND * size);
+        if (from_within(w, hit)) continue;
+        if (hit.prim < 0 || w.owner[hit.prim] == thing) return false;
+        Hit next = hit;
+        if (w.side[thing] == 0) next = nearest(meshes, from, d, hit.t * (1 - 1e-4_r), AROUND * size, 255, FROM_BEHIND);
+        else for (int step = 0; step < 3 && next.prim >= 0 && w.owner[next.prim] != thing; ++step)          // (its triangles go the other way round: it is met from the same side as the floor, one after the other)
+            next = nearest(meshes, from, d, next.t * (1 + 1e-4_r), AROUND * size, 255, FROM_FRONT);
+        if (next.prim < 0 || w.owner[next.prim] != thing) return false;
+    }
+    return true;
+}
+
 // The covered points of a grid x grid of cell midpoints (u index first) on each of these patches: found, and their number. code, exposed: null, or
 // Exposure.code and .e of an earlier state; ``other`` then says whether a patch's points are others than in it
-KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool *found, int *count, const int *code, const bool *exposed, int *other) {
+KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool *found, int *count, const int *code, const bool *exposed, int *other, Bodies bodies) {
     LANE(n);
     const int k = lane / (grid * grid), cell = lane % (grid * grid), p = patches[k], s = C.surface[p];
     const real u = (cell / grid + .5_r) / grid, v = (cell % grid + .5_r) / grid;
@@ -61,7 +91,10 @@ KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool 
     for (int b = 0; b < B.count && !hit; ++b)
         if (B.kind[b] != MESH && B.surface[b] != s)                     // a convex or flat surface covers nothing of itself
             hit = meets(B.kind[b], carry(B.into + 12 * b, from), turn(B.into + 12 * b, way), 0, 1);
-    if (!hit && B.meshes) hit = !passes(B.meshes, from, way, 0, 1);
+    if (!hit && B.meshes) {
+        const Hit first = nearest(B.meshes, from, way, 0, bodies.side ? most(AROUND / C.reach, 1_r) : 1_r);
+        hit = first.prim >= 0 && (first.t < 1 || (from_within(bodies, first) && enclosed(bodies, B.meshes, from, (1 / C.size[p]) * up, C.size[p], first)));
+    }
     found[lane] = hit;
     if (hit) atomicAdd(count + k, 1);
     if (code && hit != (code[p] == -2 || (code[p] >= 0 && !exposed[size_t(code[p]) * grid * grid + cell]))) other[k] = 1;

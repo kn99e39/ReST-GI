@@ -26,7 +26,7 @@ from coflo.transport.exposure import scene_exposure                     # noqa: 
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling  # noqa: E402
 from coflo.transport.lobes import Columns, Mirror                       # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
-from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, StateSplit    # noqa: E402
+from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, StateSplit, flat_radiance    # noqa: E402
 from tests.test_coflo_scene_kernel import box, quad, sphere, write_obj   # noqa: E402
 from tests.test_coflo_split_states import spread_of                     # noqa: E402
 
@@ -39,8 +39,9 @@ def shift(x, y, z, turn=0.):
     return m
 
 
-def room(folder, lit=False):
-    """(adapter, carrier): 6 x 4 x 3, the walls towards the inside. Small patches on the things, so that they are clusters for the walls."""
+def room(folder, lit=False, board=None):
+    """(adapter, carrier): 6 x 4 x 3, the walls towards the inside. Small patches on the things, so that they are clusters for the walls. board: a skirting board on the wall at the back, 0.3 high and 0.08 thick, a closed mesh
+    whose back lies in the wall; "turned": with the corners of its triangles the other way round."""
     folder, wall = Path(folder), dict(type="diffuse", reflectance=dict(type="rgb", value=[.6, .5, .4]))
     cup = [quad(*x, 3, 3) for x in (((0, 0, 0), (.6, 0, 0), (0, .6, 0)), ((0, 0, .7), (.6, 0, 0), (0, 0, -.7)), ((.6, .6, .7), (-.6, 0, 0), (0, 0, -.7)), ((0, .6, .7), (0, -.6, 0), (0, 0, -.7)), ((.6, 0, .7), (0, .6, 0), (0, 0, -.7)))]
     first = np.cumsum([0] + [len(q[0]) for q in cup])
@@ -48,6 +49,9 @@ def room(folder, lit=False):
     meshes = dict(floor=quad((-3, -2, 0), (6, 0, 0), (0, 4, 0)), ceiling=quad((-3, -2, 3), (0, 4, 0), (6, 0, 0)), front=quad((-3, -2, 0), (0, 0, 3), (6, 0, 0)), back=quad((-3, 2, 0), (6, 0, 0), (0, 0, 3)),
                   left=quad((-3, -2, 0), (0, 4, 0), (0, 0, 3)), right=quad((3, -2, 0), (0, 0, 3), (0, 4, 0)), ball=sphere(.45, (-1.3, .3, .9), 10, 16), block=box((.3, .3, .3), (.2, .6, .305)), cup=cup,
                   sheet=quad((-2.4, -1.2, 1.2), (.8, .1, 0), (0, .3, .8)))
+    if board:
+        V, F, N, T = box((2.9, .04, .15), (0, 1.9601, .15))
+        meshes["board"] = V, F[:, ::-1] if board == "turned" else F, N, T
     for name, (V, F, N, T) in meshes.items():
         write_obj(folder / f"{name}.obj", V, F, N, T)
     glossy = dict(type="roughplastic", distribution="beckmann", alpha=.3, nonlinear=False, diffuse_reflectance=dict(type="rgb", value=[.3, .4, .5]))
@@ -93,6 +97,10 @@ class ClusterRelationTest(unittest.TestCase):
         self.assertTrue(torch.equal(a.data[:a.count], b.data[:b.count]) and torch.equal(a.fans[:a.count], b.fans[:b.count]))
         links = [r.links[:r.held][torch.argsort(r.links[:r.held, 0].long() * r.clusters.N + r.links[:r.held, 1].long())][:, :7] for r in (a, b)]
         self.assertTrue(torch.equal(*links))
+        self.assertTrue(torch.equal(a.clear, b.clear))
+        self.assertTrue(torch.equal(a.used, b.used))
+        self.assertTrue(torch.equal(a.laid[a.used[0]], b.laid[b.used[0]]))
+        self.assertTrue(a.bare is None and b.bare is None or torch.equal(a.bare, b.bare))
 
     def test_the_trees_hold_every_patch_and_their_balls_hold_the_patches(self):
         C, T = Clusters(self.carrier), None
@@ -265,6 +273,63 @@ class ClusterRelationTest(unittest.TestCase):
             for part, z in zip(split.parts, got.held):
                 if isinstance(part.op, Mirror) or part.op.numbers == 1:
                     near(z.sum(1), want[part.patches])
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class ThingsOnSurfacesTest(unittest.TestCase):
+    """A thing that stands on a surface, or hangs on it, as a closed mesh without a gap."""
+
+    def test_what_a_closed_mesh_stands_on_is_covered(self):
+        for board in ("plain", "turned"):
+            with tempfile.TemporaryDirectory() as folder:
+                adapter, car = room(folder, board=board)
+                scene = KernelScene(adapter, car)
+                under = lambda ex, name: float(((1 - ex.exposed) * car.patch_area)[car.patch_surface == car.index[name]].sum())
+                ex, before = (scene_exposure(adapter, car, scene=s) for s in (scene, None))
+                # the wall behind the board; without the scene for kernels its front is too far away to be found. (With its triangles the other way round a strip over the floor is missed, where rays meet the floor and the board's
+                # base at the same place)
+                self.assertAlmostEqual(under(ex, "back"), 5.8 * .3, delta=.02 if board == "plain" else .3)
+                self.assertLess(under(before, "back"), .1)
+                self.assertAlmostEqual(under(ex, "floor"), .6 * .6 + 5.8 * .08, delta=.03)      # the block's base and the board's; the ball, the cup and the sheet hang in the air
+                for name in ("ceiling", "left", "right", "front"):
+                    self.assertLess(under(ex, name), .03, name)
+                adapter = car = scene = ex = before = None
+                gc.collect()
+
+    def test_the_light_lies_where_nothing_near_shades_it(self):
+        """Every surface but the things on the floor and on the wall sends the same light: how much of it comes to the places of a patch is the share of their directions in which something bright is met first. What comes from far
+        away used to lie on all of a patch, on its covered part and in the shade of a thing too."""
+        with tempfile.TemporaryDirectory() as folder:
+            adapter, car = room(folder, board="plain")
+            scene = KernelScene(adapter, car)
+            rel = ClusterRelation(scene, car, exposure=scene_exposure(adapter, car, scene=scene))
+            split, on, S, G, K = StateSplit(car, torch.ones(car.NP, dtype=torch.bool, device="cuda"), []), lambda *names: torch.isin(car.patch_surface, torch.tensor([car.index[n] for n in names], device="cuda")), 7, 12, 400
+            out, C, ex = SplitField(split, *OUTGOING), LinkCoupling(rel, exposure=rel.exposure), rel.exposure
+            flux = 1 / flat_radiance(car, split.flat_patches, out.nodes[0])
+            flux[ex.partial] *= ex.pushed(S, out.nodes[0])
+            flux[ex.hidden] = 0
+            bright = ~on("block", "board", "cup")
+            out.flat[:] = (flux * bright[split.flat_patches, None])[:, :, None].float()
+            got = C.apply(out, seen=True).flat[:, :, 0]
+            # the same by rays, from the middles of G x G parts of the patches of the floor and of the wall with the board
+            some = torch.nonzero(on("floor", "back"))[:, 0]
+            c = (torch.arange(G, device="cuda", dtype=torch.float64) + .5) / G
+            q = torch.stack((c.repeat_interleave(G), c.repeat(G), *torch.full((2, G * G), .5, device="cuda", dtype=torch.float64)), 1)
+            x, n, _ = car.rays(some.repeat_interleave(G * G), torch.zeros(len(some) * G * G, dtype=torch.long, device="cuda"), q.repeat(len(some), 1))
+            u = (torch.arange(K, device="cuda") + .5) / K
+            local = torch.stack((u.sqrt() * torch.cos(2.399963 * torch.arange(K, device="cuda")), u.sqrt() * torch.sin(2.399963 * torch.arange(K, device="cuda")), (1 - u).sqrt()), 1).double()
+            side = torch.nn.functional.normalize(torch.linalg.cross(n, torch.tensor([[.3, .5, .8]], dtype=torch.float64, device="cuda").expand_as(n)), dim=1)
+            d = torch.einsum("kc,ncx->nkx", local, torch.stack((side, torch.linalg.cross(n, side), n), 1))
+            which, _ = scene.meets((x + 1e-4 * n)[:, None].expand_as(d).reshape(-1, 3).float().contiguous(), d.reshape(-1, 3).float().contiguous())
+            lit = (which[:, 4] >= 0) & torch.isin(which[:, 4], torch.tensor([car.index[k] for k in ("floor", "ceiling", "front", "back", "left", "right", "ball", "sheet")], device="cuda"))
+            E = lit.view(len(x), K).double().mean(1).view(len(some), G * G)
+            hat = lambda size: (1 - (c[None] * (size - 1) - torch.arange(size, device="cuda")[:, None]).abs()).clamp_min(0)
+            want = torch.einsum("ig,jh,pgh->pij", hat(S), hat(S), E.view(-1, G, G)).flatten(1) * car.patch_area[some, None] / G ** 2 * math.pi
+            row = split.row[some]
+            self.assertLess(float((got[row] - want).norm() / want.norm()), .065)                            # (0.053; it was 0.114)
+            shaded = E.amin(1) < .5 * E.amax(1)                                 # patches that reach under a thing, or into its shade
+            self.assertGreater(int(shaded.sum()), 15)
+            self.assertLess(float((got[row] - want)[shaded].norm() / want[shaded].norm()), .2)              # (0.166; it was 0.379)
 
 
 @unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")

@@ -348,10 +348,11 @@ KERNEL place(unsigned n, Scene scene, Places w, Clusters c, Rays q, const int *s
     if (away) away[at] = hit.prim >= 0 ? float(hit.t) : tracer::FAR;
 }
 
-// What the sixteen rays of a bin found close by, patch by patch
+// What the sixteen rays of a bin found close by, patch by patch. clear: the cells whose ray went past everything that is near: what comes from far away reaches these
 struct Found { int patch; unsigned cells; };
-FN int found(const Clusters &c, const Rule &u, const int *hits, int p, unsigned open, Found (&g)[SEGMENTS]) {
+FN int found(const Clusters &c, const Rule &u, const int *hits, int p, unsigned open, Found (&g)[SEGMENTS], unsigned *clear = nullptr) {
     int many = 0;
+    if (clear) *clear = open;
     for (int k = 0; k < SEGMENTS; ++k) {
         const int first = hits[2 * k];
         if (first == -1 || !(open >> k & 1)) continue;
@@ -362,15 +363,25 @@ FN int found(const Clusters &c, const Rule &u, const int *hits, int p, unsigned 
         g[j].cells |= 1u << k;
     }
     int left = 0;
-    for (int j = 0; j < many; ++j)
-        if (g[j].patch != p && !far_apart(c, u, p, g[j].patch)) g[left++] = g[j];
+    for (int j = 0; j < many; ++j) {
+        const bool own = g[j].patch == p, near = own || !far_apart(c, u, p, g[j].patch);
+        if (near && clear) *clear &= ~g[j].cells;
+        if (near && !own) g[left++] = g[j];
+    }
     return left;
 }
-KERNEL count(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *open, int *counts) {
+// clear [NP, NB]: see found; and the cells whose middle is covered, but not all of them (bare: see uncovered), as one beside them sees past what is near; other [NP]: set where a patch has a row there that is not what it was
+KERNEL count(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *open, const float *bare, int *counts, int *clear, bool *other) {
     LANE(n);
     const int NB = q.nz * q.nphi, p = lane / NB;
     Found g[SEGMENTS];
-    counts[lane] = found(c, u, hits + size_t(lane) * SEGMENTS * 2, p, open[p], g);
+    unsigned cells;
+    counts[lane] = found(c, u, hits + size_t(lane) * SEGMENTS * 2, p, open[p], g, &cells);
+    if (bare && open[p] != 0xffff) {
+        const unsigned right = cells & 0x7777, beside = (right << 1 | (cells & 0xeeee) >> 1 | cells << 4 | cells >> 4) & 0xffff & ~unsigned(open[p]);
+        for (int k = 0; k < CELLS; ++k) if ((beside >> k & 1) && bare[p * CELLS + k] > 0) cells |= 1u << k;
+    }
+    if (clear[lane] != int(cells)) clear[lane] = int(cells), other[p] = true;
 }
 
 // .. as entries (links_kernels.COLUMNS): the share of the bin, by the area of the cells that see the patch; on the sender the mean place that they see, and the direction of the ray that ends closest to it. ends: how many entries there are up to and with
@@ -437,18 +448,47 @@ FN void share_out(const Clusters &c, const int *l, float coef, float *F) {
 }
 
 // Of every patch the cells (a bit each) more than half of which no other surface lies on, by the points of an exposure (coflo.transport.exposure): code [NP]: the row of a patch in e
-// [rows, G, G], -1: nothing lies on it, -2: it is covered. out: zeros.
-KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out) {
+// [rows, G, G], -1: nothing lies on it, -2: it is covered. out: zeros. bare [NP, CELLS]: the share of each cell on which none lies
+KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out, float *bare) {
     LANE(n);
     const int p = lane / 16, k = lane % 16, row = code[p];
-    if (row == -2) return;
+    int open = row != -2, all = 1;
     if (row >= 0) {
-        int open = 0, all = 0;
+        open = all = 0;
         for (int i = (k / 4 * G + 3) / 4; i < G && i * 4 / G == k / 4; ++i) for (int j = (k % 4 * G + 3) / 4; j < G && j * 4 / G == k % 4; ++j)
             open += e[(size_t(row) * G + i) * G + j], ++all;
-        if (2 * open <= all) return;
     }
-    atomicOr(out + p, 1 << k);
+    bare[lane] = float(open) / all;
+    if (2 * open > all) atomicOr(out + p, 1 << k);
+}
+
+// What the light of a node's links counts for in the cells that it can reach: a link passes by the share of its sixteen places that see each other, and what is near a cell, or lies on it, is in the way of that cell
+// alone. The places are the middles of the cells that the node shows. laid [nodes, T T]: the area that it shows in a direction over that in its clear cells (clear [NP, NB], see found); where none is clear, the same
+// with the cells of ``open``, below 0; 0: these are none either. Made for the nodes at which a link arrives (used), where it does not hold any more (there: outdated)
+KERNEL outdated(unsigned n, Clusters c, const bool *other, bool *there) {
+    LANE(n);
+    if (there[lane]) for (int r = 0; r < c.size[lane]; ++r) if (other[c.patch[c.begin[lane] + r]]) { there[lane] = false; return; }
+}
+KERNEL lay_out(unsigned n, Clusters c, const int *open, const int *clear, int NB, const bool *used, const bool *there, float *laid) {
+    LANE(n);
+    const int D = c.T * c.T, node = lane / D, texel = lane % D;
+    if (!used[node] || there[node]) return;
+    const size_t first = row_at(c, node, texel, 0);
+    float all = 0, some = 0, bare = 0;
+    const vec d = from_rest(c, c.surface[node], direction(texel / c.T, texel % c.T, c.T));
+    for (int r = 0; r < c.size[node]; ++r) {
+        const float whole = c.seen[first + r];
+        if (!(whole > 0)) continue;
+        const int p = c.patch[c.begin[node] + r], way = c.bins[size_t(p) * D + texel], cells = c.cells[first + r], free = open[p] & (way == -1 ? open[p] : clear[size_t(p) * NB + (unsigned(way) >> 24)]);
+        if ((free & cells) == cells) { all += whole, some += whole, bare += whole; continue; }
+        for (int k = 0; k < CELLS; ++k) {
+            const float a = shown(c, p, cells, d, k);
+            all += a;
+            if (free >> k & 1) some += a;
+            if (open[p] >> k & 1) bare += a;
+        }
+    }
+    laid[lane] = some > 0 ? all / some : bare > 0 ? -all / bare : 0;
 }
 
 // Rows that hold nothing, behind the count [1] that were written: their number ``which`` becomes ``value``. (Whoever goes through them has as many lanes as there may be rows, before the host knows

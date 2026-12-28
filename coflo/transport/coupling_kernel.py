@@ -542,7 +542,8 @@ class SplitCoupling:
         run, C, new = self.program, rel.clusters.given_to(self.program), lambda make, n: make((n, D, 3), dtype=torch.float32, device=rel.links.device)
         P, N, D = rel.P, rel.clusters.N, rel.clusters.T ** 2
         arrives = new(torch.zeros, N)
-        far = run.struct("Links", links=rel.links, used=rel.used, above=rel.above, deep=rel.above.shape[1], sent=new(torch.empty, P), shown=new(torch.empty, N), arrives=arrives, light=arrives)
+        far = run.struct("Links", links=rel.links, used=rel.used, above=rel.above, deep=rel.above.shape[1], sent=new(torch.empty, P), shown=new(torch.empty, N), arrives=arrives, light=arrives, clear=rel.clear, open=rel._open, bare=rel.bare, laid=rel.laid,
+                         NB=rel.NB)
         run.radiate(P * D, self.data, self.nobody if senders is None else senders, C, far)
         run.rise(N * D, C, far)
         run.cross_over(rel.wide_links, C, far)

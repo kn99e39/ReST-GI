@@ -52,11 +52,13 @@ struct Hit {                                // what a ray meets first (nearest):
     real t;
     int instance, prim;                     // the mesh by its number in its group (-1: a mesh by itself), its triangle; prim < 0: the ray met nothing
     real u, v;                              // the weights of the triangle's second and third corner at the point
+    bool back;                              // whether the ray came from the side from which the triangle's corners go round clockwise
 };
 
+enum { FROM_FRONT = 16, FROM_BEHIND = 32 };                 // for a ray that asks some triangles alone (nearest, ``only``): those that it meets from this side, the others are passed
 #ifdef RAYS
 //RAYS
 #else
 FN bool passes(unsigned long long, vec, vec, real, real, unsigned = 255) { return true; }
-FN Hit nearest(unsigned long long, vec, vec, real, real to, unsigned = 255) { return {to, -1, -1, 0, 0}; }
+FN Hit nearest(unsigned long long, vec, vec, real, real to, unsigned = 255, unsigned = 0) { return {to, -1, -1, 0, 0, false}; }
 #endif

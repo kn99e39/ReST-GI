@@ -11,6 +11,9 @@ them between patches that a direction bin of the other one's state does not tell
          A ray meets one thing. So every patch looks around by itself: from its 4 x 4 cells one ray each in every direction bin, a thousand a patch, and what the sixteen rays of a bin meet on one patch is one entry (if that patch is not
          far enough away for a link). Which of the cells see it is kept with the entry (``fans``)
 
+Where the light of a far link lies on a patch the rays around the patch tell: in the direction bin that it comes from, a cell whose ray ends on something near does not have it, nor has one on which something lies (coflo.transport.exposure);
+the others share out what the link brings (``clear``, ``laid``; cluster_relation.cu, lay_out). Laid evenly on all of a patch, it was missing beside things that stand on a wall or hang there: a dark band as wide as a patch.
+
 Both hold the same numbers as the entries of the other relation, or stand for them: LinkCoupling reads the near ones as it reads links, the far ones by way of the clusters (coflo.transport.coupling_kernel).
 
 What an edit costs. The scene for kernels knows the shapes that ever moved (KernelScene.loose). Between the others the links, what stands in their way, and what the rays of a patch meet are found once and kept:
@@ -137,7 +140,8 @@ class ClusterRelation:
         self._given = scene.given(self.program), self.clusters.given_to(self.program)
         if self._surveyed is not scene.parts:
             self._survey()
-        self._open = self._open_all if ex is None or not len(ex.partial) and not bool((ex.code[:self.P] == -2).any()) else self._uncovered(ex)
+        free = ex is None or not len(ex.partial) and not bool((ex.code[:self.P] == -2).any())
+        self._open, self.bare = (self._open_all, None) if free else self._uncovered(ex)
         if self._division is None or self._division[0] is not scene or self._division[1] != scene.structures:
             self._stand()
             self._division = scene, scene.structures
@@ -183,10 +187,10 @@ class ClusterRelation:
         self._surveyed = parts
 
     def _uncovered(self, ex):
-        """[NP] int32: of every patch the cells (as bits) more than half of which no other surface lies on."""
-        out = torch.zeros(self.P, dtype=torch.int32, device=self.car.device)
-        self.program.uncovered(self.P * CELLS, ex.code, ex.e if len(ex.e) else None, ex.grid, out)
-        return out
+        """[NP] int32: of every patch the cells (as bits) more than half of which no other surface lies on; ``bare`` [NP, CELLS]: the share of each cell on which none does."""
+        out, bare = torch.zeros(self.P, dtype=torch.int32, device=self.car.device), torch.empty((self.P, CELLS), dtype=torch.float32, device=self.car.device)
+        self.program.uncovered(self.P * CELLS, ex.code, ex.e if len(ex.e) else None, ex.grid, out, bare)
+        return out, bare
 
     # ------------------------------------------------------------------------------------------------ far
     def _pairs(self, receivers, senders):
@@ -325,7 +329,11 @@ class ClusterRelation:
         """The entries of what the rays met, by the parts of the patches that nothing covers now. What the launches found is on its way to the host then (settle)."""
         dev, run, stood, C, bins, made = self.car.device, self.program, self.stood, self._given[1], self.P * self.NB, pending["made"]
         counts = torch.empty(bins, dtype=torch.int32, device=dev)
-        run.count(bins, C, self.rule, self.rays, self.hits, self._open, counts)
+        if not hasattr(self, "clear"):                                          # [NP, NB]: which cells of a patch see past what is near, bin by bin; [nodes, T T]: what the light of a node's links counts for there;
+            self.clear, self.laid = torch.full((self.P, self.NB), -1, dtype=torch.int32, device=dev), torch.empty((self.clusters.N, self.clusters.T ** 2), dtype=torch.float32, device=dev)
+            self._laid, self._opened = torch.zeros(self.clusters.N, dtype=torch.bool, device=dev), self._open         # .. the nodes for which that is there; for which open cells
+        other, self._opened = (self._open != self._opened).index_fill_(0, self._moves_given.long(), True), self._open       # (a moving patch: its normals come out differently in their last bits)
+        run.count(bins, C, self.rule, self.rays, self.hits, self._open, self.bare, counts, self.clear, other)
         ends = torch.cumsum(counts, 0, dtype=torch.int32)
         if not hasattr(self, "data"):
             self.data, self.fans = (torch.empty((self._entry_room, k), dtype=torch.int32, device=dev) for k in (WIDTH, 4))
@@ -336,6 +344,9 @@ class ClusterRelation:
         run.close(made, tally[MADE:MADE + 1], LINK, COEF, 0, self.links[stood:])
         self.used = self._used.clone()                                          # [2, nodes]: whether a link arrives at a node; whether one leaves it
         run.mark(made, self.links[stood:], self.clusters.N, self.used)
+        run.outdated(self.clusters.N, C, other, self._laid)
+        run.lay_out(self.laid.numel(), C, self._open, self.clear, self.NB, self.used, self._laid, self.laid)
+        self._laid |= self.used[0]
         self._answer = Told(tally, self._answer)
         self._reviewed, self._pending = reviewed, pending
         self.version += 1
@@ -436,6 +447,24 @@ def middles_of(T, device):
     return d / d.norm(dim=1, keepdim=True)
 
 
+def _reached(rel):
+    """[rows, T T, CELLS]: what every cell of a patch takes of the light that a node's links bring from the direction of a texel, on tensors (the kernels lay_out and coupling_kernel.cu, Reached): the area that it shows
+    there if nothing near is in its way, taken so that a node has as much as its links say, but for the parts on which something lies."""
+    C, dev = rel.clusters, rel.car.device
+    row_node = torch.repeat_interleave(torch.arange(C.N, device=dev), upload(C.tree.size, torch.long))
+    p, numbers = C.patch_of_row, torch.arange(CELLS, device=dev)
+    turned = torch.einsum("nji,dj->ndi", C.turn[rel.surf], middles_of(C.T, dev))                                         # [P, D, 3], in the world
+    area = torch.einsum("pkc,pdc->pdk", C.cell[:, :, 3:6], turned).clamp_min(0) * (rel.area.float()[:, None] * C._fixed["share"])[:, None]
+    area = area[p] * ((C.by_rows(C.cells).long()[:, :, None] >> numbers) & 1)
+    open_, bins = rel._open.long()[:, None], C.bins.long()
+    clear = torch.where(bins == -1, open_, torch.gather(rel.clear.long(), 1, torch.where(bins == -1, 0, bins >> 24)).where(bins != -1, open_))
+    of = lambda x: torch.zeros((C.N, C.T ** 2), dtype=torch.float32, device=dev).index_add_(0, row_node, x.sum(2))
+    free, seen, bare = (((x[p][:, :, None] >> numbers) & 1) * area for x in (clear, clear & open_, open_.expand_as(clear)))
+    whole, some, least = of(area), of(seen), of(bare)
+    out = torch.where((some > 0)[row_node][:, :, None], free * (whole / some.clamp_min(1e-30))[row_node][:, :, None], bare * (whole / least.clamp_min(1e-30))[row_node][:, :, None])
+    return out if rel.bare is None else out * rel.bare[p][:, None]
+
+
 def crossed(coupling, outgoing, incident, seen=False, chunk=1 << 18):
     """incident += what the links between clusters of coupling.rel (ClusterRelation) bring, for dense states: the steps of the kernels radiate, rise, cross_over, fall and fall_directed (coupling_kernel.cu) on tensors. seen: as LinkCoupling.apply."""
     rel, car = coupling.rel, coupling.car
@@ -462,14 +491,9 @@ def crossed(coupling, outgoing, incident, seen=False, chunk=1 << 18):
     # onto the patches: the light that each takes from a direction, and with ``seen`` each of its cells
     member = torch.nonzero((row_node < P) | (upload(C.tree.ball[:, 3], DT)[row_node] <= rel.room * (1 + 1e-5)))[:, 0]
     patch, light = row_patch[member], arrives[row_node[member]]
-    if seen:
-        turned = torch.einsum("nji,dj->ndi", C.turn[rel.surf], middles_of(C.T, dev))                                     # [P, D, 3], in the world
-        bits = (C.by_rows(C.cells)[member].long()[:, :, None] >> torch.arange(CELLS, device=dev)) & 1
-        facing = torch.einsum("pkc,pdc->pdk", C.cell[:, :, 3:6], turned).clamp_min(0) * (rel.area.float()[:, None] * C._fixed["share"])[:, None]
-        L = torch.zeros((P, D, CELLS, 3), dtype=torch.float32, device=dev).index_add_(0, patch, (bits * facing[patch])[..., None] * light[:, :, None])
-        cells = 2 << 16 | torch.arange(4, device=dev).repeat_interleave(4) << 8 | torch.arange(4, device=dev).repeat(4)
-    else:
-        L, cells = torch.zeros((P, D, 1, 3), dtype=torch.float32, device=dev).index_add_(0, patch, (shows[member][:, :, None] * light)[:, :, None]), torch.zeros(1, dtype=torch.long, device=dev)
+    L, cells = torch.zeros((P, D, CELLS, 3), dtype=torch.float32, device=dev).index_add_(0, patch, _reached(rel)[member][..., None] * light[:, :, None]), 2 << 16 | torch.arange(4, device=dev).repeat_interleave(4) << 8 | torch.arange(4, device=dev).repeat(4)
+    if not seen:
+        L, cells = L.sum(2, keepdim=True), torch.zeros(1, dtype=torch.long, device=dev)
     # each direction is the box of its texel's solid angle in the bins of the patch
     ring, sector = torch.div(bins, nphi, rounding_mode="floor"), bins % nphi
     y0, y1 = ring / nz, (ring + 1) / nz

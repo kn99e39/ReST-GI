@@ -210,8 +210,8 @@ class FirstHitRenderer:
             cover = None
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
                 from ..transport.exposure import ShapeCover, scene_exposure
-                cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
-                if self.tracer is not None and isinstance(cover.sampler, ShapeCover):
+                cover = scene_exposure(adapter, carrier, scene=self.tracer, skip=self.read.primary < 0)              # not on domain boundaries
+                if self.tracer is not None and isinstance(cover.sampler, ShapeCover) and cover.sampler.scene is None:
                     cover.sampler.take(self.tracer)
                 self._ask_by_kernels(cover)
             settings = dict(links or {})

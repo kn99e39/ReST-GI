@@ -702,6 +702,21 @@ class KernelScene:
         return np.concatenate((x.min(1) - margin, x.max(1) + margin), 1)
 
     @property
+    def sides(self):
+        """[shapes] uint8: from which side the triangles of a shape are met by a ray that comes out of it: 0: from behind (Hit.back), 1: from the front, by the sign of the volume that they enclose about their middle, 2:
+        it is a lamp. No pose is in it."""
+        if getattr(self.parts, "sides", None) is None:
+            x, face, owner = self.parts.positions.double(), self.parts.members["face"].view(-1, 3).long(), self.parts.members["owner"].view(-1).long()
+            corners, n = x[face], len(self.shape_ids)
+            add = lambda v: torch.zeros((n, *v.shape[1:]), dtype=v.dtype, device=v.device).index_add_(0, owner, v)
+            middle = add(corners.mean(1)) / add(torch.ones_like(corners[:, 0, :1])).clamp_min(1)
+            a, b, c = (corners - middle[owner][:, None]).unbind(1)
+            volume = add((a * torch.linalg.cross(b, c)).sum(1))
+            lamp = torch.tensor([s.get("light", -1) >= 0 for s in self.parts.shapes], device=volume.device)
+            self.parts.sides = torch.where(lamp, 2, (volume < 0).int()).to(torch.uint8).contiguous()
+        return self.parts.sides
+
+    @property
     def moving_surfaces(self):
         """The carrier's surfaces among the shapes that move (``loose``)."""
         return [i for k, i in self._on_carrier if k in self._meshes]

@@ -59,15 +59,15 @@ class Moves:
 
 class Shapes:
     """shapes: (kind, number of the carrier's surface), or (kind, -1 - k) for the k-th of ``fixed``, which are the matrices from the world to
-    the frames of shapes outside the carrier. given: the kernels' Shapes for ``program``."""
+    the frames of shapes outside the carrier (a mesh among these is its box: its triangles are those of ``others``). given: the kernels' Shapes for ``program``."""
 
     def __init__(self, program, carrier, shapes, fixed=()):
         self.program, self.car, self.shapes = program, carrier, list(shapes)
         self.dtype = torch.float64 if program.real == "double" else torch.float32
         self.fixed = [torch.as_tensor(m, dtype=DT).cpu() for m in fixed]
-        frames = {b: mesh_frame(carrier, i) for b, (kind, i) in enumerate(self.shapes) if kind == "mesh"}
+        frames = {b: mesh_frame(carrier, i) for b, (kind, i) in enumerate(self.shapes) if kind == "mesh" and i >= 0}
         self._meshed = list(frames)
-        self.meshes = _group(carrier, [i for kind, i in self.shapes if kind == "mesh"], [mesh for _, mesh in frames.values()]) if frames else None
+        self.meshes = _group(carrier, [i for kind, i in self.shapes if kind == "mesh" and i >= 0], [mesh for _, mesh in frames.values()]) if frames else None
         self._onto = [frames[b][0] if b in frames else None for b in range(len(self.shapes))]
         self.into = torch.empty((len(self.shapes), 3, 4), dtype=DT)
         ints = lambda x: upload(x, torch.int32) if x else None

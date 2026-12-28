@@ -13,7 +13,9 @@ the normal, from LIFT to LIFT + ``reach`` times the square root of the patch are
 - a gap under an object. The reach is 0.18 of the spacing of the 7 nodes of an incident state at the default. Under a
   plane that rises at the angle b from the point the irradiance is (1 - cos b) / 2 of the open one, so what this leaves out
   is dark where the cover is flat (a box 1 cm over a floor: 7 % at 1.7 cm under its edge) and small where it is steep; or
-- an object that stands on the surface without a gap (spheres and boxes; the inside of a mesh is not known).
+- an object that stands on the surface without a gap: a sphere or a box that holds the point; a mesh, where a scene for kernels (coflo.physical.scene_kernel) answers the rays: everything that is met
+  along the normal and in sixteen directions around it, within twice the square root of the patch area, is met from within (exposure.cu, enclosed). Skirting boards, shelves and picture frames on a wall
+  are such things: closed or nearly so, with their front further away than the reach. A room is one as well, but its walls are further away than that.
 
 It is sampled on a regular grid of every patch at the carrier's current poses. With it the covered part is left out
 of the patch:
@@ -37,7 +39,7 @@ shape that has not moved with the patch was near it or is near it now, so ``upda
 a cover (the shares above, the tables of the coupling, the links on the patch) is made again only for patches whose covered points
 are others than before: ``stamp`` numbers for every patch the state (``version``) since which its cover is what it is.
 ``SceneCover`` asks a ray test of the scene, on tensors: for scenes with shapes that are neither, and as the reference of the
-tests. ``scene_exposure`` takes the one that fits a scene.
+tests. ``scene_exposure`` takes the one that fits a scene: with a scene for kernels, which knows every shape, always the first.
 
 The traced coupling (coflo.transport.coupling.couple) does not use the exposure.
 """
@@ -59,12 +61,27 @@ LANES = 1 << 23                         # points of a kernel pass
 KEPT = 1 << 29                          # bytes of the points on meshes that are kept for a grid
 
 
-def scene_exposure(adapter, carrier, **settings):
+def _box(shape):
+    """[4, 4]: the box [-1, 1]^3 around a shape of Mitsuba's scene, where it stands."""
+    box = shape.bbox()
+    low, high = (torch.tensor([float(x[k]) for k in range(3)], dtype=DT) for x in (box.min, box.max))
+    pose = torch.diag(torch.cat(((high - low) / 2 + 1e-4, torch.ones(1, dtype=DT))))
+    pose[:3, 3] = (low + high) / 2
+    return pose
+
+
+def scene_exposure(adapter, carrier, scene=None, **settings):
     """The Exposure of a carrier in an adapter's scene. The shapes of the scene that are no surfaces of the carrier are its emitting surfaces
-    (adapter.emitters; ``others`` in their order). Where it holds others besides, the scene's ray test is asked."""
+    (adapter.emitters; ``others`` in their order). Where it holds others besides, the scene's ray test is asked; or ``scene``, the KernelScene of these shapes, whose rays meet all of them: it has to know of the others
+    where they stand alone, so that the patches beside them are asked."""
     lights = [s for s, _ in getattr(adapter, "emitters", ())]
     known = {s.shape_id for s in (*carrier.specs, *lights)}
     cover = None
+    if scene is not None and any(s.kind == "mesh" for s in carrier.specs):
+        there = {shape.id(): shape for shape in adapter.scene.shapes()}
+        others = [("mesh", _box(there[s.shape_id])) if s.kind == "mesh" else (s.kind, s.to_world) for s in lights] + [("mesh", _box(shape)) for name, shape in there.items() if name not in known]
+        out = Exposure(carrier, None, others=others, scene=scene, **settings)
+        return out
     if any(s.kind == "mesh" for s in lights) or any(shape.id() not in known for shape in adapter.scene.shapes()):
         from ..physical.tracing import surface_cover
         cover = surface_cover(adapter)
@@ -103,12 +120,14 @@ class ShapeCover:
                                           ball=real(torch.cat((centre, radius[:, None]), 1)), size=real(size), lift=LIFT, reach=reach)
         self.unmoved = self.program.struct("Moves", body=None, by=None, before=None)
         self.scene = None                       # a coflo.physical.scene_kernel.KernelScene of this carrier, which has the meshes at their places already (take), or None
+        self.bodies = self.program.struct("Bodies", owner=None, side=None)
         self._on_mesh = np.array([k == "mesh" for k in kinds])[on_host(car.patch_surface)]     # of every patch, on the host
         self._kept, self._near, self._told = {}, None, None
 
     def take(self, scene):
         """From now on the rays ask this KernelScene (None: structures of this cover's own, which it places after every edit). Its shapes are those that this cover knows (scene_exposure)."""
         self.scene, self.shapes.others = scene, None if scene is None else (lambda: scene.handle)
+        self.bodies = self.program.struct("Bodies", owner=None, side=None) if scene is None else self.program.struct("Bodies", owner=scene.parts.members["owner"], side=scene.sides)
 
     @staticmethod
     def _inverse(pose):
@@ -173,7 +192,7 @@ class ShapeCover:
         for k in range(0, n, step):
             some = which[k:k + step]
             row, points = self._points(G, patches[k:k + step])
-            self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:])
+            self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:], self.bodies)
         self.charts.set(row=None, points=None)
         self._told = Told(told, self._told)
         count, other = self._told.numbers()
@@ -233,15 +252,17 @@ class Exposure:
     partial: the patches with a covered and an exposed part, in order; e [partial, grid (u), grid (v)] bool: their exposed points.
     code [NP] (int32): the row of a patch in ``e``, -1 without a covered part, -2 when it is covered entirely (hidden)."""
 
-    def __init__(self, carrier, cover=None, grid=48, reach=0.03, floor=0.15, skip=None, scout=12, others=()):
+    def __init__(self, carrier, cover=None, grid=48, reach=0.03, floor=0.15, skip=None, scout=12, others=(), scene=None):
         """cover: None (ShapeCover: the carrier's surfaces and ``others``, (kind, pose) of shapes besides them, cover its patches) or the ray
-        test of a SceneCover. grid: samples a side of a patch. scout: the grid that is asked first on a carrier with more than LANES points
-        on the full one; only patches with a covered point on it are then sampled (a covered part smaller than a scout cell is missed).
+        test of a SceneCover. scene: the KernelScene that a ShapeCover asks (ShapeCover.take). grid: samples a side of a patch. scout: the grid that is asked first on a carrier with more than LANES points
+        on the full one; only patches with a covered and an exposed point on it are then sampled (a part smaller than a scout cell is missed).
         skip: patches that are left as fully exposed (a bool [NP] mask)."""
         car = self.car = carrier
         NP, G, dev = car.NP, int(grid), car.device
         self.grid, self.reach, self.floor = G, float(reach), float(floor)
         self.sampler = ShapeCover(car, others, self.reach) if cover is None else SceneCover(car, cover, self.reach)
+        if scene is not None:
+            self.sampler.take(scene)
         self.scout = int(scout) if 0 < scout < G and NP * G * G > LANES else 0
         self.skip = None if skip is None else skip.cpu().numpy()
         self.revision, self.version, self._aside = None, 0, None                # version: counts the states of the cover; _aside: see update
@@ -295,10 +316,13 @@ class Exposure:
         asked = self.sampler.asked()
         if self.skip is not None:
             asked = asked[~self.skip[asked]]
-        patches = asked[self.sampler.sample(asked, self.scout)[1] > 0] if self.scout else asked
-        found, covered, other = self.sampler.sample(patches, G, None if first else (self.code, self.e))
-        count = self._count.copy()
+        patches, count = asked, self._count.copy()
         count[asked] = 0
+        if self.scout:
+            some = self.sampler.sample(asked, self.scout)[1]
+            count[asked[some == self.scout ** 2]] = G * G
+            patches = asked[(some > 0) & (some < self.scout ** 2)]
+        found, covered, other = self.sampler.sample(patches, G, None if first else (self.code, self.e))
         count[patches] = covered
         changed = count != self._count
         changed[patches] |= other

@@ -36,7 +36,8 @@ TRIANGLES, INSTANCES, BUILD, COMPACT, FAST, COMPACTED_SIZE = 0x2141, 0x2143, 0x2
 RAYGEN, MISS, HIT = 0x2421, 0x2422, 0x2424                                        # kinds of programs
 FLAGS = 1 | 4 | 8                                                                  # of a ray: no any-hit program, ends at the first hit, no closest-hit program
 FIRST = 1                                                                          # of a ray that wants the first hit: no any-hit program
-REPORTED = 6                                                                       # numbers that come back from such a ray: none, distance, mesh, triangle, two weights
+REPORTED = 7                                                                       # numbers that come back from such a ray: none, distance, mesh, triangle, two weights, side
+BACK = 0xff                                                                        # .. the side: that from which the corners of a triangle go round clockwise (the other one: 0xfe)
 
 
 def _structure(name, *fields):
@@ -200,13 +201,13 @@ FN bool passes(unsigned long long what, vec o, vec d, real from, real to, unsign
 }}
 """
     if hits:
-        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255) {{       // the first triangle at o + s d, from < s < to
+        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255, unsigned only = 0) {{       // the first triangle at o + s d, from < s < to; only: of those that are met from this side (kernel.cuh)
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
     asm volatile("call ({many(0, 32)}), _optix_trace_typed_32, ({many(32, 81)});" : {out}
-        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(kinds), "r"({FIRST}), "r"(0), "r"(0), "r"(0), "r"({REPORTED}), {into} :);
-    if (p[0]) return {{to, -1, -1, 0, 0}};
-    return {{real(__uint_as_float(p[1])), int(p[2]), int(p[3]), real(__uint_as_float(p[4])), real(__uint_as_float(p[5]))}};
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(kinds), "r"({FIRST} | only), "r"(0), "r"(0), "r"(0), "r"({REPORTED}), {into} :);
+    if (p[0]) return {{to, -1, -1, 0, 0, false}};
+    return {{real(__uint_as_float(p[1])), int(p[2]), int(p[3]), real(__uint_as_float(p[4])), real(__uint_as_float(p[5])), p[6] == {BACK}u}};
 }}
 """
     return text
@@ -218,12 +219,13 @@ def _reports():
     return f"""
 extern "C" __global__ void __closesthit__nearest() {{
     float t, u, v;
-    unsigned mesh, triangle;
+    unsigned mesh, triangle, side;
     asm volatile("call (%0), _optix_get_ray_tmax, ();" : "=f"(t) :);
+    asm volatile("call (%0), _optix_get_hit_kind, ();" : "=r"(side) :);
     asm volatile("call (%0), _optix_read_instance_id, ();" : "=r"(mesh) :);
     asm volatile("call (%0), _optix_read_primitive_idx, ();" : "=r"(triangle) :);
     asm volatile("call (%0, %1), _optix_get_triangle_barycentrics, ();" : "=f"(u), "=f"(v) :);
-    {back(1, "__float_as_uint(t)")} {back(2, "mesh")} {back(3, "triangle")} {back(4, "__float_as_uint(u)")} {back(5, "__float_as_uint(v)")}
+    {back(1, "__float_as_uint(t)")} {back(2, "mesh")} {back(3, "triangle")} {back(4, "__float_as_uint(u)")} {back(5, "__float_as_uint(v)")} {back(6, "side")}
 }}
 """
 
