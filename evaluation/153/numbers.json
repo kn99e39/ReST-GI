@@ -1,0 +1,148 @@
+{
+ "errors": {
+  "small": {
+   "before": {
+    "median": 0.010134749088925275,
+    "blocks": 0.0661614520547811,
+    "l2": 0.1849320661224593,
+    "light": 0.9976102878500194
+   },
+   "now": {
+    "median": 0.010098747656400802,
+    "blocks": 0.0632396698395613,
+    "l2": 0.18038193973389768,
+    "light": 0.9977037287295105
+   }
+  },
+  "exact": {
+   "before": {
+    "median": 0.010139887829522845,
+    "blocks": 0.06678416009605037,
+    "l2": 0.18584598791190812,
+    "light": 0.9978265628206945
+   },
+   "now": {
+    "median": 0.01010767052349398,
+    "blocks": 0.06367648444930692,
+    "l2": 0.1810855953166597,
+    "light": 0.9979362812083418
+   }
+  }
+ },
+ "jumps": {
+  "small": {
+   "before": {
+    "lamp shades": 0.13108904857204154,
+    "chairs": 0.1840181033731983,
+    "ceramics": 0.5675769715291545,
+    "walls, floor, table": 0.03021940925276782
+   },
+   "now": {
+    "lamp shades": 0.032818770863534456,
+    "chairs": 0.12800526044049032,
+    "ceramics": 0.38091055176040284,
+    "walls, floor, table": 0.02949316518015216
+   }
+  },
+  "exact": {
+   "before": {
+    "lamp shades": 0.12253807011926618,
+    "chairs": 0.1872842122837117,
+    "ceramics": 0.5587626738721063,
+    "walls, floor, table": 0.03011833937479885
+   },
+   "now": {
+    "lamp shades": 0.033171032996189495,
+    "chairs": 0.12452004141851498,
+    "ceramics": 0.37721691271686997,
+    "walls, floor, table": 0.029394739862878022
+   }
+  }
+ },
+ "pairs": {
+  "lamp shades": 180,
+  "chairs": 734,
+  "ceramics": 154,
+  "walls, floor, table": 21327
+ },
+ "time": {
+  "small": {
+   "before": {
+    "median": {
+     "edit": 1.0508499999559717,
+     "image": 4.077600000528037,
+     "total": 62.74420000045211,
+     "update": 17.57084846496582,
+     "geometry": 1.0926880240440369,
+     "generator": 3.29025599360466,
+     "source": 8.98912000656128,
+     "response": 3.5980000495910645,
+     "coupling": 15.767504453659058,
+     "chains": 6.540800094604492,
+     "assemble": 0.41710400581359863
+    },
+    "not_awaited": 61.63494999964314,
+    "entries": 9447707,
+    "memory_gb": 5.597298688
+   },
+   "now": {
+    "median": {
+     "edit": 1.0214499998255633,
+     "image": 4.003550000561518,
+     "total": 64.60164999953122,
+     "update": 17.53430461883545,
+     "geometry": 1.089743971824646,
+     "generator": 3.274735987186432,
+     "source": 8.9170560836792,
+     "response": 3.5776640176773067,
+     "coupling": 17.38811206817627,
+     "chains": 6.5228798389434814,
+     "assemble": 1.1458879709243774
+    },
+    "not_awaited": 64.49759999850357,
+    "entries": 9447707,
+    "memory_gb": 5.811208192
+   }
+  },
+  "exact": {
+   "before": {
+    "median": {
+     "edit": 1.0953500004688976,
+     "image": 4.255100000591483,
+     "total": 124.47149999934481,
+     "update": 17.69055938720703,
+     "geometry": 1.1396160125732422,
+     "generator": 8.376064121723175,
+     "source": 21.136271476745605,
+     "response": 11.96371179819107,
+     "coupling": 47.2544641494751,
+     "chains": 6.622720003128052,
+     "assemble": 4.540447950363159
+    },
+    "not_awaited": 123.36490000052436,
+    "entries": 10084830,
+    "memory_gb": 11.81745152
+   },
+   "now": {
+    "median": {
+     "edit": 1.0807499984366586,
+     "image": 4.489299999477225,
+     "total": 127.05715000083728,
+     "update": 17.910799980163574,
+     "geometry": 1.1354559659957886,
+     "generator": 8.68212804198265,
+     "source": 21.07540798187256,
+     "response": 12.179103910923004,
+     "coupling": 50.70992088317871,
+     "chains": 6.616063833236694,
+     "assemble": 2.967584013938904
+    },
+    "not_awaited": 126.2859499984188,
+    "entries": 10084830,
+    "memory_gb": 11.645485056
+   }
+  }
+ },
+ "tests": "All 53 test files of the package hold: 52 on an exported copy of the measured commit, the 53rd (tests/test_coflo_first_hit_renderer.py) after its comparison by hand was given the same options as the renderer now has. New: tests/test_coflo_borders.py (7 tests), and one or two in the files of the links, the split states and the first-hit tracer.",
+ "said": "<p><b>Why.</b> The owner, 2026-12-28, on an image of one sample: the lamps and the jug show the borders of their patches.</p>\n<ul><li><b>What was wrong.</b> A link's light lay evenly on a whole patch or a quarter of it, though the normals turn by 90 to 150 degrees over a patch of the jug, the lamps and the chairs. Most borders of curved surfaces were not joined by the reader, since the lattices of two charts do not match; and with the smallest patches flat a surface that holds two kinds of states was not joined at all.</li>\n<li><b>Now</b> the light of a link lies on a curved patch where the sixteen segments of the link start and pass (they are asked anyway: no ray and no link more), and all patches that hang together on a smooth surface take a common value at their borders, directions included: they are turned from the frame of one patch into that of the other.</li>\n<li><b>Default.</b> <code>FirstHitRenderer(curved=True)</code>; <code>curved=False</code> is what was before.</li></ul>\n"
+}

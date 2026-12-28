@@ -104,22 +104,27 @@ class FirstHitRendererTest(unittest.TestCase):
         with self.assertRaisesRegex(Unsupported, "ball"):
             FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, tracer="kernels")
         image, info = renderer.image(8, 7, reads=2)
-        # the same calls by hand: split states, the source state from points of the surfaces
-        coupling = scene_coupling(adapter, car, source=False, ordered=True, **LINKS)
+        # the same calls by hand: split states, the source state from points of the surfaces, the light on the ball as its links say
+        coupling, even = (scene_coupling(adapter, car, source=False, ordered=True, fans=fans, **LINKS) for fans in (True, False))
         points, states = DirectSource(car), SplitResponse(car, ops, spatial)
-        total = lambda read, states: coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0,
-                                                 generator=net, geometry=(local, coupling.rel), coupling=coupling, read=read,
-                                                 states=states, source=lambda a, incident, unread: points.add(a, incident, 0, unread))[0]
-        R = assembled(total(states.readout(), states))              # the read state: the material at the read point
+        total = lambda read, states, coupling=coupling: coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0,
+                                                                    generator=net, geometry=(local, coupling.rel), coupling=coupling, read=read,
+                                                                    states=states, source=lambda a, incident, unread: points.add(a, incident, 0, unread))[0]
+        R = assembled(total(states.readout(borders=True), states))  # the read state: the material at the read point
         self.assertEqual(renderer.state.values.shape, (car.NP * 25, 3))                 # one grey material: no direction
         torch.testing.assert_close(renderer.state.values, R.values, rtol=1e-5, atol=1e-6 * float(R.values.abs().max()))
         # dense states hold the same light, with the compiled operator's sampling error over the directions
         dense = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, split=False)
         dense.update()
-        D = assembled(total(MaterialReadout(car, spatial), None))
+        D = assembled(total(MaterialReadout(car, spatial), None, even))          # (which know nothing of how the light lies)
         torch.testing.assert_close(dense.state.values, D.values, rtol=1e-5, atol=1e-6 * float(D.values.abs().max()))
         per_node = lambda field: field.values.view(car.NP, car.NB, 25, 121, 3).double().sum((1, 3))
-        torch.testing.assert_close(per_node(D), R.flat.double(), rtol=1e-3, atol=1e-3 * float(R.flat.max()))
+        torch.testing.assert_close(per_node(assembled(total(MaterialReadout(car, spatial), None))), R.flat.double(), rtol=1e-3, atol=1e-3 * float(R.flat.max()))
+        former = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, curved=False)
+        former.update()
+        self.assertFalse(former.coupling.fans)
+        torch.testing.assert_close(per_node(D), former.state.flat.double(), rtol=1e-3, atol=1e-3 * float(R.flat.max()))
+        self.assertGreater(float((former.state.flat - R.flat).abs().max()), 1e-3 * float(R.flat.max()))            # (on the ball)
         # without the read state the state is the composition's outgoing state; one grey material: the same state up to the
         # sampling error of the spatial weights, which the read state does not have
         plain = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, material=False)
@@ -127,7 +132,7 @@ class FirstHitRendererTest(unittest.TestCase):
         self.assertIsNone(plain.states)
         with self.assertRaises(ValueError):
             FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, material=False, split=True)
-        outgoing = assembled(total(None, None))
+        outgoing = assembled(total(None, None, even))
         torch.testing.assert_close(plain.state.values, outgoing.values, rtol=1e-5, atol=1e-6 * float(outgoing.values.abs().max()))
         self.assertLess(float((D.values * ALBEDO - outgoing.values).abs().max() / outgoing.values.abs().max()), 0.05)
         cam = TransportCamera(adapter, car, 8, 7, batch=8)

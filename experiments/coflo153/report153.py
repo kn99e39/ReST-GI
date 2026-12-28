@@ -72,6 +72,18 @@ def one_sample_figure(q, movie, k, out):
     fig.save(out, optimize=True)
 
 
+def side_chairs_figure(q, M, out):
+    """The two chairs at the sides of the table in frame 0, without noise, brightened: before, now, path traced."""
+    y, W = M["frame_0"].astype(np.float64), 420
+    fig = Image.new("RGB", (3 * W + 16, 2 * (W + 34)), "white")
+    draw = ImageDraw.Draw(fig)
+    for i, (n, (a, b)) in enumerate({"left chair": (slice(275, 345), slice(90, 160)), "right chair": (slice(275, 345), slice(355, 425))}.items()):
+        for j, (t, x) in enumerate((("before", q["before 0"]), ("now", q["now 0"]), ("path traced, 8,192 samples", y))):
+            draw.text((j * (W + 8) + 2, i * (W + 34) + 3), f"{n}: {t}", font=FONT(18, True), fill="black")
+            fig.paste(Image.fromarray(shown(x, np.percentile(y, 97), 1.6)[a, b]).resize((W, W), Image.NEAREST), (j * (W + 8), i * (W + 34) + 30))
+    fig.save(out, optimize=True)
+
+
 def errors_figure(q, M, out):
     frames = (0, 16, 32)
     fig, axes = plt.subplots(3, 4, figsize=(15, 11.7))
@@ -140,9 +152,9 @@ def page(n, figures, commit):
                  [[k, *(pct(n["jumps"][a][w][k], 1) for a in ARMS for w in WAYS)] for k in n["jumps"]["small"]["before"]])
     ms = table(["ms a frame, medians", *(f"{ARMS[a]}: {w}" for a in ARMS for w in WAYS)],
                [[f"<b>{t}</b>" if q == "total" else t, *(f"{n['time'][a][w]['median'].get(q, 0.):.1f}" for a in ARMS for w in WAYS)] for q, t in (("total", "whole frame"), ("update", "link update"), ("coupling", "coupling"), ("assemble", "joins of the read state"))])
-    text = {"01": "The two lamps from the camera's eye, 4 to 6 times enlarged: the image with the outlines of the patches, before, now and path traced; below, the light of the state alone, doubled, and what path tracing leaves for it (its image less the camera's own direct light).",
-            "02": "The same of the jug with the teapot, and of two chairs.", "03": "One sample a pixel at frame 12, whole and a part of it enlarged.", "04": "The images without noise against path tracing, on one scale.",
-            "05": "How much the light of the state jumps where one patch ends and the next one begins, beyond how it changes inside of them.", "06": "Where the time of a frame goes."}
+    text = {"01": "The two lamps from the camera's eye, four times enlarged: the image with the outlines of the patches, before, now and path traced; below, the light of the state alone, doubled, and what path tracing leaves for it (its image less the camera's own direct light).",
+            "02": "The same of the jug with the teapot, and of two chairs.", "03": "The chairs at the two sides of the table at frame 0, without noise, brightened by 1.6 and enlarged six times.", "04": "One sample a pixel at frame 12, whole and a part of it enlarged.",
+            "05": "The images without noise against path tracing, on one scale.", "06": "How much the light of the state jumps where one patch ends and the next one begins, beyond how it changes inside of them.", "07": "Where the time of a frame goes."}
     h = ["<!doctype html><html><head><meta charset='utf-8'><title>WL153: curved surfaces without their patches</title>", STYLE, "</head><body>", "<h1>WL153: curved surfaces without their patches (development)</h1>",
          f"<p><b>Status.</b> Development measurements on the local RTX 5080 with the canonical code (<code>coflo/</code>{'' if commit is None else f', commit {commit}'}); ten files of the training and of the Dr.Jit camera are the uncommitted development code of worklog 140A, unchanged. "
          f"No protocol was frozen and no verdict is given. Record: <code>{WORKLOG}</code>.</p>", n["said"], err, jump, ms, f"<p>{n['tests']}</p>"]
@@ -165,15 +177,16 @@ def main():
              jumps={arm: {w: {k: float(np.sqrt(np.mean([e["jumps"][k]["rms"] ** 2 for e in rows[arm][w]]))) for k in rows[arm]["before"][0]["jumps"]} for w in WAYS} for arm in ARMS},
              pairs={k: v["pairs"] for k, v in rows["small"]["before"][0]["jumps"].items()}, time={arm: json.loads((run / f"time_{arm}.json").read_text(encoding="utf8")) for arm in ARMS},
              tests=(run / "tests.txt").read_text(encoding="utf8").strip(), said=(run / "said.html").read_text(encoding="utf8"))
-    figures = ["01_lamps_patches_before_now_path_traced.png", "02_jug_and_chairs_patches_before_now_path_traced.png", "03_one_sample_before_vs_now_vs_reference_frame_12.png", "04_error_maps_without_noise_before_and_now.png",
-               "05_jump_of_the_light_at_patch_borders_before_vs_now.png", "06_frame_time_by_stage_before_vs_now.png"]
+    figures = ["01_lamps_patches_before_now_path_traced.png", "02_jug_and_chairs_patches_before_now_path_traced.png", "03_chairs_at_the_sides_before_now_path_traced.png", "04_one_sample_before_vs_now_vs_reference_frame_12.png",
+               "05_error_maps_without_noise_before_and_now.png", "06_jump_of_the_light_at_patch_borders_before_vs_now.png", "07_frame_time_by_stage_before_vs_now.png"]
     white = np.percentile(movie[0], 97)
     near_figure(z, white, ("left lamp", "right lamp"), out / figures[0])
     near_figure(z, white, ("jug and teapot", "chairs"), out / figures[1])
-    one_sample_figure(q, movie, 12, out / figures[2])
-    errors_figure(q, M, out / figures[3])
-    jumps_figure(n, out / figures[4])
-    stages_figure(n, out / figures[5])
+    side_chairs_figure(q, M, out / figures[2])
+    one_sample_figure(q, movie, 12, out / figures[3])
+    errors_figure(q, M, out / figures[4])
+    jumps_figure(n, out / figures[5])
+    stages_figure(n, out / figures[6])
     (out / "numbers.json").write_text(json.dumps(n, indent=1), encoding="utf8")
     (out / "index.html").write_text(page(n, figures, a.commit), encoding="utf8")
     print_pdf(out / "index.html", out / "index.pdf")

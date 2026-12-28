@@ -1,0 +1,77 @@
+{
+ "worklog": "docs/worklogs/153_WORKLOG_CURVED_SURFACES_WITHOUT_THEIR_PATCHES.md",
+ "date": "2026-12-28",
+ "commit": "b3096fc9",
+ "status": "development; no protocol was frozen and no verdict is given",
+ "machine": "local PC, RTX 5080",
+ "errors": {
+  "small": {
+   "before": {
+    "median": 0.010134749088925275,
+    "blocks": 0.0661614520547811,
+    "l2": 0.1849320661224593,
+    "light": 0.9976102878500194
+   },
+   "now": {
+    "median": 0.010098747656400802,
+    "blocks": 0.0632396698395613,
+    "l2": 0.18038193973389768,
+    "light": 0.9977037287295105
+   }
+  },
+  "exact": {
+   "before": {
+    "median": 0.010139887829522845,
+    "blocks": 0.06678416009605037,
+    "l2": 0.18584598791190812,
+    "light": 0.9978265628206945
+   },
+   "now": {
+    "median": 0.01010767052349398,
+    "blocks": 0.06367648444930692,
+    "l2": 0.1810855953166597,
+    "light": 0.9979362812083418
+   }
+  }
+ },
+ "jumps": {
+  "small": {
+   "before": {
+    "lamp shades": 0.13108904857204154,
+    "chairs": 0.1840181033731983,
+    "ceramics": 0.5675769715291545,
+    "walls, floor, table": 0.03021940925276782
+   },
+   "now": {
+    "lamp shades": 0.032818770863534456,
+    "chairs": 0.12800526044049032,
+    "ceramics": 0.38091055176040284,
+    "walls, floor, table": 0.02949316518015216
+   }
+  },
+  "exact": {
+   "before": {
+    "lamp shades": 0.12253807011926618,
+    "chairs": 0.1872842122837117,
+    "ceramics": 0.5587626738721063,
+    "walls, floor, table": 0.03011833937479885
+   },
+   "now": {
+    "lamp shades": 0.033171032996189495,
+    "chairs": 0.12452004141851498,
+    "ceramics": 0.37721691271686997,
+    "walls, floor, table": 0.029394739862878022
+   }
+  }
+ },
+ "frame_ms": {
+  "small": {
+   "before": 62.74420000045211,
+   "now": 64.60164999953122
+  },
+  "exact": {
+   "before": 124.47149999934481,
+   "now": 127.05715000083728
+  }
+ }
+}

@@ -83,7 +83,7 @@ def quality(out, table, exact):
                 r.update()
             got, y = [r.image(16, 100 + j) for j in range(16)], M[f"frame_{i}"].astype(np.float64)
             x, H = pic(sum(g[0] for g in got) / 16), pic(sum(g[1]["H"] for g in got) / 16)
-            pics[f"{way} {k}"] = x
+            pics[f"{way} {k}"], got = x, None                           # (the parts of sixteen images are half a gigabyte)
             rows[way].append(dict(frame=k, **errors(x.astype(np.float64), y), jumps=jumps(H.astype(np.float64), *first_hits(r, room.adapter), surface, names, y.mean())))
         for k in (12, 36):
             for j in (k - 1, k):
@@ -119,6 +119,7 @@ def near(out, exact):
             got = [r.image(16, 100 + j, adapter=view)[1] for j in range(4)]
             for q in ("EMIT", "L1", "H"):
                 pics[f"{n}: {way}, {q}"] = (sum(g[q] for g in got) / 4).float().cpu().numpy().reshape(N, N, 3)
+            got = None
             pics[f"{n}: {way}, one sample"] = r.image(1, 7, adapter=view)[0].float().cpu().numpy().reshape(N, N, 3)
             if way == "before":
                 pics[f"{n}: patches"] = first_hits(r, view)[0]
