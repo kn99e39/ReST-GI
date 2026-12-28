@@ -48,6 +48,7 @@ from ..physical.cuda_kernel import Program, upload
 from ..physical.emission import direct_light
 from ..physical.interop import array
 from ..physical.ray_kernel import ray_kernel
+from .kept_rays import KeptRays
 from .links import rest_frames, rest_poses
 from .lobes import LitShare
 from .split_states import Landing
@@ -108,6 +109,7 @@ class DirectSource:
         self._surface = car.patch_surface.to(torch.int32).contiguous()
         self.surface = mi.UInt32(mi.Int32(self._surface))
         self.program, self._lists, self._asked, self._lit, self._wide = Program(Path(__file__).with_suffix(".cu")), {}, None, LitShare(), {}
+        self._kept = KeptRays(self)
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
@@ -247,10 +249,16 @@ class DirectSource:
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
         stands = standing.follow(incident, unread) if standing is not None else None                    # (None: nothing is kept)
-        if stands is not None:
-            standing.give(incident)
         if sky is not None:
             sky.aim()
+        if stands is not None and self.scene.loose and self._kept.serves(incident, unread):
+            self._kept.add(incident, unread, seed)
+            incident.unlit = incident.received == 0
+            incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
+            sky.finish()
+            return incident
+        if stands is not None:
+            standing.give(incident)
         for some, rays in self._kinds(incident.split, unread, None if stands is None else standing.moves, one=len(adapter.spots) or self.rays == 1):
             landing = incident.landing(unread, some)
             if sky is None:

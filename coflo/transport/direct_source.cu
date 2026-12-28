@@ -5,6 +5,7 @@
 #include "../physical/scene_kernel.cuh"
 #include "../physical/movers.cuh"
 #include "sky_map.cuh"
+#include "single_rays.cuh"
 
 struct Light {                              // at every point of the patches, ray after ray
     const float *red, *green, *blue;        // flux
@@ -406,56 +407,64 @@ enum { BOXES = SKY_NODES - 1, BOX = 29 };       // a box: the cells between four
 enum { HELD = 20 };                             // .. and of a box of a patch in parts, what of it belongs to the largest one: at the corners the sum of the weights, of their squares, and of the weights
                                                 // times the cells' places along u and v; the cells of the blocks
 
+// own [HELD] of the box (a, b) of a patch in parts += what its cell at the place (i, j) has, one that belongs to the chosen part
+FN void corners(float *own, int a, int b, int i, int j, int step) {
+    const float x = (i + .5f) / step, y = (j + .5f) / step;
+    for (int c = 0; c < 4; ++c) {
+        const float w = (c >> 1 ? x : 1 - x) * (c & 1 ? y : 1 - y);
+        own[c] += w, own[4 + c] += w * w, own[8 + c] += w * (a + x) / BOXES, own[12 + c] += w * (b + y) / BOXES;
+    }
+    own[16 + (i >= step / 2) * 2 + (j >= step / 2)] += 1;
+}
+// What one ray to the sky brings to its box: of the light one (RGB, by the area of its cell) at the place (i, j) of the box, cosine of its direction, with ``skies`` such rays a point
+template <class Add> FN void to_box(float *sum, const float *one, int i, int j, int step, float cosine, int skies, Add add) {
+    const float x = (i + .5f) / step, y = (j + .5f) / step, mean = grey(one);
+    for (int c = 0; c < 4; ++c) {
+        const float w = (c >> 1 ? x : 1 - x) * (c & 1 ? y : 1 - y);
+        for (int k = 0; k < 3; ++k) add(sum + 4 * c + k, w * one[k]);
+        add(sum + 4 * c + 3, w * skies * mean * mean);
+    }
+    for (int k = 0; k < 3; ++k) add(sum + 16 + 3 * ((i >= step / 2) * 2 + (j >= step / 2)) + k, one[k]);
+    add(sum + 28, mean * cosine);
+}
+FN float cosine_of(int bin, float zz, int nz, int nphi) {                       // of a direction, from its bin and its place there
+    const float low = float(bin / nphi) / nz, high = low + 1.f / nz;
+    return sqrtf(low * low + zz * (high * high - low * low));
+}
+
 // All that the maps need of the rays to the sky, in one pass over them: box [patches of the launch, BOXES^2, BOX], sums over the cells. The first ``suns`` rays of a point are left out. On a
-// patch in parts the cells beside the chosen one are left out too, and held [.., HELD] says what is there; elsewhere it is not written. add: box and held are those of all patches, and the sums
-// are added to what box has
-KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, int add, float *box, float *held) {
+// patch in parts the cells beside the chosen one are left out too. add: box is that of all patches, and the sums are added to what it has
+KERNEL boxes_of(unsigned n, Light l, Points P, Parts parts, int suns, int add, float *box) {
     LANE(n);
-    const int all = BOXES * BOXES, k = lane / all, a = lane % all / BOXES, b = lane % BOXES, step = l.side / BOXES, half = step / 2, patch = patch_of(l, k);
+    const int all = BOXES * BOXES, k = lane / all, a = lane % all / BOXES, b = lane % BOXES, step = l.side / BOXES, patch = patch_of(l, k);
     const unsigned char *apart = parts.parted[patch] ? parts.apart + size_t(patch) * l.side * l.side : nullptr;
-    float sum[BOX], own[HELD];
+    float sum[BOX];
     for (int c = 0; c < BOX; ++c) sum[c] = 0;
-    for (int c = 0; c < HELD; ++c) own[c] = 0;
     for (int i = 0; i < step; ++i) {
-        const float area = P.area[size_t(patch) * P.side + a * step + i], x = (i + .5f) / step;
+        const float area = P.area[size_t(patch) * P.side + a * step + i];
         if (area > 0) for (int j = 0; j < step; ++j) {
             const int cell = (a * step + i) * l.side + b * step + j;
             const size_t at = rays_of(l, k) + size_t(cell) * l.rays;
-            const float y = (j + .5f) / step;
-            if (apart) {
-                if (apart[cell]) continue;
-                for (int c = 0; c < 4; ++c) {
-                    const float w = (c >> 1 ? x : 1 - x) * (c & 1 ? y : 1 - y);
-                    own[c] += w, own[4 + c] += w * w, own[8 + c] += w * (a + x) / BOXES, own[12 + c] += w * (b + y) / BOXES;
-                }
-                own[16 + (i >= half) * 2 + (j >= half)] += 1;
-            }
+            if (apart && apart[cell]) continue;
             for (int r = suns; r < l.rays; ++r) {
-                const float one[3] = {l.red[at + r] / area, l.green[at + r] / area, l.blue[at + r] / area}, mean = grey(one);
-                if (!(mean > 0)) continue;
-                for (int c = 0; c < 4; ++c) {
-                    const float w = (c >> 1 ? x : 1 - x) * (c & 1 ? y : 1 - y);
-                    take(sum + 4 * c, w, one), sum[4 * c + 3] += w * (l.rays - suns) * mean * mean;
-                }
-                take(sum + 16 + 3 * ((i >= half) * 2 + (j >= half)), 1, one);
-                const float low = float(l.bin[at + r] / P.nphi) / P.nz, high = low + 1.f / P.nz;
-                sum[28] += mean * sqrtf(low * low + l.zz[at + r] * (high * high - low * low));
+                const float one[3] = {l.red[at + r] / area, l.green[at + r] / area, l.blue[at + r] / area};
+                if (grey(one) > 0) to_box(sum, one, i, j, step, cosine_of(l.bin[at + r], l.zz[at + r], P.nz, P.nphi), l.rays - suns, [](float *to, float x) { *to += x; });
             }
         }
     }
     const size_t to = add ? size_t(patch) * all + lane % all : size_t(lane);
     for (int c = 0; c < BOX; ++c) box[to * BOX + c] = sum[c] + (add ? box[to * BOX + c] : 0.f);
-    if (apart) for (int c = 0; c < HELD; ++c) held[to * HELD + c] = own[c];
 }
 
-// The irradiance of a patch as a plane over (u, v): plane [patches of the launch, 3, 3], its value in the middle and its slopes, as far as they stand out of their noise; and the mean
-// cosine of the light (cosine: of all patches). Of a patch in parts its mean alone. skies: how many rays to the sky a point had
-KERNEL plane_of(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, float far, float *plane, float *cosine) {
-    LANE(n);
-    const bool whole = !parts.parted[patch_of(l, lane)];
-    float cells = whole ? l.side * l.side : 0;
-    const float *row = box + size_t(lane) * (BOXES * BOXES * BOX), *own = held + size_t(lane) * (BOXES * BOXES * HELD);
-    if (!whole) for (int k = 0; k < BOXES * BOXES; ++k) for (int c = 0; c < 4; ++c) cells += own[k * HELD + c];
+// The sums of one patch: box [BOXES^2, BOX], held [BOXES^2, HELD] (read where the patch is in parts alone); skies: how many rays to the sky a point had
+struct Sums { const float *box, *held; bool whole; int side, skies; };
+
+// The irradiance of a patch as a plane over (u, v): plane [3, 3], its value in the middle and its slopes, as far as they stand out of their noise. Of a patch in parts its mean alone.
+// Returns the mean cosine of the light
+FN float plane_of(const Sums &s, float far, float *plane) {
+    float cells = s.whole ? s.side * s.side : 0;
+    const float *row = s.box;
+    if (!s.whole) for (int k = 0; k < BOXES * BOXES; ++k) for (int c = 0; c < 4; ++c) cells += s.held[k * HELD + c];
     float m[3][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, second = 0, lean = 0;
     for (int k = 0; k < BOXES * BOXES; ++k, row += BOX) {
         for (int c = 0; c < 4; ++c) {                       // (a place in the box is the corners' places by the same weights)
@@ -464,24 +473,21 @@ KERNEL plane_of(unsigned n, Light l, Parts parts, int skies, const float *box, c
         }
         lean += row[28] / cells;
     }
-    const float spread = (1 - 1 / cells) / 12, first = grey(m[0]), v = fmaxf(second - first * first, 0.f) / (cells * skies);       // spread: the mean square of a place from the middle
-    float *to = plane + 9 * size_t(lane);
-    for (int s = 0; s < 3; ++s) {
-        const float keep = !s ? 1.f : whole ? kept(grey(m[s]) * grey(m[s]), v * spread, far) / spread : 0.f;
-        for (int c = 0; c < 3; ++c) to[3 * s + c] = m[s][c] * keep;
+    const float spread = (1 - 1 / cells) / 12, first = grey(m[0]), v = fmaxf(second - first * first, 0.f) / (cells * s.skies);     // spread: the mean square of a place from the middle
+    for (int k = 0; k < 3; ++k) {
+        const float keep = !k ? 1.f : s.whole ? kept(grey(m[k]) * grey(m[k]), v * spread, far) / spread : 0.f;
+        for (int c = 0; c < 3; ++c) plane[3 * k + c] = m[k][c] * keep;
     }
-    cosine[patch_of(l, lane)] = first > 0 ? between(lean / first, .05f, 1.f) : 1.f;
+    return first > 0 ? between(lean / first, .05f, 1.f) : 1.f;
 }
 FN void on_plane(const float *plane, float u, float v, float *E) { for (int c = 0; c < 3; ++c) E[c] = plane[c] + (u - .5f) * plane[3 + c] + (v - .5f) * plane[6 + c]; }
 
-// What the light has beside the plane around a node: means [patches of the launch, SKY_NODES^2, 6], the mean under the node's hat (RGB), the variance of what one ray says there, that of the
-// mean, and whether there is anything under the hat
-KERNEL around_nodes(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, const float *plane, float *means) {
-    LANE(n);
-    const int nodes = SKY_NODES * SKY_NODES, k = lane / nodes, a = lane % nodes / SKY_NODES, b = lane % SKY_NODES, step = l.side / BOXES;
-    const bool whole = !parts.parted[patch_of(l, k)];
-    float weight = 0, squares = 0, u = 0, v = 0, sum[4] = {0, 0, 0, 0}, flat[3], *to = means + size_t(lane) * 6;
-    if (whole) {
+// What the light has beside the plane around the node (a, b): to [6], the mean under the node's hat (RGB), the variance of what one ray says there, that of the mean, and whether there is
+// anything under the hat
+FN void around_node(const Sums &s, const float *plane, int a, int b, float *to) {
+    const int step = s.side / BOXES;
+    float weight = 0, squares = 0, u = 0, v = 0, sum[4] = {0, 0, 0, 0}, flat[3];
+    if (s.whole) {
         float across[2] = {0, 0}, along[2] = {0, 0}, square[2] = {0, 0};
         for (int side = 0; side < 2; ++side) for (int i = 0; i < step; ++i) {   // the weights of the cells beside the node, along one axis: their sum, that of their squares, and where they lie in the mean
             const float w = side ? 1 - (i + .5f) / step : (i + .5f) / step;
@@ -493,91 +499,203 @@ KERNEL around_nodes(unsigned n, Light l, Parts parts, int skies, const float *bo
     for (int c = 0; c < 4; ++c) {                                               // the box on whose corner c the node is
         const int i = a - (c >> 1), j = b - (c & 1);
         if (i < 0 || j < 0 || i >= BOXES || j >= BOXES) continue;
-        const size_t at = (size_t(k) * BOXES + i) * BOXES + j;
-        for (int x = 0; x < 4; ++x) sum[x] += box[at * BOX + 4 * c + x];
-        if (!whole) weight += held[at * HELD + c], squares += held[at * HELD + 4 + c], u += held[at * HELD + 8 + c], v += held[at * HELD + 12 + c];
+        const int at = i * BOXES + j;
+        for (int x = 0; x < 4; ++x) sum[x] += s.box[at * BOX + 4 * c + x];
+        if (!s.whole) weight += s.held[at * HELD + c], squares += s.held[at * HELD + 4 + c], u += s.held[at * HELD + 8 + c], v += s.held[at * HELD + 12 + c];
     }
     for (int c = 0; c < 6; ++c) to[c] = 0;
     if (!(weight > .02f * step * step)) return;
-    if (!whole) u /= weight, v /= weight;
+    if (!s.whole) u /= weight, v /= weight;
     for (int x = 0; x < 4; ++x) sum[x] /= weight;
-    on_plane(plane + 9 * size_t(k), u, v, flat);
+    on_plane(plane, u, v, flat);
     const float first = grey(sum);
     for (int c = 0; c < 3; ++c) to[c] = sum[c] - flat[c];
-    to[3] = fmaxf(sum[3] - first * first, 0.f), to[4] = to[3] * squares / (weight * weight) / skies, to[5] = 1;
+    to[3] = fmaxf(sum[3] - first * first, 0.f), to[4] = to[3] * squares / (weight * weight) / s.skies, to[5] = 1;
 }
 
-// The nodes of the map (node: of all patches): the plane, and what the nodes have beside it as far as it stands out of its noise, both looked at together with the nodes around; and the variance
-// of what a ray says there (ray: of the patches of the launch)
-KERNEL nodes_kept(unsigned n, Light l, const float *plane, const float *means, float far, float *node, float *ray) {
-    LANE(n);
-    const int nodes = SKY_NODES * SKY_NODES, k = lane / nodes, a = lane % nodes / SKY_NODES, b = lane % SKY_NODES;
-    const float *m = means + size_t(k) * nodes * 6, *mine = m + (a * SKY_NODES + b) * 6;
-    float square = 0, v = 0, r = 0, count = 0, around[3] = {0, 0, 0};
+// The node (a, b) of the map (to [3]): the plane, and what the nodes have beside it (means [SKY_NODES^2, 6]) as far as it stands out of its noise, both looked at together with the nodes
+// around. Returns the variance of what a ray says there
+FN float node_kept(const float *means, const float *plane, float far, int a, int b, float *to) {
+    const float *mine = means + (a * SKY_NODES + b) * 6;
+    float square = 0, v = 0, r = 0, count = 0, around[3] = {0, 0, 0}, flat[3];
     for (int i = most(a - 1, 0); i <= least(a + 1, SKY_NODES - 1); ++i) for (int j = most(b - 1, 0); j <= least(b + 1, SKY_NODES - 1); ++j) {
-        const float *x = m + (i * SKY_NODES + j) * 6;
+        const float *x = means + (i * SKY_NODES + j) * 6;
         square += grey(x) * grey(x), r += x[3], v += x[4], count += x[5], take(around, 1, x);
     }
     count = fmaxf(count, 1.f);
     for (int c = 0; c < 3; ++c) around[c] /= count;
     const float keep = kept(square, v, far), *own = mine[5] > 0 ? mine : around;               // (a node that lies behind the wall goes with those around it)
-    float flat[3], *to = node + (size_t(patch_of(l, k)) * nodes + lane % nodes) * 3;
-    on_plane(plane + 9 * size_t(k), a / float(BOXES), b / float(BOXES), flat);
+    on_plane(plane, a / float(BOXES), b / float(BOXES), flat);
     for (int c = 0; c < 3; ++c) to[c] = flat[c] + keep * own[c];
-    ray[lane] = r / count;
+    return r / count;
 }
 
-// What the light has beside the nodes in a block of cells: means [patches of the launch, SKY_BLOCKS^2, 5], the mean over the block (RGB), its variance, and whether there is anything in the block
-KERNEL in_blocks(unsigned n, Light l, Parts parts, int skies, const float *box, const float *held, const float *node, const float *ray, float *means) {
-    LANE(n);
-    const int blocks = SKY_BLOCKS * SKY_BLOCKS, nodes = SKY_NODES * SKY_NODES, k = lane / blocks, a = lane % blocks / SKY_BLOCKS, b = lane % SKY_BLOCKS, half = l.side / SKY_BLOCKS;
-    const size_t at = (size_t(k) * BOXES + a / 2) * BOXES + b / 2;
-    const int which = (a & 1) * 2 + (b & 1);
-    const float *row = box + at * BOX + 16 + 3 * which, *spread = ray + size_t(k) * nodes;
-    const float u = (a + .5f) / SKY_BLOCKS, v = (b + .5f) / SKY_BLOCKS, cells = parts.parted[patch_of(l, k)] ? held[at * HELD + 16 + which] : float(half * half);
-    float smooth[3], noise = 0, *to = means + size_t(lane) * 5;
+// What the light has beside the nodes in the block (a, b) of cells: to [5], the mean over the block (RGB), its variance, and whether there is anything in the block. node, ray: of the patch
+FN void in_block(const Sums &s, const float *node, const float *ray, int a, int b, float *to) {
+    const int half = s.side / SKY_BLOCKS, at = a / 2 * BOXES + b / 2, which = (a & 1) * 2 + (b & 1);
+    const float *row = s.box + at * BOX + 16 + 3 * which;
+    const float u = (a + .5f) / SKY_BLOCKS, v = (b + .5f) / SKY_BLOCKS, cells = s.whole ? float(half * half) : s.held[at * HELD + 16 + which];
+    float smooth[3], noise = 0;
     for (int c = 0; c < 5; ++c) to[c] = 0;
     if (!(cells > 0)) return;
-    sky_on(node + size_t(patch_of(l, k)) * nodes * 3, nullptr, u, v, smooth);   // (bilinear in the block: its mean there is the value in the middle)
+    sky_on(node, nullptr, u, v, smooth);                    // (bilinear in the block: its mean there is the value in the middle)
     for (int c = 0; c < 3; ++c) to[c] = row[c] / cells - smooth[c];
     const Between x(u * BOXES, SKY_NODES), y(v * BOXES, SKY_NODES);
-    for (int c = 0; c < 4; ++c) noise += x.weight(c >> 1) * y.weight(c & 1) * spread[(x.k + (c >> 1)) * SKY_NODES + y.k + (c & 1)];
-    to[3] = noise / (cells * skies), to[4] = 1;
+    for (int c = 0; c < 4; ++c) noise += x.weight(c >> 1) * y.weight(c & 1) * ray[(x.k + (c >> 1)) * SKY_NODES + y.k + (c & 1)];
+    to[3] = noise / (cells * s.skies), to[4] = 1;
 }
-KERNEL blocks_kept(unsigned n, Light l, const float *means, float far, float *block) {
-    LANE(n);
-    const int blocks = SKY_BLOCKS * SKY_BLOCKS, k = lane / blocks, a = lane % blocks / SKY_BLOCKS, b = lane % SKY_BLOCKS;
-    const float *m = means + size_t(k) * blocks * 5, *mine = m + (a * SKY_BLOCKS + b) * 5;
+// .. and what is kept of it (to [3]), by the blocks around; means [SKY_BLOCKS^2, 5]
+FN void block_kept(const float *means, float far, int a, int b, float *to) {
+    const float *mine = means + (a * SKY_BLOCKS + b) * 5;
     float square = 0, v = 0, count = 0, around[3] = {0, 0, 0};
     for (int i = most(a - 1, 0); i <= least(a + 1, SKY_BLOCKS - 1); ++i) for (int j = most(b - 1, 0); j <= least(b + 1, SKY_BLOCKS - 1); ++j) {
-        const float *x = m + (i * SKY_BLOCKS + j) * 5;
+        const float *x = means + (i * SKY_BLOCKS + j) * 5;
         square += grey(x) * grey(x), v += x[3], count += x[4], take(around, 1, x);
     }
     count = fmaxf(count, 1.f);
     for (int c = 0; c < 3; ++c) around[c] /= count;
     const float keep = kept(square, v, far), *own = mine[4] > 0 ? mine : around;
-    float *to = block + (size_t(patch_of(l, k)) * blocks + lane % blocks) * 3;
     for (int c = 0; c < 3; ++c) to[c] = keep * own[c];
 }
 
 struct Layers {                                 // one of two maps that make up a third
     float *node, *block, *cosine;               // of all patches, as in SkyMap
-    float *plane;                               // plane_of (its first three numbers: the mean over the patch): of all patches, or of those of the launch
+    float *plane;                               // plane_of (its first three numbers: the mean over the patch), of all patches
 };
-// The map of the sky on the patches l.patches: what comes past the shapes that stand (stood, its plane of all patches) less what the moving shapes take of it (taken, its plane of these patches)
-KERNEL less(unsigned n, Light l, Layers stood, Layers taken, float *node, float *block, float *cosine) {
-    LANE(n);
-    const int nodes = SKY_NODES * SKY_NODES * 3, blocks = SKY_BLOCKS * SKY_BLOCKS * 3, all = nodes + blocks, k = lane / all, x = lane % all;
-    const size_t p = patch_of(l, k);
-    if (x < nodes) node[p * nodes + x] = stood.node[p * nodes + x] - taken.node[p * nodes + x];
-    else block[p * blocks + x - nodes] = stood.block[p * blocks + x - nodes] - taken.block[p * blocks + x - nodes];
-    if (x) return;
-    const float a = grey(stood.plane + 9 * p), b = grey(taken.plane + 9 * size_t(k));
-    cosine[p] = a - b > .02f * a ? between((a * stood.cosine[p] - b * taken.cosine[p]) / (a - b), .05f, 1.f) : stood.cosine[p];
+// The maps of the patches, each made by one block of lanes, a step after the other. patches: of the launch (null: all). box [.., BOXES^2, BOX]: their sums (of all patches; or of those of the
+// launch, ``apart_sums``). skies [patches of the scene]: how many rays to the sky a point of the patch has (null: ``each``). which: null, or of every patch what the sums are: 0: nothing (the map stays
+// as it is); 1: what the moving shapes take of the light: the map is that past the shapes that stand (stood) less this; 2: all its light
+// far: standard deviations that count as noise: of the plane's slopes, at the nodes, in the blocks
+KERNEL settled(unsigned n, const int *patches, int side, const float *box, int by_launch, Parts parts, const int *skies, int each, const unsigned char *which, Layers stood, float far, float far_nodes, float far_blocks, Layers out) {
+#ifndef RAYS
+    enum { NODES = SKY_NODES * SKY_NODES, BLOCKS = SKY_BLOCKS * SKY_BLOCKS };
+    __shared__ float held[BOXES * BOXES * HELD], plane[10], means[NODES * 6], ray[NODES], mine[NODES * 3], inside[BLOCKS * 5];
+    const int lane = threadIdx.x;
+    const size_t p = patches ? patches[blockIdx.x] : int(blockIdx.x);
+    if (which && !which[p]) return;
+    const bool taken = which && which[p] == 1;
+    const Sums s{box + (by_launch ? size_t(blockIdx.x) : p) * (BOXES * BOXES * BOX), held, !parts.parted[p], side, skies ? skies[p] : each};
+    if (!s.whole) {
+        const int step = side / BOXES;
+        if (lane < BOXES * BOXES) {
+            const unsigned char *apart = parts.apart + p * side * side;
+            float *own = held + lane * HELD;
+            for (int c = 0; c < HELD; ++c) own[c] = 0;
+            for (int i = 0; i < step; ++i) for (int j = 0; j < step; ++j) if (!apart[(lane / BOXES * step + i) * side + lane % BOXES * step + j]) corners(own, lane / BOXES, lane % BOXES, i, j, step);
+        }
+        __syncthreads();
+    }
+    if (lane == 0) plane[9] = plane_of(s, far, plane);
+    __syncthreads();
+    if (lane < NODES) around_node(s, plane, lane / SKY_NODES, lane % SKY_NODES, means + 6 * lane);
+    __syncthreads();
+    if (lane < NODES) ray[lane] = node_kept(means, plane, far_nodes, lane / SKY_NODES, lane % SKY_NODES, mine + 3 * lane);
+    __syncthreads();
+    if (lane < BLOCKS) in_block(s, mine, ray, lane / SKY_BLOCKS, lane % SKY_BLOCKS, inside + 5 * lane);
+    __syncthreads();
+    if (lane < NODES) for (int c = 0; c < 3; ++c) {
+        const size_t at = (p * NODES + lane) * 3 + c;
+        out.node[at] = taken ? stood.node[at] - mine[3 * lane + c] : mine[3 * lane + c];
+    }
+    if (lane < BLOCKS) {
+        float x[3];
+        block_kept(inside, far_blocks, lane / SKY_BLOCKS, lane % SKY_BLOCKS, x);
+        for (int c = 0; c < 3; ++c) {
+            const size_t at = (p * BLOCKS + lane) * 3 + c;
+            out.block[at] = taken ? stood.block[at] - x[c] : x[c];
+        }
+    }
+    if (lane == 0) {
+        const float a = taken ? grey(stood.plane + 9 * p) : 0, b = grey(plane);
+        out.cosine[p] = !taken ? plane[9] : a - b > .02f * a ? between((a * stood.cosine[p] - b * plane[9]) / (a - b), .05f, 1.f) : stood.cosine[p];
+        if (out.plane) for (int c = 0; c < 9; ++c) out.plane[9 * p + c] = plane[c];
+    }
+#endif
 }
 
 // the irradiance of the maps at places of patches (for the tests; the camera reads them in its own kernel)
 KERNEL reads(unsigned n, SkyMap map, const int *patch, const float *uv, float *E) {
     LANE(n);
     sky_on(map, patch[lane], uv[2 * size_t(lane)], uv[2 * size_t(lane) + 1], E + 3 * size_t(lane));
+}
+
+// ---------------------------------------------------------------------------------------------------- rays that are kept (coflo.transport.kept_rays)
+struct Rays {                                   // rays that bring light to points of patches
+    float *start, *along;                       // [room, 4]: where it leaves the surface, and how far it goes; its direction (null: nobody asks for them)
+    int *patch, *cell, *bin;                    // cell: twice its number on the patch, and 1 more for a ray to the sky
+    float *place, *flux;                        // [room, 2]: where in the direction bin; [room, 3]
+    int *tally;                                 // [1]: how many there are; those beyond ``room`` are not here
+    int room;
+};
+// Those rays of ``arriving_apart`` that bring light, one after the other
+KERNEL found_rays(unsigned n, Scene scene, SkyLight sky, Points P, int light, Halves h, Rays r) {
+    LANE(n);
+    using namespace tracer;
+    Part x;
+    if (!part_of(scene, sky, P, h, lane, x) || !counts(scene, light, x.A.x, x.lit.d, x.lit.distance)) return;
+    const int k = atomicAdd(r.tally, 1);
+    if (k >= r.room) return;
+    float *f = r.flux + size_t(k) * 3, *q = r.place + size_t(k) * 2;
+    lands(P, x.A, x.lit.d, dot(x.lit.d, x.A.normal), x.lit.L, x.lit.pdf, Landing{f, f + 1, f + 2, r.bin + k, q, q + 1}, 0);
+    r.patch[k] = x.A.patch, r.cell[k] = int(x.to / unsigned(P.rays) % unsigned(P.side * P.side)) * 2 + (int(x.to % unsigned(P.rays)) >= h.suns);
+    if (!r.start) return;
+    vec o = leave(x.A.x, x.lit.d), d = x.lit.d;         // (the shadow ray of tracer::reaches)
+    real far = FAR;
+    if (x.lit.distance < FAR) {
+        const vec way = x.A.x.p + x.lit.distance * d - o;
+        const real length = norm(way);
+        d = (1 / length) * way, far = length * (1 - SHADOW);
+    }
+    float *a = r.start + size_t(k) * 4, *b = r.along + size_t(k) * 4;
+    a[0] = float(o.x), a[1] = float(o.y), a[2] = float(o.z), a[3] = float(far);
+    b[0] = float(d.x), b[1] = float(d.y), b[2] = float(d.z), b[3] = 0;
+}
+// the rays that meet a box of a shape that moves; and those of them (the list's from ``first`` on) that one of these shapes stops
+KERNEL rays_near(unsigned n, Rays r, Movers m, int *list, int *tally) {
+    LANE(n);
+    const float *a = r.start + size_t(lane) * 4;
+    if (on_its_way(m, tracer::read3(a), tracer::read3(r.along + size_t(lane) * 4), a[3])) list[atomicAdd(tally, 1)] = lane;
+}
+KERNEL rays_stopped(unsigned n, Scene scene, Rays r, const int *list, const int *tally, int first, int *stopped, int *count) {
+    LANE(n);
+    if (first + int(lane) >= tally[0]) return;
+    const int k = list[first + lane];
+    const float *a = r.start + size_t(k) * 4;
+    if (!passes(scene.world, tracer::read3(a), tracer::read3(r.along + size_t(k) * 4), 0, a[3], tracer::MOVING)) stopped[atomicAdd(count, 1)] = k;
+}
+
+// Rays onto a split state, one by one: those of a list (from its entry ``first`` on, tally [1] of them), or all (list: null). sign: -1 for light that is taken away. received [NP]. The lobed patches
+// take it by direction where they have a row for that (State.lands), else in ``single``. box [NP, BOXES^2, BOX]: what they bring to the maps of the sky (always added; null: nobody asks), with skies [NP] rays
+// to the sky a point; which: set to ``mark`` for the patches that get any of it
+KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first, float sign, Points P, Parts parts, State s, float *received, const int *skies, float *box, unsigned char *which, int mark, Singles singles) {
+    LANE(n);
+    const int place = first + int(lane);
+    if (place >= tally[0] || (!list && place >= r.room)) return;
+    const int k = list ? list[place] : place, p = r.patch[k], cell = r.cell[k] >> 1, i = cell / P.side, j = cell % P.side, SS = s.S * s.S, AA = s.A * s.A, row = s.row[p];
+    const float *q = r.place + size_t(k) * 2, *light = r.flux + size_t(k) * 3, f[3] = {sign * light[0], sign * light[1], sign * light[2]};
+    const float u = (i + .5f) / P.side, v = (j + .5f) / P.side;
+    const Between x(u * (s.S - 1), s.S), y(v * (s.S - 1), s.S);
+    atomicAdd(received + p, f[0] + f[1] + f[2]);
+    if (s.moments) {
+        float *to = s.moments + (size_t(p) * s.NB + r.bin[k]) * 15;
+        give(to, 1, f), give(to + 3, u, f), give(to + 6, v, f), give(to + 9, q[0], f), give(to + 12, q[1], f);
+    }
+    if (row >= 0) for (int c = 0; c < 4; ++c) give(s.flat + (size_t(row) * SS + (x.k + (c >> 1)) * s.S + y.k + (c & 1)) * 3, x.weight(c >> 1) * y.weight(c & 1), f);
+    else if (-1 - row >= s.wholes) {
+        const int lands = s.lands ? s.lands[-1 - row - s.wholes] : -1;
+        if (lands < 0) single(singles, p, r.bin[k], u, v, q[0], q[1], sign, light);
+        else {
+            const Between z(q[0] * (s.A - 1), s.A), t(q[1] * (s.A - 1), s.A);
+            float *state = s.apart + (size_t(lands) * s.NB + r.bin[k]) * (SS * AA) * 3;
+            for (int c = 0; c < 4; ++c) for (int e = 0; e < 4; ++e)
+                give(state + (((z.k + (e >> 1)) * s.A + t.k + (e & 1)) * SS + (x.k + (c >> 1)) * s.S + y.k + (c & 1)) * 3, x.weight(c >> 1) * y.weight(c & 1) * z.weight(e >> 1) * t.weight(e & 1), f);
+        }
+    }
+    const float area = P.area[size_t(p) * P.side + i];
+    if (!box || !(r.cell[k] & 1) || !(area > 0)) return;
+    which[p] = (unsigned char)mark;
+    if (parts.parted[p] && parts.apart[size_t(p) * P.side * P.side + cell]) return;
+    const int step = P.side / BOXES;
+    const float one[3] = {light[0] / area, light[1] / area, light[2] / area};
+    if (grey(one) > 0) to_box(box + (size_t(p) * (BOXES * BOXES) + i / step * BOXES + j / step) * BOX, one, i % step, j % step, step, cosine_of(r.bin[k], q[0], P.nz, P.nphi), skies[p], [](float *to, float w) { atomicAdd(to, w); });
 }

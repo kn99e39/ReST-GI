@@ -424,3 +424,18 @@ KERNEL far_factors(unsigned n, Clusters c, const int *links, float *F) {
         }
     }
 }
+
+// Of every patch the cells (a bit each) more than half of which no other surface lies on, by the points of an exposure (coflo.transport.exposure): code [NP]: the row of a patch in e
+// [rows, G, G], -1: nothing lies on it, -2: it is covered. out: zeros.
+KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out) {
+    LANE(n);
+    const int p = lane / 16, k = lane % 16, row = code[p];
+    if (row == -2) return;
+    if (row >= 0) {
+        int open = 0, all = 0;
+        for (int i = (k / 4 * G + 3) / 4; i < G && i * 4 / G == k / 4; ++i) for (int j = (k % 4 * G + 3) / 4; j < G && j * 4 / G == k % 4; ++j)
+            open += e[(size_t(row) * G + i) * G + j], ++all;
+        if (2 * open <= all) return;
+    }
+    atomicOr(out + p, 1 << k);
+}

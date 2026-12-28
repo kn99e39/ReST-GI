@@ -157,15 +157,8 @@ class ClusterRelation:
 
     def _uncovered(self, ex):
         """[NP] int32: of every patch the cells (as bits) more than half of which no other surface lies on."""
-        code, out = ex.code[:self.P].long(), self._open_all.clone()
-        out[code == -2] = 0
-        at = ex.partial[ex.partial < self.P]
-        if len(at):
-            cell = torch.arange(ex.grid, device=out.device) * 4 // ex.grid                          # of the grid's points along an axis
-            mean = torch.nn.functional.one_hot(cell, 4).to(torch.float32)
-            mean = mean / mean.sum(0)
-            share = (mean.T @ ex.e[code[at]].to(torch.float32) @ mean).view(len(at), CELLS)
-            out[at] = ((share > .5).to(torch.int32) << torch.arange(CELLS, dtype=torch.int32, device=out.device)).sum(1, dtype=torch.int32)
+        out = torch.zeros(self.P, dtype=torch.int32, device=self.car.device)
+        self.program.uncovered(self.P * CELLS, ex.code, ex.e if len(ex.e) else None, ex.grid, out)
         return out
 
     # ------------------------------------------------------------------------------------------------ far

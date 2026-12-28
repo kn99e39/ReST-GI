@@ -17,6 +17,7 @@ they stood (``Shapes.moved``).
 
 from types import SimpleNamespace
 
+import numpy as np
 import torch
 
 from .cuda_kernel import upload
@@ -81,11 +82,11 @@ class Shapes:
     def follow(self):
         """Brings the matrices to the present poses. Returns the Moves since the last call, None at the first one."""
         car, first = self.car, self._world is None
-        bodies, back = [0] * len(car.specs), [torch.eye(4, dtype=DT)]                   # back: what undoes the motion of a body
+        bodies, back = [0] * len(car.specs), [np.eye(4)]                                # back: what undoes the motion of a body
         for s, ((old, _), (new, inverse)) in enumerate(zip(car.world if first else self._world, car.world)):
-            if old is not new and not torch.equal(old, new):
-                undo = old @ inverse
-                bodies[s] = next((k for k, m in enumerate(back) if k and torch.allclose(m, undo, rtol=0., atol=1e-9)), len(back))
+            if old is not new and not (old.numpy() == new.numpy()).all():
+                undo = old.numpy() @ inverse.numpy()
+                bodies[s] = next((k for k, m in enumerate(back) if k and np.abs(m - undo).max() <= 1e-9), len(back))
                 if bodies[s] == len(back):
                     back.append(undo)
         by = [bodies[i] if i >= 0 else -(-1 - i in self._placed) for _, i in self.shapes]
@@ -103,7 +104,7 @@ class Shapes:
                 self.meshes.placed = world
             self._held = self.meshes.handle, self.meshes.memory
             self.given.set(meshes=self._held[0])
-        return None if first else Moves(self.program, bodies, by, upload(before[None] @ torch.stack(back)[:, None], self.dtype), before)
+        return None if first else Moves(self.program, bodies, by, upload(before[None] @ torch.from_numpy(np.stack(back))[:, None], self.dtype), before)
 
     def largest(self):
         """The numbers of the shapes that are meshes, those with the largest boxes first (a rigid motion leaves a box as large as it was)."""

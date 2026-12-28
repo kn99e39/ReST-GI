@@ -320,12 +320,15 @@ class FirstHitRenderer:
         may still be at work then; reading the times waits for it (coflo.physical.stages.Stages)."""
         stages = Stages()
         self._follow()
+        if self.chains is not None:                     # an edit of a light, which the poses do not show, changes them too
+            self.chains.revision = None
+            if self.chains.standing is not None and self.chains.standing.follow(self.chains.seed):
+                self.chains.trace()                     # they ask nothing but the poses: the device has work while the host prepares the rest
+                stages.lap("chains")
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update()
             self._relation_revision = self.carrier.pose_revision
         stages.lap("update")
-        if self.chains is not None:                     # traced within the composition, also after an edit of a light, which the poses do not show
-            self.chains.revision = None
         self.state = None
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
         geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)

@@ -9,6 +9,7 @@
 // that were found past the shapes that stand (coflo.transport.standing_chains): ``review``, ``renew``, ``join`` and ``record``.
 #include "../physical/scene_kernel.cuh"
 #include "../physical/movers.cuh"
+#include "single_rays.cuh"
 #include "../geometry/mesh_address.cuh"
 
 constexpr int COARSEST = 2, FINEST = 7;                 // delta_chains.COARSEST, FINEST
@@ -567,34 +568,14 @@ KERNEL record(unsigned n, Arrivals a, const int *rows, int held, int first, int 
     f[0] = step * a.red[k]; f[1] = step * a.green[k]; f[2] = step * a.blue[k];
 }
 
-// The records on lobed patches of a split state (row, wholes: its slots, see project) in which a build differs from what stands, of chains of at most ``events`` events: list, tally [1] of them.
-// k: the record k is new; -1 - k: the record k of those that stand is gone. (rows: as in ``record``)
-KERNEL changed(unsigned n, Arrivals a, Records r, const int *rows, int held, int events, const int *row, int wholes, int *list, int *tally) {
+// The records on lobed patches of a split state (row, wholes: its slots, see project) in which a build differs from what stands, of chains of at most ``events`` events, as rays one by one
+// (out: single_rays.cuh): the new ones, and those that are gone, taken away. (rows: as in ``record``)
+KERNEL changed(unsigned n, Arrivals a, Records r, const int *rows, int held, int events, const int *row, int wholes, Singles out) {
     LANE(n);
     const bool stood = int(lane) < held;
     if (stood && a.gone[rows[lane]] != a.now) return;
     const int p = stood ? a.patch[rows[lane]] : r.patch[lane];
     if (p >= a.NP || r.events[lane] > events || row[p] >= 0 || -1 - row[p] < wholes) return;
-    list[atomicAdd(tally, 1)] = stood ? -1 - int(lane) : int(lane);
-}
-
-// Records one by one onto the numbers that a part of a split state holds of the light on its patches (target [patches of the part, R, S^2, 3]): what ``project`` and the product with the
-// operator's incident directions make of them together. list: of ``changed``; those that are gone count with the opposite sign. of [lobed patches]: the row in the part (-1: in others only).
-// E [direction nodes, width]: the incident directions of the R numbers; null: the numbers are the direction nodes. A lane a number and record (without E a lane a record).
-KERNEL bring(unsigned n, Arrivals a, Records r, const int *rows, const int *list, const int *row, int wholes, const int *of, const float *E, int R, int width, int S, int A, float *target) {
-    LANE(n);
-    const int each = E ? R : 1, k = list[lane / each], number = lane % each, at = k < 0 ? -1 - k : k, one = of[-1 - row[k < 0 ? a.patch[rows[at]] : r.patch[at]] - wholes];
-    if (one < 0) return;
-    const float *q = r.place + size_t(at) * 4, *f = r.flux + size_t(at) * 3, sign = k < 0 ? -1.f : 1.f;
-    const Between u(between(q[0], 0.f, 1.f) * (S - 1), S), v(between(q[1], 0.f, 1.f) * (S - 1), S), z(between(q[2], 0.f, 1.f) * (A - 1), A), t(between(q[3], 0.f, 1.f) * (A - 1), A);
-    float *mine = target + size_t(one) * R * (S * S * 3);
-    float e = 0;
-    for (int l = 0; l < 4; ++l) {
-        const int node = r.bin[at] * (A * A) + (z.k + (l >> 1)) * A + t.k + (l & 1);
-        const float w = sign * z.weight(l >> 1) * t.weight(l & 1);
-        if (E) e += w * E[size_t(node) * width + number];
-        if (E && l < 3) continue;
-        for (int m = 0; m < 4; ++m)
-            give(mine + (size_t(E ? number : node) * (S * S) + (u.k + (m >> 1)) * S + v.k + (m & 1)) * 3, (E ? e : w) * u.weight(m >> 1) * v.weight(m & 1), f);
-    }
+    const float *q = r.place + size_t(lane) * 4;
+    single(out, p, r.bin[lane], q[0], q[1], q[2], q[3], stood ? -1.f : 1.f, r.flux + size_t(lane) * 3);
 }

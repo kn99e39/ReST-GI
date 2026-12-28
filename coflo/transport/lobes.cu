@@ -1,6 +1,7 @@
 // What a response tells apart of the light at a spatial node, and what it sends for it (lobes.py). A state holds these numbers for every
 // spatial node, colours innermost: [patches, numbers, nodes, 3].
 #include "lobes.cuh"
+#include "single_rays.cuh"
 
 #ifndef NPHI
 #define NPHI 16                             // azimuth sectors of the direction bins
@@ -179,4 +180,28 @@ KERNEL decode(unsigned n, Columns d, const float *held, float *values) {
     float *target = values + (size_t(job) * d.nz + ring) * NPHI * d.rows * size + row * size + x;
     #pragma unroll
     for (int k = 0; k < NPHI; ++k) { float *at = target + size_t(k) * d.rows * size; *at = d.add ? *at + out[k] : out[k]; }
+}
+
+// ---------------------------------------------------------------------------------------------------- light that arrives in rays one by one
+// Rays onto the numbers that a part of a split state holds of the light on its patches (target [patches of the part, R, S^2, 3]): what landing by direction and the product with the
+// operator's incident directions make of them together. row, wholes: of the split state (StateSplit.slots, the number of its full patches); of [lobed patches]: the row in the part (-1: in others
+// only). E [direction nodes, width]: the incident directions of the R numbers; null: the numbers are the direction nodes. A lane a number and ray (without E a lane a ray).
+KERNEL bring(unsigned n, Singles r, const int *row, int wholes, const int *of, const float *E, int R, int width, int S, int A, float *target) {
+    LANE(n);
+    const int each = E ? R : 1, k = lane / each, number = lane % each;
+    if (k >= r.tally[0] || k >= r.room) return;
+    const int one = of[-1 - row[r.patch[k]] - wholes];
+    if (one < 0) return;
+    const float *q = r.place + size_t(k) * 4, *f = r.flux + size_t(k) * 3;
+    const Between u(between(q[0], 0.f, 1.f) * (S - 1), S), v(between(q[1], 0.f, 1.f) * (S - 1), S), z(between(q[2], 0.f, 1.f) * (A - 1), A), t(between(q[3], 0.f, 1.f) * (A - 1), A);
+    float *mine = target + size_t(one) * R * (S * S * 3);
+    float e = 0;
+    for (int l = 0; l < 4; ++l) {
+        const int node = r.bin[k] * (A * A) + (z.k + (l >> 1)) * A + t.k + (l & 1);
+        const float w = z.weight(l >> 1) * t.weight(l & 1);
+        if (E) e += w * E[size_t(node) * width + number];
+        if (E && l < 3) continue;
+        for (int m = 0; m < 4; ++m)
+            give(mine + (size_t(E ? number : node) * (S * S) + (u.k + (m >> 1)) * S + v.k + (m & 1)) * 3, (E ? e : w) * u.weight(m >> 1) * v.weight(m & 1), f);
+    }
 }

@@ -104,6 +104,31 @@ def _stretch(to_world):
     return out
 
 
+def _on_host(matrix):
+    """[4, 4] (float64, numpy) of what is given as one."""
+    return (matrix.detach().cpu().numpy() if torch.is_tensor(matrix) else np.asarray(matrix)).astype(np.float64, copy=False).reshape(4, 4)
+
+
+class _OnDevice:
+    """The pairs of matrices of a carrier (SurfaceCarrier.world) on the device, each brought there when somebody asks for it: an edit of ten objects at every frame would send twenty
+    matrices that nobody reads there (the kernels are given all poses in one piece, coflo.transport.links.rest_poses)."""
+
+    def __init__(self, world, device):
+        self._world, self._device, self._held = world, device, [None] * len(world)
+
+    def __len__(self):
+        return len(self._world)
+
+    def __getitem__(self, i):
+        pair = self._world[i]
+        if self._held[i] is None or self._held[i][0] is not pair:
+            self._held[i] = pair, tuple(x.to(self._device, non_blocking=True) for x in pair)
+        return self._held[i][1]
+
+    def __iter__(self):
+        return (self[i] for i in range(len(self)))
+
+
 class SurfaceCarrier:
     """Patch partition, local frames and direction bins for a set of opaque or boundary surfaces."""
 
@@ -120,8 +145,8 @@ class SurfaceCarrier:
         self.index = {s.shape_id: i for i, s in enumerate(self.specs)}
         self._faces = []            # per face: (surface index, kind, origin, edge_u, edge_v, nu, nv)
         self._surface_faces = []
-        self._matrices = [None] * len(self.specs)   # object to world and its inverse, on the device
-        self.world = [None] * len(self.specs)       # .. and on the host; a new pair whenever a surface is moved
+        self.world = [None] * len(self.specs)       # object to world and its inverse, on the host; a new pair whenever a surface is moved
+        self._matrices = _OnDevice(self.world, device)                              # .. and on the device
         self._back = set()          # faces that are the back side of a two-sided rectangle
         self._charts = {}           # surface index -> (MeshChart, inverse of the reference transform)
         for i, spec in enumerate(self.specs):
@@ -230,9 +255,8 @@ class SurfaceCarrier:
 
     # ------------------------------------------------------------------ transforms
     def _set_matrix(self, i, to_world):
-        m = torch.as_tensor(to_world, dtype=DT).reshape(4, 4).cpu().clone()
-        self.world[i] = (m, torch.linalg.inv(m))
-        self._matrices[i] = tuple(x.to(self.device, non_blocking=True) for x in self.world[i])
+        m = _on_host(to_world).copy()
+        self.world[i] = (torch.from_numpy(m), torch.from_numpy(np.linalg.inv(m)))
 
     def _linear(self, i):
         return self._matrices[i][0][:3, :3]
@@ -240,11 +264,12 @@ class SurfaceCarrier:
     def set_pose(self, shape_id, to_world):
         """Apply a rigid edit. The linear part may change only by a rotation."""
         i = self.index[shape_id]
-        pose, new = self.world[i][0], torch.as_tensor(to_world, dtype=DT).reshape(4, 4).cpu()
-        if torch.equal(pose, new):
+        pose, new = self.world[i][0].numpy(), _on_host(to_world)
+        if (pose == new).all():
             return
         old, turned = pose[:3, :3], new[:3, :3]
-        if not torch.allclose(old.T @ old, turned.T @ turned, atol=1e-9, rtol=1e-7):
+        old, turned = old.T @ old, turned.T @ turned
+        if not (np.abs(old - turned) <= 1e-9 + 1e-7 * np.abs(turned)).all():
             raise ValueError("Only rigid pose edits preserve the patch carrier")
         self._set_matrix(i, new)
         self.pose_revision += 1

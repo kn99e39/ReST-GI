@@ -42,12 +42,12 @@ have. Its mean over a patch is that of the rays.
 import numpy as np
 import torch
 
-from ..physical.cuda_kernel import upload
+from ..physical.cuda_kernel import GROUP, upload
 from ..physical.ray_kernel import ray_kernel
 from ..physical.scene_kernel import ALL, STANDING
 
 NODES, BLOCKS = 7, 12                                       # sky_map.cuh: SKY_NODES, SKY_BLOCKS
-BOX, HELD, MEANS, IN_BLOCKS = 29, 20, 6, 5                   # direct_source.cu: BOX, HELD, and the numbers of ``means`` of a node and of a block
+BOX = 29                                                    # direct_source.cu: BOX
 MOST_ROWS = 48                                              # .. MOST_ROWS
 FAR = 1., 1., 2.                                            # standard deviations that count as noise: of the plane's slopes, at the nodes, in the blocks
 LOOKS = 1 << 23                                             # rays of a launch of ``looking``
@@ -172,45 +172,40 @@ class SkyMap:
     def take(self, part, patches, suns, rays):
         """The maps of the patches (int32; None: all) from what the rays of a launch brought to their points (DirectSource.ask_apart: flux, bin, place in the bin), of which the first
         ``suns`` of a point did not go to the sky."""
-        self.smooth(patches, rays - suns, *self.gather(part, patches, suns, rays), (self.node, self.block, self.cosine))
+        self.smooth(patches, rays - suns, self.gather(part, patches, suns, rays), (self.node, self.block, self.cosine))
 
     def gather(self, part, patches, suns, rays, rows=None, parts=None, into=None):
-        """All that a map needs of these rays: (box, held), sums over the cells between four neighbouring nodes (direct_source.cu, boxes_of). rows: where the rays of these patches lie in ``part``
-        (None: one after the other). parts: (apart, parted), the cells that are left out (default: the map's own). into: such a pair of all patches, to whose sums these are added."""
+        """All that a map needs of these rays: sums over the cells between four neighbouring nodes (direct_source.cu, boxes_of). rows: where the rays of these patches lie in ``part``
+        (None: one after the other). parts: (apart, parted), the cells that are left out (default: the map's own). into: such sums of all patches, to which these are added."""
         run, many, boxes = self.points.program, self.P if patches is None else len(patches), (NODES - 1) ** 2
         light = run.struct("Light", side=self.points.side, rays=rays, patches=patches, rows=rows, scale=1., **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
-        box, held = self.empty_boxes(many) if into is None else into
-        run.boxes_of(many * boxes, light, self.points.asked(patches, rays), self._parts(parts), suns, int(into is not None), box, held)
-        return box, held
+        box = self.empty_boxes(many) if into is None else into
+        run.boxes_of(many * boxes, light, self.points.asked(patches, rays), self._parts(parts), suns, int(into is not None), box)
+        return box
 
     def empty_boxes(self, many):
-        return tuple(torch.empty((many * (NODES - 1) ** 2, n), dtype=torch.float32, device=self.points.car.device) for n in (BOX, HELD))
+        return torch.empty((many * (NODES - 1) ** 2, BOX), dtype=torch.float32, device=self.points.car.device)
 
     def _parts(self, parts):
         return self.points.program.struct("Parts", **dict(zip(("apart", "parted"), (self.apart, self.parted) if parts is None else parts)))
 
-    def smooth(self, patches, skies, box, held, onto, parts=None):
-        """The map of the patches (None: all) from the sums of gather(), of ``skies`` rays a point, onto (node, block, cosine) of all patches. Returns the planes [patches, 9]."""
-        run, many, new = self.points.program, self.P if patches is None else len(patches), lambda *shape: torch.empty(shape, dtype=torch.float32, device=self.points.car.device)
-        light = run.struct("Light", side=self.points.side, rays=skies, patches=patches, **dict.fromkeys(("red", "green", "blue", "bin", "zz", "pp", "rows")), scale=1.)
-        parts, (node, block, cosine) = self._parts(parts), onto
-        plane, means, ray, blocks = new(many, 9), new(many * NODES ** 2, MEANS), new(many, NODES ** 2), new(many * BLOCKS ** 2, IN_BLOCKS)
-        run.plane_of(many, light, parts, skies, box, held, FAR[0], plane, cosine)
-        run.around_nodes(many * NODES ** 2, light, parts, skies, box, held, plane, means)
-        run.nodes_kept(many * NODES ** 2, light, plane, means, FAR[1], node, ray)
-        run.in_blocks(many * BLOCKS ** 2, light, parts, skies, box, held, node, ray, blocks)
-        run.blocks_kept(many * BLOCKS ** 2, light, blocks, FAR[2], block)
+    def smooth(self, patches, skies, box, onto, parts=None):
+        """The map of the patches (None: all) from the sums of gather(), of ``skies`` rays a point, onto (node, block, cosine) of all patches. Returns the planes, [patches of the scene, 9], written for
+        these patches."""
+        many, plane = self.P if patches is None else len(patches), torch.empty((self.P, 9), dtype=torch.float32, device=self.points.car.device)
+        self.points.program.settled(many * GROUP, patches, self.points.side, box, 1, self._parts(parts), None, skies, None, self.layers(), *FAR, self.layers(*onto, plane))
         return plane
 
     def less(self, part, patches, suns, rays, rows, stood):
         """The maps of the patches: ``stood``, (node, block, cosine, plane) of all patches, past the shapes that stand, less what these rays bring, which moving shapes take of it."""
-        run = self.points.program
         if self._taken is None:
-            self._taken = tuple(torch.empty_like(x) for x in (self.node, self.block, self.cosine))
-        plane = self.smooth(patches, rays - suns, *self.gather(part, patches, suns, rays, rows), self._taken)
-        light = run.struct("Light", side=self.points.side, rays=rays, patches=patches, **dict.fromkeys(("red", "green", "blue", "bin", "zz", "pp", "rows")), scale=1.)
-        layers = lambda *x: run.struct("Layers", **dict(zip(("node", "block", "cosine", "plane"), x)))
-        run.less(len(patches) * 3 * (NODES ** 2 + BLOCKS ** 2), light, layers(*stood), layers(*self._taken, plane), self.node, self.block, self.cosine)
+            self._taken = torch.ones(self.P, dtype=torch.uint8, device=self.points.car.device)
+        box = self.gather(part, patches, suns, rays, rows)
+        self.points.program.settled(len(patches) * GROUP, patches, self.points.side, box, 1, self._parts(None), None, rays - suns, self._taken, self.layers(*stood), *FAR, self.layers(self.node, self.block, self.cosine))
+
+    def layers(self, node=None, block=None, cosine=None, plane=None):
+        """The kernels' Layers."""
+        return self.points.program.struct("Layers", node=node, block=block, cosine=cosine, plane=plane)
 
     def finish(self):
         """All patches have their maps of the present poses."""

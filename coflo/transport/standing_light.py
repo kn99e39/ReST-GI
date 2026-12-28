@@ -87,7 +87,7 @@ class StandingLight:
         self.sum.received = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
         if sky is not None:
             sky.divide(stands)
-            self._boxes = tuple(x.zero_() for x in sky.empty_boxes(sky.P))
+            self._boxes = sky.empty_boxes(sky.P).zero_()
             self.maps = None
 
     def _pass(self, unread, sky):
@@ -111,7 +111,7 @@ class StandingLight:
         """The maps of the sky from the sums of all passes."""
         if self.maps is None:
             self.maps = tuple(torch.zeros_like(x) for x in (sky.node, sky.block, sky.cosine)) + (None,)
-        plane = sky.smooth(None, self.count, self._boxes[0] / self.count, self._boxes[1], self.maps[:3], parts=sky.within)
+        plane = sky.smooth(None, self.count, self._boxes / self.count, self.maps[:3], parts=sky.within)
         self.maps = *self.maps[:3], plane
 
     def give(self, incident):
@@ -126,5 +126,5 @@ class StandingLight:
                 x.copy_(y)
 
     def nbytes(self):
-        held = [] if self.sum is None else [self.sum.values, self.sum.moments, *(self._boxes or ()), *(self.maps or ())]
+        held = [] if self.sum is None else [self.sum.values, self.sum.moments, self._boxes, *(self.maps or ())]
         return sum(x.numel() * x.element_size() for x in held if x is not None)

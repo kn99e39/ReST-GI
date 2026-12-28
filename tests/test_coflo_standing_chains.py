@@ -140,7 +140,7 @@ class StandingChainsTest(unittest.TestCase):
                 torch.testing.assert_close(have.flat, want.flat, rtol=0, atol=0)
                 for x, y in zip(have.held, want.held):
                     torch.testing.assert_close(x, y, rtol=0, atol=5e-6 * float(y.abs().max()))
-            brought = int(chains.standing._told[0][0])
+            brought = chains.standing._rays.many()
             self.assertGreater(brought, 20)                             # (what the mirror brings, which moves, is no part of what stands)
 
     def test_a_shape_that_moves_for_the_first_time_is_one_that_moves_from_then_on(self):

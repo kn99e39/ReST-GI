@@ -6,6 +6,7 @@ import math
 import shutil
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -24,6 +25,7 @@ from coflo.rendering import first_hit as fh                             # noqa: 
 from coflo.transport import sky_map as sm                               # noqa: E402
 from coflo.transport.direct_source import DirectSource                  # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.lobes import Columns, Mirror                       # noqa: E402
 from coflo.transport.split_states import SplitField, StateSplit         # noqa: E402
 from coflo.transport.standing_light import StandingLight                # noqa: E402
 from tests.test_coflo_kernel_camera import seen_shapes                  # noqa: E402
@@ -473,6 +475,48 @@ class StandingLightTest(SkyMapTest):
             self.assertGreater(int(ok.sum()), 500)
             self.assertLess(float(off[1].median()), (.7 if name == "standing" else .9) * float(off[0].median()))
             self.assertLess(abs(light), .02)
+
+    def lobed(self):
+        """A split state as a room's: flat patches, and lobed ones of two kinds, some of which are in both parts."""
+        car = self.carrier
+        if getattr(self, "_lobed", None) is None:
+            draw = torch.rand(int(car.NP), generator=torch.Generator(device="cuda").manual_seed(7), device="cuda")
+            columns, mirror = Columns.uniform(car.nz, car.nphi, 11, 7), Mirror(SimpleNamespace(nz=car.nz, nphi=car.nphi, shape=(3, car.NB * 121, car.NB * 49)), .01)
+            columns.E = torch.rand((car.NB * 49, 45), device="cuda", generator=torch.Generator(device="cuda").manual_seed(8))
+            on = lambda mask: torch.nonzero(mask)[:, 0]
+            self._lobed = StateSplit(car, draw < .7, [(columns, on((draw >= .7) & (draw < .9))), (mirror, on(draw >= .85))])
+        return SplitField(self._lobed, 7, 7, moments=True)
+
+    def test_the_rays_that_are_kept_bring_the_state_of_those_that_are_asked_anew(self):
+        """coflo.transport.kept_rays: the rays that brought light past the shapes that stand, less those that the block stops, one by one; and the light on the block's own patches."""
+        sources = [self.asked(fine=3)[0] for _ in range(2)]
+        unread = self.of("rear")[:3]                                                                         # (patches that nobody reads by direction)
+        for s in sources:
+            s.standing = StandingLight(s, passes=3, first=3)
+        sources[1]._kept.serves = lambda *_: False
+        gap = lambda x, y: float((x - y).abs().max() / y.abs().max())
+        for n, (x, y) in enumerate(((-.4, -.3), (.1, -.6), (-3.2, -1.4), (-.4, -.3))):                       # (the third one: inside of the shed)
+            self.adapter.place(self.carrier, self.at(x, y))
+            a, b = (s.add(self.adapter, self.lobed(), seed=2, unread=unread) for s in sources)
+            kept = sources[0]._kept
+            self.assertGreater(kept.stopped, 100)
+            self.assertGreater(kept.near, kept.stopped)
+            for name, u, v in (("flat", a.flat, b.flat), ("columns", a.held[0], b.held[0]), ("mirror", a.held[1], b.held[1]), ("moments", a.moments, b.moments), ("received", a.received, b.received)):
+                self.assertGreater(float(v.abs().max()), 0)
+                self.assertLess(gap(u, v), 2e-5, (n, name))
+            for name in ("node", "block", "cosine"):
+                self.assertLess(gap(getattr(sources[0].sky, name), getattr(sources[1].sky, name)), 1e-4, (n, name))
+            self.assertTrue(torch.equal(a.unlit, b.unlit) or int((a.unlit != b.unlit).sum()) < 5)
+        count, wide, room = kept.count, kept.wide, kept.singles.room
+        kept.wide, kept.singles.room = 10, 5                                                                  # lanes and room that do not do: the build is made once more
+        kept.singles._given = {}
+        again = sources[0].add(self.adapter, self.lobed(), seed=2, unread=unread)
+        self.assertGreater(kept.wide, 10)
+        self.assertLess(gap(again.values, b.values), 2e-5)
+        self.assertEqual((kept.count, kept.wide), (count, wide))
+        self.assertGreater(kept.singles.room, 5)
+        sources[0].add(self.adapter, self.lobed(), seed=3, unread=unread)                                    # another seed: other rays
+        self.assertNotEqual(kept.count, count)
 
     def test_what_nothing_is_in_the_way_of_stays_to_the_bit(self):
         source, sky = self.asked()
