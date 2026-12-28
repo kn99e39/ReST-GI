@@ -188,6 +188,11 @@ class LinkCoupling:
             reports.append(rel.update(wait) if hasattr(rel, "settle") else rel.update())
         return reports
 
+    def ahead(self, poses=True):
+        """Sends off what of update() asks the poses alone, where the relation can do that (ClusterRelation.ahead)."""
+        if hasattr(self.rel, "ahead"):
+            self.rel.ahead(poses)
+
     def settle(self):
         """Whether what was computed with the relation since the last update holds (see ClusterRelation.settle; other relations have been waited for)."""
         return not hasattr(self.rel, "settle") or self.rel.settle()
@@ -325,13 +330,16 @@ class LinkCoupling:
         """Whether the relation keeps how the light of its links lies over curved receivers (KernelLinkRelation, ``fans``)."""
         return getattr(self.rel, "fans", None) is not None
 
-    def apply(self, outgoing, incident=None, chunk=1 << 18, unread=None, over=False, seen=False):
+    writes_later = True                         # apply() takes ``later``
+
+    def apply(self, outgoing, incident=None, chunk=1 << 18, unread=None, over=False, seen=False, later=False):
         """incident += C outgoing (a new incident (7, 7) state without ``incident``; over: = in place of +=). unread: [NP] bool,
         patches on which the result is not used; split states receive nothing there. seen: the result is looked at, point by point, and not coupled on: where the relation
-        keeps ``fans``, the light of an entry then lies on a curved receiver as its link says, not evenly over the element."""
+        keeps ``fans``, the light of an entry then lies on a curved receiver as its link says, not evenly over the element. later: split states may keep the light of their lobed patches aside,
+        for a caller who writes something over them next, or answers them (coflo.transport.split_states.Later)."""
         seen = seen and self.fans
         if hasattr(outgoing, "split"):
-            return self._apply_split(outgoing, incident, unread, over, seen)
+            return self._apply_split(outgoing, incident, unread, over, seen, later)
         if over:
             incident.values.zero_()
         entries = self._entries(False)
@@ -463,7 +471,7 @@ class LinkCoupling:
                 out[at] = part
         incident.flat.add_(out)
 
-    def _apply_split(self, outgoing, incident, unread=None, over=False, fans=False):
+    def _apply_split(self, outgoing, incident, unread=None, over=False, fans=False, later=False):
         """C on split states, in one kernel (coflo.transport.coupling_kernel)."""
         from .coupling_kernel import SplitCoupling
         split = outgoing.split
@@ -472,7 +480,7 @@ class LinkCoupling:
             incident, over = SplitField.unset(split, INCIDENT), True
         if self._kernel is None or self._kernel.split is not split:
             self._kernel = SplitCoupling(self, split, incident.nodes, outgoing.nodes)
-        return self._kernel.apply(outgoing, incident, unread, over, fans)
+        return self._kernel.apply(outgoing, incident, unread, over, fans, later)
 
     def _source_split(self, incident, chunk):
         split, car, rel = incident.split, self.car, self.src

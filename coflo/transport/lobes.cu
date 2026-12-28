@@ -226,12 +226,56 @@ KERNEL decode(unsigned n, Columns d, const float *held, float *values) {
     for (int k = 0; k < NPHI; ++k) { float *at = target + size_t(k) * d.rows * size; *at = d.add ? *at + out[k] : out[k]; }
 }
 
-// The numbers of Columns.from_modes from the products of its frequencies: from [frequencies, patches x 3, most x nodes], out [patches, numbers, nodes, 3]; of [numbers, 2]: frequency, place among its columns
-KERNEL in_places(unsigned n, const float *from, const int *of, int patches, int numbers, int most, int nodes, float *out) {
+// The numbers of Columns.from_modes from the products of its frequencies: from [frequencies, patches x 3, most x nodes], out [patches, numbers, nodes, 3]; of [numbers, 2]: frequency, place among its columns.
+// even [patches, numbers, 3], share [patches, nodes] (or null): besides, light that lies on all nodes of a patch by these shares
+KERNEL in_places(unsigned n, const float *from, const int *of, int patches, int numbers, int most, int nodes, const float *even, const float *share, float *out) {
     LANE(n);
     const int p = lane / (numbers * nodes), number = lane / nodes % numbers, node = lane % nodes, row = most * nodes;
-    const float *x = from + (size_t(of[2 * number]) * patches + p) * 3 * row + of[2 * number + 1] * nodes + node;
-    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = x[c * row];
+    const float *x = from + (size_t(of[2 * number]) * patches + p) * 3 * row + of[2 * number + 1] * nodes + node, *y = even ? even + (size_t(p) * numbers + number) * 3 : nullptr;
+    const float a = even ? share[size_t(p) * nodes + node] : 0;
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = even ? x[c * row] + a * y[c] : x[c * row];
+}
+
+// ---------------------------------------------------------------------------------------------------- light that lies the same on all nodes of a patch but for the share of each (split_states.Later)
+// What a matrix on the nodes makes of the shares: out [jobs, rows, 3] = matrix [jobs or 1, rows, cols] x (share [.., cols] x scale [.., cols, 3], or without it). of [jobs]: the row of a job in these two
+KERNEL folded(unsigned n, const float *matrix, int each, int rows, int cols, const int *of, const float *share, const float *scale, float *out) {
+    LANE(n);
+    const int job = lane / rows, r = lane % rows, at = of ? of[job] : job;
+    const float *m = matrix + (size_t(each ? job : 0) * rows + r) * cols, *a = share + size_t(at) * cols, *s = scale ? scale + size_t(at) * cols * 3 : nullptr;
+    float sum[3] = {0, 0, 0};
+    for (int k = 0; k < cols; ++k) for (int c = 0; c < 3; ++c) sum[c] += m[k] * a[k] * (s ? s[3 * k + c] : 1.f);
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = sum[c];
+}
+// .. and the numbers of the patches from it: out [jobs, numbers, rows, 3] = light [.., numbers, 3] x folded [jobs, rows, 3]. A lane writes every GROUP-th float of a piece of the state that lies together
+constexpr int GROUP = 256, ROUNDS = 4;
+KERNEL evenly(unsigned n, const int *of, const float *light, const float *folded, int numbers, int rows, float *out) {
+    LANE(n);
+    const int size = rows * 3, whole = numbers * size, piece = lane / GROUP, pieces = (whole + GROUP * ROUNDS - 1) / (GROUP * ROUNDS), job = piece / pieces, at = of ? of[job] : job;
+    const float *x = light + size_t(at) * numbers * 3, *f = folded + size_t(job) * size;
+    float *to = out + size_t(job) * whole;
+    for (int r = 0, e = piece % pieces * (GROUP * ROUNDS) + lane % GROUP; r < ROUNDS && e < whole; ++r, e += GROUP) {
+        const int number = e / size, place = e - number * size;
+        to[e] = f[place] * x[3 * number + place % 3];
+    }
+}
+
+// The answers of the patches that hold their flux alone: out [patches, OUT, 3] = before (or null: nothing) + matrix x [patches, IN, 3]. Most matrices are one, plain [OUT, IN], by a number for each colour
+// (albedo [patches, 3]); of the others row [patches] says which of ``own`` [.., 3, OUT, IN] is theirs (-1: none). hidden: null, or of a patch (of the carrier, patch [patches]) whether it answers nothing
+KERNEL flat_answers(unsigned n, const float *plain, const float *albedo, const int *row, const float *own, const int *patch, const bool *hidden, int OUT, int IN, const float *x, const float *before, float *out) {
+    LANE(n);
+    const int p = lane / OUT, o = lane % OUT, k = row[p];
+    float sum[3] = {0, 0, 0};
+    if (!hidden || !hidden[patch[p]]) {
+        const float *v = x + size_t(p) * IN * 3;
+        if (k < 0) {
+            for (int i = 0; i < IN; ++i) take(sum, plain[o * IN + i], v + 3 * i);
+            for (int c = 0; c < 3; ++c) sum[c] *= albedo[size_t(p) * 3 + c];
+        } else {
+            const float *m = own + (size_t(k) * 3 * OUT + o) * IN;
+            for (int i = 0; i < IN; ++i) for (int c = 0; c < 3; ++c) sum[c] += m[c * OUT * IN + i] * v[3 * i + c];
+        }
+    }
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = before ? before[size_t(lane) * 3 + c] + sum[c] : sum[c];
 }
 
 // ---------------------------------------------------------------------------------------------------- matrices of patches with a covered part
@@ -303,4 +347,44 @@ KERNEL bring(unsigned n, Singles r, const int *row, int wholes, const int *of, c
         for (int m = 0; m < 4; ++m)
             give(mine + (size_t(E ? number : node) * (S * S) + (u.k + (m >> 1)) * S + v.k + (m & 1)) * 3, (E ? e : w) * u.weight(m >> 1) * v.weight(m & 1), f);
     }
+}
+
+// The same for many rays on the patches of a part whose numbers are columns. They are sorted by the cell between four spatial nodes that they arrive in, cell after cell of patch after patch: sorted [rays, 8]: the
+// direction node before the ray (bits), the way from there to the next ones (2), the way between the spatial nodes (2), the flux; first [cells of all patches + 1]. A lane then adds up one number over the rays of
+// one cell, and gives it to the four nodes at the end
+FN int cell_of(const Singles &r, const int *row, int wholes, const int *of, int S, int k) {
+    const int one = of[-1 - row[r.patch[k]] - wholes];
+    const float *q = r.place + size_t(k) * 4;
+    return one < 0 ? -1 : (one * (S - 1) + Between(between(q[0], 0.f, 1.f) * (S - 1), S).k) * (S - 1) + Between(between(q[1], 0.f, 1.f) * (S - 1), S).k;
+}
+KERNEL count_cells(unsigned n, Singles r, const int *row, int wholes, const int *of, int S, int *count) {
+    LANE(n);
+    const int at = int(lane) < r.tally[0] && int(lane) < r.room ? cell_of(r, row, wholes, of, S, lane) : -1;
+    if (at >= 0) atomicAdd(count + at, 1);
+}
+KERNEL sort_rays(unsigned n, Singles r, const int *row, int wholes, const int *of, int S, int A, int *next, float *sorted) {
+    LANE(n);
+    const int at = int(lane) < r.tally[0] && int(lane) < r.room ? cell_of(r, row, wholes, of, S, lane) : -1;
+    if (at < 0) return;
+    const float *q = r.place + size_t(lane) * 4, *f = r.flux + size_t(lane) * 3;
+    const Between u(between(q[0], 0.f, 1.f) * (S - 1), S), v(between(q[1], 0.f, 1.f) * (S - 1), S), z(between(q[2], 0.f, 1.f) * (A - 1), A), t(between(q[3], 0.f, 1.f) * (A - 1), A);
+    float4 *to = (float4 *)sorted + size_t(atomicAdd(next + at, 1)) * 2;
+    to[0] = {__int_as_float(r.bin[lane] * (A * A) + z.k * A + t.k), z.f, t.f, u.f}, to[1] = {v.f, f[0], f[1], f[2]};
+}
+KERNEL bring_many(unsigned n, const int *first, const float *sorted, const float *E, int R, int width, int S, int A, float *target) {
+    LANE(n);
+    const int cell = lane / width, number = lane % width, last = first[cell + 1];
+    if (number >= R || first[cell] == last) return;
+    float sum[4][3] = {};
+    for (int k = first[cell]; k < last; ++k) {
+        const float4 a = ((const float4 *)sorted)[2 * size_t(k)], b = ((const float4 *)sorted)[2 * size_t(k) + 1];
+        const float *e = E + size_t(__float_as_int(a.x)) * width + number;
+        const float w = (1 - a.y) * ((1 - a.z) * e[0] + a.z * e[width]) + a.y * ((1 - a.z) * e[A * width] + a.z * e[(A + 1) * width]);
+        const float f[3] = {w * b.y, w * b.z, w * b.w}, at[4] = {(1 - a.w) * (1 - b.x), (1 - a.w) * b.x, a.w * (1 - b.x), a.w * b.x};
+        #pragma unroll
+        for (int m = 0; m < 4; ++m) for (int c = 0; c < 3; ++c) sum[m][c] += at[m] * f[c];
+    }
+    const int cells = (S - 1) * (S - 1), one = cell / cells, node = cell % cells / (S - 1) * S + cell % (S - 1);
+    float *to = target + ((size_t(one) * R + number) * (S * S) + node) * 3;
+    for (int m = 0; m < 4; ++m) for (int c = 0; c < 3; ++c) atomicAdd(to + ((m >> 1) * S + (m & 1)) * 3 + c, sum[m][c]);
 }

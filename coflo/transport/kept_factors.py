@@ -79,9 +79,9 @@ class KeptFactors:
         car, new = states.carrier, lambda *shape: torch.zeros(shape, dtype=torch.float32, device=states.carrier.device)
         self.P, self.NB, self.K, self.R = int(car.NP), int(car.NB), model.K, model.R_out
         self.token, self.axes = new(self.P, model.config["token"]), new(self.P, 6)                 # what c and a of a patch were made from
-        self.c = new(self.P, 3, self.K, self.NB * 5)
+        self.c = new(self.P, self.NB, 3, self.K, 5)
         self.Q, self.receive = new(self.P, 3, model.RHO, self.K), new(self.P, 3, self.K, model.RHO)
-        self.flat = new(len(self.split.flat_patches), 3, self.R, self.K)                             # a, summed over the bins
+        self.flat = new(len(self.split.flat_patches), 3, self.R, self.K)                             # a, summed over the bins; both without the generator's output scale, which the latent takes (incident)
         self.directed = torch.cat((self.split.full_patches, self.split.lobed_patches))
         self.full = new(len(self.directed), self.NB, 3, self.R, self.K)                              # a on these
         self.modes = Modes(self.split, model)
@@ -147,14 +147,14 @@ class KeptFactors:
         """Makes c and a of so many flat and other patches again. which: None (of all), or (their order, those without factors first; whether one has none, in the order of ``_all``): the others of these
         patches keep what they have."""
         token, axes, geometry, flat = asked["token"], asked["axes"], self.geometry, len(self.split.flat_patches)
-        scale, zero = torch.exp(self.model.log_scale), getattr(self.model, "zero_patches", None)
+        zero = getattr(self.model, "zero_patches", None)
         made = []
         for begin, n, of in ((0, lanes[0], self.flat), (flat, lanes[1], self.full)):
             for first in range(begin, begin + n, self.chunk):
                 at = slice(first, min(first + self.chunk, begin + n))
                 at = torch.arange(at.start, at.stop, device=token.device) if which is None else which[0][at]
                 patches, new = self._all[at], None if which is None else which[1][at]
-                a = self._make(token, geometry, patches, new) * scale
+                a = self._make(token, geometry, patches, new)
                 if zero is not None:
                     a = a * (~zero[patches]).to(a.dtype).view(-1, 1, 1, 1, 1)
                 _put(of, at - begin, a.sum(1) if of is self.flat else a, new)
@@ -170,7 +170,7 @@ class KeptFactors:
         """Makes c of these patches again (of those that are ``new``; None: of all) and returns their a [n, NB, 3, R, K]."""
         m, n = self.model, len(patches)
         tb = m._tb(token, geometry, patches)
-        _put(self.c, patches, Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5).permute(0, 2, 3, 1, 4).reshape(n, 3, self.K, -1), new)
+        _put(self.c, patches, Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5), new)
         return Fn.softplus(m.head_a(tb)).view(n, self.NB, 3, self.R, self.K)
 
     def settle(self):
@@ -204,8 +204,8 @@ class KeptFactors:
 
     # ------------------------------------------------------------------------------------------------ the state
     @torch.no_grad()
-    def incident(self, geometry, source):
-        """The learned incident Global state E at this geometry for a split source state with moments."""
+    def incident(self, geometry, source, into=None):
+        """The learned incident Global state E at this geometry for a split source state with moments. into: an incident state to add it to, in place of a new one."""
         self.follow(geometry)
         moments = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).contiguous()
         if moments.is_cuda:
@@ -213,10 +213,10 @@ class KeptFactors:
             self.program.lit_bins(lit.numel(), moments, self.NB, lit)
             self.program.taken_in(u.numel(), self.c, moments, lit, self.K, self.NB, u)
         else:
-            u = torch.matmul(self.c, moments.permute(0, 3, 1, 2).reshape(self.P, 3, -1, 1))         # [P, 3, K, 1]
+            u = torch.einsum("pbckr,pbrc->pck", self.c, moments)[..., None]                         # [P, 3, K, 1]
         g = torch.matmul(self.Q, u).sum(0, keepdim=True)                                            # [1, 3, RHO, 1]
-        z = torch.matmul(self.receive, g)                                                           # [P, 3, K, 1]
-        E = SplitField.unset(self.split, INCIDENT)
-        self.modes.flat(E, slice(None), torch.matmul(self.flat, z[self.split.flat_patches])[..., 0])
-        self.modes.directed(E, torch.matmul(self.full, z[self.directed][:, None])[..., 0])          # [n, NB, 3, R]
+        z = torch.matmul(self.receive, g * torch.exp(self.model.log_scale))                         # [P, 3, K, 1]
+        E, add = SplitField.unset(self.split, INCIDENT) if into is None else into, into is not None
+        self.modes.flat(E, slice(None), torch.matmul(self.flat, z[self.split.flat_patches])[..., 0], add)
+        self.modes.directed(E, torch.matmul(self.full, z[self.directed][:, None])[..., 0], add=add) # [n, NB, 3, R]
         return E

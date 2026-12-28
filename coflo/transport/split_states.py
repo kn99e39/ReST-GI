@@ -54,6 +54,7 @@ from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
 from .lobes import LIT_READS, LIT_SHARE, Columns, LitShare, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares
+from .lobes import program as lobe_program
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
 from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_directions
@@ -62,6 +63,8 @@ DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
 SEEN = 1 << 20                                      # records of a camera that a read state answers from its numbers in one launch (more: from the direction nodes, which are written once)
+EVEN = 1e-6                                         # of its largest weight: how far the matrix of a flat patch may be from the plain one times an albedo to be taken for it
+GROUP, PIECE = 256, 1024                            # lobes.cu, evenly: the lanes that write a piece of a state, and its floats
 
 
 def run(rows):
@@ -265,6 +268,35 @@ class Stood:
         self.key, self.light, self.marks, self.many = key, light, marks, many
 
 
+class Later:
+    """Light that a coupling brought to the lobed patches of an incident state and that is not written there yet (SplitField.later). Of the light by direction the numbers of a lobe are known for a patch as a whole;
+    it lies on the nodes by the share of each. To write that out took a product over the whole state, and whoever answers it read the state again. The learned state is written over the same rows afterwards and
+    takes the light along (Modes.directed), and the read state of light that lies so is one product of the two (SplitReadout.respond). Everybody else who asks for the numbers gets them
+    (SplitField.held).
+
+    over: whether the light takes the place of what the rows hold. pieces: of every part [(rows of the part, light [rows, numbers, 1, 3], Weigh from there to the nodes, scale [rows, s^2, 3] or None)]; idle: (part, rows)
+    on which nothing lies then."""
+
+    def __init__(self, parts, over):
+        self.over, self.pieces, self.idle = over, [[] for _ in range(parts)], []
+
+    def write(self, k, z):
+        """The light on the rows z of a part."""
+        for _, light, weigh, scale in self.pieces[k]:
+            weigh(light, z, add=not self.over, scale=scale)
+        for part, some in self.idle:
+            if part == k:
+                z[some] = 0
+        self.pieces[k], self.idle = [], [(part, some) for part, some in self.idle if part != k]
+
+    def whole(self, k, jobs):
+        """(light, Weigh, scale) of a part whose light is one piece on all its rows in their order; else None."""
+        if len(self.pieces[k]) != 1 or not self.over:
+            return None
+        rows, light, weigh, scale = self.pieces[k][0]
+        return (light, weigh, scale) if isinstance(rows, slice) and rows.start == 0 and rows.stop == jobs else None
+
+
 class SplitField:
     """A split state: ``values`` [n, 3] holds the flat patches' nodes, then the rows of the full patches, then the numbers of the lobed
     ones, part after part; ``flat`` [flat patches, s^2, 3], ``full`` (a PatchField, or None) and ``held`` (for every part [patches, numbers,
@@ -280,13 +312,14 @@ class SplitField:
         self.split, self.carrier = split, split.carrier
         self.nodes = (int(spatial_nodes), int(angular_nodes))
         sizes, s = split.sizes(*self.nodes), self.nodes[0] ** 2
-        self.values = torch.zeros((sum(sizes), 3), dtype=dtype, device=split.carrier.device) if values is None else values
-        if len(self.values) != sum(sizes):
+        self.later = None                           # light that a coupling brought and that is not in ``held`` yet (Later)
+        self._values = torch.zeros((sum(sizes), 3), dtype=dtype, device=split.carrier.device) if values is None else values
+        if len(self._values) != sum(sizes):
             raise ValueError("the values are not the rows of this split state")
-        flat, full, *held = self.values.split(sizes)
+        flat, full, *held = self._values.split(sizes)
         self.flat = flat.view(-1, s, 3)
         self.full = PatchField(split.carrier, split.full_patches, *self.nodes, values=full, lattices=split.lattices(*self.nodes)) if len(full) else None
-        self.held = [v.view(len(p), p.numbers(self.nodes[1]), s, 3) for v, p in zip(held, split.parts)]
+        self._held = [v.view(len(p), p.numbers(self.nodes[1]), s, 3) for v, p in zip(held, split.parts)]
         self.hidden = None                          # [NP] bool: the patches that without() leaves out
         self.dark = None                            # [NP] bool: patches on which the state is known to hold nothing, the same ones at every build
         self.unlit = None                           # .. those of this build (on the device: nobody lists them)
@@ -295,8 +328,29 @@ class SplitField:
         self.moments = torch.zeros((car.NP * car.NB * 5, 3), dtype=dtype, device=car.device) if moments else None
 
     @property
+    def held(self):
+        self._write()
+        return self._held
+
+    @property
+    def values(self):
+        self._write()
+        return self._values
+
+    @values.setter
+    def values(self, x):
+        if x is not self._values:                       # (``values += x`` comes by here with the tensor itself)
+            raise ValueError("the parts of a split state are views of its values: write into these")
+
+    def _write(self):
+        if self.later is not None:
+            later, self.later = self.later, None
+            for k, z in enumerate(self._held):
+                later.write(k, z)
+
+    @property
     def dtype(self):
-        return self.values.dtype
+        return self._values.dtype
 
     def of(self, op):
         """The numbers that this state holds for the operator of one of its parts, [patches, numbers, s^2, 3]."""
@@ -526,6 +580,12 @@ class SplitResponse:
         for part in split.parts[surfaces:]:
             self._responds.append(np.zeros(len(part), dtype=bool))
             self._weighs.append(None)
+        # most of the flat patches are of one colour: their matrix is the plain one, times the albedo
+        self.run, self._plain, (rows, nodes) = lobe_program(car.nphi), plain_weights(INCIDENT[0], OUTGOING[0], car.device).float().contiguous(), self.matrix.shape[2:]
+        level = (self.matrix * self._plain).sum((2, 3)) / (self._plain * self._plain).sum()
+        off = (self.matrix - level[:, :, None, None] * self._plain).abs().amax((1, 2, 3)) > EVEN * self.matrix.abs().amax((1, 2, 3))
+        self._level, self._uneven = level.contiguous(), self.matrix[off].contiguous() if bool(off.any()) else None
+        self._own, self._flat = torch.where(off, torch.cumsum(off, 0) - 1, -1).to(torch.int32).contiguous(), split.flat_patches.to(torch.int32).contiguous()
         self._whole, self._without, self._answer = self._steps(None), WeakTensorKeyDictionary(), None
         black = torch.zeros(car.NP, dtype=torch.bool, device=car.device)       # patches that send nothing, whatever arrives
         black[split.flat_patches] = self.matrix.abs().amax((1, 2, 3)) == 0
@@ -549,6 +609,17 @@ class SplitResponse:
                 dark[patches] = False                                           # (there the operators of the domains write)
         return steps, dark
 
+    def _flat_answers(self, x, hidden, before, out):
+        """out [flat patches, S^2, 3] = before (None: nothing) + the answers of the flat patches to x [flat patches, s^2, 3], those of the patches ``hidden`` left out."""
+        if not len(out):
+            return
+        if x.is_cuda and x.dtype == out.dtype == torch.float32 and x.is_contiguous() and out.is_contiguous():
+            self.run.flat_answers(len(out) * out.shape[1], self._plain, self._level, self._own, self._uneven, self._flat, hidden, out.shape[1], x.shape[1], x, before, out)
+            return
+        x = x if hidden is None else x * ~hidden[self.split.flat_patches][:, None, None]
+        part = torch.einsum("pcoi,pic->poc", self.matrix, x)
+        out.copy_(part if before is None else before + part)
+
     def _responses(self, hidden):
         if hidden is None:
             return self._whole
@@ -570,12 +641,7 @@ class SplitResponse:
         if not new and out.stood is not None:
             before, out = out, SplitField.unset(self.split, OUTGOING)
         out = SplitField.unset(self.split, OUTGOING) if new else out
-        x = incident.flat if hidden is None else incident.flat * ~hidden[self.split.flat_patches][:, None, None]
-        part = torch.einsum("pcoi,pic->poc", self.matrix, x)
-        if before is not None:
-            torch.add(before.flat, part, out=out.flat)
-        else:
-            out.flat.copy_(part) if new else out.flat.add_(part)
+        self._flat_answers(incident.flat, hidden, None if new else out.flat if before is None else before.flat, out.flat)
         if new and out.full is not None:                                        # (the operators of the domains write there)
             out.full.values.zero_()
         steps, dark = self._responses(hidden)
@@ -605,8 +671,7 @@ class SplitResponse:
             kept = self._answer = dict(key=about.key, hidden=hidden, stood=answer, now=now, marks=torch.zeros_like(about.marks),
                                        jobs=[None if weigh is None else (upload(on_host(part.patches)[_listed(weigh.to, len(part))], torch.int32), *_places(weigh)) for part, (weigh, _) in zip(self.split.parts, steps)])
         out = kept["now"]
-        x = incident.flat if hidden is None else incident.flat * ~hidden[self.split.flat_patches][:, None, None]
-        out.flat.copy_(torch.einsum("pcoi,pic->poc", self.matrix, x))
+        self._flat_answers(incident.flat, hidden, None, out.flat)
         for job, (weigh, _), part, x, stood, y in zip(kept["jobs"], steps, self.split.parts, incident.held, kept["stood"].held, out.held):
             if weigh is None:
                 continue
@@ -623,19 +688,19 @@ class SplitResponse:
 
     # ------------------------------------------------------------------------------------------------ learned Global state
     @torch.no_grad()
-    def global_incident(self, model, geometry, source, chunk=256):
+    def global_incident(self, model, geometry, source, chunk=256, into=None):
         """The learned incident Global state E (coflo.training.global_training.global_incident) on split states: E is a
         sum of node modes, E = sum_r coef(p, b, r) B_r, so its marginal on a flat patch is the sum of the coefficients
         over the bins times the marginals of the modes, the numbers of a lobed one come from those of the modes, and its direction nodes are
         only written on the full patches. source: a split source state with moments. A model may name patches on which E is taken as zero
         (``zero_patches``, a bool [NP] mask: boundaries its training left unconstrained). A model that keeps its factors between
-        the builds (coflo.transport.kept_factors.KeptFactors) gives the state itself."""
+        the builds (coflo.transport.kept_factors.KeptFactors) gives the state itself. into: an incident state to add E to, in place of a new one."""
         if source.moments is None:
             raise ValueError("the generator reads the bin moments of the source state: incident(moments=True)")
         if hasattr(model, "incident"):
-            return model.incident(geometry, source)
+            return model.incident(geometry, source, into)
         car, split = self.carrier, self.split
-        E = SplitField.unset(split, INCIDENT)
+        E = SplitField.unset(split, INCIDENT) if into is None else into
         coefficients = _coefficients(model, geometry, source.moments.view(car.NP, car.NB, 5, 3))
         zero = getattr(model, "zero_patches", None)
 
@@ -645,9 +710,10 @@ class SplitResponse:
         modes = Modes(split, model)
         for first in range(0, len(split.flat_patches), 4 * chunk):
             rows = slice(first, first + 4 * chunk)
-            modes.flat(E, rows, of(split.flat_patches[rows]).sum(1))
+            modes.flat(E, rows, of(split.flat_patches[rows]).sum(1), add=into is not None)
         directed = torch.cat((split.full_patches, split.lobed_patches))
-        modes.directed(E, torch.cat([of(patches) for patches in directed.split(chunk)]) if len(directed) else None)
+        if len(directed):
+            modes.directed(E, torch.cat([of(patches) for patches in directed.split(chunk)]), add=into is not None)
         return E
 
     def readout(self, unread=None, borders=False):
@@ -676,18 +742,28 @@ class Modes:
         self.onto = [part.op.onto(places) for part in split.parts]
         self.rows = [run(len(split.full_patches) + part.at) for part in split.parts]
 
-    def flat(self, E, rows, coef):
-        """The flat patches ``rows`` (a slice): coef [n, 3, R], summed over the direction bins."""
-        E.flat[rows] = torch.matmul(coef, self.along.to(coef.dtype)).mT.to(E.dtype)
+    def flat(self, E, rows, coef, add=False):
+        """The flat patches ``rows`` (a slice): coef [n, 3, R], summed over the direction bins. add: onto what E holds there, else in its place."""
+        part = torch.matmul(coef, self.along.to(coef.dtype)).mT.to(E.dtype)
+        E.flat[rows].add_(part) if add else E.flat[rows].copy_(part)
 
-    def directed(self, E, coef, chunk=256):
-        """All others: coef [full patches, then lobed ones, NB, 3, R]."""
+    def directed(self, E, coef, chunk=256, add=False):
+        """All others: coef [full patches, then lobed ones, NB, 3, R]. The light that a coupling left to be written later (E.later) is written with it."""
         full = len(self.split.full_patches)
         for first in range(0, full, chunk):
             rows = slice(first, min(first + chunk, full))
-            E.full.values.view(full, coef.shape[1], -1, 3)[rows] = torch.einsum("pbcr,rn->pbnc", coef[rows], self.modes.to(coef.dtype)).to(E.dtype)
-        for part, z, onto, rows in zip(self.split.parts, E.held, self.onto, self.rows):
-            part.op.from_modes(coef[rows], onto, out=z)
+            values, part = E.full.values.view(full, coef.shape[1], -1, 3), torch.einsum("pbcr,rn->pbnc", coef[rows], self.modes.to(coef.dtype)).to(E.dtype)
+            values[rows].add_(part) if add else values[rows].copy_(part)
+        later, E.later = E.later, None
+        for k, (part, z, onto, rows) in enumerate(zip(self.split.parts, E._held, self.onto, self.rows)):
+            even = None if later is None or not add or not isinstance(part.op, Columns) else later.whole(k, len(part))
+            if even is not None and even[1].matrix.dim() == 3 and even[2] is None:
+                light, weigh, _ = even
+                part.op.from_modes(coef[rows], onto, out=z, even=(light.view(len(part), -1, 3), weigh.matrix[:, :, 0]))
+                continue
+            if later is not None:
+                later.write(k, z)
+            part.op.from_modes(coef[rows], onto, out=z, add=add)
 
 
 def _coefficients(model, geometry, moments):
@@ -803,7 +879,7 @@ class SplitReadout(MaterialReadout):
                 patches, (form, across) = self.row_patch[some], domain.forms
                 self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
                 first += len(some)
-        self._reader, self.borders, self.flat_nodes = None, None, None
+        self._reader, self.borders, self.flat_nodes, self._jobs = None, None, None, {}
         if borders and any(face[1] == "mesh" for face in car._faces):
             from .borders import Borders
             self.borders = Borders(self)
@@ -812,12 +888,36 @@ class SplitReadout(MaterialReadout):
         dev, per = self.carrier.device, self.S ** 2
         numbers = torch.empty((self.sizes[2], 3), dtype=torch.float32, device=dev)
         for lobe, z in zip(self.lobes, self._of_lobes(numbers)):
-            z.zero_() if lobe.weigh is None else lobe.weigh(incident.held[lobe.part], z)                          # (zeros: a domain operator adds to them)
+            if lobe.weigh is None:
+                z.zero_()                                                       # (a domain operator adds to them)
+            elif not self._evenly(lobe, getattr(incident, "later", None), z):
+                lobe.weigh(incident.held[lobe.part], z)
         out = SplitReadField(self, numbers=numbers)
         out.flat[:] = torch.einsum("oi,pic->poc", self.plain, incident.marginal(self.flat_patch)) * self.scale[:, None, :]
         if out.base is not None:
             out.base.values.zero_()
         return out
+
+    def _evenly(self, lobe, later, z):
+        """The numbers z of a lobe's rows from light that a coupling left to be written (Later): it lies on the nodes of a patch by the share of each, and so does what the read makes of it. Returns whether that
+        could be done: not where the light is in several pieces, or not of all rows."""
+        if later is None or not later.over or len(later.pieces[lobe.part]) != 1 or not z.is_cuda:
+            return False
+        rows, light, weigh, scale = later.pieces[lobe.part][0]
+        kept = self._jobs.get(id(lobe))
+        if kept is None or kept[0] is not rows and not (isinstance(rows, slice) and isinstance(kept[0], slice) and rows == kept[0]):
+            many = len(self.response.split.parts[lobe.part])
+            place = np.full(many, -1)
+            place[_listed(rows, many)] = np.arange(weigh.jobs)
+            of = place[_listed(lobe.weigh.of, many)]
+            kept = self._jobs[id(lobe)] = rows, None if (of < 0).any() else upload(of, torch.int32)
+        if kept[1] is None:
+            return False
+        run, (jobs, many, S2, _), plain = lobe.op.run, z.shape, self.response._plain
+        folded = torch.empty((jobs, S2, 3), dtype=torch.float32, device=z.device)
+        run.folded(jobs * S2, plain, 0, S2, plain.shape[1], kept[1], weigh.matrix.contiguous(), None if scale is None else scale.contiguous(), folded)
+        run.evenly(jobs * -(-many * S2 * 3 // PIECE) * GROUP, kept[1], light.contiguous(), folded, many, S2, z)
+        return True
 
     @property
     def sizes(self):

@@ -8,12 +8,11 @@ among the directions. A build then
   asks which segments meet a box of a moving shape (rays_near), and whether the shape itself stops them (rays_stopped: the rays ask the moving shapes alone);
   puts what these rays brought onto the state with the opposite sign, one by one (deposit): the flux of the patch, the nodes of a flat one, the bin moments, the sums of the sky's map; the few on lobed
   patches go to their numbers directly (coflo.transport.single_rays);
-  asks the light on the patches of the moving shapes themselves anew, and puts the rays that found any down in the same way;
+  asks the light on the patches of the moving shapes themselves anew, and puts the rays that found any down in the same way (tens of thousands on their lobed patches: ``crowd``);
   makes the maps of the sky of the patches that got any of it (settled), each by one block of lanes.
 
 The host lists no patch for it and waits once, for how many rays were found (``start`` sends all off, and the wait can come later). The state is that of the former way (DirectSource._take_away) but for the order in which sums add up."""
 
-import numpy as np
 import torch
 
 from ..physical.cuda_kernel import GROUP, Told, on_host, upload
@@ -26,14 +25,14 @@ from .split_states import Stood
 STOOD, NOW = 1, 0                                           # direct_source.cu
 LANES = 1 << 22                                             # rays of a launch
 FINE = 512                                                  # patches of moving shapes that keep the direction (their light by direction takes 1.8 MB each); with more the former way does it
-SINGLES = 1 << 15                                           # rays on lobed patches that go to their numbers one by one
+SINGLES, CROWD = 1 << 15, 1 << 17                           # rays on lobed patches: those that a build takes away, and those that it finds on moving shapes (more room is made where it takes more)
 
 
 class KeptRays:
     def __init__(self, points):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene, a SkyMap and a StandingLight."""
         self.points, self._of, self.wide = points, None, None
-        self.singles, self._told, self.field = None, None, None        # field: the state of the differences (_apart)
+        self.singles, self.crowd, self._told, self.field = None, None, None, None        # field: the state of the differences (_apart)
         self.near, self.stopped, self.made = 0, 0, 0        # rays of the last build that met a box, and that were stopped; how often the light was made
 
     def serves(self, incident, unread):
@@ -88,10 +87,9 @@ class KeptRays:
         self.skies = torch.zeros(int(car.NP), dtype=torch.int32, device=car.device)
         for some, per in [*kinds, *moving]:
             self.skies[some.long()] = points._ways(per)[1]
-        fine = [on_host(some) for some, per in moving if per > 1]
-        self.fine = upload(np.concatenate(fine), torch.int32) if fine else None
         self._which = 2 * standing.moves.to(torch.uint8)
-        self.singles = Singles(SINGLES) if self.singles is None else self.singles
+        if self.singles is None:
+            self.singles, self.crowd = Singles(SINGLES), Singles(CROWD)
 
     # ------------------------------------------------------------------------------------------------ a build
     def start(self, incident, unread, seed, apart=False):
@@ -140,31 +138,29 @@ class KeptRays:
             ray_kernel(run, "rays_stopped")(wide, scene.given(run), self.rays, self._near, near, 0, self._stopped, stopped)
         self._fresh["tally"].zero_()
         self._find(self.moving, seed, NOW, self.fresh)
-        landing = None if self.fine is None or not incident.held else incident.landing(unread, self.fine)
-        light, plan = (None, None) if landing is None else landing
-        state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=0, lands=None if plan is None else plan.row, flat=incident.flat if len(incident.flat) else None, full=None,
-                           apart=light, moments=incident.moments)
-        box, which, singles, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), sky._parts(None), points.asked(None, 1)
+        state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=0, lands=None, flat=incident.flat if len(incident.flat) else None, full=None, apart=None, moments=incident.moments)
+        box, which, singles, crowd, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
         run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, box, which, 1, singles.given_to(run))
-        run.deposit(self.fresh._given["patch"].numel(), self.fresh, None, self._fresh["tally"], 0, 1., asked, parts, state, incident.received, self.skies, box, which, 2, singles.given_to(run))
+        run.deposit(self.fresh._given["patch"].numel(), self.fresh, None, self._fresh["tally"], 0, 1., asked, parts, state, incident.received, self.skies, box, which, 2, crowd.given_to(run))
         run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
         if incident.stood is not None:
             incident.stood.marks = which
-        if landing is not None:
-            incident.take(landing)
         self._told = Told(tally, self._told)
-        singles.told()
+        singles.told(), crowd.told()
         self._lanes = wide
 
     def _enough(self, incident):
         """Brings the single rays to the numbers, if none was missed; waits until the device has come to the end of ``_put``."""
-        many = self.singles.many()
+        rays = self.singles, self.crowd
+        many = [x.many() for x in rays]
         self.near, self.stopped = self._told.numbers().tolist()
         self.wide = self.near + self.near // 8 + 4096
-        if self.near > self._lanes or many > self.singles.room:
-            self.singles.widen(many + many // 8)
+        if self.near > self._lanes or any(k > x.room for x, k in zip(rays, many)):
+            for x, k in zip(rays, many):
+                x.widen(k + k // 8)
             return False
-        self.singles.onto(incident, many)
+        for x, k in zip(rays, many):
+            x.onto(incident, k)
         return True
 
     def nbytes(self):

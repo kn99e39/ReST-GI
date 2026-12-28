@@ -83,6 +83,7 @@ class ClusterRelation:
         self._open_all, self._state, self._division, self._spots = torch.full((self.P,), 0xffff, dtype=torch.int32, device=dev), None, None, None
         self._link_room, self._entry_room, self._surveyed, self.version = 1 << 16, 1 << 14, None, 0
         self._pending, self._answer, self._counted, self._stats, self._told, self.wide, self.wide_links = None, None, None, None, None, 0, 0
+        self._far = self._blank = self._ahead = None
         self.update()
 
     def _receivers(self):
@@ -102,6 +103,23 @@ class ClusterRelation:
     def place_fixed(self, k, to_unit):
         """(An emitting shape that is no surface of the carrier was placed anew: the scene for kernels holds it.)"""
         self._division = None
+
+    def ahead(self, poses=True):
+        """Sends off what of update() asks the poses alone, the rays of the links and of the patches: work for a device that has none yet, while the host prepares the rest of a build. update() goes on from
+        there. Nothing where more than that has to be done. poses=False: only what does not even ask these, before they are on the device."""
+        scene = self.scene
+        if self._blank is None and self._far is not None:
+            self._blank = self._far.clone()
+        if scene is None or not poses:
+            return
+        scene.follow()
+        division = scene, scene.structures
+        if self._surveyed is not scene.parts or self._division is None or self._division[0] is not scene or self._division[1] != scene.structures or self._state[2] == self.car.pose_revision:
+            return
+        self.settle()
+        self._given = scene.given(self.program), self.clusters.given_to(self.program)
+        self._begin()
+        self._ahead = (*division, self.car.pose_revision), self._send()
 
     def update(self, wait=True):
         """Brings the relation to the carrier's present poses. Returns what was kept and what was asked. wait=False: returns nothing, and does not wait for the device; what the launches had lanes for is
@@ -123,8 +141,12 @@ class ClusterRelation:
         if self._division is None or self._division[0] is not scene or self._division[1] != scene.structures:
             self._stand()
             self._division = scene, scene.structures
-        self._begin()
-        self._move()
+        ahead, self._ahead = self._ahead, None
+        if ahead is None or ahead[0] != state[:3]:
+            self._begin()
+            self._move()
+        else:
+            self._gather(*ahead[1])
         if not wait:
             return None
         self.settle()
@@ -225,7 +247,7 @@ class ClusterRelation:
         self.stood = int(place[-1]) if made else 0
         self._stood_links = torch.empty((self.stood, LINK), dtype=torch.int32, device=dev)
         run.gather_links(made, links, keep, place, self._stood_links)
-        self._far, self._used = None, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
+        self._far, self._blank, self._used = None, None, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
         run.mark(self.stood, self._stood_links, self.clusters.N, self._used)
         # near: what the rays of the standing patches meet of what stands
         surface = self.clusters.surface_of_patch
@@ -269,9 +291,13 @@ class ClusterRelation:
         self.program.reached(self.P, self._around, self._movers, self._near_now, self._near)
 
     def _move(self):
-        """What the moving shapes make of the relation at the present poses. The launches are as wide as those of the last update and an eighth more; what they found is on its way to the host then (settle)."""
+        """What the moving shapes make of the relation at the present poses."""
+        self._gather(*self._send())
+
+    def _send(self):
+        """The links and the rays that the moving shapes concern. The launches are as wide as those of the last update and an eighth more. Returns what _gather asks."""
         dev, run, stood, C = self.car.device, self.program, self.stood, self._given[1]
-        movers, rays, bins = self._movers, self.NB * SEGMENTS, self.P * self.NB
+        movers, rays = self._movers, self.NB * SEGMENTS
         wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 8 + 1024)
         made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, self.P * rays, LOOKS * SEGMENTS)
         queue = MOVED if self._told is None else max(MOVED, 2 * max(self._told[QUEUE:]))
@@ -293,6 +319,11 @@ class ClusterRelation:
         self._look_from(len(self._moves) * rays, self._moves_given, None, None, ALL, None, None, self.hits)
         self._see_again(asked, *self._given, self.links, list_, some, tally, spots_again, LIFT, MOVING)
         self._see(made, *self._given, self.links, stood, tally, spots, LIFT, ALL)
+        return tally, (list_, tally, open_), dict(made=made, open=open_, asked=asked, looked=looked, queues=queues, rounds=rounds)
+
+    def _gather(self, tally, reviewed, pending):
+        """The entries of what the rays met, by the parts of the patches that nothing covers now. What the launches found is on its way to the host then (settle)."""
+        dev, run, stood, C, bins, made = self.car.device, self.program, self.stood, self._given[1], self.P * self.NB, pending["made"]
         counts = torch.empty(bins, dtype=torch.int32, device=dev)
         run.count(bins, C, self.rule, self.rays, self.hits, self._open, counts)
         ends = torch.cumsum(counts, 0, dtype=torch.int32)
@@ -306,8 +337,7 @@ class ClusterRelation:
         self.used = self._used.clone()                                          # [2, nodes]: whether a link arrives at a node; whether one leaves it
         run.mark(made, self.links[stood:], self.clusters.N, self.used)
         self._answer = Told(tally, self._answer)
-        self._reviewed = list_, tally, open_
-        self._pending = dict(made=made, open=open_, asked=asked, looked=looked, queues=queues, rounds=rounds)
+        self._reviewed, self._pending = reviewed, pending
         self.version += 1
 
     def settle(self):
@@ -363,9 +393,9 @@ class ClusterRelation:
         """F [P, P]: the share of the directions of patch r, in projected solid angle, that patch s fills (LinkCoupling.form_factors)."""
         run, C, (list_, tally, open_) = self.program, self._given[1], self._reviewed
         if self._far is None or len(self._far) != P:                            # what the links between things that stand bring, with nothing in their way that moves
-            self._far = torch.zeros((P, P), dtype=torch.float32, device=self.car.device)
+            self._far, self._blank = torch.zeros((P, P), dtype=torch.float32, device=self.car.device), None
             run.far_factors(self.stood, C, self._stood_links, self._far)
-        F = self._far.clone()
+        F, self._blank = self._far.clone() if self._blank is None or len(self._blank) != P else self._blank, None
         run.near_factors(self.wide, self.data, self.NB, P, self._projected, F)
         run.far_changes(open_, C, self.links, list_, tally, F)
         run.far_factors(self.wide_links - self.stood, C, self.links[self.stood:], F)

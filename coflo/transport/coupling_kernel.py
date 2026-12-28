@@ -51,7 +51,7 @@ from ..physical.cuda_kernel import Program, on_host, upload
 from .link_coupling import _first_cell, cell_means, chart_cell_means, node_mass_ratio
 from .lobes import Columns, Mirror, Senders, Weigh, sector_waves
 from .lobes import program as lobe_program
-from .split_states import NOBODY, flat_radiance, run
+from .split_states import NOBODY, Later, flat_radiance, run
 
 RUN, TILE = 128, 16                     # coupling_kernel.cu: the entries that a lane of ``lie`` adds up; the directions that one of ``fall`` does
 
@@ -441,12 +441,15 @@ class SplitCoupling:
             weigh.cover(self.lobe_run, lists[some], table)
 
     # ------------------------------------------------------------------------------------------------ the coupling
-    def apply(self, outgoing, incident, unread=None, over=False, fans=False):
+    def apply(self, outgoing, incident, unread=None, over=False, fans=False, later=False):
         """incident += C outgoing (over: = in place of +=, whatever it holds). unread: [NP] bool, patches on which the result is
-        not used; they receive nothing. fans: the light lies on curved receivers as the segments of the links say (see the module text); for a relation that keeps their fans."""
+        not used; they receive nothing. fans: the light lies on curved receivers as the segments of the links say (see the module text); for a relation that keeps their fans.
+        later: light that lies on all nodes of a lobed patch by the share of each is left to be written with what comes after it (split_states.Later)."""
         C, split, NB, dev = self.coupling, self.split, self.coupling.car.NB, self.coupling.car.device
         rel, ex = C.rel, C._exposed()
         rows, far = entry_rows(rel), getattr(rel, "clusters", None)
+        if over:
+            incident.later = None
         if not len(rows) and far is None:
             if over:
                 incident.values.zero_()
@@ -500,6 +503,7 @@ class SplitCoupling:
             at = new(len(amounts), 2, self.nodes_in[0] ** 2, 3)
             t["amounts"](amounts, at)
             lies = torch.where(at[:, 1] > 0, at[:, 0] / at[:, 1], 1.)
+        held, left = incident.held, Later(len(split.parts), over) if later and split.parts else None
         for group in t["lobed"]:
             count, cells = group["count"], group["cells"]
             light = onto_lobed[group["first"]:group["first"] + count * inner * cells * 3]
@@ -518,10 +522,18 @@ class SplitCoupling:
                     else:
                         x = light if there is None else light[there]
                     x = x if isinstance(op, Mirror) else op.encode(x)
-                step["weigh"](x, incident.held[step["part"]], add=not over, scale=None if lies is None else lies[step["rows"]])
+                scale = None if lies is None else lies[step["rows"]]
+                if left is not None and cells == 1:
+                    left.pieces[step["part"]].append((step["weigh"].to, x, step["weigh"], scale))
+                else:
+                    step["weigh"](x, held[step["part"]], add=not over, scale=scale)
             light = waves = by_sector = x = None
         for k, some in t["idle"] if over else ():
-            (incident.full.values.view(m, -1) if k is None else incident.held[k])[some] = 0
+            if k is not None and left is not None:
+                left.idle.append((k, some))
+            else:
+                (incident.full.values.view(m, -1) if k is None else held[k])[some] = 0
+        incident.later = left
         return incident
 
     def _cross(self, rel, senders):

@@ -90,9 +90,9 @@ def _colour_blocks(table):
     return blocks.view(3 * K, -1)
 
 
-def _from_modes(op, coefficients, table, out=None):
+def _from_modes(op, coefficients, table, out=None, add=False):
     """The direction nodes of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table [K, S^2, nodes of a bin] -> [patches, NB x these, S^2, 3],
-    written into ``out`` where that is given.
+    written into ``out`` where that is given (add: added to what it holds).
 
     One product [patches NB, 3 K] x [3 K, nodes of a bin x S^2 x 3] writes the state as it lies. Two thirds of the right factor are zeros, the colours that a coefficient
     does not belong to; the state of the Dining Room's mirrors is 1.3 GB, and writing it once costs less than a product a third of the size whose result is then
@@ -103,10 +103,10 @@ def _from_modes(op, coefficients, table, out=None):
         kept = op._blocks = table, _colour_blocks(table)
     left = coefficients.float().reshape(n * NB, 3 * K)
     if out is not None and out.dtype == torch.float32 and out.is_contiguous():
-        torch.mm(left, kept[1], out=out.view(n * NB, -1))
+        out.view(n * NB, -1).addmm_(left, kept[1]) if add else torch.mm(left, kept[1], out=out.view(n * NB, -1))
         return out
     state = (left @ kept[1]).view(n, NB * inner, nodes, 3)
-    return state if out is None else out.copy_(state)
+    return state if out is None else out.add_(state) if add else out.copy_(state)
 
 
 LIT_SHARE = .3                              # the share of lit direction nodes up to which a product over these alone takes less time than the dense one (see LitShare)
@@ -436,29 +436,36 @@ class Columns:
             self._modal = table, torch.einsum("mjtra,ksa->mtrkjs", M, modes.float()).reshape(len(M), 2 * self.nz * K, -1).contiguous(), row // most, row % most
         return table
 
-    def from_modes(self, coefficients, table, out=None):
+    def from_modes(self, coefficients, table, out=None, add=False, even=None):
         """The numbers of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table: onto(the modes) ->
-        [patches, numbers, S^2, 3], written into ``out`` where that is given.
+        [patches, numbers, S^2, 3], written into ``out`` where that is given (add: added to what it holds). even: None, or (light [patches, numbers, 3], share [patches, S^2]): the state holds
+        besides, on all nodes of a patch, this light by these shares. It is written with the rest (for an ``out`` that is not added to).
 
         Where the columns are waves in azimuth (``waves``), the coefficients are brought to their waves over the sectors first, and a column takes those of its
         frequency alone: a product for every frequency in place of one with all bins for all columns, a fifth of the multiplications (Dining Room, 1,614 patches:
         5.1 -> 3.2 ms a frame; WL150B)."""
         n, NB, _, K = coefficients.shape
         if self._modal is None or self._modal[0] is not table:
-            state = (coefficients.float().transpose(1, 2).reshape(n * 3, NB * K) @ table).view(n, 3, self.numbers, -1).permute(0, 2, 3, 1)
-            return state if out is None else out.copy_(state)
+            return self._placed((coefficients.float().transpose(1, 2).reshape(n * 3, NB * K) @ table).view(n, 3, self.numbers, -1).permute(0, 2, 3, 1), out, add, even)
         _, waves, frequency, place = self._modal
         x = coefficients.float().reshape(n, self.nz, self.nphi, 3 * K).transpose(2, 3).reshape(-1, self.nphi) @ sector_waves(self.nphi, table.device).T
         x = x.view(n, self.nz, 3, K, len(waves), 2).permute(4, 0, 2, 5, 1, 3).reshape(len(waves), n * 3, -1)          # [frequencies, patches x 3, cosine | sine x rings x K]
         state, nodes = torch.bmm(x, waves), table.shape[1] // self.numbers
-        if not state.is_cuda or (out is not None and (out.dtype != torch.float32 or not out.is_contiguous())):
-            state = state.view(len(waves), n, 3, -1, nodes)[frequency, :, :, place].permute(1, 0, 3, 2)
-            return state.contiguous() if out is None else out.copy_(state)
+        if add or not state.is_cuda or (out is not None and (out.dtype != torch.float32 or not out.is_contiguous())):
+            return self._placed(state.view(len(waves), n, 3, -1, nodes)[frequency, :, :, place].permute(1, 0, 3, 2), out, add, even)
         if self._where is None:
             self._where = torch.stack((frequency, place), 1).to(torch.int32).contiguous()
         out = torch.empty((n, self.numbers, nodes, 3), dtype=torch.float32, device=state.device) if out is None else out
-        self.run.in_places(n * self.numbers * nodes, state, self._where, n, self.numbers, waves.shape[2] // nodes, nodes, out)
+        light, share = (None, None) if even is None else (x.contiguous() for x in even)
+        self.run.in_places(n * self.numbers * nodes, state, self._where, n, self.numbers, waves.shape[2] // nodes, nodes, light, share, out)
         return out
+
+    @staticmethod
+    def _placed(state, out, add, even):
+        """from_modes() on tensors: the state where it is wanted."""
+        if even is not None:
+            state = state + even[0][:, :, None] * even[1][:, None, :, None]
+        return state.contiguous() if out is None else out.add_(state) if add else out.copy_(state)
 
     def _whole(self, sent):
         """[colours, outgoing nodes, R]: what the columns send into all sectors."""
@@ -576,9 +583,9 @@ class Mirror:
         """As Columns.onto."""
         return modes.float()
 
-    def from_modes(self, coefficients, table, out=None):
+    def from_modes(self, coefficients, table, out=None, add=False):
         """As Columns.from_modes."""
-        return _from_modes(self, coefficients, table, out)
+        return _from_modes(self, coefficients, table, out, add)
 
     def dense(self):
         return self.rotation.dense()
@@ -719,9 +726,9 @@ class Nodes:
         """As Columns.onto."""
         return modes.float() @ self.narrow.T
 
-    def from_modes(self, coefficients, table, out=None):
+    def from_modes(self, coefficients, table, out=None, add=False):
         """As Columns.from_modes."""
-        return _from_modes(self, coefficients, table, out)
+        return _from_modes(self, coefficients, table, out, add)
 
     def table(self, held, values, add=False):
         """As Columns.table."""

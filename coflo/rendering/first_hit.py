@@ -326,14 +326,20 @@ class FirstHitRenderer:
         view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state, and are sent off while the host prepares the relation, for which
         the device would wait."""
         stages, self._drawn = Stages(), None
+        ahead = getattr(self.coupling, "ahead", None) if self._relation_revision != self.carrier.pose_revision else None
+        if ahead is not None:
+            ahead(poses=False)
         self._follow()
+        if ahead is not None:                           # the rays of the relation ask nothing but the poses: the device has work while the host prepares the rest
+            ahead()
+            stages.lap("update")
         if self.chains is not None:                     # an edit of a light, which the poses do not show, changes them too
             self.chains.revision = None
             if self.chains.standing is not None and self.chains.standing.follow(self.chains.seed):
-                self.chains.trace(wait=False)           # they ask nothing but the poses: the device has work while the host prepares the rest
+                self.chains.trace(wait=False)           # .. and so do the chains
                 stages.lap("chains")
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
-        if points is not None and self.states is not None and self.points.sky is not None:           # .. and so does the source state
+        if points is not None and self.states is not None and self.points.sky is not None:           # .. and the source state
             learned = self.factors is not None
             blank = self.points.blank(lambda: self.states.incident(moments=learned), self.states.split, learned)
             ready, held = self.points.ahead(self.adapter, blank, self.seed, None if self.chains is None else self.chains.patches, apart=True), []
