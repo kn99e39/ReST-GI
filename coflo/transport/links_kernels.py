@@ -391,6 +391,12 @@ class KernelLinkRelation(LinkRelation):
         self._hats = {}
 
     # ------------------------------------------------------------------------------------------------ what follows from the entries
+    def shares(self, P):
+        """F [P, P] of LinkCoupling.form_factors, from all entries in one pass."""
+        F = torch.zeros(P * P, dtype=torch.float32, device=self.car.device)
+        self.program.factors(self.count, self.data, self.NB, P, self.car.bin_projected.float().contiguous(), F)
+        return F.view(P, P)
+
     def _derived(self, name, make):
         if name not in self._hats:
             self._hats[name] = make()

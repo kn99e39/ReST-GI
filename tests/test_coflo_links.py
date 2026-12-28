@@ -607,7 +607,11 @@ class LinkRelationTest(unittest.TestCase):
         # two parallel squares a side apart: 0.19982 (closed form)
         spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
         car = SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5)], device="cuda")
-        F, open_share = LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)).form_factors()
+        coupling = LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG))
+        F, open_share = coupling.form_factors()
+        row, col, coef = (getattr(coupling.rel, k) for k in ("row", "col", "coef"))                     # .. entry by entry
+        each = torch.zeros(car.NP ** 2, dtype=torch.float64, device=car.device).index_add_(0, row.long() // car.NB * car.NP + col.long() // car.NB, car.bin_projected[row.long() % car.NB].double() * coef.double() / math.pi)
+        torch.testing.assert_close(F.double().view(-1), each, rtol=2e-5, atol=1e-7)
         floor = car.patch_surface == 0
         self.assertAlmostEqual(float(F[floor].sum(1).mean()), .19982, delta=1e-3)               # measured 4.8e-4 with these coarse links
         torch.testing.assert_close(open_share, 1 - F.sum(1))

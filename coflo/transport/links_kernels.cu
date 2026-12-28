@@ -821,6 +821,13 @@ KERNEL fill(unsigned n, Links l, const int *low, const int *high) {
     for (int k = 0; k < WIDTH; ++k) to[k] = from[k];
 }
 
+// what every entry adds to the share of its receiver's directions, in projected solid angle, that its sender's patch fills: F [P, P] (receiver, sender)
+KERNEL factors(unsigned n, const int *data, int NB, int P, const float *projected, float *F) {
+    LANE(n);
+    const int *entry = data + size_t(lane) * WIDTH, r = entry[0] / NB;
+    atomicAdd(F + size_t(r) * P + entry[1] / NB, projected[entry[0] - r * NB] * *(const float *)(entry + 5) / 3.14159265358979f);
+}
+
 // the patches' data at new poses (rest frame to world, [surfaces, 4, 4]): of all patches the corner, edges and frame; of curved ones (``which``: their
 // rows) the points. In double precision up to the last step, so that an update meets the numbers of a build from nothing
 KERNEL planes(unsigned n, const double *pose, const int *surface, const double *from, real *to) {

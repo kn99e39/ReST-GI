@@ -194,6 +194,9 @@ class LinkCoupling:
         that starts there finds no front side, and counts as open."""
         rel, car, NB, P = self.rel, self.car, self.car.NB, self.car.NP
         entries = self._entries(False)
+        if entries is None and hasattr(rel, "shares"):
+            F = rel.shares(P)
+            return F, (1 - F.sum(1)).clamp_min(0)
         pick = (lambda v: v) if entries is None else (lambda v: v[entries])
         row = pick(rel.row)
         r, s = torch.div(row, NB, rounding_mode="floor"), torch.div(pick(rel.col), NB, rounding_mode="floor")
