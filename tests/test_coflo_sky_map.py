@@ -263,19 +263,23 @@ class SkyMapTest(unittest.TestCase):
 
     def test_the_parts_are_those_of_a_flood_fill(self):
         run, side, gen = self.source.program, self.source.side, np.random.default_rng(3)
-        cuts = np.zeros((40, side, side, 2), np.uint8)
+        cuts = np.zeros((40, side, side, 3), np.uint8)
         for k in range(40):
             if k < 30:
-                cuts[k] = gen.random((side, side, 2)) < (.02 + .02 * k)
+                cuts[k, :, :, :2] = gen.random((side, side, 2)) < (.02 + .02 * k)
+                cuts[k, :, :, 2] = gen.random((side, side)) < k % 3 / 2                                       # nothing, half, or everything has something close above it
             elif k < 36:                                                                                     # a line across, a ring
                 cuts[k, 5 * (k - 29), :, 0] = 1
             elif k < 39:
                 a, b = 8, 20 + k - 36
                 cuts[k, a - 1, a:b, 0] = cuts[k, b - 1, a:b, 0] = cuts[k, a:b, a - 1, 1] = cuts[k, a:b, b - 1, 1] = 1
+            else:                                                                                            # .. and a picture that hides more than it leaves
+                cuts[k, 1, 2:34, 0] = cuts[k, 33, 2:34, 0] = cuts[k, 2:34, 1, 1] = cuts[k, 2:34, 33, 1] = 1
+                cuts[k, 2:34, 2:34, 2] = 1
         want, any_ = np.zeros((40, side, side), np.uint8), np.zeros(40, np.uint8)
         for k in range(40):
             label = -np.ones((side, side), int)
-            sizes = []
+            sizes = []                                                                                       # (cells with nothing close above them, cells)
             for start in np.ndindex(side, side):
                 if label[start] >= 0:
                     continue
@@ -288,13 +292,14 @@ class SkyMapTest(unittest.TestCase):
                         if open_ and label[a, b] < 0:
                             label[a, b] = len(sizes)
                             stack.append((a, b))
-                sizes.append(count)
-            want[k], any_[k] = label != int(np.argmax(sizes)), len(sizes) > 1
+                sizes.append((int((cuts[k, :, :, 2][label == len(sizes)] == 0).sum()), count))
+            want[k], any_[k] = label != sizes.index(max(sizes)), len(sizes) > 1
+        self.assertEqual(int(want[39].sum()), 32 * 32)
         P = int(self.carrier.NP)
         self.assertGreaterEqual(P, 40)
         apart, parted = torch.ones((P, side * side), dtype=torch.uint8, device="cuda"), torch.ones(P, dtype=torch.uint8, device="cuda")
         some = torch.arange(40, dtype=torch.int32, device="cuda")
-        run.parts_of(40, self.source.asked(some, 1), torch.tensor(cuts.reshape(40, -1, 2), device="cuda").contiguous(), apart, parted)
+        run.parts_of(40, self.source.asked(some, 1), torch.tensor(cuts.reshape(40, -1, 3), device="cuda").contiguous(), apart, parted)
         np.testing.assert_array_equal(apart[:40].cpu().numpy().reshape(want.shape), want)
         np.testing.assert_array_equal(parted[:40].cpu().numpy(), any_)
         self.assertEqual(int(apart[40:].min()), 1)                                                            # the others are left alone

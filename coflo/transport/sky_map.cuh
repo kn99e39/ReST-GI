@@ -8,7 +8,7 @@ struct SkyMap {
     const float *node;                          // [patches, SKY_NODES^2, 3]: irradiance at the nodes of a patch, corner to corner, bilinear between them (null: there is no map)
     const float *block;                         // [patches, SKY_BLOCKS^2, 3]: what the blocks of a patch have beside that, bilinear between their middles
     const float *cosine;                        // [patches]: the cosine at which that light arrives, in the mean
-    const unsigned char *parted, *apart;        // [patches]: whether something stands on the patch and cuts it into parts; [patches, side^2]: the cells that are not of the largest one,
+    const unsigned char *parted, *apart;        // [patches]: whether something stands on the patch and cuts it into parts; [patches, side^2]: the cells that are not of the chosen one,
                                                 // for which the map does not speak
     const float *view;                          // [patches, fields]: the shares of the sky's fields in the light of a patch (sky_light.cuh, from_sky)
     int side, fields;

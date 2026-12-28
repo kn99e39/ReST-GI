@@ -20,10 +20,10 @@ what 12 x 12 blocks have beside the nodes, for the edges where a wall or an obje
 the layers were chosen on the maps of the Dining Room against 256 rays a point (WL151): one ray a point is 7 % off in the median at the camera's read points, the nodes of a
 state without this smoothing 11 %.
 
-A patch in parts. A wall that stands on a patch, or an object that lies on it, cuts it: behind the wall it may be broad daylight, under the object it is night. The points on
-the largest part make the map, the others are left out of it, and a read point beside that part is told so (sky_map.cuh, ``holds``): the camera then asks the sky itself there, in
-directions drawn by the patch's shares. Which points hang together is asked by a short ray from every point to the next one, a little above the surface: of all patches at
-the first build, then of those near a surface that has moved.
+A patch in parts. A wall that stands on a patch, or an object that lies on it, cuts it: behind the wall it may be broad daylight, under the object it is night. The points of
+one part make the map: the part with the most points that have nothing close above them. The others are left out of it, and a read point beside that part is told so (sky_map.cuh,
+``holds``): the camera then asks the sky itself there, in directions drawn by the patch's shares. Which points hang together is asked by a short ray from every point to the next one, a
+little above the surface: of all patches at the first build, then of those near a surface that has moved.
 
 What the map does not hold. It has the irradiance and the mean cosine of the arrival, which is all that a diffuse response asks (that of a rough plastic's body
 goes through its boundary at that cosine). The mirror-like part of a response takes the sky from the direction that the camera draws from the material.
@@ -96,11 +96,11 @@ class SkyMap:
             run.shares_of(len(part), points, fields, weight, self.view)
 
     def _part(self, some):
-        """Which cells of these patches do not hang together with the largest part."""
+        """Which cells of these patches do not belong to the part that the map is made of."""
         run, scene, cells = self.points.program, self.points.scene, self.points.cells
-        for part in some.split(max(1, LOOKS // (2 * cells))):
+        for part in some.split(max(1, LOOKS // (3 * cells))):
             part = part.contiguous()
-            cut, points = torch.empty((len(part), cells, 2), dtype=torch.uint8, device=some.device), self.points.asked(part, 1)
+            cut, points = torch.empty((len(part), cells, 3), dtype=torch.uint8, device=some.device), self.points.asked(part, 1)
             ray_kernel(run, "ways")(cut.numel(), scene.given(run), points, cut)
             run.parts_of(len(part), points, cut, self.apart, self.parted)
 

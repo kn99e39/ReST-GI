@@ -229,16 +229,23 @@ KERNEL shares_of(unsigned n, Points P, int fields, const float *weight, float *v
 }
 
 // Whether something stands between a point of a patch and the next one along u, and the next one along v (a wall that the patch goes on behind, an object that lies on it): cut [patches of
-// the launch, cells, 2]. The way goes a little above the surface. Points that do not follow each other on the surface (on a patch of several pieces, across an edge) are taken for neighbours
-// with nothing in between.
+// the launch, cells, 3]. The way goes a little above the surface. Points that do not follow each other on the surface (on a patch of several pieces, across an edge) are taken for neighbours
+// with nothing in between. And, third, whether something is close above the point, by a quarter of the patch's size: the wall behind a picture, the table under a cup.
 KERNEL ways(unsigned n, Scene scene, Points P, unsigned char *cut) {
     LANE(n);
     using namespace tracer;
-    const int cells = P.side * P.side, k = lane / (2 * cells), cell = lane / 2 % cells, i = cell / P.side, j = cell % P.side, patch = P.patches ? P.patches[k] : k;
-    const int i2 = i + !(lane & 1), j2 = j + (lane & 1);
+    const int cells = P.side * P.side, k = lane / (3 * cells), cell = lane / 3 % cells, which = lane % 3, i = cell / P.side, j = cell % P.side, patch = P.patches ? P.patches[k] : k;
+    const int i2 = i + (which == 0), j2 = j + (which == 1);
+    const float *f = P.frame + size_t(patch) * cells * 9, *a = f + cell * 9, *m = P.pose + size_t(P.surface[patch]) * 12;
     cut[lane] = 0;
+    if (which == 2) {
+        const real step = sqrt(real(P.area[size_t(patch) * P.side + i]));
+        const vec up = turned(m, read3(a + 3));
+        if (step > 0) cut[lane] = !passes(scene.world, carried(m, read3(a)) + real(.1) * step * up, up, 0, real(.25) * P.side * step);
+        return;
+    }
     if (i2 >= P.side || j2 >= P.side) return;
-    const float *f = P.frame + size_t(patch) * cells * 9, *a = f + cell * 9, *b = f + (i2 * P.side + j2) * 9, *m = P.pose + size_t(P.surface[patch]) * 12;
+    const float *b = f + (i2 * P.side + j2) * 9;
     const real size = sqrt(real(P.area[size_t(patch) * P.side + i]) + P.area[size_t(patch) * P.side + i2]);        // (of two cells)
     const vec from = carried(m, read3(a) + real(.1) * size * read3(a + 3)), to = carried(m, read3(b) + real(.1) * size * read3(b + 3)), way = to - from;
     const real length = norm(way);
@@ -258,18 +265,20 @@ FN Row spread(Row x, Row open) {
     return g;
 }
 
-// The cells of a patch that do not hang together with the largest part of it: apart [patches, cells], 1 for them; parted [patches]: whether there are any
+// The parts of a patch, cells that hang together, and the one that its map is made of: that with the most cells that have nothing close above them, for a picture on a wall may hide more of a patch
+// than it leaves (where all cells of all parts have, the largest). apart [patches, cells]: 1 for the cells of the others; parted [patches]: whether there are any
 KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *apart, unsigned char *parted) {
     LANE(n);
     const int side = P.side, cells = side * side, patch = P.patches ? P.patches[lane] : int(lane);
-    const unsigned char *c = cut + size_t(lane) * cells * 2;
+    const unsigned char *c = cut + size_t(lane) * cells * 3;
     unsigned char *out = apart + size_t(patch) * cells;
-    Row down[MOST_ROWS], along[MOST_ROWS], left[MOST_ROWS], best[MOST_ROWS], x[MOST_ROWS], cuts = 0;     // open ways to the next row, and along the row; cells of no part yet; the largest part
+    Row down[MOST_ROWS], along[MOST_ROWS], open[MOST_ROWS], left[MOST_ROWS], best[MOST_ROWS], x[MOST_ROWS], cuts = 0;    // open ways to the next row, and along the row; cells with nothing close
+                                                                                                                        // above; cells of no part yet; the part that is chosen
     const Row full = side < 64 ? (Row(1) << side) - 1 : ~Row(0);
     for (int i = 0; i < side; ++i) {
-        Row u = 0, v = 0;
-        for (int j = 0; j < side; ++j) u |= Row(c[2 * (i * side + j)] != 0) << j, v |= Row(c[2 * (i * side + j) + 1] != 0) << j;
-        cuts |= u | v, down[i] = ~u & full, along[i] = ~v & (full >> 1), left[i] = full, best[i] = full;
+        Row u = 0, v = 0, w = 0;
+        for (int j = 0; j < side; ++j) u |= Row(c[3 * (i * side + j)] != 0) << j, v |= Row(c[3 * (i * side + j) + 1] != 0) << j, w |= Row(c[3 * (i * side + j) + 2] != 0) << j;
+        cuts |= u | v, down[i] = ~u & full, along[i] = ~v & (full >> 1), open[i] = ~w & full, left[i] = full, best[i] = full;
     }
     if (!cuts) {
         if (parted[patch]) {
@@ -278,8 +287,8 @@ KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *a
         }
         return;
     }
-    int most_cells = 0, rest = cells;
-    while (rest > most_cells) {                             // (a part that is larger than what is left is the largest)
+    int chosen = 0, most_open = -1, rest = cells;           // cells of the chosen part, and those of them with nothing close above; cells of no part yet
+    while (rest) {
         int first = 0;
         while (!left[first]) ++first;
         for (int i = 0; i < side; ++i) x[i] = 0;
@@ -295,16 +304,20 @@ KERNEL parts_of(unsigned n, Points P, const unsigned char *cut, unsigned char *a
                 changed |= y != x[i], x[i] = y;
             }
         }
-        int count = 0;
-        for (int i = 0; i < side; ++i) count += __popc(unsigned(x[i])) + __popc(unsigned(x[i] >> 32)), left[i] &= ~x[i];
+        int count = 0, clear = 0;
+        for (int i = 0; i < side; ++i) {
+            const Row y = x[i] & open[i];
+            count += __popc(unsigned(x[i])) + __popc(unsigned(x[i] >> 32)), clear += __popc(unsigned(y)) + __popc(unsigned(y >> 32)), left[i] &= ~x[i];
+        }
         rest -= count;
-        if (count > most_cells) {
-            most_cells = count;
+        if (clear > most_open || (clear == most_open && count > chosen)) {
+            chosen = count, most_open = clear;
             for (int i = 0; i < side; ++i) best[i] = x[i];
         }
+        if (rest <= most_open) break;                       // (what is left cannot have more)
     }
     for (int k = 0; k < cells; ++k) out[k] = !(best[k / side] >> (k % side) & 1);
-    parted[patch] = most_cells < cells;
+    parted[patch] = chosen < cells;
 }
 
 FN float grey(const float *x) { return (x[0] + x[1] + x[2]) / 3; }
