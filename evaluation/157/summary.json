@@ -1,0 +1,44 @@
+{
+ "worklog": "docs/worklogs/157_WORKLOG_THE_FIXED_COST_OF_A_FRAME.md",
+ "commit": "fdac5b8b",
+ "date": "2026-12-29",
+ "scene": "Dining Room (Su et al. 2024)",
+ "machine": "local RTX 5080",
+ "options": "clusters=True, sky=\"points\", price=4e-5: off by default; the Reconstructor: on by default",
+ "frame_ms": {
+  "before": {
+   "1": 18.41,
+   "2": 18.94,
+   "4": 19.89,
+   "8": 27.19,
+   "16": 45.35
+  },
+  "after": {
+   "small": {
+    "as_it_is, 1": 17.09254999877885,
+    "by_default, 1": 17.644650004513096,
+    "as_it_is, 2": 17.63954999478301,
+    "by_default, 2": 18.20830000360729,
+    "as_it_is, 4": 18.53405000292696,
+    "by_default, 4": 19.119050004519522,
+    "as_it_is, 8": 20.289050000428688,
+    "by_default, 8": 21.086149994516745,
+    "as_it_is, 16": 23.83220000047004,
+    "by_default, 16": 24.80479999940144
+   },
+   "price": {
+    "as_it_is, 1": 15.569300005154219,
+    "by_default, 1": 16.09854999696836,
+    "as_it_is, 2": 16.06480000191368,
+    "by_default, 2": 16.6557999982615,
+    "as_it_is, 4": 16.885550001461525,
+    "by_default, 4": 17.499000001407694,
+    "as_it_is, 8": 18.913600004452746,
+    "by_default, 8": 19.60825000423938,
+    "as_it_is, 16": 22.088699995947536,
+    "by_default, 16": 23.11734999966575
+   }
+  }
+ },
+ "tests": "64 files OK, none not (every test file of the package, on an exported copy of fdac5b8b)."
+}
