@@ -1,0 +1,18 @@
+{
+ "name": "trial, no result: WL140A, evaluation of the Lego trainings",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "reference": "results/coflo140a/lego_reference_x100",
+ "records": "results/coflo140a/smoke_protocol/lego_records_1",
+ "geometry": "results/coflo144/dev_e2/records",
+ "out": "results/coflo140a/smoke_protocol/lego",
+ "seed": 1700,
+ "launches": 1,
+ "probe_launches": 1,
+ "camera_spp_per_half": 4,
+ "training": {
+  "population": 4194304,
+  "evaluation_launches": 1,
+  "evaluation_seed": 1700000
+ }
+}

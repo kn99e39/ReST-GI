@@ -81,10 +81,22 @@ def lobe_half_angles(adapter, carrier, samples=8192, seed=0):
     physical response at the centre of its largest patch. 0 for an ideal mirror, about 45 degrees for a diffuse
     surface, near twice the roughness (in radians) for a GGX lobe. Domain boundaries (medium, dielectric) and surfaces
     whose probe gives no valid sample get infinity."""
+    return _probe_lobes(adapter, carrier, samples, seed)[0]
+
+
+CONE = 22.5                     # degrees, half-angle: where _probe_lobes looks for the part of a response that is not diffuse
+
+
+def _probe_lobes(adapter, carrier, samples, seed):
+    """(lobe_half_angles, coats) from one probe a surface. coats: the share of the reflected flux that lies within CONE of the mirror direction beyond what
+    a cosine lobe sends there; 0 for a diffuse surface, 0.2 for a car paint (a coat of 4 % reflectance on a strong diffuse base, whose half-angle is that of
+    the base), near 1 for a mirror."""
     import math
     from .tracing import dielectric_specs, medium_spec_index
     dev = carrier.device
     out = torch.full((len(adapter.specs),), math.inf, dtype=torch.float64, device=dev)
+    coats, even = torch.zeros_like(out), math.cos(math.pi / 4) * math.sin(math.radians(CONE)) ** 2
+    ahead = torch.tensor([-math.sin(math.pi / 4), 0., math.cos(math.pi / 4)], dtype=torch.float64, device=dev)
     domains = {medium_spec_index(adapter), *dielectric_specs(adapter)}
     wi = torch.tensor([math.sin(math.pi / 4), 0., math.cos(math.pi / 4)], dtype=torch.float64, device=dev).expand(samples, 3)
     for s in range(len(adapter.specs)):
@@ -96,21 +108,31 @@ def lobe_half_angles(adapter, carrier, samples=8192, seed=0):
         w = torch.where(valid, weight.sum(-1), torch.zeros_like(weight[:, 0])).clamp_min(0)
         if float(w.sum()) <= 0:
             continue
+        coats[s] = (float(w[(wo @ ahead) > math.cos(math.radians(CONE))].sum() / w.sum()) - even) / (1 - even)
         mean = (wo * w[:, None]).sum(0)
         mean = mean / mean.norm().clamp_min(1e-30)
         angle = torch.acos((wo @ mean).clamp(-1, 1))
         order = torch.argsort(angle)
         share = torch.cumsum(w[order], 0) / w.sum()
         out[s] = angle[order][torch.searchsorted(share, torch.tensor(.5, dtype=share.dtype, device=dev)).clamp_max(samples - 1)]
-    return out
+    return out, coats
 
 
 def scene_lobes(adapter, carrier):
     """lobe_half_angles of an adapter's scene, measured once per adapter and carrier layout and kept on the adapter
     (the responses of a loaded scene do not change with its poses). Callers that change a material drop
     ``adapter._lobes``."""
+    return _kept_lobes(adapter, carrier)[1]
+
+
+def scene_coats(adapter, carrier):
+    """The share of each surface's reflected flux that is not diffuse (_probe_lobes), measured and kept with scene_lobes."""
+    return _kept_lobes(adapter, carrier)[2]
+
+
+def _kept_lobes(adapter, carrier):
     key = (len(adapter.specs), int(carrier.NP), str(carrier.device))
     kept = getattr(adapter, "_lobes", None)
     if kept is None or kept[0] != key:
-        kept = adapter._lobes = (key, lobe_half_angles(adapter, carrier))
-    return kept[1]
+        kept = adapter._lobes = (key, *_probe_lobes(adapter, carrier, 8192, 0))
+    return kept

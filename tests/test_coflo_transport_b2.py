@@ -50,6 +50,27 @@ class TestGlobalGenerator(unittest.TestCase):
         self.assertEqual(float(zero.abs().max()), 0.)
         self.assertLess(float((e12 - e1 - 2 * e2).abs().max() / e12.abs().max()), 1e-5)
 
+    def test_sender_summary_in_parts_is_the_same_function(self):
+        """A carrier of more than SENDER_PATCHES patches is summarised part by part (memory only): same values, same gradients."""
+        torch.manual_seed(0)
+        model = GlobalGenerator(token=32, K=4, RHO=6, R_out=4).cuda()
+        geo = PatchGeometry(self.car, self.F, self.open, torch.rand(self.car.NP, 16, device="cuda"), ([0., 0., 0.], 1.))
+        moments = torch.rand((self.car.NP, self.car.NB, 5, 3), device="cuda")
+        patches, runs = torch.arange(0, self.car.NP, 2, device="cuda"), []
+        for size in (self.car.NP, max(1, self.car.NP // 3)):
+            model.SENDER_PATCHES = size
+            model.zero_grad(set_to_none=True)
+            out = model(geo, moments, patches)
+            (out * torch.linspace(.5, 1.5, out.numel(), device="cuda").view_as(out)).sum().backward()
+            with torch.no_grad():
+                torch.testing.assert_close(model(geo, moments, patches), out.detach(), rtol=1e-5, atol=0.)
+            runs.append((out.detach(), {k: v.grad.clone() for k, v in model.named_parameters() if v.grad is not None}))
+        (whole, g0), (parts, g1) = runs
+        torch.testing.assert_close(parts, whole, rtol=1e-5, atol=0.)
+        self.assertEqual(set(g0), set(g1))
+        for k in g0:
+            self.assertLess(float((g0[k] - g1[k]).norm() / g0[k].norm().clamp_min(1e-30)), 1e-4, k)
+
     def test_training_reduces_the_loss(self):
         """Regression: the training loop must update the model (an optimiser step was missing in be32058a)."""
         import math

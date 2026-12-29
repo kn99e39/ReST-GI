@@ -1,0 +1,7 @@
+{
+ "what": "settings of relation_train.py (steps, rate, floor and clip as in the development runs of WL140A, section 5.2)",
+ "prior": "descriptor", "start": "E1", "space": 4, "angle": 1, "token": 64, "reach": 1.0,
+ "steps": 400, "lr": 0.003, "lr_final": 3e-05, "warmup": 20, "clip": 1.0, "floor": 0.5, "normaliser": "prediction", "select": "patch_l2", "seed": 1500000,
+ "relation_rays": 4096, "packets": 4194304, "launches": 4, "steps_per_record": 100, "record_seed": 1501000,
+ "validation_launches": 4, "validation_seed": 1502000, "validation_every": 100
+}

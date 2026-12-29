@@ -1,0 +1,15 @@
+{
+ "name": "trial, no result: WL140A, Lego, WL144's procedure (Eq. 20, 48 patches a step), its first 1,000 steps",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/smoke_protocol/lego_eq20",
+ "training": {
+  "steps": 20,
+  "validation_every": 10,
+  "steps_per_record": 10,
+  "warmup": 5,
+  "seed": 11,
+  "normaliser": "target",
+  "stop": 10
+ }
+}

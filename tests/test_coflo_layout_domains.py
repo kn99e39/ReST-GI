@@ -143,6 +143,15 @@ class TestLayoutDomains(unittest.TestCase):
             coflo_response(self.a, self.car, self.ops, self.spatial(self.wrong), lambda *x: None, launches=1, packets=1 << 10, seed=1,
                            medium=self.doms, layout=self.wrong)
 
+    def fluxes_agree(self, model, record, want):
+        """bin_fluxes gives the sums that evaluate reports, for the surfaces and for the boundaries."""
+        x, y = GT.bin_fluxes(model, record, self.ops)
+        border = torch.zeros(len(x), dtype=torch.bool, device=x.device)
+        border[self.border] = True
+        for i, e in ((~border, want), (border, want["boundary"])):
+            torch.testing.assert_close(x[i].sum((0, 1)) / y[i].sum((0, 1)), torch.tensor(e["flux_ratio"], dtype=x.dtype, device=x.device), rtol=1e-5, atol=0.)
+            self.assertAlmostEqual(float((x[i] - y[i]).norm() / y[i].norm()) / e["bin_l2"], 1., 5)
+
     def test_records(self):
         """On the reference lattices a layout record trains as the dense one does; a saved record equals the built one."""
         kw = dict(launches=2, count=1 << 20, seed=40, relation_rays=512, boundary=self.border, floor=.5)
@@ -156,6 +165,8 @@ class TestLayoutDomains(unittest.TestCase):
             path = os.path.join(tempfile.mkdtemp(), "record.pt")
             torch.save(GT.portable(d), path)
             got = [GT.evaluate(model, r, self.ops) for r in (GT.Record(d), GT.FileRecords([path], layout).load(0, 0))]
+            self.assertEqual(GT.evaluate(model, GT.Record(d).keep_on_host(), self.ops), got[0])
+            self.fluxes_agree(model, GT.Record(d), got[0])
             for key in ("loss", "bin_l2"):
                 self.assertAlmostEqual(got[0][key] / got[1][key], 1., 4)
                 self.assertAlmostEqual(got[0]["boundary"][key] / got[1]["boundary"][key], 1., 4)
@@ -163,14 +174,40 @@ class TestLayoutDomains(unittest.TestCase):
                 self.assertLess(max(abs(p / q - 1) for p, q in zip(x["flux_ratio"], y["flux_ratio"])), .01)
                 if layout is self.full:
                     self.assertAlmostEqual(x["loss"] / y["loss"], 1., 2)
+            layout.storage = "host"                                     # the same record with its states traced into host memory
+            try:
+                h = GT.build_layout_record(self.a, self.car, self.group_scale, self.ops, 6, FRAME, layout, **kw)
+            finally:
+                layout.storage = None
+            self.assertTrue(all(b.device.type == "cpu" for b in (*h["target"], h["boundary"]["target"])))
+            torch.testing.assert_close(h["moments"], d["moments"], rtol=1e-4, atol=1e-6 * float(d["moments"].max()))
+            torch.testing.assert_close(h["den"], d["den"], rtol=1e-4, atol=0.)
+            for x, y in zip((*h["target"], h["boundary"]["target"]), (*d["target"], d["boundary"]["target"])):
+                torch.testing.assert_close(x.float(), y.float().cpu(), rtol=2e-3, atol=1e-4 * float(y.max()))
+            again = GT.evaluate(model, GT.Record(h).keep_on_host(), self.ops)
+            for x, y in ((again, got[0]), (again["boundary"], got[0]["boundary"])):
+                self.assertAlmostEqual(x["loss"] / y["loss"], 1., 3)
             with self.assertRaises(ValueError):
                 GT.FileRecords([path], self.wrong).load(0, 0)
+            saved = torch.load(path, map_location="cpu", weights_only=False)        # as saved before the choice of normaliser
+            del saved["base"], saved["boundary"]["base"]
+            torch.save(saved, path)
+            older = GT.FileRecords([path], layout).load(0, 0)
+            torch.testing.assert_close(older.base, GT.Record(d).base, rtol=1e-5, atol=0.)
+            self.assertLess(float((older.boundary["base"] / d["boundary"]["base"] - 1).abs().max()), 1e-3)
 
     def test_training_on_a_small_layout(self):
-        records = GT.OnlineRecords(lambda i: (self.a, self.car, self.group_scale), 1, self.ops, 6, FRAME, launches=2, packets=1 << 20, seed=40,
-                                   relation_rays=512, layout=lambda c: self.small, boundary=lambda c: self.border, floor=.5, static=True)
+        source = lambda seed, **more: GT.OnlineRecords(lambda i: (self.a, self.car, self.group_scale), 1, self.ops, 6, FRAME, launches=2, packets=1 << 20,
+                                                       seed=seed, relation_rays=512, layout=lambda c: self.small, boundary=lambda c: self.border, floor=.5, **more)
+        records = source(40, static=True)
+        first = records.load(0, 0)
+        check = source(91000, relations=records._relations).load(0, 0)      # a second source with the relations of the first
+        self.assertEqual(first.geo.F.data_ptr(), check.geo.F.data_ptr())
+        self.assertIs(first.spatial, check.spatial)
+        self.assertFalse(torch.equal(first.moments, check.moments))
+        del first
         torch.manual_seed(1)
-        model, check = GlobalGenerator().cuda(), records.load(0, 90)
+        model = GlobalGenerator().cuda()
         GT.initialise_scale(model, check, self.ops)
         before = GT.evaluate(model, check, self.ops)
         self.assertLess(abs(np.mean(before["flux_ratio"]) - 1), .05)

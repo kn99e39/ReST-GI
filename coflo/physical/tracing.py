@@ -339,6 +339,7 @@ def absorption(adapter, index):
 
 EARLY_EXIT = True                       # dielectric_walk stops at the round after which no lane is inside
 COMPACT_BELOW = .5                      # ... and walks the active lanes alone when they are less than this share
+RECORD_WALK = True                      # ... and records its rounds as one loop, one kernel in place of one a round (same numbers, same exits)
 
 
 def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=None):
@@ -385,25 +386,28 @@ def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=N
 
 
 def _dielectric_rounds(adapter, si, d, gen, active, mode, index, ledger, rounds):
-    connect, direct = bool(ledger) and ledger.get("light", False), mi.Color3f(0.)
-    ctx = mi.BSDFContext(mode if mode is not None else mi.TransportMode.Importance)
-    cur, w = mi.SurfaceInteraction3f(si), mi.Vector3f(d)
-    beta, alive = mi.Color3f(1.), mi.Bool(active)
-    out_p, out_w, out_b, done = mi.Point3f(si.p), mi.Vector3f(d), mi.Color3f(0.), mi.Bool(False)
-    out_prim = mi.UInt32(si.prim_index)
+    connect = bool(ledger) and ledger.get("light", False)
+    scene, ctx = adapter.scene, mi.BSDFContext(mode if mode is not None else mi.TransportMode.Importance)
     many = getattr(adapter, "dielectrics", None)
     sigma_a = None if index is None else absorption(adapter, index)
-    for step in range(rounds):
+    draws, start = 5 if connect else 3, mi.UInt64(gen.state)
+    w, beta, alive, direct = mi.Vector3f(d), mi.Color3f(1.), mi.Bool(active), mi.Color3f(0.)
+    out_p, out_w, out_b, done = mi.Point3f(si.p), mi.Vector3f(d), mi.Color3f(0.), mi.Bool(False)
+    out_prim = mi.UInt32(si.prim_index)
+
+    def event(cur):
+        """One interaction with the boundary at cur; returns the ray of the lanes that stay inside."""
+        nonlocal w, beta, alive, direct, out_p, out_w, out_b, done, out_prim
         bsdf = cur.bsdf()
         cur.wi = cur.to_local(-w)
         bs, weight = bsdf.sample(ctx, cur, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()), alive)
         wn = cur.to_world(bs.wo)
         if connect:
-            wl, far, light, on = light_sample(adapter.scene, cur.p, gen, alive)
+            wl, far, light, on = light_sample(scene, cur.p, gen, alive)
             on &= dr.dot(wl, cur.n) > 0
             f = bsdf.eval(ctx, cur, cur.to_local(wl), on)
             on &= dr.all(dr.isfinite(f)) & (dr.max(f) > 0)
-            on &= ~adapter.scene.ray_test(cur.spawn_ray_to(cur.p + wl * far), on)
+            on &= ~scene.ray_test(cur.spawn_ray_to(cur.p + wl * far), on)
             direct = dr.select(on, direct + beta * f * light, direct)
         ok = alive & (dr.max(weight) > 0) & dr.all(dr.isfinite(weight))
         beta = dr.select(ok, beta * weight, beta)
@@ -412,23 +416,47 @@ def _dielectric_rounds(adapter, si, d, gen, active, mode, index, ledger, rounds)
         out_w = dr.select(leave, wn, out_w)
         out_prim = dr.select(leave, cur.prim_index, out_prim)
         out_b = dr.select(leave, beta, out_b)
-        done |= leave
+        done = done | leave
         alive = ok & ~leave
-        nxt = adapter.scene.ray_intersect(cur.spawn_ray(wn), alive)
-        alive &= nxt.is_valid()
+        w = dr.select(alive, wn, w)
+        return cur.spawn_ray(wn)
+
+    def inside(ray):
+        """Where the lanes that stay inside meet the boundary again."""
+        nonlocal alive, beta
+        nxt = scene.ray_intersect(ray, alive)
+        alive = alive & nxt.is_valid()
         if many is not None:                        # another object inside or against this one is not its boundary
-            alive &= dr.eq(nxt.shape, si.shape)
+            alive = alive & dr.eq(dr.reinterpret_array_v(mi.UInt32, nxt.shape), own)
         if sigma_a is not None:
             beta = dr.select(alive, beta * dr.exp(-sigma_a * nxt.t), beta)
-        cur = nxt                                   # lanes that are not alive are masked from here on
-        w = dr.select(alive, wn, w)
-        dr.eval(cur, w, beta, alive, out_p, out_w, out_b, out_prim, done, direct, gen.state)
-        # every round is a kernel of its own, whatever is still inside: stop when nothing is, and leave the random
-        # stream where all rounds would have left it (its state is evaluated with the round, so that the kernels
-        # after the walk do not depend on the number of rounds)
-        if EARLY_EXIT and step + 1 < rounds and not dr.any(alive):
-            gen += dr.opaque(mi.Int64, (5 if connect else 3) * (rounds - step - 1))    # opaque: one kernel for any count
-            break
+        return nxt                                  # lanes that are not alive are masked from here on
+
+    own = dr.reinterpret_array_v(mi.UInt32, si.shape)
+    if RECORD_WALK and rounds > 1 and dr.flag(dr.JitFlag.LoopRecord):
+        ray = event(mi.SurfaceInteraction3f(si))
+        width = max(dr.width(x) for x in (alive, ray.o, gen.state))
+        wide = lambda x: type(x)(*[c + dr.zeros(mi.Float, width) for c in x])   # the loop wants all its variables in one width
+        o, v, step = wide(mi.Point3f(ray.o)), wide(mi.Vector3f(ray.d)), dr.zeros(mi.UInt32, width)
+        w, beta, direct, out_p, out_w, out_b = (wide(x) for x in (w, beta, direct, out_p, out_w, out_b))
+        out_prim, alive, done = out_prim + step, alive & dr.full(mi.Bool, True, width), done & dr.full(mi.Bool, True, width)
+        dr.eval(o, v, step, w, beta, direct, out_p, out_w, out_b, out_prim, alive, done, gen.state, own, *(() if sigma_a is None else (sigma_a,)))
+        state = lambda: (o, v, step, w, beta, alive, out_p, out_w, out_b, out_prim, done, gen.state) + ((direct,) if connect else ())
+        loop = mi.Loop("walk through a dielectric", state)
+        while loop(alive & (step + 1 < rounds)):
+            ray = event(inside(mi.Ray3f(o, v)))
+            o, v, step = mi.Point3f(ray.o), mi.Vector3f(ray.d), step + 1
+    else:
+        cur = mi.SurfaceInteraction3f(si)
+        for step in range(rounds):
+            cur = inside(event(cur))
+            dr.eval(cur, w, beta, alive, out_p, out_w, out_b, out_prim, done, direct, gen.state)
+            # every round is a kernel of its own, whatever is still inside: stop when nothing is
+            if EARLY_EXIT and step + 1 < rounds and not dr.any(alive):
+                break
+    # leave the random stream where all rounds would have left it, whatever their number (opaque: one kernel for any count)
+    gen.state = start
+    gen += dr.opaque(mi.Int64, draws * rounds)
     if ledger is not None:
         ledger["prim"], ledger["direct"] = out_prim, direct
     return out_p, out_w, out_b, done
@@ -476,11 +504,37 @@ def scatter(adapter, si, index, packets, seed, valid):
     return Departure(Packets(o, d, f), idx, pt, dr.gather(mi.UInt32, prim, keep))
 
 
-def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=None, on_hit=None, allow=None):
+def even_out(si, index, packets, valid, number, light, seed):
+    """Packets of equal light in place of the given ones, before they interact: ``number`` of them would carry the RGB flux ``light``. A packet that carries n times
+    the light of an equal share is replaced by n copies, one that carries 1/n of it stays with the probability 1/n, and the light of each is scaled so that the
+    expected light of every packet is kept (systematic resampling; every colour channel counts by its share of that channel's light). The copies stand at one hit
+    and part at the interaction, which draws its own numbers for each. Returns (si, spec index, packets, valid) of the new packets."""
+    lit = light > 0
+    if not bool(lit.any()):
+        return si, index, packets, valid
+    flux = to_torch_rgb(packets.flux).double() * bool_torch(valid)[:, None]
+    expected = (flux[:, lit] / light[lit]).mean(1) * number
+    shift = torch.rand(1, dtype=torch.float64, generator=torch.Generator().manual_seed(int(seed) % (1 << 63))).item()
+    edge = torch.cummax(torch.floor(torch.cumsum(expected, 0) + shift), 0).values      # (a parallel sum may step back by a rounding error)
+    copies = torch.diff(edge, prepend=edge.new_zeros(1)).long() * (expected > 0)
+    lanes = torch.repeat_interleave(torch.arange(len(copies), device=flux.device), copies)
+    if not len(lanes):
+        return si, index, Packets(mi.Point3f(), mi.Vector3f(), mi.Color3f()), mi.Bool()
+    scale = mi.Float((1 / expected[lanes]).to(torch.float32).contiguous())
+    lanes = mi.UInt32(mi.Int32(lanes.to(torch.int32)))
+    dr.eval(si, index, packets.origin, packets.direction, packets.flux)
+    si, index, o, d, f = gather_all(lanes, si, index, packets.origin, packets.direction, packets.flux)
+    return si, index, Packets(o, d, f * scale), dr.full(mi.Bool, True, dr.width(lanes))
+
+
+def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=None, on_hit=None, allow=None, population=None, settled=3):
     """Physical light tracing. on_incidence(order, Incidence) receives e_order (order 1 = direct); on_departure(order,
     Departure) receives b_order, the response to e_order; on_hit(order, si, index, packets, valid) sees raw hits.
     allow(order, si, index) -> mask of hits whose interaction is allowed at that order (others absorb): the physical
-    counterpart of sequence-resolved responses. Returns the launched RGB flux."""
+    counterpart of sequence-resolved responses. population: before every interaction the packets are replaced by about so many of
+    equal light (even_out): emitters of unequal strength and the losses on the way otherwise leave the later orders to a few strong
+    packets among many weak ones. From the interaction ``settled`` on a packet keeps the light it stands for, and their number falls
+    with the light. Returns the launched RGB flux."""
     adapter.reseed(seed * 100003 + 1)
     gen = rng(count, seed)
     packets = emit(adapter, count, gen)
@@ -496,6 +550,12 @@ def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=Non
         if order == depth and on_departure is None:
             break
         allowed = valid if allow is None else valid & allow(order, si, index)
+        if population:
+            if order <= settled:
+                light = (to_torch_rgb(packets.flux).double() * bool_torch(allowed)[:, None]).sum(0)
+            si, index, packets, allowed = even_out(si, index, packets, allowed, population, light, seed * 1000003 + order * 7919 + 1)
+            if dr.width(packets.flux) == 0:
+                break
         dep = scatter(adapter, si, index, packets, seed * 1000003 + order * 7919, allowed)
         if on_departure is not None:
             on_departure(order, dep)

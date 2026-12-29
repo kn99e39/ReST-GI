@@ -1,0 +1,20 @@
+{
+ "name": "WL140A development: Lego with the procedure of the other scenes (floor 0.05, clip 10; every step compares the flux per bin and per place of all patches and no single nodes; position in 10 octaves, node modes by place, what the places of a patch see)",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/lego_sight",
+ "training": {
+  "every_patch": true,
+  "places": true,
+  "generator": {
+   "octaves": 10,
+   "by_place": true,
+   "sight": 32
+  },
+  "floor": 0.05,
+  "clip": 10.0,
+  "steps": 6000,
+  "validation_every": 500,
+  "chunk": 0
+ }
+}

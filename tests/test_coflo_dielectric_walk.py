@@ -1,6 +1,6 @@
 """The excursion through a dielectric object (coflo.physical.tracing.dielectric_walk): stopping at the round after
-which no lane is inside, and walking the active lanes alone, give what all rounds over all lanes give, and leave
-the caller's random stream where those leave it."""
+which no lane is inside, walking the active lanes alone and recording the rounds as one loop give what all rounds over
+all lanes give, and leave the caller's random stream where those leave it."""
 import types
 import unittest
 
@@ -22,7 +22,8 @@ def scene():
         type="scene",
         floor=dict(type="rectangle", to_world=T.scale([2, 2, 1]), bsdf=grey),
         ball=dict(type="sphere", center=[0, 0, .6], radius=.4, bsdf=dict(type="dielectric", int_ior=1.5, ext_ior=1.)),
-        pane=dict(type="cube", to_world=T.translate([1.1, 0, .5]) @ T.scale([.3, .3, .5]),
+        # clear of the floor: where its lower face lies in the floor, which of the two a ray meets is arbitrary
+        pane=dict(type="cube", to_world=T.translate([1.1, 0, .52]) @ T.scale([.3, .3, .5]),
                   bsdf=dict(type="roughdielectric", int_ior=1.5, ext_ior=1., alpha=.2)),
         light=dict(type="rectangle", to_world=T.translate([0, 0, 3]) @ T.rotate([1, 0, 0], 180),
                    emitter=dict(type="area", radiance=dict(type="rgb", value=5.)))))
@@ -44,16 +45,17 @@ class DielectricWalk(unittest.TestCase):
         glass = si.is_valid() & mi.has_flag(si.bsdf().flags(), mi.BSDFFlags.Transmission)
         return si, direction, glass
 
-    def walk(self, early, share, light=False, seed=5):
+    def walk(self, early, share, light=False, seed=5, record=False, rounds=32):
         si, direction, glass = self.hits()
         gen = rng(dr.width(si.t), seed)
+        adapter = types.SimpleNamespace(scene=self.scene, dielectric=dict(max_internal=rounds))
         ledger = dict(light=True) if light else {}
-        keep = tracing.EARLY_EXIT, tracing.COMPACT_BELOW
-        tracing.EARLY_EXIT, tracing.COMPACT_BELOW = early, share
+        keep = tracing.EARLY_EXIT, tracing.COMPACT_BELOW, tracing.RECORD_WALK
+        tracing.EARLY_EXIT, tracing.COMPACT_BELOW, tracing.RECORD_WALK = early, share, record
         try:
-            p, w, b, done = tracing.dielectric_walk(self.adapter, si, direction, gen, glass, mode=mi.TransportMode.Radiance, ledger=ledger)
+            p, w, b, done = tracing.dielectric_walk(adapter, si, direction, gen, glass, mode=mi.TransportMode.Radiance, ledger=ledger)
         finally:
-            tracing.EARLY_EXIT, tracing.COMPACT_BELOW = keep
+            tracing.EARLY_EXIT, tracing.COMPACT_BELOW, tracing.RECORD_WALK = keep
         out = [x.torch() for x in (p, w, b)] + [done.torch(), mi.Int32(ledger["prim"]).torch(), gen.next_float32().torch()]
         if light:
             out.append(mi.Color3f(ledger["direct"]).torch() + torch.zeros(dr.width(si.t), 3, device=out[0].device))
@@ -73,6 +75,27 @@ class DielectricWalk(unittest.TestCase):
                     self.assertTrue(torch.equal(a, b), msg=(early, part, "stream"))
                 else:
                     self.assertLess(float((a - b).abs().max()), 1e-5, msg=(early, part, k))
+
+    def recorded(self, light):
+        """The rounds as one loop over all lanes and over the active ones: the exits, throughputs and the light met on the way, lane by lane. One kernel for all
+        rounds rounds a little differently, and a long walk inside the sphere makes that grow, hence the few lanes in 10,000 that may take another way."""
+        for rounds in (3, 32):
+            whole, glass = self.walk(False, 0, light, rounds=rounds)
+            for part in (0, .5):
+                other, _ = self.walk(True, part, light, record=True, rounds=rounds)
+                same = torch.ones(int(glass.sum()), dtype=torch.bool, device=glass.device)
+                for k in (0, 1, 2, 3, 4) + ((6,) if light else ()):
+                    gap = (whole[k][glass].double() - other[k][glass].double()).abs()
+                    same &= (gap if gap.dim() == 1 else gap.amax(1)) < 1e-4
+                self.assertGreater(float(same.double().mean()), 1 - 4e-4, msg=(rounds, part))
+                self.assertTrue(torch.equal(whole[5], other[5]), msg="stream")
+                self.assertTrue(torch.equal(whole[3][~glass], other[3][~glass]))
+
+    def test_rounds_recorded_as_one_loop(self):
+        self.recorded(False)
+
+    def test_rounds_recorded_as_one_loop_with_light_connections(self):
+        self.recorded(True)
 
     def test_fewer_rounds_and_fewer_lanes_give_the_same_exits_and_the_same_stream(self):
         self.compare(False)

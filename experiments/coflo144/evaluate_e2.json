@@ -1,0 +1,6 @@
+{
+ "name": "WL140A development: evaluation of the Lego generators trained with Eq. 20 (dev_e2 of WL144) and with the mean prediction in the denominator",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/lego_eval"
+}

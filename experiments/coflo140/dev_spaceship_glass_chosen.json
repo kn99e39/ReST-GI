@@ -1,0 +1,20 @@
+{
+ "what": "development: the training of Spaceship with its canopy in the settings chosen for all scenes (worklog 140A, 5.10); it ran from the scene file, which held these settings then",
+ "base": "atlas_spaceship_glass.json",
+ "training": {
+  "every_patch": true,
+  "places": true,
+  "by_light": true,
+  "shares": [
+   0.95,
+   8
+  ],
+  "chunk": 0,
+  "generator": {
+   "octaves": 10,
+   "by_place": true,
+   "sight": 32
+  },
+  "steps": 6000
+ }
+}

@@ -218,7 +218,7 @@ class ColumnAtlas(_Columns, AtlasChart):
     def _place(self, patch, u, v):
         dev = patch.device
         g = patch % self.G
-        a = self.p_amin[g] + u.clamp(0, 1) * (self.p_amax[g] - self.p_amin[g])
+        a = self._at(g, u)
         b = torch.zeros_like(a)
         piece = torch.zeros(len(patch), dtype=torch.long, device=dev)
         empty = torch.zeros(len(patch), dtype=torch.bool, device=dev)

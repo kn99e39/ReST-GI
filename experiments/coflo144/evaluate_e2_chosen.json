@@ -1,0 +1,6 @@
+{
+ "name": "WL140A development: evaluation of the Lego generators of evaluate_e2.json and of the one trained by dev_e2_chosen.json",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/lego_eval_chosen"
+}
