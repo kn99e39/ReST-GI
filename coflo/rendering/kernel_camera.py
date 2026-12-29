@@ -225,7 +225,7 @@ class KernelCamera:
         its own, and the device is waited for once, at the end. passed: what start() with these settings gave.
         made: a function of the two, whose launches then stand in line behind these before the device is waited for: its answer comes fourth. (It is asked again where the carrier had to answer records.)"""
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
-        if not reads or self.material is None or not hasattr(field, "sees") or not getattr(field, "reads_material", False) or not field.sees(self.pixels * reads):
+        if not reads or self.material is None or not hasattr(field, "sees") or not getattr(field, "reads_material", False) or not field.sees():
             base, samples = self.trace_first(max_delta, min_lobe, reads, passed)
             H = self.read(samples, field)
             return (base, H, 0 if samples["pixel"] is None else len(samples["pixel"]), *(() if made is None else (made(base, H),)))

@@ -36,6 +36,7 @@ def lights(seed):
 
 def same(key, dy, dx):
     """[H, W]: of the pairs of a sample of a pixel and one of the pixel (dy, dx) further the share on one shape; the borders mirrored."""
+    key = key[:, :, :4]                                                 # (of more than four samples the first four speak for a pixel)
     at = lambda i, n: torch.where(i < 0, -i, torch.where(i >= n, 2 * n - 2 - i, i))
     y, x = at(torch.arange(H, device="cuda") + dy, H), at(torch.arange(W, device="cuda") + dx, W)
     return ((key[:, :, :, None] == key[y][:, x][:, :, None]) & (key[:, :, :, None] >= 0)).double().mean((2, 3))

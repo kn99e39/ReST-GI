@@ -11,7 +11,8 @@ struct Shots {                              // the first hits of the camera's ra
     const unsigned short *shade;            // [pixels, spp, 8], half precision: normal, distance from the eye, albedo, -
     int spp, width, height;
 };
-// The shapes that the samples of a pixel lie on, and the share of the pairs of a sample of one pixel and one of another that lie on the same. SPP 0: any number of samples, read when they are asked for
+// The shapes that the samples of a pixel lie on, and the share of the pairs of a sample of one pixel and one of another that lie on the same. SPP 0: any number of samples, read when they are asked for; of more than
+// TAUGHT the first ones alone speak for a pixel, as in the images that the networks know (the pairs of all would go with the square of their number: 35 ms for 32 samples of 512 x 512 pixels)
 template <int SPP> struct Seen {
     int k[SPP];
     FN Seen(const Shots &s, int p) {
@@ -42,8 +43,9 @@ template <int SPP> FN float same(const Seen<SPP> &a, const Seen<SPP> &b, int spp
 // How a pixel hangs together with itself, its neighbours, and the rings 2, 4 and 8 pixels around it: out[8]
 template <int SPP> FN void hangs(const Shots &s, int p, int y, int x, float *out) {
     const Seen<SPP> own(s, p);
-    const auto with = [&](int dy, int dx) { return same(own, Seen<SPP>(s, mirrored(y + dy, s.height) * s.width + mirrored(x + dx, s.width)), s.spp); };
-    out[0] = same(own, own, s.spp), out[1] = with(0, 1), out[2] = with(1, 0), out[3] = with(1, 1), out[4] = with(1, -1);
+    const int many = least(s.spp, TAUGHT);
+    const auto with = [&](int dy, int dx) { return same(own, Seen<SPP>(s, mirrored(y + dy, s.height) * s.width + mirrored(x + dx, s.width)), many); };
+    out[0] = same(own, own, many), out[1] = with(0, 1), out[2] = with(1, 0), out[3] = with(1, 1), out[4] = with(1, -1);
     #pragma unroll
     for (int r = 0; r < 3; ++r) {
         const int d = 2 << r;

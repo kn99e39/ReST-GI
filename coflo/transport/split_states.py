@@ -62,7 +62,7 @@ from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_d
 DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
-SEEN = 1 << 20                                      # records of a camera that a read state answers from its numbers in one launch (more: from the direction nodes, which are written once)
+SEEN = 1 << 24                                      # records of a camera that one launch answers, at most (a launch must not hold the device long: these take 8 ms in the Dining Room)
 KEPT = 1 << 29                                      # bytes: up to which size a state is kept from build to build beside those that a build needs (StateSplit.keeps)
 EVEN = 1e-6                                         # of its largest weight: how far the matrix of a flat patch may be from the plain one times an albedo to be taken for it
 GROUP, PIECE = 256, 1024                            # lobes.cu, evenly: the lanes that write a piece of a state, and its floats
@@ -1136,15 +1136,15 @@ class SplitReadField:
         scale = torch.where((group >= 0)[:, None], scale, torch.ones_like(scale))
         return out * scale.to(out.dtype)
 
-    def sees(self, records):
-        """Whether seen() can answer so many records of a camera: the state is there as numbers alone, and the numbers are read faster than direction nodes are written."""
+    def sees(self):
+        """Whether seen() can answer the records of a camera: the state is there as numbers alone."""
         r = self.readout
         return (self.numbers is not None and len(r.lobes) > 0 and not self._across and not (self._polar and any(lobe.joins.rings for lobe in r.lobes)) and not len(r.domain)
-                and self._head.dtype == torch.float32 and records <= SEEN)
+                and self._head.dtype == torch.float32)
 
     def seen(self, records, rows, count, out, bad):
         """out [pixels, 3] (float64) += this state at the records of a camera (coflo.rendering.kernel_camera: ``rows`` rows of which count [1], on the device, are taken), times their weights and the scale of
-        their material: radiance() for all of them, by one launch that nobody waits for. Records without an address are left out. bad [1] counts those on a patch that the state was made without."""
+        their material: radiance() for all of them, by launches that nobody waits for. Records without an address are left out. bad [1] counts those on a patch that the state was made without."""
         r = self.readout
         senders, reads, _, _ = r.reader
         if self._rest is None and r.rests:
@@ -1153,9 +1153,12 @@ class SplitReadField:
             r.flat_nodes = flat_radiance(self.carrier, r.flat_patch, r.S).contiguous()
         run = r.lobes[0].op.run
         reads.set(rest=self._rest, row=None, bin=None, q=None, numbers=self._pool)
-        run.seen(rows, senders, reads, run.struct("Sight", count=count, patch=records["patch"], bin=records["bin"], pixel=records["pixel"], group=records["group"], q=records["q"], weight=records["weight"],
+        sight = run.struct("Sight", count=count, first=0, patch=records["patch"], bin=records["bin"], pixel=records["pixel"], group=records["group"], q=records["q"], weight=records["weight"],
                                                   scale=records["scale"], keys=r._keys if len(r._keys) else None, further=len(r._keys), patches=int(self.carrier.NP), slot=r.slot, nobody=NOBODY,
-                                                  flat=self.flat if len(self.flat) else None, nodes=r.flat_nodes if len(self.flat) else None, bad=bad), out)
+                                                  flat=self.flat if len(self.flat) else None, nodes=r.flat_nodes if len(self.flat) else None, bad=bad)
+        for first in range(0, rows, SEEN):
+            sight.set(first=first)
+            run.seen(min(SEEN, rows - first), senders, reads, sight, out)
         reads.set(numbers=None, rest=None)
         return out
 

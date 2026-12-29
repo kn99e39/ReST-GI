@@ -138,6 +138,7 @@ KERNEL read(unsigned n, Senders l, Reads r, float *out) {
 
 struct Sight {                              // the records of a camera (coflo.rendering.kernel_camera), and what a read state (split_states.SplitReadField) answers them with besides Reads
     const int *count;                       // [1]: how many records there are
+    int first;                              // the first one of this launch
     const int *patch, *bin, *pixel, *group; // of every record; patch < 0: it has no address (it is left out here); group: the material's, -1: none
     const float *q;                         // [.., 4]: the place on the patch and in the bin
     const float *weight, *scale;            // [.., 3]: what a record counts for; the material's scale at the hit
@@ -150,8 +151,8 @@ struct Sight {                              // the records of a camera (coflo.re
 };
 // The state at the records of a camera, onto their pixels: out [pixels, 3] += weight x scale x radiance
 KERNEL seen(unsigned n, Senders l, Reads r, Sight s, double *out) {
-    LANE(n);
-    if (int(lane) >= s.count[0] || s.patch[lane] < 0) return;
+    const int lane = s.first + int(blockIdx.x * blockDim.x + threadIdx.x);
+    if (lane >= s.first + int(n) || lane >= s.count[0] || s.patch[lane] < 0) return;
     const int patch = s.patch[lane], group = s.group[lane];
     const long long key = (long long)group * s.patches + patch;
     int row = patch;
