@@ -1,14 +1,14 @@
 """views.py out_folder first last: what the Reconstructor of the Spaceship learns from: views first .. last - 1, a folder each (views that are there are left alone), as experiments/coflo155/data.py makes them for the Dining Room.
 
 A view: the ship at a random height and turn, a little beyond the way of the measured motion on both sides, and a camera: every other time the scene's own, moved and turned a little, else one somewhere around the ship that looks at it.
-For each: images with 1, 2, 4 and 8 samples (what the network is told of them, and their two lights) and the two lights without noise (4 x 4 sub-pixels with 16 samples each), with the scene's pixel filter, a tent. The state is the
+For each: images with 4, 8 and 16 samples (what the network is told of them, and their two lights) and the two lights without noise (4 x 4 sub-pixels with 16 samples each), with the scene's pixel filter, a tent. The state is the
 renderer's own in both, so the network learns to take away noise, not the state's error; path-traced images are not used. The poses of the comparisons (frames 0, 16, 32 of runs/move.txt) are not among the views.
 COFLO158_SECONDS: how long a run may take."""
 import copy, sys, time
 from ship import *                                                      # noqa: F401,F403
 sys.path.insert(0, str(HERE.parent / "coflo155"))
 from coflo.rendering.reconstructor import Network, Reconstructor        # noqa: E402
-SPPS, SIZE = (1, 2, 4, 8), (640, 360)
+SPPS, SIZE = (4, 8, 16), (640, 360)
 
 
 def camera(s, rng, own, middle):
@@ -36,7 +36,7 @@ def camera(s, rng, own, middle):
 def main(out, first, last):
     out = Path(out); todo = [k for k in range(first, last) if not (out / f"{k:04d}/clean.npy").exists()]
     if not todo: return
-    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d); teller, half = Reconstructor(Network()), lambda x: x.clamp(max=6e4).half().cpu().numpy()
+    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d, chains=dict(count=1 << 20)); teller, half = Reconstructor(Network()), lambda x: x.clamp(max=6e4).half().cpu().numpy()
     for k in range(68): s.place(path_of(k % 48)), r.update()
     t0, (W, H) = time.time(), SIZE
     for k in todo:

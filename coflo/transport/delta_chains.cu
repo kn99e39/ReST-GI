@@ -505,9 +505,9 @@ struct Stood {                              // the arrivals past the shapes that
 };
 
 // What start points bring that were walked again (rows ``first`` and on of the arrivals, ``out``: from there on; they have no address yet) beside what they brought past the
-// shapes that stand: the same (then the row is left empty), something else, or nothing. The former arrival is taken away unless it is the same, a new one gets its address; the
-// patches that lose or gain are marked (touched), and the numbers of their arrivals follow. What no address is found for is left out and counted (out.left).
-KERNEL renew(unsigned n, MeshCharts charts, Arrivals a, Stood s, int first, Ends out, int *number, bool *touched) {
+// shapes that stand: the same (then the row is left empty), something else, or nothing. The former arrival is taken away unless it is the same, a new one waits for its address (list [n], tally [1] of them, by
+// ``place_new``); the patches that lose or gain are marked (touched), and the numbers of their arrivals follow. What no address is found for is left out and counted (out.left).
+KERNEL renew(unsigned n, Arrivals a, Stood s, int first, Ends out, int *number, bool *touched, int *list, int *tally) {
     LANE(n);
     const int k = first + int(lane), at = a.at[k], j = at < 0 || at >= s.points ? -1 : s.place[at];     // (at < 0: a lane without a start point)
     const bool arrives = out.patch[lane] == -1;
@@ -522,16 +522,22 @@ KERNEL renew(unsigned n, MeshCharts charts, Arrivals a, Stood s, int first, Ends
         touched[a.patch[j]] = true;
         atomicAdd(number + a.patch[j], -1);
     }
-    if (!arrives) return;
+    if (arrives) list[atomicAdd(tally, 1)] = lane;
+}
+// (Side by side: an address is much arithmetic, and one arrival in five start points held up the lanes beside it, 2.6 ms for a million of them where this takes a quarter)
+KERNEL place_new(unsigned n, MeshCharts charts, const int *list, const int *tally, Ends out, int *number, bool *touched) {
+    LANE(n);
+    if (int(lane) >= tally[0]) return;
+    const int k = list[lane];
     atlas::Address to;
-    if (!atlas::located(charts, out.bin[lane], __float_as_int(out.pp[lane]), atlas::D3{out.u[lane], out.v[lane], out.zz[lane]}, atlas::D3{out.wx[lane], out.wy[lane], out.wz[lane]}, to)) {
-        out.patch[lane] = a.NP;
+    if (!atlas::located(charts, out.bin[k], __float_as_int(out.pp[k]), atlas::D3{out.u[k], out.v[k], out.zz[k]}, atlas::D3{out.wx[k], out.wy[k], out.wz[k]}, to)) {
+        out.patch[k] = out.NP;
         atomicAdd(out.left, 1);
         return;
     }
-    out.bin[lane] = int(to.bin);
-    out.u[lane] = float(to.q[0]), out.v[lane] = float(to.q[1]), out.zz[lane] = float(to.q[2]), out.pp[lane] = float(to.q[3]);
-    out.patch[lane] = int(to.patch);
+    out.bin[k] = int(to.bin);
+    out.u[k] = float(to.q[0]), out.v[k] = float(to.q[1]), out.zz[k] = float(to.q[2]), out.pp[k] = float(to.q[3]);
+    out.patch[k] = int(to.patch);
     touched[to.patch] = true;
     atomicAdd(number + to.patch, 1);
 }

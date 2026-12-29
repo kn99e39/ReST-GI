@@ -26,6 +26,8 @@ struct Scene {
     const float *mapping, *texel;               // [textures, 2, 3]: from uv to the texture's own; the texels of all textures, RGB
     const int *light;                           // [lights, L_COLUMNS]
     const float *glow;                          // [lights, G_COLUMNS]
+    const float *lamp;                          // [lights, 8]: what a choice among them asks (pull), at the present poses: of an area light the middle, luminance times area, the mean normal, the mean square of the way from the middle;
+                                                // of the environment luminance times pi, and -1 at the end
     const float *chance;                        // of the triangles of the area lights, light after light: the share of its area up to and with each
     const float *sky, *sky_turn;                // the environment map [sky_height, sky_width, 3] (its last column is its first); [2, 3, 3]: from its frame to the world, and back
     const float *sky_node, *sky_row, *sky_cell; // the density that directions are drawn with, at the map's nodes; the share of the rows of cells up to each; in a row, of its cells
@@ -526,37 +528,36 @@ FN Lit towards_one(const Scene &scene, vec p, int light, real chance, real r1, r
 
 // What an emitter can bring to the point p if nothing is in the way, for a choice among several: an estimate, by the middle of a light. sun: 0, or the share of the environment's light that is asked for alone (its sun)
 FN real pull(const Scene &scene, vec p, int k, real sun) {
-    const int *row = scene.light + size_t(k) * L_COLUMNS;
-    const float *glow = scene.glow + size_t(k) * G_COLUMNS;
-    if (row[L_KIND] != AREA) return glow[G_MEAN] * PI * (sun > 0 ? 4 * sun : 1_r);
-    const float *m = scene.pose + size_t(row[L_SHAPE]) * 12;
-    const vec way = p - carried(m, read3(glow + G_MIDDLE)), n = turned(m, read3(glow + G_FACING));
+    const float4 at = ((const float4 *)scene.lamp)[2 * size_t(k)], way_out = ((const float4 *)scene.lamp)[2 * size_t(k) + 1];
+    if (way_out.w < 0) return at.w * (sun > 0 ? 4 * sun : 1_r);
+    const vec way = p - vec{at.x, at.y, at.z}, n = {way_out.x, way_out.y, way_out.z};
     const real square = dot(way, way);
     const real facing = most(dot(n, way) / sqrt(most(square, real(1e-30))), 0_r) + real(.25) * most(1 - norm(n), 0_r);         // (of a closed lamp a quarter of its area faces every side)
-    return glow[G_MEAN] * glow[G_AREA] * facing / most(square + glow[G_SIZE], real(1e-30));
+    return at.w * facing / most(square + way_out.w, real(1e-30));
 }
 
 // The probabilities with which the emitters are drawn at a point: among 2 to CHOICE of them by what each can bring (pull), and by ``base`` (stride: from one light to the next) in one case of five, so that none is
-// left out; else ``base`` alone, which is Mitsuba's G_CHANCE, or SkyLight.chance
+// left out; else ``base`` alone, which is Mitsuba's G_CHANCE, or SkyLight.chance. (Nothing is kept of them but their sum: an array here cost a camera ray more than its shadow ray)
 constexpr int CHOICE = 16;
 struct Choice {
-    real by[CHOICE], total;                 // total 0: base alone
-    int lights;
+    const Scene &scene;
     const float *base;
     int stride;
-    FN Choice(const Scene &scene, const float *base, int stride, real sun, vec p) : total(0), lights(scene.lights), base(base), stride(stride) {
+    real sun, total;                        // total 0: base alone
+    vec p;
+    FN Choice(const Scene &scene, const float *base, int stride, real sun, vec p) : scene(scene), base(base), stride(stride), sun(sun), total(0), p(p) {
         int many = 0;
-        if (lights > CHOICE || lights < 2 || !scene.pose) return;          // (no poses: the gate looks at the tables before there is a scene)
-        for (int k = 0; k < lights; ++k) {
-            by[k] = base[k * stride] > 0 ? pull(scene, p, k, sun) : 0_r;
-            total += by[k], many += base[k * stride] > 0;
-        }
+        if (scene.lights > CHOICE || scene.lights < 2 || !scene.lamp) return;          // (no lamps: the gate looks at the tables before there is a scene)
+        for (int k = 0; k < scene.lights; ++k) if (base[k * stride] > 0) total += pull(scene, p, k, sun), ++many;
         if (many < 2 || !(total > 0) || !isfinite(total)) total = 0;
     }
-    FN real of(int k) const { return total > 0 ? real(.8) * by[k] / total + real(.2) * base[k * stride] : real(base[k * stride]); }
+    FN real of(int k) const {
+        const real even = base[k * stride];
+        return total > 0 && even > 0 ? real(.8) * pull(scene, p, k, sun) / total + real(.2) * even : even;
+    }
     FN int pick(real &r, real &chance) const {              // the light that the number r chooses, its probability, and r as a number of [0, 1) once more within its share (Mitsuba's sample_emitter_direction uses it again); -1: none
         int light = -1;
-        for (int k = 0; k < lights && k < 4096; ++k) {
+        for (int k = 0; k < scene.lights && k < 4096; ++k) {
             const real own = of(k);
             if (!(own > 0)) continue;
             if (light >= 0) r -= chance;

@@ -81,12 +81,13 @@ from ..physical.scene_kernel import supported as scene_supported
 from ..transport.delta_chains import THROUGH
 
 SOURCE = Path(__file__).with_suffix(".cu")
-LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 13 ms in the Dining Room)
+LAUNCH = 1 << 21                # samples of one launch, at most (a launch must not hold the device long, and its light samples wait in a list of 44 bytes each)
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 NO_SKY = dict(dict.fromkeys(("chance", "sun", "sun_share", "marked", "node", "cell", "row", "mass", "turn")), suns=0, across=0, down=0, tall=0, width=0, height=0, sun_total=1., level=0.)        # (a kernel without SKY)
 NO_MAP = dict(dict.fromkeys(("node", "block", "cosine", "parted", "apart", "view")), side=0, fields=0)
 DT = torch.float64
+_more_rays = [2.]               # room for the light samples of a camera sample beyond those of its read point (kernel_camera.cu, Waiting); it grows where that does not do
 
 
 def pixel_count(resolution):
@@ -219,6 +220,8 @@ class KernelCamera:
         continuation) is not used with ``chains``; reads: the samples a pixel that leave a record (default: all; 0: the camera's own part alone). The device
         is waited for where the records are gathered. passed: what start() with these settings gave."""
         out, rec, reads, count, left, late = self.start(max_delta, min_lobe, reads) if passed is None else passed
+        if self._missed():
+            return self.trace_first(max_delta, min_lobe, reads)
         samples = self._gather(rec, reads, count, left, late)                   # (a record that gets its address there adds to the sums)
         return {k: v / self.spp for k, v in out.items()}, samples
 
@@ -240,7 +243,9 @@ class KernelCamera:
             base, seen = {k: mean(v, self.spp) for k, v in out.items()}, mean(H, reads)
             return base, seen, *(() if made is None else (made(base, seen),))
         base, seen, *more = answer()
-        rows, missing, wrong = torch.cat((count, left, bad)).tolist()           # (waits for the device)
+        rows, missing, wrong, *asked = torch.cat((count, left, bad, *(many for many, _, _ in self._waits))).tolist()           # (waits for the device)
+        if self._missed(asked):
+            return self.whole(field, max_delta, min_lobe, reads, made=made)
         self.left = 0
         if wrong:
             raise ValueError("a read on a patch the state was made without (SplitReadout, unread)")
@@ -273,6 +278,7 @@ class KernelCamera:
         zeros = lambda: torch.zeros((n, 3), dtype=DT, device="cuda")
         out = dict(EMIT=zeros(), L1=zeros(), medium_first=zeros(), open=zeros())
         left, count = (torch.zeros(1, dtype=torch.int32, device="cuda") for _ in range(2))
+        suns, waits = 1 if sky is None else sky.suns, []
         groups, rows = _groups(self.material), n * reads * self.ways             # a sample leaves one record at most, one that meets glass first two
         empty = lambda *shape, dtype=torch.float32: torch.empty(shape, dtype=dtype, device="cuda") if rows else None
         rec = dict({k: empty(rows, dtype=torch.int32) for k in ("surface", "prim", "pixel", "patch", "bin")}, group=empty(rows, dtype=torch.int32) if groups is not None else None,
@@ -289,16 +295,31 @@ class KernelCamera:
         self.shots = dict(key=torch.empty(many, dtype=torch.int32, device="cuda"), shade=torch.empty((many, 8), dtype=torch.float16, device="cuda")) if self._wants_shots else None
         shots = program.struct("Shots", **(self.shots or dict(key=None, shade=None)))
         given, hits, charts, run = self.scene.given(program), hit_address(self.scene, car).given_to(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
-        done = 0
+        ask, done = ray_kernel(program, "unhidden"), 0
         while done < self.spp:
             per = min(self.batch, self.spp - done)
             view.set(first=done, per=per)
             step = max(1, LAUNCH // per)                                        # pixels of a launch
             for offset in range(0, n, step):
                 view.set(offset=offset)
-                run(min(step, n - offset) * per, given, hits, charts, view, glints, light, map_, sums, records, shots)
+                lanes = min(step, n - offset) * per
+                room = math.ceil(lanes * (suns + _more_rays[0]))
+                waiting = program.struct("Waiting", **{k: torch.empty(room * m, dtype=torch.float32, device="cuda") for k, m in (("from", 4), ("along", 4), ("light", 3))}, count=torch.zeros(1, dtype=torch.int32, device="cuda"), room=room)
+                run(lanes, given, hits, charts, view, glints, light, map_, sums, records, shots, waiting)
+                ask(room, given, waiting, sums)
+                waits.append((waiting._given["count"], lanes, room))
             done += per
+        self._waits = waits
         return out, rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, light, map_, sums, records, rows) if tables or sky is not None else None
+
+    def _missed(self, asked=None):
+        """Whether a launch of the last pass had more light samples than room for them; the next pass has enough. asked: how many each had (default: asks the device)."""
+        asked = [] if not self._waits else torch.cat([many for many, _, _ in self._waits]).tolist() if asked is None else asked
+        if all(many <= room for many, (_, _, room) in zip(asked, self._waits)):
+            return False
+        suns = 1 if self.sky is None else self.sky.suns
+        _more_rays[0] = max(_more_rays[0], max(1.1 * many / lanes for many, (_, lanes, _) in zip(asked, self._waits)) - suns)
+        return True
 
     def _address(self, rec, rest, count, late):
         """The address of the records ``rest``, by the carrier, and the light that the camera's kernel would have read there."""

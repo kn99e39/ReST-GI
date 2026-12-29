@@ -11,6 +11,9 @@
 // A chain surface (View.narrow: a lobe narrower than a direction bin) continues the path by a direction drawn from its material. On any other surface with a
 // glossy part the path is read, and the drawn direction is followed to its next hit for the emitters alone.
 //
+// Whether anything is in the way of the light of the directions drawn towards the emitters is asked afterwards, by a kernel that does nothing else (``unhidden``): first_hit writes down what each
+// of them brings if nothing is (Waiting). Asked on the spot these rays cost several times as much, since all that a path knows is put away for each and taken up again.
+//
 // With -DSKY=1 the light of the environment that arrives straight at the read point is taken in two parts (sky_light.cuh). The direction towards the emitters asks the sun (or an
 // emitter that is no environment). The sky comes from the map of the patch (sky_map.cuh), for the diffuse part of the response; for its glossy part it is what the direction
 // drawn from the material meets. On a chain surface nothing changes.
@@ -60,6 +63,13 @@ struct Records {                    // one row a record, in the order in which t
 struct Shots {                      // what the rays of the image meet first, for who looks at the image afterwards (reconstructor.cu); null: nobody asks
     int *key;                       // [pixels, spp]: the shape, -1: none; seen through glass what stands behind it, as another thing (BEHIND more), for glass by itself says nothing of what the pixel shows
     unsigned short *shade;          // [pixels, spp, 8], half precision: its normal (towards the camera), the distance from the eye, the albedo of its diffuse part, 0
+};
+
+struct Waiting {                    // light on its way to a pixel, if nothing is in the way
+    float *from, *along;            // [room, 4]: where its ray starts, and how far it goes; its direction, and the pixel (the bits of an int)
+    float *light;                   // [room, 3]
+    int *count;                     // [1]: how many there are; those beyond ``room`` are lost, and the caller asks once more with room for them
+    int room;
 };
 
 enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
@@ -152,6 +162,23 @@ FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, con
     gain(sum, beta, weight / mu, E);
 }
 
+// The light beta w L from the direction d and the distance ``distance`` at x, for the pixel (tracer::reaches, which ``unhidden`` asks)
+FN void wait(const Waiting &W, const Surface &x, vec d, real distance, unsigned pixel, const float *beta, real w, const float *L) {
+    const float light[3] = {float(beta[0] * w * L[0]), float(beta[1] * w * L[1]), float(beta[2] * w * L[2])};
+    if (!(isfinite(light[0]) && isfinite(light[1]) && isfinite(light[2]))) return;
+    const int k = atomicAdd(W.count, 1);
+    if (k >= W.room) return;
+    const vec o = leave(x, d);
+    real far = FAR;
+    if (distance < FAR) {
+        const vec way = x.p + distance * d - o;
+        const real length = norm(way);
+        d = (1 / length) * way, far = length * (1 - SHADOW);
+    }
+    ((float4 *)W.from)[k] = float4{float(o.x), float(o.y), float(o.z), float(far)}, ((float4 *)W.along)[k] = float4{float(d.x), float(d.y), float(d.z), __int_as_float(int(pixel))};
+    for (int c = 0; c < 3; ++c) W.light[3 * size_t(k) + c] = light[c];
+}
+
 FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
 
 // sum += x, by a lane among others that add to the same sum
@@ -161,7 +188,7 @@ FN void add(double *sum, const float *x) {
 }
 
 // ---------------------------------------------------------------------------------------------------- the pass
-KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records, Shots shots) {
+KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, View view, Glints glints, SkyLight sky, SkyMap map, Sums sums, Records records, Shots shots, Waiting waiting) {
     LANE(n);
     const unsigned pixel = unsigned(view.offset) + lane / unsigned(view.per);
     const int number = view.first + int(lane % unsigned(view.per));         // of the sample, among those of its pixel
@@ -237,10 +264,8 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             if (lit.pdf > 0 && (open_both ? fabs(to.z) : to.z) > real(1e-7)) {
                 float f[3];
                 const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
-                if (f[0] + f[1] + f[2] > 0 && reaches(scene, x, lit.d, lit.distance)) {
-                    for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
-                    gain(direct, beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
-                }
+                for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
+                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, pixel, beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
             }
         }
         // the read point: its record, and the light that the chains bring there
@@ -307,6 +332,14 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     }
     const float opened[3] = {open, open, open};
     add(sums.emit + 3 * size_t(pixel), emit), add(sums.direct + 3 * size_t(pixel), direct), add(sums.open + 3 * size_t(pixel), opened);
+}
+
+// The light that waits (Waiting) goes to its pixels where nothing is in its way
+KERNEL unhidden(unsigned n, Scene scene, Waiting waiting, Sums sums) {
+    LANE(n);
+    if (int(lane) >= waiting.count[0] || int(lane) >= waiting.room) return;
+    const float4 a = ((const float4 *)waiting.from)[lane], b = ((const float4 *)waiting.along)[lane];
+    if (passes(scene.world, vec{a.x, a.y, a.z}, vec{b.x, b.y, b.z}, 0, a.w)) add(sums.direct + 3 * size_t(__float_as_int(b.w)), waiting.light + 3 * size_t(lane));
 }
 
 // The chains' light, and that of the sky's maps, at read points whose address the carrier gave after the pass (rows of the records, which hold the addresses now): the ray from just above

@@ -73,7 +73,7 @@ class _Pick:
 
 
 class DirectSource:
-    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 22):
+    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 20):
         """side: cells of a patch along u and v (a multiple of the state's node intervals, 6 for the incident lattice).
         rays: points on the area emitters that a point of a patch sees that is not flat in a split state.
         scene: the caller's coflo.physical.scene_kernel.KernelScene of this carrier, where the scene is one that kernels can trace (scene_kernel.supported):

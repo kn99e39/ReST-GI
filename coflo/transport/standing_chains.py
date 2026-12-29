@@ -17,7 +17,9 @@ the present poses and on which shapes have moved so far, not on the poses in bet
 The start points are dealt out once: over the chain patches that stand by the flux that they receive past the standing shapes. The patches that move get as many at every build as brings
 them the same flux a start point (at most ``count``), by what they receive then.
 
-Nothing is kept, and trace() answers False, where an emitter is among the moving shapes, where the chain patches are not held as pieces of triangles, and where a surface off the chains
+Where every chain surface moves there is nothing to keep; the chains are still walked here, since they then ask nothing but the poses and wait for nobody.
+
+Nothing is kept, and trace() answers False, where an emitter is among the moving shapes (unless all chain surfaces are too), where the chain patches are not held as pieces of triangles, and where a surface off the chains
 has no address on kernels (coflo.geometry.mesh_address)."""
 
 import numpy as np
@@ -46,7 +48,7 @@ class StandingChains:
     def able(self):
         """Whether anything can be kept (see the module text)."""
         c = self.chains
-        if not c.on_kernels or c.scene.lights_move:
+        if not c.on_kernels or c.scene.lights_move and not np.isin(c.specs, c.scene.moving_surfaces).all():
             return False
         if self._able is None:
             fast = mesh_address(c.carrier)
@@ -178,8 +180,10 @@ class StandingChains:
         n = again + more
         number, touched = self.number.clone(), torch.zeros(NP, dtype=torch.bool, device=dev)
         arrivals = self.arrivals.set(now=self.now)
-        run.renew(n, mesh_address(car).given_to(run), arrivals, run.struct("Stood", place=self.place, surface=c._patch_surface, gone=self.gone, points=c.count, now=self.now), self.held,
-                  self._ends, number, touched)
+        waiting, many = torch.empty(max(n, 1), dtype=torch.int32, device=dev), torch.zeros(1, dtype=torch.int32, device=dev)
+        run.renew(n, arrivals, run.struct("Stood", place=self.place, surface=c._patch_surface, gone=self.gone, points=c.count, now=self.now), self.held,
+                  self._ends, number, touched, waiting, many)
+        run.place_new(n, mesh_address(car).given_to(run), waiting, many, self._ends, number, touched)
         c._number = number
         c._hold(*c._reconstruct(arrivals, self.held + n, number, seed, touched, self.held + self.room, self.stood))
         run.record(len(self.kept) + n, arrivals, self.kept, len(self.kept), self.held, self.step, self._records)

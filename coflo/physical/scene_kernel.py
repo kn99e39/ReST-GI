@@ -530,7 +530,7 @@ class _Parts:
         return dict(data=data, turn=np.stack((turn, np.linalg.inv(turn))), node=node / cell.mean(), row=np.cumsum(row) / row.sum(), cell=inside, scale=float(_numbers(params["scale"])[0]))
 
     def given(self, program, world=0):
-        return program.struct("Scene", world=world, pose=None, shape=None, **self.members)
+        return program.struct("Scene", world=world, pose=None, shape=None, lamp=None, **self.members)
 
     def _measure(self):
         """The gate's measurement: every material against its plugin at some thousand pairs of directions and texture coordinates, the radiance of every area
@@ -663,12 +663,13 @@ class KernelScene:
         parts = self.parts = adapter._kernel_parts
         self.adapter, self.carrier, self.program = adapter, carrier, parts.program
         self.shape_ids, self.material_ids, self.measured = parts.shape_ids, parts.material_ids, parts.measured
-        rows, self._loaded, self._rest, self._on_carrier = [], {}, {}, []
+        rows, self._on_carrier = [], []
+        self._stood, self._undone = (np.tile(np.eye(4), (len(self.shape_ids), 1, 1)) for _ in range(2))          # of every shape on the carrier where it was loaded, and what undoes that
         for k, (name, s) in enumerate(zip(self.shape_ids, parts.shapes)):
             i = carrier.index.get(name, -1)
             if i >= 0:
-                self._loaded[k] = torch.as_tensor(carrier.specs[i].to_world, dtype=torch.float64).reshape(4, 4).cpu()
-                self._rest[k] = torch.linalg.inv(self._loaded[k])
+                loaded = torch.as_tensor(carrier.specs[i].to_world, dtype=torch.float64).reshape(4, 4).cpu()
+                self._stood[k], self._undone[k] = loaded.numpy(), torch.linalg.inv(loaded).numpy()
                 self._on_carrier.append((k, i))
             two = i >= 0 and bool(getattr(carrier.specs[i], "two_sided", False))
             rows.append((parts.first_face[k], s["flags"] | TWO_SIDED * two, s["material"], s.get("light", -1), i))
@@ -676,6 +677,10 @@ class KernelScene:
         self._shape = upload(np.array(rows, dtype=np.int64), torch.int32)
         self._poses = np.tile(np.eye(4, dtype=np.float64)[:3], (len(rows), 1, 1))
         self.pose = torch.empty((len(rows), 3, 4), dtype=torch.float32, device="cuda")
+        self.lamp = None                                                            # Scene.lamp (None: nothing shines)
+        if parts.members["glow"] is not None:
+            self._glow, self._lamps = (parts.members[k].cpu().numpy().astype(np.float64) for k in ("glow", "light"))
+            self.lamp = torch.empty((len(self._glow), 8), dtype=torch.float32, device="cuda")
         self._seen, self._revision, self._given, self._kernels = {}, None, {}, {}
         unknown = [name for name in loose if name not in self.shape_ids]
         if unknown:
@@ -694,15 +699,16 @@ class KernelScene:
     def _read_poses(self):
         """Takes the carrier's present poses. Returns the shapes whose pose is another one than before."""
         car, moved = self.carrier, []
-        for k, i in self._on_carrier:
-            world = car.world[i][0]
-            if self._seen.get(k) is world:
-                continue
-            self._seen[k] = world
-            pose = np.eye(4)[:3] if torch.equal(world, self._loaded[k]) else (world @ self._rest[k]).numpy()[:3]      # (where it was loaded: no motion, to the bit)
-            if not np.array_equal(pose, self._poses[k]):
-                self._poses[k] = pose
-                moved.append(k)
+        new = [(k, car.world[i][0]) for k, i in self._on_carrier if self._seen.get(k) is not car.world[i][0]]
+        if new:
+            some = [k for k, _ in new]
+            self._seen.update(new)
+            world = np.stack([m.numpy() for _, m in new])
+            pose = (world @ self._undone[some])[:, :3]
+            pose[(world == self._stood[some]).all((1, 2))] = np.eye(4)[:3]                                            # (where it was loaded: no motion, to the bit)
+            other = (pose != self._poses[some]).any((1, 2))
+            moved = np.array(some)[other].tolist()
+            self._poses[moved] = pose[other]
         for name, pose in getattr(car, "beside", {}).items():
             k = self._numbers_of[name]
             if self._seen.get(k) is not pose:
@@ -760,6 +766,8 @@ class KernelScene:
         for body in self.bodies:
             self._poses[body] = self._poses[body[0]]                                # (the same to the bit)
         self.pose.copy_(upload(self._poses, torch.float32))                         # (by way of the device: a copy from the host into a tensor waits for what runs)
+        if self.lamp is not None:
+            self.lamp.copy_(upload(self._choices(), torch.float32))
         still = [np.eye(4)[None, :3]] if self._still is not None else []
         rows = np.concatenate(still + [self._poses[[body[0] for body in self.bodies]]]) if self.bodies else np.concatenate(still)
         self._group.place(rows, [STANDING] * len(still) + [self.kinds[body[0]] for body in self.bodies])
@@ -767,6 +775,17 @@ class KernelScene:
             given.set(world=self._group.handle)
         self.placed = torch.cuda.Event()                                            # for work of another stream: it waits for the structure of the present poses alone
         self.placed.record()
+
+    def _choices(self):
+        """[lights, 8]: Scene.lamp at the present poses (scene_kernel.cuh, pull)."""
+        glow, kind, shape = self._glow, self._lamps[:, LIGHT.index("kind")].astype(int), self._lamps[:, LIGHT.index("shape")].astype(int)
+        area = kind == LIGHTS.index("area")
+        m = self._poses[np.where(area, shape, 0)]
+        out = np.zeros((len(glow), 8))
+        out[:, :3] = np.einsum("nij,nj->ni", m[:, :, :3], glow[:, G_MIDDLE:G_MIDDLE + 3]) + m[:, :, 3]
+        out[:, 4:7] = np.einsum("nij,nj->ni", m[:, :, :3], glow[:, G_FACING:G_FACING + 3])
+        out[:, 3], out[:, 7] = glow[:, G_MEAN] * np.where(area, glow[:, G_AREA], math.pi), np.where(area, glow[:, G_SIZE], -1.)
+        return out
 
     def follow(self):
         """Brings the shapes to the carrier's present poses, for every ``given``. Returns whether anything moved. Without Mitsuba and Dr.Jit: the matrices
@@ -870,7 +889,7 @@ class KernelScene:
         up to date."""
         program = self.program if program is None else program
         if program not in self._given:
-            self._given[program] = program.struct("Scene", world=self._group.handle, pose=self.pose, shape=self._shape, **self.parts.members)
+            self._given[program] = program.struct("Scene", world=self._group.handle, pose=self.pose, shape=self._shape, lamp=self.lamp, **self.parts.members)
         return self._given[program]
 
     def _run(self, name, n, *args):

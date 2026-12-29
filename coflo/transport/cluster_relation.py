@@ -311,7 +311,7 @@ class ClusterRelation:
         """The links and the rays that the moving shapes concern. The launches are as wide as those of the last update and an eighth more. Returns what _gather asks."""
         dev, run, stood, C = self.car.device, self.program, self.stood, self._given[1]
         movers, rays = self._movers, self.NB * SEGMENTS
-        wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 8 + 1024)
+        wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 4 + 8192)
         made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, self.P * rays, LOOKS * SEGMENTS)
         queue = MOVED if self._told is None else max(MOVED, 2 * max(self._told[QUEUE:]))
         if self.links is None or len(self.links) < stood + made:

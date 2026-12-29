@@ -111,6 +111,7 @@ class Ship:
         def group_scale(patch, q):
             group, scale = self.groups.group_scale(patch, q)
             return torch.where(self.clear[patch], torch.full_like(group, -1), group), scale
+        group_scale.at_hit = self.groups.at_hit                                                     # (the camera finds the material of a read point itself; glass is never one)
         self.spatial = SpatialWeights(car, 7, 5, group_scale, per_node=64, seed=seed + 1)
         self.features = GT.patch_response_features(car, group_scale, self.operators, features)
         c = car.rays(torch.arange(car.NP, device="cuda"), torch.zeros(car.NP, dtype=torch.long, device="cuda"), torch.full((car.NP, 4), .5, dtype=torch.float64, device="cuda"))[0]

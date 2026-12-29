@@ -73,6 +73,7 @@ class Shapes:
         ints = lambda x: upload(x, torch.int32) if x else None
         self.given = program.struct("Shapes", count=len(self.shapes), kind=ints([KINDS.index(kind) for kind, _ in self.shapes]), surface=ints([i for _, i in self.shapes]),
                                     into=None, meshes=0)
+        self._frames = None
         self._world, self._placed, self._held = None, set(), (0, None)                  # _held: the meshes as this one asks them, and what keeps them there
         self.others = None                      # a function that gives the handle of other structures that hold the same meshes, where they stand now (KernelScene.handle), or None: they need not be placed here
 
@@ -84,19 +85,26 @@ class Shapes:
     def follow(self):
         """Brings the matrices to the present poses. Returns the Moves since the last call, None at the first one."""
         car, first = self.car, self._world is None
-        bodies, back = [0] * len(car.specs), [np.eye(4)]                                # back: what undoes the motion of a body
-        for s, ((old, _), (new, inverse)) in enumerate(zip(car.world if first else self._world, car.world)):
-            if old is not new and not (old.numpy() == new.numpy()).all():
-                undo = old.numpy() @ inverse.numpy()
-                bodies[s] = next((k for k, m in enumerate(back) if k and np.abs(m - undo).max() <= 1e-9), len(back))
-                if bodies[s] == len(back):
-                    back.append(undo)
+        bodies, back = np.zeros(len(car.specs), dtype=np.int64), [np.eye(4)]             # back: what undoes the motion of a body
+        other = [] if first else [s for s, ((old, _), (new, _)) in enumerate(zip(self._world, car.world)) if old is not new]
+        if other:
+            old, new, inverse = (np.stack([m.numpy() for m in some]) for some in ([self._world[s][0] for s in other], [car.world[s][0] for s in other], [car.world[s][1] for s in other]))
+            moved = (old != new).any((1, 2))
+            left, undo = np.array(other)[moved], old[moved] @ inverse[moved]
+            while len(left):                                                             # those that move like the first of them, together
+                same = np.abs(undo - undo[0]).max((1, 2)) <= 1e-9
+                bodies[left[same]] = len(back)
+                back.append(undo[0])
+                left, undo = left[~same], undo[~same]
+        bodies = bodies.tolist()
         by = [bodies[i] if i >= 0 else -(-1 - i in self._placed) for _, i in self.shapes]
         before, self._world, self._placed = self.into.clone(), list(car.world), set()
-        for b, (_, i) in enumerate(self.shapes):
-            if first or by[b]:
-                m = self.fixed[-1 - i] if i < 0 else car.world[i][1]
-                self.into[b] = (m if self._onto[b] is None else self._onto[b] @ m)[:3]
+        some = [b for b in range(len(self.shapes)) if first or by[b]]
+        if some:
+            if self._frames is None:
+                self._frames = np.stack([np.eye(4) if m is None else m.numpy() for m in self._onto])
+            m = np.stack([(self.fixed[-1 - i] if i < 0 else car.world[i][1]).numpy() for i in (self.shapes[b][1] for b in some)])
+            self.into.numpy()[some] = (self._frames[some] @ m)[:, :3]
         if first or any(by):
             self.given.set(into=upload(self.into, self.dtype))
         if self.meshes is not None and self.others is not None:
