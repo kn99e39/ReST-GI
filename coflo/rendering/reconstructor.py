@@ -11,6 +11,10 @@ hangs together with those around it: the share of pairs of samples, one from eac
 are trained with images of up to 4 samples a pixel; one of more is told as one of 4, and is then the better the more samples it has (told as what it is, one of 64 came out worse than one of 4). The filter
 is three passes over 5 x 5 pixels, 1, 2 and 4 pixels apart, with weights that are not negative and sum to one: it moves light between pixels and makes none.
 
+A network can also be given the light of the image sample by sample (32 numbers a pixel, kernel ``tell_samples``; ``by_samples``). What it filters then are not the means of the pixels' own samples but the means of all samples under the
+scene's pixel filter, a tent that reaches into the pixels around, each by the place that its ray went through: of four samples a pixel some nine count for each, and an edge lies where the filter of the finished image has it. Beside it
+the network is told the mean of the pixel's own samples and how far the samples lie apart (worklog 158A).
+
 Three networks:
 
   full    that of the denoising track, 216,214 parameters: its first and its last layers see every pixel
@@ -35,8 +39,9 @@ import torch.nn as nn
 import torch.nn.functional as Fn
 
 from ..physical.cuda_kernel import Program
+from .kernel_camera import APART
 
-TOLD, SIDE, INNER = 24, 5, 32                               # as in reconstructor.cu
+TOLD, SAMPLED, SIDE, INNER = 24, 32, 5, 32                  # as in reconstructor.cu
 STEPS = 1, 2, 4                                             # .. where the passes are numbered
 WIDTHS = 16, 32, 48, 64
 LEAST = 2 * STEPS[-1] + 1                                   # pixels along a side of an image: the borders are mirrored, and the last pass reaches 2 x 4 pixels far
@@ -75,17 +80,17 @@ def unfolded(x, fold):
 
 
 class Network(nn.Module):
-    """kind: "full", "folded" or "light" (see the module text). inner(x): what the filter's weights are linear functions of, [B, fold^2 INNER, H / fold, W / fold]; x [B, TOLD, H, W] is told folded."""
+    """kind: "full", "folded" or "light" (see the module text). told: how many numbers a pixel it is told: TOLD, or SAMPLED where it is given the light sample by sample. inner(x): what the filter's weights are linear functions of, [B, fold^2 INNER, H / fold, W / fold]; x [B, TOLD, H, W] is told folded."""
 
-    def __init__(self, kind="full"):
+    def __init__(self, kind="full", told=TOLD):
         super().__init__()
-        c0, c1, c2, c3 = WIDTHS
+        (c0, c1, c2, c3), self.told = WIDTHS, int(told)
         self.kind, self.fold = kind, dict(full=1, folded=2, light=2)[kind]
         if kind == "full":
-            self.stem, self.d1 = _conv(TOLD, c0), _conv(c0, c1, stride=2)
+            self.stem, self.d1 = _conv(self.told, c0), _conv(c0, c1, stride=2)
             self.fuse = nn.Sequential(_conv(c1 + c0, INNER), nn.ReLU(), _conv(INNER, INNER))
         else:
-            self.stem = _conv(4 * TOLD, c1)
+            self.stem = _conv(4 * self.told, c1)
             self.fuse = nn.Sequential(_conv(2 * c1, 2 * c1), nn.ReLU(), _conv(2 * c1, 4 * INNER, 1)) if kind == "folded" else _conv(c2, 4 * INNER, 1)
         if kind != "light":
             self.e1 = _conv(c1, c1)
@@ -131,31 +136,41 @@ class Reconstructor:
     def __init__(self, network, device="cuda"):
         if not isinstance(network, nn.Module):
             kept = torch.load(network, map_location="cpu", weights_only=True)
-            network, state = Network(kept["kind"]), kept["state"]
+            network, state = Network(kept["kind"], kept.get("told", TOLD)), kept["state"]
             network.load_state_dict(state)
         self.network, self.fold = network.to(device).half().eval().to(memory_format=torch.channels_last), network.fold
+        self.told, self.by_samples = network.told, network.told == SAMPLED
         text = lambda x: "{" + ",".join(map(text, x)) + "}" if isinstance(x, list) else f"{x:.9e}f"
         in_twos = lambda x: text((x.detach().double().cpu() / math.log(2)).view(len(STEPS), 2 * SIDE ** 2, *x.shape[1:2]).tolist())          # (the kernel's exponential is that to the base 2)
-        self.program = Program(Path(__file__).with_suffix(".cu"), WEIGHT=in_twos(network.head.weight), BIAS=in_twos(network.head.bias))
+        self.program = Program(Path(__file__).with_suffix(".cu"), TOLD=self.told, WEIGHT=in_twos(network.head.weight), BIAS=in_twos(network.head.bias))
 
     @staticmethod
     def save(network, path, **more):
         """In half precision, as it runs."""
-        torch.save(dict(kind=network.kind, state={k: v.detach().cpu().half() for k, v in network.state_dict().items()}, **more), path)
+        torch.save(dict(kind=network.kind, told=network.told, state={k: v.detach().cpu().half() for k, v in network.state_dict().items()}, **more), path)
 
     def fits(self, size, spp=1):
         """Whether an image of this size (width, height) and number of samples is one that the renderer filters by default."""
-        return min(size) >= LEAST and not any(x % self.fold for x in size) and spp <= MOST
+        return min(size) >= LEAST and not any(x % self.fold for x in size) and spp <= MOST and not (self.by_samples and size[0] * size[1] * spp > APART)
 
-    def tell(self, emit, direct, state, shots, spp, size, fold=None):
-        """(what the network is told, the two lights [pixels, 8]) of an image, both in half precision: its parts [pixels, 3] (float64), shots: the first hits of its rays (KernelCamera.shots); size: (width, height)."""
+    def tell(self, emit, direct, state, shots, spp, size, fold=None, samples=None):
+        """(what the network is told, the two lights [pixels, 8]) of an image, both in half precision: its parts [pixels, 3] (float64), shots: the first hits of its rays (KernelCamera.shots); size: (width, height).
+        samples: the light sample by sample (KernelCamera.samples), for a network that asks for it (``by_samples``)."""
         (W, H), fold = size, self.fold if fold is None else fold
         if W % fold or H % fold or min(W, H) < LEAST:
             raise ValueError(f"the Reconstructor needs an image of at least {LEAST} x {LEAST} pixels, a folded network one of even width and height")
-        told = torch.empty((H // fold, W // fold, fold * fold * TOLD), dtype=torch.float16, device=emit.device)
+        told = torch.empty((H // fold, W // fold, fold * fold * self.told), dtype=torch.float16, device=emit.device)
         light = torch.empty((W * H, 8), dtype=torch.float16, device=emit.device)
         run = self.program
-        run.tell(W * H, run.struct("Shots", key=shots["key"], shade=shots["shade"], spp=spp, width=W, height=H), emit, direct, state, fold, told, light)
+        shots = run.struct("Shots", key=shots["key"], shade=shots["shade"], spp=spp, width=W, height=H)
+        if not self.by_samples:
+            run.tell(W * H, shots, emit, direct, state, fold, told, light)
+            return told, light
+        if samples is None:
+            raise ValueError("this network is given the light sample by sample (KernelCamera(apart=True))")
+        packed = torch.empty((W * H * spp, 8), dtype=torch.float16, device=emit.device)
+        run.packed(len(packed), samples["EMIT"], samples["L1"], samples["H"], samples["place"], packed)
+        run.tell_samples(W * H, shots, packed, fold, told, light)
         return told, light
 
     @staticmethod
@@ -171,9 +186,9 @@ class Reconstructor:
         return out
 
     @torch.no_grad()
-    def __call__(self, emit, direct, state, shots, spp, size):
+    def __call__(self, emit, direct, state, shots, spp, size, samples=None):
         """The image [pixels, 3] (float64) from its parts; arguments as tell()'s."""
-        (W, H), (told, light) = size, self.tell(emit, direct, state, shots, spp, size)
+        (W, H), (told, light) = size, self.tell(emit, direct, state, shots, spp, size, samples=samples)
         inner = self.network.inner(told[None].permute(0, 3, 1, 2), self._bent, self._joined).permute(0, 2, 3, 1).contiguous()
         image, last = torch.empty_like(emit), len(STEPS) - 1
         for k in range(len(STEPS)):

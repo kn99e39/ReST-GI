@@ -2,7 +2,10 @@
 #include "../physical/kernel.cuh"
 #include "../physical/half.cuh"
 
-constexpr int TOLD = 24, SIDE = 5, TAPS = SIDE * SIDE, INNER = 32, PASSES = 3;      // numbers that the network is told of a pixel; taps of a pass; numbers that it gives a pixel
+#ifndef TOLD
+#define TOLD 24                             // numbers that the network is told of a pixel: 24, or 32 where it is given the light sample by sample (``tell_samples``)
+#endif
+constexpr int SIDE = 5, TAPS = SIDE * SIDE, INNER = 32, PASSES = 3;      // taps of a pass; numbers that the network gives a pixel
 constexpr int TAUGHT = 4;                   // samples a pixel up to which the networks are trained: an image of more is told as one of so many
 FN int mirrored(int i, int n) { return i < 0 ? -i : i >= n ? 2 * n - 2 - i : i; }
 
@@ -55,17 +58,7 @@ template <int SPP> FN void hangs(const Shots &s, int p, int y, int x, float *out
 
 // told [height / fold, width / fold, fold^2 TOLD] (half precision): of every pixel the logarithms of the camera's own light and of the state's, how it hangs together with the pixels around, the means of normal,
 // distance and albedo and the spread of the albedo's brightness. light [pixels, 8] (half precision, which ends at 65504): the two lights, for the filter. emit, direct, state [pixels, 3]: the parts of the image
-KERNEL tell(unsigned n, Shots s, const double *emit, const double *direct, const double *state, int fold, unsigned short *told, unsigned short *light) {
-    LANE(n);
-    const int p = lane, y = p / s.width, x = p % s.width;
-    float out[TOLD], l[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    for (int c = 0; c < 3; ++c) {
-        l[c] = float(emit[3 * size_t(p) + c] + direct[3 * size_t(p) + c]), l[3 + c] = float(state[3 * size_t(p) + c]);
-        out[c] = log1pf(most(l[c], 0.f)), out[3 + c] = log1pf(most(l[3 + c], 0.f));
-    }
-    #pragma unroll
-    for (int c = 0; c < 6; ++c) l[c] = least(l[c], 65504.f);
-    ((uint4 *)light)[p] = eight(l);
+FN void of_hits(const Shots &s, int p, int y, int x, float *out) {      // out[6 .. 23]
     float mean[8] = {0, 0, 0, 0, 0, 0, 0, 0}, hit = 0;
     for (int k = 0; k < s.spp; ++k) {
         float a[8];
@@ -85,10 +78,72 @@ KERNEL tell(unsigned n, Shots s, const double *emit, const double *direct, const
     const float bright = .2126f * mean[4] + .7152f * mean[5] + .0722f * mean[6];
     for (int c = 0; c < 3; ++c) out[15 + c] = mean[c], out[20 + c] = mean[4 + c];
     out[18] = mean[3] / 5, out[19] = log2f(float(least(s.spp, TAUGHT))) / 11, out[23] = sqrtf(most(mean[7] * per - bright * bright, 0.f));
+}
+// the two lights l [6] of the pixel p for the filter, and their logarithms: out[0 .. 5]; and all that the network is told of it to its place
+FN void of_lights(float *l, int p, unsigned short *light, float *out) {
+    float held[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    #pragma unroll
+    for (int c = 0; c < 6; ++c) out[c] = log1pf(most(l[c], 0.f)), held[c] = least(l[c], 65504.f);
+    ((uint4 *)light)[p] = eight(held);
+}
+FN void to_told(const Shots &s, int y, int x, int fold, const float *out, unsigned short *told) {
     uint4 *to = (uint4 *)told + ((size_t(y / fold) * (s.width / fold) + x / fold) * (fold * fold) + (y % fold * fold + x % fold)) * (TOLD / 8);
     #pragma unroll
     for (int k = 0; k < TOLD / 8; ++k) to[k] = eight(out + 8 * k);
 }
+KERNEL tell(unsigned n, Shots s, const double *emit, const double *direct, const double *state, int fold, unsigned short *told, unsigned short *light) {
+    LANE(n);
+    const int p = lane, y = p / s.width, x = p % s.width;
+    float out[TOLD > 24 ? TOLD : 24], l[6];
+    for (int c = 0; c < 3; ++c) l[c] = float(emit[3 * size_t(p) + c] + direct[3 * size_t(p) + c]), l[3 + c] = float(state[3 * size_t(p) + c]);
+    of_lights(l, p, light, out), of_hits(s, p, y, x, out);
+    to_told(s, y, x, fold, out, told);
+}
+
+// The light sample by sample, small: packed [pixels x spp, 8] (half precision): the camera's own light and the state's of every sample, and where in the pixel its ray goes through
+KERNEL packed(unsigned n, const double *emit, const double *direct, const double *state, const float *place, unsigned short *packed) {
+    LANE(n);
+    float l[8];
+    const size_t k = 3 * size_t(lane);
+    for (int c = 0; c < 3; ++c) l[c] = between(float(emit[k + c] + direct[k + c]), -65504.f, 65504.f), l[3 + c] = between(float(state[k + c]), -65504.f, 65504.f);
+    l[6] = place[2 * size_t(lane)], l[7] = place[2 * size_t(lane) + 1];
+    ((uint4 *)packed)[lane] = eight(l);
+}
+// ``tell`` for a network that is given the samples. The two lights are then the means over all samples of the pixel and of the eight around it by the scene's pixel filter, a tent of two pixels' width around the pixel's middle:
+// what the image is to be, and from as many samples as if a pixel had more than twice of its own. Told beside what ``tell`` tells: the camera's light by the pixel's own samples, how far samples are apart (the spread of the
+// logarithm of their brightness: among those under the tent, among the pixel's own, and of the state's light), how much the tent rests on few samples, and what the brightest one stands out by
+#if TOLD == 32
+KERNEL tell_samples(unsigned n, Shots s, const unsigned short *packed, int fold, unsigned short *told, unsigned short *light) {
+    LANE(n);
+    const int p = lane, y = p / s.width, x = p % s.width;
+    float out[TOLD], l[6] = {0, 0, 0, 0, 0, 0}, own[3] = {0, 0, 0}, weight = 0, squares = 0, a[8];
+    float mean = 0, second = 0, own_mean = 0, own_second = 0, high = 0, high_second = 0, top = 0;
+    const auto bright = [](const float *v) { return log1pf(most(.2126f * v[0] + .7152f * v[1] + .0722f * v[2], 0.f)); };
+    for (int dy = -1; dy <= 1; ++dy) for (int dx = -1; dx <= 1; ++dx) {
+        if (y + dy < 0 || y + dy >= s.height || x + dx < 0 || x + dx >= s.width) continue;
+        const uint4 *from = (const uint4 *)packed + (size_t(y + dy) * s.width + x + dx) * s.spp;
+        for (int k = 0; k < s.spp; ++k) {
+            eight(from[k], a);
+            const float w = most(1 - fabsf(dx + a[6] - .5f), 0.f) * most(1 - fabsf(dy + a[7] - .5f), 0.f), b = bright(a), h = bright(a + 3);
+            weight += w, squares += w * w, mean += w * b, second += w * b * b, high += w * h, high_second += w * h * h, top = most(top, w > 0 ? b : 0.f);
+            #pragma unroll
+            for (int c = 0; c < 6; ++c) l[c] += w * a[c];
+            if (!dx && !dy) {
+                own_mean += b, own_second += b * b;
+                for (int c = 0; c < 3; ++c) own[c] += a[c];
+            }
+        }
+    }
+    const float per = 1 / most(weight, 1e-6f), each = 1.f / s.spp, spread = most(second * per - mean * per * mean * per, 0.f);
+    #pragma unroll
+    for (int c = 0; c < 6; ++c) l[c] *= per;
+    of_lights(l, p, light, out), of_hits(s, p, y, x, out);
+    for (int c = 0; c < 3; ++c) out[24 + c] = log1pf(most(own[c] * each, 0.f));
+    out[27] = sqrtf(spread), out[28] = sqrtf(most(own_second * each - own_mean * each * own_mean * each, 0.f)), out[29] = sqrtf(most(high_second * per - high * per * high * per, 0.f));
+    out[30] = squares * per * per * s.spp, out[31] = top - mean * per;
+    to_told(s, y, x, fold, out, told);
+}
+#endif
 
 // What goes into a layer of the network that looks at two levels: the numbers of the coarser one, [low_height, low_width, a], brought to the places of the finer one (linear between the middles of the places; as they are
 // where both have the same size), and behind them those of the finer one, [height, width, b]. a and b: multiples of 8; half precision

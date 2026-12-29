@@ -87,6 +87,7 @@ LEFT = -2                       # kernel_camera.cu: the patch of a record whose 
 NO_SKY = dict(dict.fromkeys(("chance", "sun", "sun_share", "marked", "node", "cell", "row", "mass", "turn")), suns=0, across=0, down=0, tall=0, width=0, height=0, sun_total=1., level=0.)        # (a kernel without SKY)
 NO_MAP = dict(dict.fromkeys(("node", "block", "cosine", "parted", "apart", "view", "taken")), side=0, fields=0)
 DT = torch.float64
+APART = 1 << 24                 # samples of an image whose light is left sample by sample, at most (three sums of 24 bytes each)
 _more_rays = [2.]               # room for the light samples of a camera sample beyond those of its read point (kernel_camera.cu, Waiting); it grows where that does not do
 
 
@@ -169,7 +170,7 @@ def supported(adapter, carrier, material=None, scene=None):
 class KernelCamera:
     """Buffers are [pixels, 3] float64 in the adapter's pixel order (row-major: pixel = y * width + x), as TransportCamera's."""
 
-    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None, sky=None, middle=False, shots=False):
+    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None, sky=None, middle=False, shots=False, apart=False):
         """As TransportCamera(adapter, carrier, spp, seed, batch=, material=, chains=, sequence=), with the scene for kernels.
         scene: the KernelScene of this carrier (coflo.physical.scene_kernel), of this adapter or of another adapter of the same Mitsuba scene (another view).
         batch: samples a pixel in one launch, at most (default: all of them; a launch takes LAUNCH samples at most whatever it is).
@@ -179,7 +180,9 @@ class KernelCamera:
         sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles.
         sky: None, or the coflo.transport.sky_map.SkyMap of this carrier at its current poses: the light of the sky at the read points is then read from it (see the module text).
         middle: the ray of an image of one sample goes through the middle of its pixel, not through a random point of it. Edges are then steps, and they stand still from image to image.
-        shots: also keep what the rays of the image meet first (``shots`` after a pass: key [pixels x spp], shade [pixels x spp, 8]; kernel_camera.cu), for coflo.rendering.reconstructor."""
+        shots: also keep what the rays of the image meet first (``shots`` after a pass: key [pixels x spp], shade [pixels x spp, 8]; kernel_camera.cu), for coflo.rendering.reconstructor.
+        apart: whole() also leaves the light sample by sample (``samples``: EMIT, L1, H [pixels x spp, 3], and place [pixels x spp, 2], where in the pixel each ray goes through), for who puts them together otherwise than by
+        pixels; of images of so few samples that this takes no more than APART rows (else ``samples`` is None)."""
         ok, why = supported(adapter, carrier, material, scene)
         if not ok:
             raise Unsupported(why)
@@ -198,6 +201,8 @@ class KernelCamera:
         if middle and int(spp) != 1:
             raise ValueError("only the one sample of a pixel can go through its middle")
         self.sky, self.middle, self.shots, self._wants_shots = sky, bool(middle), None, bool(shots)
+        self.samples, self.apart = None, bool(apart) and self.pixels * self.spp <= APART
+        self.slots = self.pixels * self.spp if self.apart else self.pixels      # rows of the sums
         self.program = Program(SOURCE) if sky is None else Program(SOURCE, SKY=1)
         self.left = 0                                   # records of the last pass whose address the carrier gave
         self.ways = 2 if getattr(adapter, "dielectrics", None) else 1
@@ -223,7 +228,14 @@ class KernelCamera:
         if self._missed():
             return self.trace_first(max_delta, min_lobe, reads)
         samples = self._gather(rec, reads, count, left, late)                   # (a record that gets its address there adds to the sums)
-        return {k: v / self.spp for k, v in out.items()}, samples
+        return self._means(out), samples
+
+    def _means(self, out):
+        """The means over the samples of a pixel of the sums of a pass; those of each sample are kept (``samples``)."""
+        if self.apart:
+            self.samples = dict(self.samples or {}, **{k: out[k] for k in ("EMIT", "L1") if k in out}, place=self.shots["place"])
+            out = {k: v.view(self.pixels, self.spp, 3).sum(1) if len(v) == self.slots else v for k, v in out.items()}
+        return {k: v if self.spp == 1 else v / self.spp for k, v in out.items()}
 
     def whole(self, field, max_delta=8, min_lobe="bin", reads=None, passed=None, made=None):
         """trace_first() and read() of a state in one go: ({EMIT, L1, medium_first, open}, H, the number of read records). A state that can (SplitReadField.sees) answers the records by a launch of
@@ -232,15 +244,14 @@ class KernelCamera:
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         if not reads or self.material is None or not hasattr(field, "sees") or not getattr(field, "reads_material", False) or not field.sees():
             base, samples = self.trace_first(max_delta, min_lobe, reads, passed)
-            H = self.read(samples, field)
+            H = self._of_state(self.read(samples, field) * samples.get("count", self.spp), reads)
             return (base, H, 0 if samples["pixel"] is None else len(samples["pixel"]), *(() if made is None else (made(base, H),)))
         out, rec, reads, count, left, late = self.start(max_delta, min_lobe, reads, points=False) if passed is None else passed
-        H, bad = torch.zeros((self.pixels, 3), dtype=DT, device="cuda"), torch.zeros(1, dtype=torch.int32, device="cuda")
+        H, bad = torch.zeros((self.slots, 3), dtype=DT, device="cuda"), torch.zeros(1, dtype=torch.int32, device="cuda")
         field.seen(rec, self.pixels * reads * self.ways, count, H, bad)
 
         def answer():
-            mean = lambda x, many: x if many == 1 else x / many
-            base, seen = {k: mean(v, self.spp) for k, v in out.items()}, mean(H, reads)
+            base, seen = self._means(out), self._of_state(H, reads)
             return base, seen, *(() if made is None else (made(base, seen),))
         base, seen, *more = answer()
         rows, missing, wrong, *asked = torch.cat((count, left, bad, *(many for many, _, _ in self._waits))).tolist()           # (waits for the device)
@@ -256,6 +267,13 @@ class KernelCamera:
             H.index_add_(0, rec["pixel"][rest], field.radiance(rec["patch"][rest].long(), rec["bin"][rest].long(), rec["q"][rest].to(DT), material=(rec["group"][rest].long(), rec["scale"][rest])).to(DT) * rec["weight"][rest])
             base, seen, *more = answer()
         return base, seen, rows, *more
+
+    def _of_state(self, H, reads):
+        """The mean over the samples of a pixel of what they read of the state, from the sums; that of each sample is kept."""
+        if self.apart:
+            self.samples = dict(self.samples or {}, H=H if reads == self.spp else H * (self.spp / reads))
+            H = H.view(self.pixels, self.spp, 3).sum(1)
+        return H if reads == 1 else H / reads
 
     def start(self, max_delta=8, min_lobe="bin", reads=None, points=True):
         """Sends off the rays of trace_first (or of ``whole``), which ask no state: a caller that knows its view before the state is there gives the device this work while it prepares the state, and hands the
@@ -275,8 +293,8 @@ class KernelCamera:
             if chains.revision != car.pose_revision:
                 raise RuntimeError("the chains belong to other poses of the carrier: trace() them again")
         self.scene.follow()
-        zeros = lambda: torch.zeros((n, 3), dtype=DT, device="cuda")
-        out = dict(EMIT=zeros(), L1=zeros(), medium_first=zeros(), open=zeros())
+        zeros = lambda rows=n: torch.zeros((rows, 3), dtype=DT, device="cuda")
+        out = dict(EMIT=zeros(self.slots), L1=zeros(self.slots), medium_first=zeros(), open=zeros())
         left, count = (torch.zeros(1, dtype=torch.int32, device="cuda") for _ in range(2))
         suns, waits = 1 if sky is None else sky.suns, []
         groups, rows = _groups(self.material), n * reads * self.ways             # a sample leaves one record at most, one that meets glass first two
@@ -287,13 +305,14 @@ class KernelCamera:
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
         view = program.struct("View", lens=self.lens, narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
-                              depths=int(max_delta) + (THROUGH if getattr(self.a, "dielectrics", None) else 0), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), share=self.spp / reads if reads else 0., points=int(points))
+                              depths=int(max_delta) + (THROUGH if getattr(self.a, "dielectrics", None) else 0), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), share=self.spp / reads if reads else 0., apart=int(self.apart), points=int(points))
         light, map_ = (program.struct("SkyLight", **NO_SKY), program.struct("SkyMap", **NO_MAP)) if sky is None else (sky.light.given(program), sky.given(program))
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
         records = program.struct("Records", count=count, **rec)
         many = n * self.spp
-        self.shots = dict(key=torch.empty(many, dtype=torch.int32, device="cuda"), shade=torch.empty((many, 8), dtype=torch.float16, device="cuda")) if self._wants_shots else None
-        shots = program.struct("Shots", **(self.shots or dict(key=None, shade=None)))
+        self.shots = dict(key=torch.empty(many, dtype=torch.int32, device="cuda"), shade=torch.empty((many, 8), dtype=torch.float16, device="cuda"),
+                          place=torch.empty((many, 2), dtype=torch.float32, device="cuda") if self.apart else None) if self._wants_shots or self.apart else None
+        shots = program.struct("Shots", **(self.shots or dict(key=None, shade=None, place=None)))
         given, hits, charts, run = self.scene.given(program), hit_address(self.scene, car).given_to(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
         ask, done = ray_kernel(program, "unhidden"), 0
         while done < self.spp:
@@ -347,7 +366,7 @@ class KernelCamera:
     def read(self, samples, field, where="x2", medium_only=False):
         """Sample means [pixels, 3] of a state read at the records: H = T B(y, w). As TransportCamera.read; the readings of a medium boundary (where="x1",
         medium_only) are empty, since a scene for kernels has none."""
-        out = torch.zeros((self.pixels, 3), dtype=DT, device="cuda")
+        out = torch.zeros((self.slots, 3), dtype=DT, device="cuda")
         if where == "x1" or medium_only or samples["surface"] is None or not len(samples["surface"]):
             return out
         _, patch, bins, q = samples["address"]

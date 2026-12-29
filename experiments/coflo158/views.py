@@ -1,14 +1,14 @@
 """views.py out_folder first last: what the Reconstructor of the Spaceship learns from: views first .. last - 1, a folder each (views that are there are left alone), as experiments/coflo155/data.py makes them for the Dining Room.
 
 A view: the ship at a random height and turn, a little beyond the way of the measured motion on both sides, and a camera: every other time the scene's own, moved and turned a little, else one somewhere around the ship that looks at it.
-For each: images with 4, 8 and 16 samples (what the network is told of them, and their two lights) and the two lights without noise (4 x 4 sub-pixels with 16 samples each), with the scene's pixel filter, a tent. The state is the
+For each: two images of 4 samples and one of 8 (what the network is told of them, sample by sample, and their two lights under the pixel filter) and the two lights without noise (4 x 4 sub-pixels with 16 samples each), with the scene's pixel filter, a tent. The state is the
 renderer's own in both, so the network learns to take away noise, not the state's error; path-traced images are not used. The poses of the comparisons (frames 0, 16, 32 of runs/move.txt) are not among the views.
 COFLO158_SECONDS: how long a run may take."""
 import copy, sys, time
 from ship import *                                                      # noqa: F401,F403
 sys.path.insert(0, str(HERE.parent / "coflo155"))
-from coflo.rendering.reconstructor import Network, Reconstructor        # noqa: E402
-SPPS, SIZE = (4, 8, 16), (640, 360)
+from coflo.rendering.reconstructor import SAMPLED, Network, Reconstructor      # noqa: E402
+SPPS, SIZE = {"4": 4, "4b": 4, "8": 8}, (640, 360)
 
 
 def camera(s, rng, own, middle):
@@ -36,7 +36,7 @@ def camera(s, rng, own, middle):
 def main(out, first, last):
     out = Path(out); todo = [k for k in range(first, last) if not (out / f"{k:04d}/clean.npy").exists()]
     if not todo: return
-    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d, chains=dict(count=1 << 20)); teller, half = Reconstructor(Network()), lambda x: x.clamp(max=6e4).half().cpu().numpy()
+    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d, chains=dict(count=1 << 20)); teller, half = Reconstructor(Network("full", SAMPLED)), lambda x: x.clamp(max=6e4).half().cpu().numpy()
     for k in range(68): s.place(path_of(k % 48)), r.update()
     t0, (W, H) = time.time(), SIZE
     for k in todo:
@@ -48,9 +48,9 @@ def main(out, first, last):
             far = cam.shots["shade"][:, 3][cam.shots["key"] >= 0].float()
             if len(far) and float(torch.quantile(far[::7], .01)) > .3: break                     # (not inside of something, nor right before it)
         got = {}
-        for spp in SPPS:
+        for name, spp in SPPS.items():
             cam = r._camera(r._view(spp, int(rng.integers(1 << 30)), adapter=view, reconstructor=teller), r.chains); base, h, _ = cam.whole(r.state)
-            told, light = teller.tell(base["EMIT"], base["L1"], h, cam.shots, spp, SIZE, fold=1); got[f"told_{spp}"], got[f"light_{spp}"] = told.cpu().numpy(), half(light[:, :6].view(H, W, 6))
+            told, light = teller.tell(base["EMIT"], base["L1"], h, cam.shots, spp, SIZE, fold=1, samples=cam.samples); got[f"told_{name}"], got[f"light_{name}"] = told.cpu().numpy(), half(light[:, :6].view(H, W, 6))
         fine = copy.copy(view); fine.resolution = (W * FINE, H * FINE); low = high = 0
         for _ in range(16):
             a, b = r.image(1, int(rng.integers(1 << 30)), adapter=fine, reconstructor=None); low, high = low + (a - b["H"]).float() / 16, high + b["H"].float() / 16

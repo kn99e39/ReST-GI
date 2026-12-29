@@ -40,6 +40,7 @@ struct View {
     int suns;                       // SKY: directions towards the sun at a read point
     int middle;                     // whether the one sample of a pixel goes through its middle
     float share;                    // camera samples a record: spp / reads
+    int apart;                      // whether the sums of the light (Sums.emit, direct) and the records are by samples, pixel x spp + sample, and not by pixels
     int points;                     // whether every record says which point of the scene it is: surface, prim, point and direction. Else those alone whose address is left to the carrier
 };
 
@@ -50,7 +51,7 @@ struct Glints {                     // DeltaChains.tables: the light that delta 
 };
 
 struct Sums {
-    double *emit, *direct, *open;   // [pixels, 3] each: sums over the samples; every lane adds its own, atomically
+    double *emit, *direct, *open;   // [pixels, 3] each: sums over the samples (View.apart: the first two [pixels x spp, 3]); every lane adds its own, atomically
     int *left;                      // [1]: set where a record's address was left to the carrier
 };
 
@@ -63,6 +64,7 @@ struct Records {                    // one row a record, in the order in which t
 struct Shots {                      // what the rays of the image meet first, for who looks at the image afterwards (reconstructor.cu); null: nobody asks
     int *key;                       // [pixels, spp]: the shape, -1: none; seen through glass what stands behind it, as another thing (BEHIND more), for glass by itself says nothing of what the pixel shows
     unsigned short *shade;          // [pixels, spp, 8], half precision: its normal (towards the camera), the distance from the eye, the albedo of its diffuse part, 0
+    float *place;                   // [pixels, spp, 2]: where in the pixel the ray goes through (null: nobody asks)
 };
 
 struct Waiting {                    // light on its way to a pixel, if nothing is in the way
@@ -205,6 +207,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     float emit[3] = {0, 0, 0}, direct[3] = {0, 0, 0}, open = 0;
     const unsigned id = pixel * unsigned(view.spp) + unsigned(number), index = unsigned(view.index + number);
     const bool recorded = number < view.reads;
+    const unsigned at = view.apart ? id : pixel;            // where its light goes
     // the ray through a point of the pixel (a box filter), from the near distance on
     const Pair place = view.middle ? Pair{.5f, .5f} : point(index, pixel, view.key, 0);
     const real fx = (real(pixel % unsigned(view.width)) + place.x) / view.width, fy = (real(pixel / unsigned(view.width)) + place.y) / view.height;
@@ -219,6 +222,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     float coat[3] = {0, 0, 0};                          // SKY: of a direction drawn at the read point, beta for the glossy part of the response alone
     const int depths = least(view.depths, DEPTHS - 1);
     if (shots.key) shots.key[id] = -1;
+    if (shots.place) shots.place[2 * size_t(id)] = place.x, shots.place[2 * size_t(id) + 1] = place.y;
     // Where the path meets glass before anything else has happened to it, it goes both ways: what comes back at once, what goes through after that path has ended. (A lamp that is mirrored in a dome of glass is a
     // hundred times as bright as what lies behind it: a coin that sends one path in twenty-five there made two thirds of the noise of the Spaceship.) Later events draw one way.
     struct { bool held; int depth; float beta[3]; vec way, o, from; real pdf; } fork = {false, 0, {0, 0, 0}, way, o, eye, 0};
@@ -273,7 +277,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 float f[3];
                 const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
                 for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
-                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, int(pixel), beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
+                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, int(at), beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
             }
         }
         // the read point: its record, and the light that the chains bring there
@@ -289,7 +293,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                     for (int c = 0; c < 4; ++c) a.q[c] = float(slow.q[c]);
                 }
             }
-            records.pixel[slot] = int(pixel);
+            records.pixel[slot] = int(at);
             if (view.points || !known) {
                 records.surface[slot] = x.surface, records.prim[slot] = x.prim;
                 put(records.point + 3 * slot, x.p), put(records.direction + 3 * slot, back);
@@ -309,7 +313,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
                 if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
-                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(pixel));
+                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(at));
             } else
                 sums.left[0] = 1;
         }
@@ -339,7 +343,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     }
     }
     const float opened[3] = {open, open, open};
-    add(sums.emit + 3 * size_t(pixel), emit), add(sums.direct + 3 * size_t(pixel), direct), add(sums.open + 3 * size_t(pixel), opened);
+    add(sums.emit + 3 * size_t(at), emit), add(sums.direct + 3 * size_t(at), direct), add(sums.open + 3 * size_t(pixel), opened);
 }
 
 // The light that waits (Waiting) goes to its pixels where nothing is in its way

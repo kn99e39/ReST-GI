@@ -62,7 +62,7 @@ class SkyMap:
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
         open: see the module text. suns: how many directions towards the sun (and the emitters that are no environment) the camera draws at a read point (they cost a shadow ray each, no other camera ray); None: 4 where the
-        environment has a sun, else 1 (lamps are large, and samples of the pixel tell more: Spaceship, four samples with four directions 27.6 dB in 5.8 ms, eight with one 29.6 in 6.2; WL158). Shared out among the samples of a
+        environment has a sun, else 2 (Spaceship, four samples under the pixel filter: 29.4, 30.0 and 30.1 dB with 1, 2 and 4, for some half a millisecond from one to the next; WL158A). Shared out among the samples of a
         pixel they are too few: Dining Room, four samples, 28.5 dB against path tracing with four a pixel, 29.5 with eight, 30.0 with sixteen, for 1.4, 1.7 and 2.2 ms of rays. What is noisy is whether the sun is
         hidden (blinds, legs of chairs), so to choose one of four directions by its light and to ask that one alone is worse yet (27.8 dB); WL152."""
         if points.scene is None or points.scene is not light.scene:
@@ -70,7 +70,7 @@ class SkyMap:
         if points.side % BLOCKS or points.side % (NODES - 1) or points.side > MOST_ROWS:
             raise ValueError(f"the cells of a patch must divide into {BLOCKS} blocks and {NODES - 1} intervals along an axis, and be {MOST_ROWS} at most")
         self.points, self.light, self.rays, self.fine, self.look, self.again, self.open = points, light, int(rays), int(fine), int(look), int(again), float(open)
-        self.suns = int(suns) if suns is not None else 4 if light.sun_cells else 1
+        self.suns = int(suns) if suns is not None else 4 if light.sun_cells else 2
         car, new = points.car, lambda *shape: torch.zeros(shape, dtype=torch.float32, device=points.car.device)
         self.P = P = int(car.NP)
         self.view, self.node, self.block, self.cosine = None, new(P, NODES ** 2, 3), new(P, BLOCKS ** 2, 3), new(P)

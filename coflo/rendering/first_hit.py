@@ -479,7 +479,7 @@ class FirstHitRenderer:
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]))
+                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False))
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
@@ -518,7 +518,7 @@ class FirstHitRenderer:
                 camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None)
         together, reconstructor = lambda base, H: base["EMIT"] + base["L1"] + H, view["reconstructor"]
         if kernels:
-            made = together if not reconstructor else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height))
+            made = together if not reconstructor else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height), camera.samples)
             base, H, count, image = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads, passed=passed, made=made)
             stages.lap("trace")
         else:
