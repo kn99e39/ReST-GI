@@ -573,10 +573,25 @@ class StandingLightTest(SkyMapTest):
             self.assertTrue(moving.lights_move and not kernels.lights_move)
             a, b = (DirectSource(carrier, scene=moving, rays=2) for _ in range(2))
             a.sky, b.sky = (sm.SkyMap(s, SkyLight(moving)) for s in (a, b))
-            a.standing = StandingLight(a, passes=2)
-            u, v = (s.add(adapter, field()) for s in (a, b))
-            self.assertIsNone(a.standing.follow(field(), None))
-            self.assertTrue(torch.equal(u.values, v.values) and torch.equal(a.sky.node, b.sky.node))
+            a.standing = StandingLight(a, passes=64)
+            for _ in range(58):                                                                              # (the light of the sky is gathered; the lamp's is asked anew at every build)
+                u = a.add(adapter, field())
+            self.assertTrue(a.standing.whole and a._kept.fresh[-1].lamps.asks and a._kept.fresh[-1].mark == 1)
+            v = sum(b.add(adapter, field(), seed=k).received for k in range(32)) / 32
+            print("the light of a lamp that moves", float(u.received.sum() / v.sum()), float((u.received - v).abs().sum() / v.sum()))
+            self.assertLess(abs(float(u.received.sum() / v.sum()) - 1), .005)
+            self.assertLess(float((u.received - v).abs().sum() / v.sum()), .03)
+            nobody = a.sky.light.among(np.zeros(len(moving.parts.emitters), dtype=bool))
+            self.assertFalse(nobody.asks or nobody.others)
+            # .. and that goes: its light goes with it
+            u, before = None, u.received
+            shift = np.eye(4); shift[:3, 3] = .3, 0, -.4
+            adapter.place(carrier, {"lamp": shift})
+            u, v = a.add(adapter, field()).received, sum(b.add(adapter, field(), seed=k).received for k in range(32)) / 32
+            print("..", float((u - v).abs().sum() / v.sum()), float((before - v).abs().sum() / v.sum()))
+            self.assertLess(float((u - v).abs().sum() / v.sum()), .03)
+            self.assertGreater(float((before - v).abs().sum() / v.sum()), .06)
+            adapter.place(carrier, {"lamp": np.eye(4)})
 
 
 @GPU

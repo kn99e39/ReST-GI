@@ -42,9 +42,9 @@ have. Its mean over a patch is that of the rays.
 import numpy as np
 import torch
 
-from ..physical.cuda_kernel import GROUP, upload
+from ..physical.cuda_kernel import GROUP, on_host, upload
 from ..physical.ray_kernel import ray_kernel
-from ..physical.scene_kernel import ALL, STANDING
+from ..physical.scene_kernel import ALL, REST, STANDING
 
 NODES, BLOCKS = 7, 12                                       # sky_map.cuh: SKY_NODES, SKY_BLOCKS
 BOX = 29                                                    # direct_source.cu: BOX
@@ -90,7 +90,7 @@ class SkyMap:
         worlds = [world for world, _ in car.world]
         if self.view is None:
             self.view = torch.empty((self.P, self.light.fields), dtype=torch.float32, device=car.device)
-            self._boxes = self._rest = None
+            self._rest = None
             self._of.clear()
             everything = torch.arange(self.P, dtype=torch.int32, device=car.device)
             if self.stands is None:
@@ -109,7 +109,9 @@ class SkyMap:
             if moved not in self._of:                                           # (the list is kept: to find it waits for the device)
                 self._of[moved] = upload(np.sort(np.concatenate([self._rows[self._on[i]] for i in moved])), torch.int32)
             self._look(self._of[moved], self.again)
-            self._part(upload(self._near(moved, worlds), torch.int32), ALL, self.within)
+            near = self._near(moved, worlds)
+            if len(near):
+                self._part(upload(near, torch.int32), ALL, self.within)
         self._worlds = worlds
 
     def _look(self, some, per, kinds=ALL):
@@ -138,34 +140,48 @@ class SkyMap:
             run.parts_of(len(part), points, cut, two(within), two((self.apart, self.parted) if out is None else out), same)
 
     def _near(self, moved, worlds):
-        """The patches (on the host) whose boxes meet that of a moved surface on its way from where it stood to where it stands, and those of the moved surfaces."""
-        if self._rest is None:                                                  # the boxes of the patches, middle and half size: in the rest frames of their surfaces, and in the world
-            x = self.points.frames[:, :, :3]
-            low, high = x.amin(1).double().cpu().numpy(), x.amax(1).double().cpu().numpy()
-            self._rest, self._boxes = ((low + high) / 2, (high - low) / 2), np.empty((2, 3, self.P))             # (.. least and largest, axis by axis)
-            for i, world in enumerate(self._worlds):
-                self._place(i, world)
-            self._reach = .1 * self._rest[1].max(1)                             # (what lies on a patch is a little above it)
-        old = [self._around(i) for i in moved]
+        """The patches (on the host) that may be cut otherwise than at the build before: those with something of another body near them (KernelScene.kinds: what of their own is near them stays), now or then, and those of the
+        moved shapes that belong to no body that has a kind."""
+        scene, car = self.points.scene, self.points.car
+        kinds = scene.surface_kinds
+        if self._rest is None or self._rest[2] != scene.divisions:              # the boxes of the patches, middle and half size, where they were loaded, and by bodies
+            if self._rest is None:
+                loaded = torch.stack([torch.as_tensor(s.to_world, dtype=torch.float64).reshape(4, 4).cpu() for s in car.specs])
+                rest = torch.tensor(np.stack([self.points.pose_of(i, m) for i, m in enumerate(loaded)]), device=car.device, dtype=torch.float32)[car.patch_surface]
+                x, self._back = torch.einsum("pij,pcj->pci", rest[:, :3, :3], self.points.frames[:, :, :3]) + rest[:, None, :3, 3], torch.linalg.inv(loaded)
+                low, high = x.amin(1).double().cpu().numpy(), x.amax(1).double().cpu().numpy()
+                self._reach = .1 * ((high - low) / 2).max(1)                    # (what lies on a patch is a little above it)
+                self._rest = ((low + high) / 2, (high - low) / 2)
+            self._rest = *self._rest[:2], scene.divisions
+            surface, self._bodies = car.patch_surface.cpu().numpy(), {}
+            for kind in sorted(set(kinds.tolist())):
+                for some in ([np.flatnonzero(kinds == kind)] if kind != REST else np.flatnonzero(kinds == kind)[:, None]):       # (those without a kind of their own one by one)
+                    self._bodies[kind, int(some[0])] = np.flatnonzero(np.isin(surface, some))
+            self._close = np.zeros(self.P, dtype=bool)
+        boxes, shapes, _ = scene.body_boxes()
+        of, now = scene.kinds[shapes], np.zeros(self.P, dtype=bool)
+        on = on_host(scene.surface)[shapes]
+        for (kind, surface), patches in self._bodies.items():
+            others = boxes[of != kind] if kind != REST else boxes[on != surface]
+            if not len(others) or not len(patches):
+                continue
+            m = (worlds[surface].cpu() @ self._back[surface]).numpy()           # (one motion for all shapes of a body)
+            middle, half = m[:3, :3] @ self._rest[0][patches].T + m[:3, 3:], np.abs(m[:3, :3]) @ self._rest[1][patches].T + self._reach[patches]
+            low, high = middle - half, middle + half
+            some = np.flatnonzero(((others[:, :3] <= high.max(1)) & (others[:, 3:] >= low.min(1))).all(1))                       # the boxes that meet the one of the body ..
+            if not len(some):
+                continue
+            least, largest = others[some, :3], others[some, 3:]
+            at = np.flatnonzero(((high >= least.min(0)[:, None]) & (low <= largest.max(0)[:, None])).all(0))                     # .. and its patches that meet the one around these
+            meets = np.zeros(len(at), dtype=bool)
+            for a, b in zip(least, largest):
+                meets |= ((high[:, at] >= a[:, None]) & (low[:, at] <= b[:, None])).all(0)
+            now[patches[at[meets]]] = True
+        again, self._close = now | self._close, now
         for i in moved:
-            self._place(i, worlds[i])
-        ways = [(np.minimum(a[0], b[0]), np.maximum(a[1], b[1])) for a, b in zip(old, map(self._around, moved))]        # the box that a surface keeps to on its way
-        low, high = self._boxes[0] - self._reach, self._boxes[1] + self._reach
-        meets = lambda least, largest, some: np.flatnonzero(((high[:, some] >= least[:, None]) & (low[:, some] <= largest[:, None])).all(0))
-        some = meets(np.min([a for a, _ in ways], 0), np.max([b for _, b in ways], 0), slice(None))                     # (first with all of them as one)
-        near = np.zeros(self.P, bool)
-        for least, largest in ways:
-            near[some[meets(least, largest, some)]] = True
-        return np.flatnonzero(near)
-
-    def _around(self, i):
-        on = self._boxes[:, :, self._on[i]]
-        return on[0].min(1), on[1].max(1)
-
-    def _place(self, i, world):
-        on, m = self._on[i], self.points.pose_of(i, world)
-        middle, half = m[:3, :3] @ self._rest[0][on].T + m[:3, 3:], np.abs(m[:3, :3]) @ self._rest[1][on].T
-        self._boxes[0][:, on], self._boxes[1][:, on] = middle - half, middle + half
+            if kinds[i] == REST:
+                again[self._on[i]] = True
+        return np.flatnonzero(again)
 
     # ------------------------------------------------------------------------------------------------ the maps
     def take(self, part, patches, suns, rays):

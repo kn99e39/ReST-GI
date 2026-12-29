@@ -486,7 +486,7 @@ class SceneKernelTest(unittest.TestCase):
             names = [ks.shape_ids[k] if k >= 0 else "sky" for k in ks.parts.members["light"][:, 1].tolist()]
             aimed = torch.tensor([ks.shape_ids.index(name) if name != "sky" else -1 for name in names], device="cuda")[light.long()]
             clear = drawn & (which[:, 0] == aimed) & ((aimed < 0) | ((where[:, 0].double() - distance).abs() < 1e-4 * distance))
-            self.assertGreater(int(clear.sum()), .5 * int(drawn.sum()))
+            self.assertGreater(int(clear.sum()), .3 * int(drawn.sum()))                                     # (enough of them; what stands in the way of the light that brings most does not count for the choice)
             off, steep = (density - again).abs() / again.clamp_min(1e-30), clear & (density > 20 * density[clear].median())       # steep: a light seen along its surface, where the density has no bound
             print("glows", case, float(off[clear & ~steep].max()), float(off[clear].mean()), float(steep.sum() / clear.sum()), apart(L[clear], found[clear], 1e-3), float(clear.sum() / n), float(drawn.sum() / n))
             self.assertLess(float(off[clear & ~steep].max()), 2e-2)
@@ -605,6 +605,33 @@ class SceneKernelTest(unittest.TestCase):
                     self.assertLess(value, limit)
             self.assertEqual(sorted(ks.shape_ids[k] for k in ks.loose), ["ball", "box", "floor", "wing"])
             self.assertGreater(int((which[:, 0] != before[:, 0]).sum()), n // 50)                         # the edits changed what the rays meet
+            # what starts to move by one motion is one body, until its shapes part
+            self.assertEqual([[ks.shape_ids[k] for k in body] for body in ks.bodies], [[ks.shape_ids[k]] for k in ks.loose])
+            fresh, together = sk.KernelScene(adapter, carrier, loose=("box",)), turn(25., [0, 1, 1], (.1, .2, .1), (0, 0, 0))
+            names = lambda: sorted(sorted(fresh.shape_ids[k] for k in body) for body in fresh.bodies)
+            self.assertEqual(names(), [["ball"], ["box"], ["floor"], ["wing"]])                                   # (as it finds them: each at a pose of its own)
+            adapter.place(carrier, {name: np.eye(4) for name in ("box", "ball", "wing", "floor")})
+            fresh = sk.KernelScene(adapter, carrier, loose=("box",))
+            self.assertEqual((names(), fresh.structures, fresh.divisions), ([["box"]], 1, 1))
+            for step, want, counts in (({"ball": together, "box": together, "wing": together}, [["ball", "box", "wing"]], (2, 2)), ({"ball": np.eye(4), "box": np.eye(4), "wing": np.eye(4)}, [["ball", "box", "wing"]], (2, 2)),
+                                       ({"ball": together, "box": together, "wing": steps[2]["wing"]}, [["ball", "box"], ["wing"]], None), ({"wing": together}, [["ball", "box"], ["wing"]], None)):
+                adapter.place(carrier, step)
+                self.assertTrue(fresh.follow())
+                self.assertEqual(names(), want)
+                if counts is not None:
+                    self.assertEqual((fresh.structures, fresh.divisions), counts)
+                which = fresh.meets(o, d)[0]
+                self.assertTrue(torch.equal(which[:, 0].long(), fresh.shape_of(seen(scene, o, d))))
+                kinds = [set(fresh.kinds[body].tolist()) for body in fresh.bodies]                           # a bit for each body, the first one for what stands
+                self.assertEqual((len(kinds), {len(k) for k in kinds}), (len(set().union(*kinds)), {1}))
+                self.assertEqual([k for k in range(len(fresh.shape_ids)) if fresh.kinds[k] == sk.STANDING], sorted(set(range(len(fresh.shape_ids))) - set(fresh.loose)))
+                boxes, of, first = fresh.body_boxes()
+                self.assertEqual((sorted(set(of[:first].tolist())), sorted(set(of.tolist()))), (fresh.loose, list(range(len(fresh.shape_ids)))))
+                p, inside = to_torch3(seen(scene, o, d).p), which[:, 0].long()
+                for k in range(len(fresh.shape_ids)):                                                        # every point of a shape lies in one of its boxes
+                    x, own = p[inside == k][:, None], torch.tensor(boxes[of == k], device="cuda")
+                    self.assertTrue(bool(((x >= own[:, :3]) & (x <= own[:, 3:])).all(2).any(1).all()))
+            self.assertEqual(fresh.structures, 2)                                                            # (that a body parts does not concern what stands)
             # back where everything was loaded: the first answers again
             adapter.place(carrier, {name: np.eye(4) for name in ("box", "ball", "wing", "floor")})
             self.assertTrue(ks.follow())

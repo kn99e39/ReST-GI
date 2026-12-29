@@ -49,7 +49,7 @@ enum { SKY_MAP, SKY_FLAT, AREA };                                           // .
 enum { G_CHANCE = 0, G_RADIANCE = 1, G_AREA = 4, G_MEAN, G_MIDDLE, G_FACING = G_MIDDLE + 3, G_SIZE = G_FACING + 3, G_COLUMNS };     // .. Mitsuba's probability that a direction is drawn towards it, radiance, area; for the choice among
                                                                             // several (Choice): the luminance of its radiance in the mean, and of an area light, as loaded: the middle of its area, the mean of its normals, the mean square of the distances from the middle
 
-enum { STANDING = 1, MOVING = 2, ALL = 255 };       // kinds of shapes, for a ray that asks some alone (passes): that never moved, that moved (KernelScene.loose); all
+enum { STANDING = 1, MOVING = 254, ALL = 255 };       // kinds of shapes, for a ray that asks some alone (passes): that never moved, that moved (KernelScene.loose: a bit for each of the large bodies, KernelScene.kinds); all
 constexpr real FAR = real(1e30);                    // further than any scene
 constexpr real INV_PI = real(0.31830988618379067154);
 constexpr real RAY = real(1500 * 5.9604644775390625e-8), SHADOW = 10 * RAY;    // Mitsuba's RayEpsilon and ShadowEpsilon

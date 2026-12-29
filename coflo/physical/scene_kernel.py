@@ -24,12 +24,16 @@ emitters envmap, constant and area lights on meshes with a radiance that is one 
 smooth dielectrics are not: their delta events need another interface than a density per solid angle. A scene that cannot be read at all is one that is
 not supported, with the error as the reason.
 
-The poses. A shape that is a surface of the carrier stands where the carrier has it (carrier.world), every other shape where it was loaded. The
+The poses. A shape that is a surface of the carrier stands where the carrier has it (carrier.world), every other shape where MeshSceneAdapter.place put it (carrier.beside), or where it was loaded. The
 triangles are kept as loaded, and a pose is the rigid motion from there. All shapes that never moved are one structure for the ray tracing units
 (a ray through a room of many nested boxes is faster through one structure than through one per shape); a shape that moves gets its own, once,
 and after that an edit costs the sorting of a few boxes. ``loose`` names shapes that will move, so that the first edit costs no more than the
 later ones. A ray can ask the shapes that stand and those that move apart (scene_kernel.cuh, STANDING and MOVING: a shape that moved once is one that moves from then on);
 ``structures`` counts how often that division was made anew.
+
+Shapes that start to move together, by the same motion, are one body (a car with its wheels, a ship with all that is on it) until one of them moves otherwise, and share a structure. What holds between two things that do not move against each
+other holds wherever they are, for whoever keeps such things (coflo.transport.cluster_relation). So a ray can ask the bodies apart: the shapes that never moved have the first bit (STANDING), the BODIES largest others, by the carrier's patches on
+them, a bit each, and all that is left the last one (``kinds``). ``divisions`` counts how often that was made anew.
 
 Not followed: edits of materials, textures or emitters after set-up, and edits of the vertices of a shape. A new KernelScene sees the first three (``renew``);
 for the last one call ``forget(adapter)`` before it is made. ``lights_edited`` tells whether an emitter was edited since its tables were read: a caller that takes
@@ -46,7 +50,8 @@ import torch
 from .cuda_kernel import Program, upload
 from .ray_kernel import Group, Mesh, ray_kernel
 
-STANDING, MOVING, ALL = 1, 2, 255                                               # scene_kernel.cuh: kinds of shapes for a ray
+STANDING, MOVING, ALL = 1, 254, 255                                             # scene_kernel.cuh: kinds of shapes for a ray
+BODIES, REST = 6, 128                           # bodies that have a kind of their own beside the shapes that stand; the kind of all others
 SHAPE = ("first", "flags", "material", "light", "surface")                      # .. S_FIRST ..
 SMOOTH, MAPPED, TWO_SIDED, FLIPPED, QUAD = 1, 2, 4, 8, 16
 MATERIAL = ("kind", "flags", "diffuse", "specular")                             # M_KIND ..
@@ -59,6 +64,8 @@ LIGHTS = ("envmap", "constant", "area")
 G_CHANCE, G_RADIANCE, G_AREA, G_MEAN, G_MIDDLE, G_FACING, G_SIZE, G_COLUMNS = 0, 1, 4, 5, 6, 9, 12, 13
 LUMINANCE = np.array([.212671, .715160, .072169])
 AGREES = 2e-3                                   # the gate: a material, an environment or a light answers as its plugin does within this (measured: 1e-5, the test)
+PARTS = 32                                      # boxes of a shape, at most (body_boxes)
+TOGETHER = 1e-9                                 # .. and the poses of shapes that move together are the same within this
 STANDS, RIGID = 2e-6, 1e-5                      # by the size of the coordinates: corners that Mitsuba loaded lie where the carrier's description has them, and, of a shape that was moved, on them after a rigid motion
 SQUARE = ((-1., -1., 0.), (1., -1., 0.), (1., 1., 0.), (-1., 1., 0.))           # the corners of Mitsuba's rectangle in its own frame
 SOURCE = Path(__file__).with_suffix(".cu")
@@ -422,6 +429,9 @@ class _Parts:
                     if len(N) != len(now) or len(T) != len(now) or not len(F):
                         raise Unsupported(f"{name}: a mesh whose normals or texture coordinates are not one a vertex, or without triangles")
                 V, N = _as_loaded(name, flat, specs.get(name), now, F, N)
+                if name not in specs and name in adapter._loaded:                   # (an emitter that was moved with Mitsuba's scene)
+                    x, n = adapter._loaded[name]
+                    V, N = np.array(x, np.float64).reshape(-1, 3), N if n is None else np.array(n, np.float64).reshape(-1, 3)
                 shapes.append(dict(material=known[pointer(mi.BSDFPtr, bsdf)], flags=SMOOTH * smooth | MAPPED * mapped | QUAD * flat, vertices=len(V), triangles=len(F), shape=shape))
                 positions.append(V), normals.append(N), uvs.append(T), faces.append(F)
                 corners = now[F]                                                    # (where the shape stands now)
@@ -598,6 +608,29 @@ def renew(adapter):
 
 
 # ---------------------------------------------------------------------------------------------------- launches of the module's own kernels
+def _pieces(x, most):
+    """The triangles x [n, 3, 3] in at most ``most`` parts (lists of numbers), each half of another one, cut across the axis that leaves the smallest boxes: the part with the largest box first, as long as the boxes of the two halves have together less than
+    three quarters of its surface."""
+    low, high = x.min(1), x.max(1)
+
+    def surface(some):
+        a, b, c = high[some].max(0) - low[some].min(0)
+        return a * b + b * c + c * a
+
+    def halves(some):
+        orders = (some[np.argsort(low[some, axis] + high[some, axis], kind="stable")] for axis in range(3))
+        return min(((order[:len(order) // 2], order[len(order) // 2:]) for order in orders), key=lambda two: surface(two[0]) + surface(two[1]))
+    open_, done = [np.arange(len(x))], []
+    while open_ and len(open_) + len(done) < most:
+        some = open_.pop(int(np.argmax([surface(part) for part in open_])))
+        two = halves(some) if len(some) > 1 else None
+        if two is None or not surface(two[0]) + surface(two[1]) < .75 * surface(some):
+            done.append(some)
+        else:
+            open_ += two
+    return open_ + done
+
+
 def _empty(n, *widths, dtype=torch.float32):
     return [torch.empty((n, w) if w > 1 else n, dtype=dtype, device="cuda") for w in widths]
 
@@ -620,7 +653,7 @@ class KernelScene:
     """The scene of an adapter at the poses of its carrier, for kernels. See the module text.
 
     shape_ids, material_ids: the names of the shapes and of the materials by their numbers in the kernels; surface: of every shape the carrier's
-    surface that it is, or -1 (a tensor on the device); loose: the shapes that have a structure of their own."""
+    surface that it is, or -1 (a tensor on the device); loose: the shapes that move; bodies: these, those that move together in one list; kinds: of every shape the bit of its body."""
 
     def __init__(self, adapter, carrier, loose=()):
         renew(adapter)
@@ -647,9 +680,14 @@ class KernelScene:
         unknown = [name for name in loose if name not in self.shape_ids]
         if unknown:
             raise ValueError(f"no shapes of the scene: {unknown}")
-        self.loose, self._meshes, self._still, self.structures = [], {}, None, 0
-        self._read_poses()
-        self._structure([self.shape_ids.index(name) for name in loose] + [k for k in range(len(rows)) if not np.array_equal(self._poses[k], np.eye(4)[:3])], small=True)
+        self._numbers_of = {name: k for k, name in enumerate(self.shape_ids)}
+        self._patches = np.zeros(len(rows), dtype=np.int64)                         # the carrier's patches on every shape
+        many = np.bincount(carrier.patch_surface.cpu().numpy(), minlength=len(carrier.specs))
+        for k, i in self._on_carrier:
+            self._patches[k] = many[i]
+        self.loose, self.bodies, self.kinds, self._begun, self._meshes, self._still, self._group, self.structures, self.divisions = [], [], None, set(), {}, None, None, 0, 0
+        self._corners = self._pieces = None                                         # (moving_boxes, body_boxes)
+        self._divide([self.shape_ids.index(name) for name in loose] + self._read_poses(), small=True)
         self._place()
 
     # ------------------------------------------------------------------------------------------------ poses
@@ -665,6 +703,13 @@ class KernelScene:
             if not np.array_equal(pose, self._poses[k]):
                 self._poses[k] = pose
                 moved.append(k)
+        for name, pose in getattr(car, "beside", {}).items():
+            k = self._numbers_of[name]
+            if self._seen.get(k) is not pose:
+                self._seen[k] = pose
+                if not np.array_equal(pose[:3], self._poses[k]):
+                    self._poses[k] = pose[:3]
+                    moved.append(k)
         self._revision = car.pose_revision
         return moved
 
@@ -672,21 +717,52 @@ class KernelScene:
         parts = self.parts
         return (parts.positions[parts.first_vertex[k]:parts.first_vertex[k + 1]], parts.local[parts.first_face[k]:parts.first_face[k + 1]], int(parts.first_face[k]))
 
-    def _structure(self, more, small):
-        """Gives the shapes ``more`` structures of their own, and all that still share one a new one without them."""
-        self.loose = sorted(set(self.loose) | set(more))
-        for k in self.loose:
-            if k not in self._meshes:
-                self._meshes[k] = Mesh(parts=[self._part(k)], small=small)
-        still = [k for k in range(len(self.shape_ids)) if k not in self._meshes]
-        self._still = Mesh(parts=[self._part(k) for k in still], small=small) if still else None
-        self._group = Group(([self._still] if still else []) + [self._meshes[k] for k in self.loose])
-        self.structures += 1
+    def _alike(self, shapes):
+        """These shapes in lists of those whose poses are the same."""
+        out = []
+        for k in shapes:
+            near = TOGETHER * max(1., np.abs(self._poses[k][:, 3]).max())
+            for group in out:
+                if np.abs(self._poses[group[0]] - self._poses[k]).max() <= near:
+                    group.append(k)
+                    break
+            else:
+                out.append([k])
+        return out
+
+    def _divide(self, moved, small=False):
+        """Takes notice of the shapes ``moved``: those that never did leave the structure of the shapes that stand, and those that do it by the same motion become one body; a body whose shapes part goes to pieces."""
+        moved, bodies = sorted(set(moved)), []
+        starting = [k for k in moved if k not in self._begun and not np.array_equal(self._poses[k], np.eye(4)[:3])]
+        self._begun.update(starting)
+        for body in ([k for k in body if k not in starting] for body in self.bodies):
+            bodies += self._alike(body) if len(body) > 1 and not set(moved).isdisjoint(body) else [body] if body else []
+        bodies = sorted(bodies + self._alike(starting) + [[k] for k in moved if k not in self._begun and k not in self.loose])
+        if bodies == self.bodies and self.structures:
+            return
+        loose = sorted(k for body in bodies for k in body)
+        if loose != self.loose or not self.structures:
+            still = sorted(set(range(len(self.shape_ids))) - set(loose))
+            self._still = Mesh(parts=[self._part(k) for k in still], small=small) if still else None
+            self.structures += 1
+        self._meshes = {tuple(body): self._meshes.get(tuple(body)) or Mesh(parts=[self._part(k) for k in body], small=small) for body in bodies}
+        self.loose, self.bodies = loose, bodies
+        self._group = Group(([self._still] if self._still is not None else []) + [self._meshes[tuple(body)] for body in bodies])
+        kinds = np.where(np.isin(np.arange(len(self.shape_ids)), loose), REST, STANDING)
+        large = sorted((body for body in bodies if self._patches[body].any()), key=lambda body: -self._patches[body].sum())[:BODIES]
+        for b, body in enumerate(sorted(large)):
+            kinds[body] = 2 << b
+        if self.kinds is None or not np.array_equal(kinds, self.kinds):
+            self.kinds = kinds
+            self.divisions += 1
 
     def _place(self):
+        for body in self.bodies:
+            self._poses[body] = self._poses[body[0]]                                # (the same to the bit)
         self.pose.copy_(upload(self._poses, torch.float32))                         # (by way of the device: a copy from the host into a tensor waits for what runs)
-        rows = np.concatenate((np.eye(4)[None, :3] if self._still is not None else np.zeros((0, 3, 4)), self._poses[self.loose]))
-        self._group.place(rows, [STANDING] * (len(rows) - len(self.loose)) + [MOVING] * len(self.loose))
+        still = [np.eye(4)[None, :3]] if self._still is not None else []
+        rows = np.concatenate(still + [self._poses[[body[0] for body in self.bodies]]]) if self.bodies else np.concatenate(still)
+        self._group.place(rows, [STANDING] * len(still) + [self.kinds[body[0]] for body in self.bodies])
         for given in self._given.values():
             given.set(world=self._group.handle)
         self.placed = torch.cuda.Event()                                            # for work of another stream: it waits for the structure of the present poses alone
@@ -701,9 +777,7 @@ class KernelScene:
         moved = self._read_poses()
         if not moved:
             return False
-        new = [k for k in moved if k not in self._meshes]
-        if new:
-            self._structure(new, small=False)
+        self._divide(moved)
         self._place()
         return True
 
@@ -716,16 +790,33 @@ class KernelScene:
         """[loose, 6] (float64, host): a box of the world around every shape that moves (``loose``) where it stands now, least and largest, wider by ``margin``."""
         if not self.loose:
             return np.zeros((0, 6))
-        if getattr(self, "_corners", None) is None or self._corners[0] != self.structures:                  # (the corners of their boxes where they were loaded)
-            corners = []
-            for k in self.loose:
-                x = self.parts.positions[self.parts.first_vertex[k]:self.parts.first_vertex[k + 1]]
-                ends = x.amin(0).tolist(), x.amax(0).tolist()
-                corners.append([[ends[a][0], ends[b][1], ends[c][2]] for a in (0, 1) for b in (0, 1) for c in (0, 1)])
-            self._corners = self.structures, np.array(corners)
-        pose = self._poses[self.loose]
-        x = np.einsum("nij,nkj->nki", pose[:, :, :3], self._corners[1]) + pose[:, None, :, 3]
+        if self._corners is None or self._corners[0] != self.structures:                                    # (the corners of their boxes where they were loaded)
+            self._corners = self.structures, np.array([self._corners_of(self._part(k)[0].cpu().numpy()) for k in self.loose])
+        return self._around(self._corners[1], self._poses[self.loose], margin)
+
+    @staticmethod
+    def _corners_of(x):
+        ends = x.min(0), x.max(0)
+        return [[ends[a][0], ends[b][1], ends[c][2]] for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+
+    @staticmethod
+    def _around(corners, pose, margin):
+        x = np.einsum("nij,nkj->nki", pose[:, :, :3], corners) + pose[:, None, :, 3]
         return np.concatenate((x.min(1) - margin, x.max(1) + margin), 1)
+
+    def body_boxes(self, margin=2e-4):
+        """([boxes, 6], the shape of each, how many come first): as moving_boxes, around the shapes that move, and then, for whoever goes past them on a body that has a kind of its own, around those that stand. What such a shape encloses it need not
+        touch (a backdrop, the walls of a room), so a shape has as many boxes as it takes until halves of its triangles do not fill much less than all of them do (PARTS at most)."""
+        if self._pieces is None or self._pieces[0] != self.divisions:
+            of, corners, still = [], [], [k for k in range(len(self.shape_ids)) if self.kinds[k] == STANDING]
+            for k in self.loose + (still if ((self.kinds != STANDING) & (self.kinds != REST)).any() else []):
+                x, faces, _ = self._part(k)
+                x = x.cpu().numpy()[faces.cpu().numpy().reshape(-1, 3)]                                     # [triangles, 3, 3]
+                for some in _pieces(x, PARTS):
+                    of.append(k), corners.append(self._corners_of(x[some].reshape(-1, 3)))
+            self._pieces = self.divisions, np.array(of, dtype=np.int64), np.array(corners).reshape(-1, 8, 3)
+        _, of, corners = self._pieces
+        return (self._around(corners, self._poses[of], margin) if len(of) else np.zeros((0, 6))), of, int((self.kinds[of] != STANDING).sum())
 
     @property
     def sides(self):
@@ -745,12 +836,28 @@ class KernelScene:
     @property
     def moving_surfaces(self):
         """The carrier's surfaces among the shapes that move (``loose``)."""
-        return [i for k, i in self._on_carrier if k in self._meshes]
+        moving = set(self.loose)
+        return [i for k, i in self._on_carrier if k in moving]
+
+    @property
+    def surface_kinds(self):
+        """[surfaces of the carrier]: the kind of the body that each belongs to (``kinds``)."""
+        out = np.full(len(self.carrier.specs), REST)
+        for k, i in self._on_carrier:
+            out[i] = self.kinds[k]
+        return out
 
     @property
     def lights_move(self):
         """Whether an emitter is among the shapes that move."""
         return any(self.parts.shapes[k].get("light", -1) >= 0 for k in self.loose)
+
+    @property
+    def moving_lights(self):
+        """[lights] bool: the emitters among the shapes that move."""
+        out = np.zeros(len(self.parts.emitters), dtype=bool)
+        out[[light for k in self.loose for light in (self.parts.shapes[k].get("light", -1),) if light >= 0]] = True
+        return out
 
     # ------------------------------------------------------------------------------------------------ for kernels
     @property

@@ -1,6 +1,8 @@
 """ship.py: WL158: the Spaceship (datasets/Spaceship, 640 x 360) for the first-hit renderer: scene, carrier, responses, generator, and the motion that the NRC reference point was measured with (C:/Projects/NRC_Scenes, README_SCENES.md): the ship with
 all that is on it rises by 0.3 (group 0) and turns by 30 degrees about the upright axis through its middle (group 1), path_of of experiments/coflo150.
 
+COFLO158_BUDGET: patches of a surface at most, by its area (coflo.physical.mesh_scene.budget_sizes); the protocol of worklog 140 has 4,096, which gives the two sheets of the backdrop, 80 m wide, 12,696 of the scene's 16,377 patches.
+The carrier of another budget is kept beside the responses.
 COFLO158_PARTS: the folder of worklog 140A with spaceship/ and spaceship_glass/ (carriers, the boundary network of the glass) and the generators. COFLO158_KEPT: where compiled responses are kept."""
 import json, math, os, sys, time
 from pathlib import Path
@@ -25,6 +27,7 @@ from coflo.transport.operator import AngularCompiler, RotationOperator, SpatialW
 
 PARTS = Path(os.environ.get("COFLO158_PARTS", "C:/Projects/ReST-GI_wt144/results/coflo140a"))
 KEPT = Path(os.environ.get("COFLO158_KEPT", "C:/Projects/ReST-GI/results/spaceship/kept"))
+BUDGET = int(os.environ.get("COFLO158_BUDGET", 256))
 BARE = "C:/Projects/ReST-GI/results/spaceship/no_glass.xml"             # the scene file without the canopy
 T0 = time.time()
 
@@ -37,18 +40,42 @@ def path_of(k, frames=48):
     return [.5 + .5 * math.sin(2 * math.pi * (k / frames + p)) for p in (0., .25)]
 
 
+def with_charts_of(file, specs):
+    """SurfaceCarrier(specs) with the atlas charts that a kept carrier has already of the shapes whose patches are of the same size (the ship's 85 take longer than ten minutes)."""
+    from coflo.geometry import surfaces
+    made, old = surfaces.AtlasChart, torch.load(file, map_location="cuda", weights_only=False)["carrier"]
+    kept = {id(x.mesh): old._charts[old.index[x.shape_id]][0] for x in specs if x.kind == "mesh" for y in (old.specs[old.index[x.shape_id]],)
+            if (x.patch_size, x.two_sided, x.to_world, x.atlas) == (y.patch_size, y.two_sided, y.to_world, y.atlas) and np.array_equal(x.mesh.vertices, y.mesh.vertices) and np.array_equal(x.mesh.faces, y.mesh.faces)}
+
+    class Kind(type):
+        def __instancecheck__(cls, x):
+            return isinstance(x, made)
+
+    class Kept(metaclass=Kind):
+        def __new__(cls, mesh, *a, **k):
+            return kept.get(id(mesh)) or made(mesh, *a, **k)
+    surfaces.AtlasChart = Kept
+    try:
+        return SurfaceCarrier(specs, device="cuda")
+    finally:
+        surfaces.AtlasChart = made
+
+
 class Ship:
     def __init__(self, glass=False, size=(640, 360)):
         name = "spaceship_glass" if glass else "spaceship"
         self.P = scenes.protocol(scenes.ROOT / "experiments" / "coflo140" / f"atlas_{name}.json")
-        file = PARTS / name / "spaceship_carrier.pt"
-        what = torch.load(file, map_location="cpu", weights_only=False)["what"]
-        self.P.update(out=os.path.relpath(PARTS / name, scenes.ROOT), surface_budget=None, sizes=dict(zip(what["shapes"], what["sizes"])))
+        self.kept = KEPT / f"{name}_{BUDGET}"
+        if BUDGET == 4096:
+            what = torch.load(PARTS / name / "spaceship_carrier.pt", map_location="cpu", weights_only=False)["what"]
+            self.P.update(out=os.path.relpath(PARTS / name, scenes.ROOT), surface_budget=None, sizes=dict(zip(what["shapes"], what["sizes"])))
+        else:
+            self.P.update(out=os.path.relpath(self.kept, scenes.ROOT), surface_budget=BUDGET, sizes=None)
         scenes.SCENES["spaceship"] = dict(path=str(scenes.ROOT / "datasets/Spaceship/scene.xml") if glass else BARE, resolution=size)
         if glass:
             scenes.SCENES["spaceship"]["path"] = "C:/Projects/ReST-GI/datasets/Spaceship/scene.xml"
         self.glass, self.adapter = glass, scenes.adapter(self.P, mi)
-        self.carrier = car = scenes.kept_carrier(self.P, self.adapter, lambda: SurfaceCarrier(self.adapter.specs, device="cuda"))
+        self.carrier = car = scenes.kept_carrier(self.P, self.adapter, lambda: with_charts_of(PARTS / name / "spaceship_carrier.pt", self.adapter.specs))
         self.groups = MaterialGroups(self.adapter, car)
         clear = torch.tensor([s.shape_id in getattr(self.adapter, "boundaries", {}) for s in car.specs], device="cuda")
         self.clear = clear[car.patch_surface]                                                       # the patches of glass objects: no surface response, a domain's
@@ -97,7 +124,7 @@ class Ship:
         a = math.radians(30. * v[1])
         R, M = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]), np.eye(4)
         M[:3, :3], M[:3, 3] = R, self.middle - R @ self.middle + np.array([0, .3 * v[0], 0])
-        return {n: M for n in self.moving if n in self.carrier.index}                  # (two small lamps are no surfaces of the carrier and stay behind so far)
+        return {n: M for n in self.moving}                                              # (two small lamps in the cabin among them, which are no surfaces of the carrier)
 
     def place(self, v, mitsuba=False):
         self.adapter.place(self.carrier, self.pose(v), mitsuba=mitsuba)
@@ -107,7 +134,8 @@ class Ship:
         import glass
         from coflo.transport import state_matrix
         from coflo.transport.domain_factor import CompiledDomain
-        path, operators = KEPT / "canopy.pt", glass.operators(self.P, self.adapter, self.carrier)
+        network = dict(self.P, out=os.path.relpath(PARTS / "spaceship_glass", scenes.ROOT))
+        path, operators = (KEPT if BUDGET == 4096 else self.kept) / "canopy.pt", glass.operators(network, self.adapter, self.carrier)
         if path.is_file():
             kept, out = torch.load(path, map_location="cuda", weights_only=False), []
             for d, held in zip(operators, kept):

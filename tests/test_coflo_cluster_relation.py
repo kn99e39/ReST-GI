@@ -17,6 +17,7 @@ import mitsuba as mi
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
 from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.physical import scene_kernel                                 # noqa: E402
 from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: E402
 from coflo.physical.response_sampling import point_response             # noqa: E402
 from coflo.physical.scene_kernel import KernelScene                     # noqa: E402
@@ -181,6 +182,7 @@ class ClusterRelationTest(unittest.TestCase):
         apart = (F - want).abs().sum(1)[whole]                                                      # (the sum over some hundred patches, the noise of the rays with it)
         self.assertLess(float(apart.mean()), .15)
 
+    @mock.patch.object(scene_kernel, "BODIES", 0)                                                   # (what is kept of a body that moves was found at another pose: equal, but not to the last bit)
     def test_an_update_leaves_what_a_new_start_finds(self):
         rel = self.relation()
         self.assertEqual(rel.stats["links_made"], 0)
@@ -198,8 +200,25 @@ class ClusterRelationTest(unittest.TestCase):
         rel.update()                                                                                # nothing has moved
         self.assertEqual(rel.version, version)
 
+    def test_what_moves_as_one_body_keeps_its_relation(self):
+        """The room goes and turns as a whole, past the ball that stands, and then the ball does too: only what they have to do with each other is asked again, and it is what a new start finds."""
+        rel, others = self.relation(), [s.shape_id for s in self.carrier.specs if s.shape_id != "ball"]
+        stood = rel.stats["links_kept"]
+        for k, motion in enumerate((shift(.2, .1, .05, 8), shift(.35, -.1, .1, -15), shift(-.2, .1, -.05, 24))):
+            self.put(**{name: motion for name in others}, **({"ball": shift(.1, .1, 0)} if k == 2 else {}))
+            told = rel.update()
+            self.assertEqual(sorted(len(body) for body in rel.scene.bodies), [len(others)] if k < 2 else [1, len(others)])
+            self.assertGreater(told["links_kept"], .5 * stood)
+            self.assertLess(told["links_asked"], .5 * told["links"])
+            new = self.relation()
+            self.assertLess(abs(rel.held - new.held), .002 * new.held)
+            self.assertLess(abs(rel.count - new.count), .002 * new.count)
+            F, want = rel.shares(rel.P), new.shares(rel.P)                                          # (what stands in the way was found at another pose: a segment that grazes something may count the other way)
+            self.assertLess(float((F - want).abs().sum(1).mean()), .003)
+            self.assertLess(float((F.sum(1) - want.sum(1)).abs().max()), .05)
+
+    @mock.patch.object(scene_kernel, "BODIES", 0)
     def test_an_update_that_needs_more_room_than_there_is_makes_it(self):
-        from unittest import mock
         from coflo.transport import cluster_relation as module
         self.put(ball=shift(.4, .2, 0))
         want = self.relation(["ball"])

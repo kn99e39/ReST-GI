@@ -283,19 +283,26 @@ class MeshSceneAdapter:
 
     def place(self, carrier, poses, mitsuba=True):
         """A rigid edit of the loaded scene and of its carrier in place. poses: {id of a mesh shape: [4, 4], the map from where the shape was loaded to where it
-        is to stand}. The vertices are moved on the device, from their loaded positions, so that no error adds up over a series of edits.
+        is to stand}. A shape that is no surface of the carrier, an emitter, goes along with the carrier's poses (``carrier.beside``: {id: its pose}). The vertices are moved on the device, from their loaded positions, so that no error adds up over a series of edits.
         mitsuba: False moves the carrier alone. Mitsuba's scene then DOES NOT STAND AT THE CARRIER'S POSES: it stays where it was, and ``scene`` raises an error, until
         catch_up() or an edit with mitsuba=True. For passes that run on the scene for kernels, which follows the carrier (FirstHitRenderer.on_kernels says
         whether all of a renderer's do): moving the vertices, making the ray tracing structures of Mitsuba and its emitters' bounds anew took 8 ms of a frame of the Dining Room
         (WL150B). A Mitsuba scene that the caller holds himself (to path trace it) is not guarded: ask ``behind``."""
         poses = {name: np.array(pose, np.float64).reshape(4, 4) for name, pose in poses.items()}
+        if "_meshes_beside" not in self.__dict__:
+            self._meshes_beside = {s.id() for s in self.mitsuba_scene.shapes() if s.is_mesh() and s.is_emitter()} - set(carrier.index)
         for name in poses:
-            if name not in carrier.index or carrier.specs[carrier.index[name]].kind != "mesh":
-                raise KeyError(f"{name}: no mesh among the carrier's surfaces")
+            if name not in self._meshes_beside and (name not in carrier.index or carrier.specs[carrier.index[name]].kind != "mesh"):
+                raise KeyError(f"{name}: no mesh among the carrier's surfaces, and no emitter")
         self._stands.behind.update(poses)
         if mitsuba:
             self.catch_up()
-        carrier.set_poses({name: pose @ self._frame_of(carrier.specs[carrier.index[name]]) for name, pose in poses.items()})     # (a surface can be described in a frame of its own)
+        carrier.set_poses({name: pose @ self._frame_of(carrier.specs[carrier.index[name]]) for name, pose in poses.items() if name in carrier.index})     # (a surface can be described in a frame of its own)
+        beside = carrier.__dict__.setdefault("beside", {})
+        for name in poses.keys() & self._meshes_beside:
+            if not np.array_equal(beside.get(name, IDENTITY), poses[name]):
+                beside[name] = poses[name]
+                carrier.pose_revision += 1
 
     def _frame_of(self, spec):
         """[4, 4] (numpy): the ``to_world`` of a surface, kept as an array."""

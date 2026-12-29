@@ -42,6 +42,7 @@ from pathlib import Path
 
 import drjit as dr
 import mitsuba as mi
+import numpy as np
 import torch
 
 from ..physical.cuda_kernel import Program, upload
@@ -57,6 +58,7 @@ DT = torch.float64
 GOLDEN = (.7548776662466927, .5698402909980532)     # the additive recurrence of low discrepancy in two dimensions
 SEEDS = (math.sqrt(2) - 1, math.sqrt(3) - 1)        # .. and from seed to seed: steps of the same recurrence would only hand a cell its neighbours' points
 LANES = 1 << 23                                     # rays of a kernel pass on the patches that see several a point
+STEPS = (1, 2, 3)                                   # the points of a build: one of so many cells squared (KeptRays)
 NOW, STOOD, TAKEN = 0, 1, 2                         # direct_source.cu: the light through the scene as it is; past the shapes that stand alone; what the moving shapes take of that
 
 
@@ -71,12 +73,14 @@ class _Pick:
 
 
 class DirectSource:
-    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None):
+    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 22):
         """side: cells of a patch along u and v (a multiple of the state's node intervals, 6 for the incident lattice).
         rays: points on the area emitters that a point of a patch sees that is not flat in a split state.
         scene: the caller's coflo.physical.scene_kernel.KernelScene of this carrier, where the scene is one that kernels can trace (scene_kernel.supported):
         add() with its adapter then asks the light by a kernel of this module (see the module text). It is an attribute and may be set later. add() brings it
-        to the carrier's poses (KernelScene.follow)."""
+        to the carrier's poses (KernelScene.follow).
+        points: how many points a build may ask on all patches together (coflo.transport.kept_rays; what is found once is asked at all of them). What a patch sends counts by its area, so the points are shared out by it, between
+        side^2 and (side / 3)^2 a patch (``step``). A scene of so few patches that all of theirs are no more asks all."""
         if scene is not None and scene.carrier is not carrier:
             raise ValueError("the kernel scene belongs to another carrier")
         car = self.car = carrier
@@ -100,6 +104,7 @@ class DirectSource:
         density = car.chart_density(torch.arange(P, device=dev).repeat_interleave(self.side), q).view(P, self.side).clamp_min(0)
         share = density / density.sum(1, keepdim=True).clamp_min(1e-300)
         self.area = numbers(car.patch_area[:, None] * share / self.side)
+        self.step = self._steps(car.patch_area.double().cpu().numpy(), int(points))             # [NP] on the host
         # numbers for the point on an area emitter: one sequence along the cells' curve, shifted per patch
         code = sum((((i >> b) & 1) << (2 * b + 1)) | (((j >> b) & 1) << (2 * b)) for b in range(8))
         self.along = numbers(torch.stack([torch.fmod(code.to(DT) * a, 1.) for a in GOLDEN], -1))
@@ -110,6 +115,18 @@ class DirectSource:
         self.surface = mi.UInt32(mi.Int32(self._surface))
         self.program, self._lists, self._asked, self._lit, self._wide = Program(Path(__file__).with_suffix(".cu")), {}, None, LitShare(), {}
         self._kept = KeptRays(self)
+
+    def _steps(self, area, points):
+        """[NP] int: of how many cells along an axis one is asked at a build."""
+        steps = [s for s in STEPS if self.side % s == 0]
+        least, low, high = self.cells / steps[-1] ** 2, 0., self.cells / max(area[area > 0].min(initial=1.), 1e-30)
+        if len(area) * self.cells <= points:
+            return np.ones(len(area), dtype=np.int64)
+        for _ in range(100):                                                                    # points an area, so that all have ``points`` together, no patch more than all of its cells or fewer than the least
+            middle = (low + high) / 2
+            low, high = (low, middle) if np.clip(middle * area, least, self.cells).sum() > points else (middle, high)
+        want = np.clip(low * area, least, self.cells)
+        return np.array(steps)[np.abs(np.log(want[:, None] / (self.cells / np.array(steps) ** 2))).argmin(1)]
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
@@ -177,19 +194,19 @@ class DirectSource:
         rest_poses(self.car)
         return (world.cpu() @ self.car.__dict__["_rest_poses"]["unstretch"][surface]).numpy()
 
-    def asked(self, patches, rays, seed=0):
-        """The kernels' ``Points`` for these patches (int32; None: all) with so many rays a point, at the present poses."""
+    def asked(self, patches, rays, seed=0, step=1):
+        """The kernels' ``Points`` for these patches (int32; None: all) with so many rays a point, at the present poses. step: one of so many cells squared is asked."""
         car, run = self.car, self.program
         self.scene.follow()
         if self._asked is None:
             frame, area, along, shift = self._tables
-            self._asked = run.struct("Points", frame=frame, area=area, along=along, shift=shift, surface=self._surface, pose=None, patches=None, side=self.side, rays=1,
+            self._asked = run.struct("Points", frame=frame, area=area, along=along, shift=shift, surface=self._surface, pose=None, patches=None, side=self.side, rays=1, step=1,
                                      nz=int(car.nz), nphi=int(car.nphi), turn=0., other=0.), None
         points, revision = self._asked
         if revision != car.pose_revision:
             points.set(pose=rest_poses(car)[:, :3].float().contiguous())
             self._asked = points, car.pose_revision
-        return points.set(patches=patches, rays=rays, turn=math.fmod(seed * SEEDS[0], 1.), other=math.fmod(seed * SEEDS[1], 1.))
+        return points.set(patches=patches, rays=rays, step=step, turn=math.fmod(seed * SEEDS[0], 1.), other=math.fmod(seed * SEEDS[1], 1.))
 
     def _launch(self, name, patches, rays, seed, *more, after=()):
         n, run = (int(self.car.NP) if patches is None else len(patches)) * self.cells * rays, self.program
@@ -202,13 +219,14 @@ class DirectSource:
         """_arriving on the kernel scene (direct_source.cu, ``arriving``): the one part of a scene's emitters. light: NOW, STOOD or TAKEN."""
         return self._launch("arriving", patches, rays, seed, after=(light,))
 
-    def ask_apart(self, seed, patches, suns, skies, light=NOW, found=None):
+    def ask_apart(self, seed, patches, suns, skies, light=NOW, found=None, lamps=None):
         """The light in two parts (``sky``): every point has ``suns`` rays to the sun and to the emitters that are no environment, and then ``skies`` rays to the sky, by the
-        shares of its fields that the patch has (SkyMap.aim). light: NOW, STOOD or TAKEN. found: [NP, fields + 1] (uint8) or None: set where a patch gets light from a field of the sky (the last: from the sun)."""
-        return self._launch("arriving_apart", patches, suns + skies, seed, self.sky.light.given(self.program), after=(light, self._halves(patches, suns), found))
+        shares of its fields that the patch has (SkyMap.aim). light: NOW, STOOD or TAKEN. found: [NP, fields + 1] (uint8) or None: set where a patch gets light from a field of the sky (the last: from the sun).
+        lamps: the SkyLight of the emitters that are asked (default: of all)."""
+        return self._launch("arriving_apart", patches, suns + skies, seed, (self.sky.light if lamps is None else lamps).given(self.program), after=(light, self._halves(patches, suns), found))
 
-    def _halves(self, patches, suns):
-        return self.program.struct("Halves", view=self.sky.view, suns=suns, points=(int(self.car.NP) if patches is None else len(patches)) * self.cells)
+    def _halves(self, patches, suns, step=1):
+        return self.program.struct("Halves", view=self.sky.view, suns=suns, points=(int(self.car.NP) if patches is None else len(patches)) * (self.cells // step ** 2))
 
     def _ask_shaded(self, seed, patches, suns, skies):
         """ask_apart(seed, patches, suns, skies, TAKEN) for patches that stand, by those rays alone that a moving shape can stop: light has come from there past the shapes that stand (StandingLight.found), and the ray meets the box of
@@ -244,13 +262,13 @@ class DirectSource:
         """add() in two steps, for a caller whose device has nothing else to do yet: sends off what it can and returns a function that gives the state (coflo.transport.kept_rays; where that does not serve
         all is done here). The poses must not change in between. apart: the state may hold on its lobed patches the difference from the light that stands alone (split_states.Stood): for who reads it by
         SplitResponse.respond; ``incident`` is then one of ``blank``."""
-        if not hasattr(incident, "split") or not self.on_kernels(adapter) or self.sky is None or self.standing is None:
+        if not hasattr(incident, "split") or not self.on_kernels(adapter) or self.sky is None or self.standing is None or not self._kept.serves(incident, unread):
             state = self._added(adapter, incident, seed, unread)
             return lambda: state
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         stands = self.standing.follow(incident, unread)
         self.sky.aim()
-        if stands is None or not self.scene.loose or not self._kept.serves(incident, unread):
+        if stands is None or not self.scene.loose:
             state = self._added(adapter, incident, seed, unread, stands)
             return lambda: state
         ready = self._kept.start(incident, unread, seed, apart)
@@ -285,7 +303,7 @@ class DirectSource:
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
         if stands is False:
-            stands = standing.follow(incident, unread) if standing is not None else None                # (None: nothing is kept)
+            stands = None if standing is None else standing.leave() if self.scene.lights_move else standing.follow(incident, unread)      # (None: nothing is kept)
         if sky is not None:
             sky.aim()
         if stands is not None:
@@ -314,10 +332,10 @@ class DirectSource:
             sky.finish()
         return incident
 
-    def _ways(self, rays):
+    def _ways(self, rays, light=None):
         """How many of the rays of a point go to the sun (or the emitters that are no environment), and how many to the sky, where a point would have ``rays`` to the whole. (The sun is as good
-        as one direction: one ray finds it.)"""
-        light = self.sky.light
+        as one direction: one ray finds it.) light: of these emitters (default: of all)."""
+        light = self.sky.light if light is None else light
         return (rays if light.others else 1) if light.asks else 0, self.sky.rays if rays == 1 else self.sky.fine
 
     def _take_away(self, incident, seed, unread, some, rays):

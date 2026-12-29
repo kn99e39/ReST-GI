@@ -42,11 +42,8 @@ class StandingLight:
         Returns the patches that stand (``stands``, [NP] bool; the others: ``moves``), or None where nothing can be kept."""
         points, sky = self.points, self.points.sky
         points.scene.follow()
-        if points.scene.lights_move:
-            self._of = self.sum = None
-            if sky is not None and sky.stands is not None:
-                sky.divide(None)
-            return None
+        if points.scene.lights_move and sky is None:
+            return self.leave()
         of = points.scene, points.scene.structures, sky, incident.split, unread, incident.nodes, incident.moments is not None
         if self._of is None or any(a is not b and not (isinstance(a, (int, tuple)) and a == b) for a, b in zip(self._of, of)):
             self._start(incident, sky)
@@ -62,6 +59,17 @@ class StandingLight:
                     self.lit = self.stands & self.found.any(1)
         self._can = None
         return self.stands
+
+    def leave(self):
+        """Nothing is kept."""
+        self._of = self.sum = None
+        if self.points.sky is not None and self.points.sky.stands is not None:
+            self.points.sky.divide(None)
+
+    def light_of(self, stand):
+        """The light (SkyLight) of the emitters that stand, the environment among them, or of those that move."""
+        move = self.points.scene.moving_lights
+        return self.points.sky.light if stand and not move.any() else self.points.sky.light.among(~move if stand else move)
 
     def shaded(self, movers):
         """[NP, 2] (uint8), once a build: the patches that can lose light of the sky, and of the sun, to the moving shapes (their boxes: the kernels' Movers): one of these can stand between the patch and a field from which light has
@@ -93,12 +101,12 @@ class StandingLight:
     def _pass(self, unread, sky):
         points, seed = self.points, 1 + self.count
         for some, rays in points._kinds(self.sum.split, unread, self.stands, one=points.rays == 1):
-            landing, suns = self.sum.landing(unread, some), 1 if sky is None or sky.light.asks else 0
+            landing, suns = self.sum.landing(unread, some), 1 if sky is None or self.light_of(True).asks else 0
             if sky is None:
                 part = points._ask(seed, some, 1, STOOD)
                 points._lay(self.sum, part, some, 1, landing, flat=rays == 1)
             else:
-                part = points.ask_apart(seed, some, suns, 1, STOOD, self.found)
+                part = points.ask_apart(seed, some, suns, 1, STOOD, self.found, self.light_of(True))
                 points._lay(self.sum, part, some, suns + 1, landing, flat=rays == 1)
                 sky.gather(part, some, suns, suns + 1, parts=sky.within, into=self._boxes)
             del part
@@ -128,7 +136,12 @@ class StandingLight:
     def give(self, incident, lobed=True):
         """incident (zeros) = the light past the shapes that stand, on the patches that stand; and their maps of the sky. lobed=False: nothing on the lobed patches (SplitField.stood)."""
         share, sum, sky = 1 / self.count, self.sum, self.points.sky
-        torch.mul(sum.values, share, out=incident.values) if lobed else torch.mul(sum.flat, share, out=incident.flat)
+        if lobed:
+            torch.mul(sum.values, share, out=incident.values)
+        else:
+            torch.mul(sum.flat, share, out=incident.flat)
+            if sum.full is not None:
+                torch.mul(sum.full.values, share, out=incident.full.values)
         if incident.moments is not None:
             torch.mul(sum.moments, share, out=incident.moments)
         incident.received = sum.received * share

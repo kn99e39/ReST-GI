@@ -9,10 +9,15 @@ among the directions. A build then
   puts what these rays brought onto the state with the opposite sign, one by one (deposit): the flux of the patch, the nodes of a flat one, the bin moments, the sums of the sky's map; the few on lobed
   patches go to their numbers directly (coflo.transport.single_rays);
   asks the light on the patches of the moving shapes themselves anew, and puts the rays that found any down in the same way (tens of thousands on their lobed patches: ``crowd``);
+  asks on the patches that stand the light of the emitters that move, if there are any: what is kept is the light of the others;
   makes the maps of the sky of the patches that got any of it (settled), each by one block of lanes.
 
-The host lists no patch for it and waits once, for how many rays were found (``start`` sends all off, and the wait can come later). The state is that of the former way (DirectSource._take_away) but for the order in which sums add up."""
+These rays are fewer than those of the light that is gathered once: the points of a build are shared out by the areas of the patches (DirectSource.step).
 
+The host lists no patch for it and waits once, for how many rays were found (``start`` sends all off, and the wait can come later). The state is that of the former way (DirectSource._take_away) where every point is asked, but for the
+order in which sums add up."""
+
+import numpy as np
 import torch
 
 from ..physical.cuda_kernel import GROUP, Told, on_host, upload
@@ -24,7 +29,7 @@ from .split_states import INCIDENT, OUTGOING, Stood
 
 STOOD, NOW = 1, 0                                           # direct_source.cu
 LANES = 1 << 22                                             # rays of a launch
-FINE = 512                                                  # patches of moving shapes that keep the direction (their light by direction takes 1.8 MB each); with more the former way does it
+FOUND = 1 << 18                                             # room for the rays on moving shapes that find light, before one knows how many do
 SINGLES, CROWD = 1 << 15, 1 << 17                           # rays on lobed patches: those that a build takes away, and those that it finds on moving shapes (more room is made where it takes more)
 
 
@@ -37,14 +42,23 @@ class KeptRays:
 
     def serves(self, incident, unread):
         """Whether this way knows all that the state is made of."""
+        points, split = self.points, incident.split
+        return points.sky is not None and points.standing is not None and incident.dtype == torch.float32 and Singles.serves(split) and not points.side % (incident.nodes[0] - 1)
+
+    def _new_rays(self, kinds, lamps, mark):
+        """A Fresh for these patches and emitters, or None."""
         points = self.points
-        split = incident.split
-        if points.sky is None or points.standing is None or len(split.full_patches) or incident.dtype != torch.float32 or not Singles.serves(split) or (points.side % (incident.nodes[0] - 1)):
-            return False
-        return sum(len(some) for some, per in self._kinds(split, unread, points.standing.moves) if per > 1) <= FINE
+        most = sum(len(some) * (points.cells // step ** 2) * (suns + skies) for some, suns, skies, step in kinds)
+        return Fresh(self, kinds, lamps, mark, most) if most else None
 
     def _kinds(self, split, unread, among):
-        return self.points._kinds(split, unread, among, one=self.points.rays == 1)
+        """[(patches, rays to the whole of the light, step)]: DirectSource._kinds, each of them in as many as there are steps."""
+        out = []
+        for some, per in self.points._kinds(split, unread, among, one=self.points.rays == 1):
+            numbers = on_host(some)
+            step = self.points.step[numbers]
+            out += [(upload(numbers[step == s], torch.int32), per, int(s)) for s in np.unique(step)]
+        return out
 
     def _rays(self, room, ways):
         """(Rays with that much room, its tensors)."""
@@ -53,14 +67,14 @@ class KeptRays:
                     **{k: new(room, dtype=torch.int32) for k in ("patch", "cell", "bin")})
         return self.points.program.struct("Rays", room=room, **held), held
 
-    def _find(self, kinds, seed, light, rays):
+    def _find(self, kinds, seed, light, rays, lamps):
+        """The rays that bring light, onto ``rays``. kinds: [(patches, rays to the sun and the emitters, rays to the sky, step)]; lamps: the SkyLight of the emitters that are asked."""
         points, run = self.points, self.points.program
-        for some, per in kinds:
-            suns, skies = points._ways(per)
-            for part in some.split(max(1, LANES // (points.cells * (suns + skies)))):
+        for some, suns, skies, step in kinds:
+            each = points.cells // step ** 2 * (suns + skies)
+            for part in some.split(max(1, LANES // each)):
                 part = part.contiguous()
-                ray_kernel(run, "found_rays")(len(part) * points.cells * (suns + skies), points.scene.given(run), points.sky.light.given(run), points.asked(part, suns + skies, seed), light,
-                                              points._halves(part, suns), rays)
+                ray_kernel(run, "found_rays")(len(part) * each, points.scene.given(run), lamps.given(run), points.asked(part, suns + skies, seed, step), light, points._halves(part, suns, step), rays)
 
     def follow(self, incident, unread, seed):
         """Brings the kept rays to the present division of the scene."""
@@ -70,11 +84,13 @@ class KeptRays:
         if self._of is not None and all(a is b for a, b in zip(self._of[:5], of)) and self._of[5:] == of[5:]:
             return
         self._of = of
-        kinds, moving = (self._kinds(split, unread, among) for among in (standing.stands, standing.moves))
+        stand, move = standing.light_of(True), standing.light_of(False)
+        of_stand, of_moving = (self._kinds(split, unread, among) for among in (standing.stands, standing.moves))
+        kinds = [(some, *points._ways(per, stand), step) for some, per, step in of_stand]
         room = LANES // 2
         while True:
             rays, held = self._rays(room, True)
-            self._find(kinds, seed, STOOD, rays)
+            self._find(kinds, seed, STOOD, rays, stand)
             self.count = int(held["tally"])
             if self.count <= room:
                 break
@@ -82,11 +98,14 @@ class KeptRays:
         self.held = {k: x if k == "tally" else x[:self.count].clone() for k, x in held.items()}
         self.rays, self.wide = points.program.struct("Rays", room=self.count, **self.held), self.count
         new = lambda n: torch.empty(max(n, 1), dtype=torch.int32, device=car.device)
-        self._near, self._stopped, self.moving = new(self.count), new(self.count), moving
-        self.fresh, self._fresh = self._rays(max(1, sum(len(some) * points.cells * sum(points._ways(per)) for some, per in moving)), False)
-        self.skies = torch.zeros(int(car.NP), dtype=torch.int32, device=car.device)
-        for some, per in [*kinds, *moving]:
-            self.skies[some.long()] = points._ways(per)[1]
+        self._near, self._stopped = new(self.count), new(self.count)
+        # all light on the patches that move; that of the moving emitters on those that stand
+        moving = [(some, *points._ways(per), step) for some, per, step in of_moving]
+        lit = [(some, per, 0, step) for some, per, step in of_stand] if move is not sky.light and move.asks else []
+        self.fresh = [x for x in (self._new_rays(moving, sky.light, 2), self._new_rays(lit, move, 1)) if x is not None]
+        self.skies = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
+        for some, _, skies, step in [*kinds, *moving]:
+            self.skies[some.long()] = skies / step ** 2
         self._which = 2 * standing.moves.to(torch.uint8)
         if self.singles is None:
             self.singles, self.crowd = Singles(SINGLES), Singles(CROWD)
@@ -132,17 +151,22 @@ class KeptRays:
         for rows, z in zip(self._rows, incident.held) if incident.stood is not None else ():               # (nothing on the patches that had a difference at the build before)
             lobe_program(car.nphi).emptied(len(rows) * GROUP, rows, incident.stood.marks, z[0].numel(), z)
         boxes, zeros = scene.moving_boxes(), lambda *size, dtype=torch.float32: torch.zeros(size, dtype=dtype, device=dev)
-        tally, wide = zeros(2, dtype=torch.int32), min(self.count, self.wide)
-        near, stopped = tally[:1], tally[1:]
-        if len(boxes):
+        tally, wide = zeros(2 + len(self.fresh), dtype=torch.int32), min(self.count, self.wide)
+        near, stopped = tally[:1], tally[1:2]
+        if len(boxes) and self.count:
             run.rays_near(self.count, self.rays, run.struct("Movers", boxes=upload(boxes, torch.float32), count=len(boxes)), self._near, near)
             ray_kernel(run, "rays_stopped")(wide, scene.given(run), self.rays, self._near, near, 0, self._stopped, stopped)
-        self._fresh["tally"].zero_()
-        self._find(self.moving, seed, NOW, self.fresh)
-        state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=0, lands=None, flat=incident.flat if len(incident.flat) else None, full=None, apart=None, moments=incident.moments)
+        for x in self.fresh:
+            x.tally.zero_()
+            self._find(x.kinds, seed, NOW, x.rays, x.lamps)
+        state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=len(split.full_patches), lands=None, flat=incident.flat if len(incident.flat) else None,
+                           full=None if incident.full is None else incident.full.values, apart=None, moments=incident.moments)
         box, which, singles, crowd, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
-        run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, box, which, 1, singles.given_to(run))
-        run.deposit(self.fresh._given["patch"].numel(), self.fresh, None, self._fresh["tally"], 0, 1., asked, parts, state, incident.received, self.skies, box, which, 2, crowd.given_to(run))
+        if self.count:
+            run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, box, which, 1, singles.given_to(run))
+        for k, x in enumerate(self.fresh):
+            run.deposit(x.room, x.rays, None, x.tally, 0, 1., asked, parts, state, incident.received, self.skies, box, which, x.mark, crowd.given_to(run))
+            tally[2 + k:3 + k] = x.tally
         run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
         if incident.stood is not None:
             incident.stood.marks = which
@@ -154,10 +178,10 @@ class KeptRays:
         """Brings the single rays to the numbers, if none was missed; waits until the device has come to the end of ``_put``."""
         rays = self.singles, self.crowd
         many = [x.many() for x in rays]
-        self.near, self.stopped = self._told.numbers().tolist()
+        self.near, self.stopped, *found = self._told.numbers().tolist()
         self.wide = self.near + self.near // 8 + 4096
-        if self.near > self._lanes or any(k > x.room for x, k in zip(rays, many)):
-            for x, k in zip(rays, many):
+        if self.near > self._lanes or any(k > x.room for x, k in [*zip(rays, many), *zip(self.fresh, found)]):
+            for x, k in [*zip(rays, many), *zip(self.fresh, found)]:
                 x.widen(k + k // 8)
             return False
         for x, k in zip(rays, many):
@@ -165,4 +189,19 @@ class KeptRays:
         return True
 
     def nbytes(self):
-        return 0 if self._of is None else sum(x.numel() * x.element_size() for part in (self.held, self._fresh) for x in part.values() if x is not None)
+        return 0 if self._of is None else sum(x.numel() * x.element_size() for part in (self.held, *(x.held for x in self.fresh)) for x in part.values() if x is not None)
+
+
+class Fresh:
+    """Rays that a build asks anew: on the patches of ``kinds``, to the emitters ``lamps``; mark: what ``deposit`` writes down of the patches that get any. most: how many there are; held: room for those of them that bring light."""
+
+    def __init__(self, kept, kinds, lamps, mark, most):
+        self.kept, self.kinds, self.lamps, self.mark, self.most, self.room = kept, kinds, lamps, mark, most, 0
+        self.widen(FOUND)
+
+    def widen(self, room):
+        room = min(room, self.most)
+        if room > self.room:
+            self.rays = self.held = None
+            (self.rays, self.held), self.room = self.kept._rays(room, False), room
+            self.tally = self.held["tally"]

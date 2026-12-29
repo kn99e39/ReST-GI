@@ -22,6 +22,7 @@ The sky's directions are drawn field by field: the map is divided into down x ac
 the shares (tracer::from_sky). Within a field they follow the luminance of the map, cut at the level.
 """
 
+import copy
 import math
 from pathlib import Path
 
@@ -110,7 +111,18 @@ class SkyLight:
         # what towards_sun can draw: the sun, and the emitters that are no environment
         self.asks = bool(chance.sum() > 0)
         self.others = bool((np.delete(chance, parts.sky) > 0).any())
-        self._given = {}
+        self._given, self._among = {}, {}
+
+    def among(self, lights):
+        """This light with those emitters alone (``lights`` [emitters] bool, on the host; the sun is the environment's) that a ray to the sun or to an emitter may go to. The light of the sky is the same."""
+        key = tuple(np.flatnonzero(lights).tolist())
+        if key not in self._among:
+            out, chance = copy.copy(self), np.where(lights, self.members["chance"].cpu().numpy().astype(np.float64), 0.)
+            total, out._given, out._among = chance.sum(), {}, {}
+            out.members = dict(self.members, chance=upload(np.ascontiguousarray(chance / (total if total > 0 else 1), dtype=np.float32), torch.float32))
+            out.asks, out.others = bool(total > 0), bool((np.delete(chance, self.scene.parts.sky) > 0).any())
+            self._among[key] = out
+        return self._among[key]
 
     def cones(self):
         """[fields + 1, 4] (float32): of every field of the sky, and last of the sun, the direction of its middle in the world and the tangent of the angle between it and the farthest place of the field; -1 where that is wide,

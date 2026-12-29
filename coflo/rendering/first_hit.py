@@ -445,7 +445,9 @@ class FirstHitRenderer:
 
     def _composed(self, points, stages):
         """The state at the present poses. points: the source state for coflo_total (its ``source``)."""
-        geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
+        geometry = None                                 # (nobody but the generator asks it)
+        if self.factors is not None:
+            geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
         stages.lap("geometry")
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
                                  packets=self.packets, seed=self.seed, generator=self.factors, geometry=geometry, medium=self.medium, coupling=self.coupling,

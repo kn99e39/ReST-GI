@@ -58,12 +58,13 @@ struct Records {                    // one row a record, in the order in which t
 };
 
 struct Shots {                      // what the rays of the image meet first, for who looks at the image afterwards (reconstructor.cu); null: nobody asks
-    int *key;                       // [pixels, spp]: the shape, -1: none
+    int *key;                       // [pixels, spp]: the shape, -1: none; seen through glass what stands behind it, as another thing (BEHIND more), for glass by itself says nothing of what the pixel shows
     unsigned short *shade;          // [pixels, spp, 8], half precision: its normal (towards the camera), the distance from the eye, the albedo of its diffuse part, 0
 };
 
 enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
 enum { DEPTHS = 64 };               // bound of the loop of a lane: its hits
+enum { BEHIND = 1 << 20 };          // Shots.key
 
 struct Pair { float x, y; };
 
@@ -187,6 +188,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     // hundred times as bright as what lies behind it: a coin that sends one path in twenty-five there made two thirds of the noise of the Spaceship.) Later events draw one way.
     struct { bool held; int depth; float beta[3]; vec way, o, from; real pdf; } fork = {false, 0, {0, 0, 0}, way, o, eye, 0};
     unsigned seed = view.seed;
+    bool told = !shots.key;
     for (int branch = 0, first = 0; branch < 2; ++branch) {
     if (branch) {
         if (!fork.held) break;
@@ -215,14 +217,14 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         if (ending) break;
         face(x, way);
         const vec back = -1 * way, wi = to_local(x, back);
-        if (shots.key && !depth) {
+        const bool open_both = clear(scene, x.material);                         // (glass: light and path are on either side)
+        if (!told && (branch ? !open_both : !depth)) {
             float s[8];
-            shots.key[id] = x.shape;
+            shots.key[id] = branch ? x.shape + BEHIND : x.shape, told = branch || !open_both;
             put(s, x.n), s[3] = float(norm(x.p - eye)), s[7] = 0;
             diffuse_reflectance(scene, x.material, x.u, x.v, wi, s + 4);
             ((uint4 *)shots.shade)[id] = eight(s);
         }
-        const bool open_both = clear(scene, x.material);                         // (glass: light and path are on either side)
         if (x.surface < 0 || x.light >= 0 || !((open_both ? fabs(wi.z) : wi.z) > real(1e-6))) break;
         const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);
