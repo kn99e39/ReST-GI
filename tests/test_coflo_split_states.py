@@ -19,11 +19,12 @@ from coflo.transport.field import FunctionalField
 from coflo.transport.generator import GlobalGenerator
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling
 from coflo.transport.links_kernels import KernelLinkRelation
-from coflo.transport.lobes import Columns, Mirror, node_shares
+from coflo.transport.lobes import Columns, Mirror, node_shares, shorter
 from coflo.transport.material_readout import MaterialReadout
-from coflo.transport.operator import AngularCompiler, SpatialWeights, apply_response, rotation_operators
+from coflo.transport.operator import AngularCompiler, RotationOperator, SpatialWeights, apply_response, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
-from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, mean_albedo, run, smallest_patches
+from coflo.transport import split_states
+from coflo.transport.split_states import HOLDS, INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, mean_albedo, run, smallest_patches, worth
 from tests.test_coflo_exposure import HALF, TURN, set_pose
 from tests.test_coflo_exposure import room as resting_room
 from tests.test_coflo_links import CFG, CUBE, FLIP, mesh_carrier, pose
@@ -301,6 +302,91 @@ class SplitStatesTest(unittest.TestCase):
             if not bool(small.all()):                                           # the next one would be too much, and none of the others is smaller than one of these
                 self.assertGreater(float(area[small].sum() + area[~small].min()), share * float(area.sum()))
                 self.assertTrue(not bool(small.any()) or float(area[small].max()) <= float(area[~small].min()))
+
+    def test_the_shorter_forms_of_a_response(self):
+        """Every form sends as much light as the operator for even light; what it sends into other bins is what is said of it, by the operators written out; and that is the less, the more directions it has."""
+        K = self.ops[1]
+        whole, m = K.dense().to(DT), node_shares(4, 16, 7).view(4, 1, -1).expand(-1, 16, -1).reshape(-1)
+        by_bin, forms, before = (lambda x: x.view(3, 64, 121, -1).sum(2)), shorter(K), (0, math.inf)
+        self.assertGreater(len(forms), 4)
+        self.assertEqual(forms[0][0].numbers, 1)
+        self.assertIn(64, [op.numbers for op, _ in forms])                      # (the light by direction bins alone)
+        for op, strayed in forms:
+            some = op.dense().to(DT)
+            wrong = .5 * ((by_bin(some) - by_bin(whole)).abs().sum(1) * m).sum(1) / (whole.sum(1) * m).sum(1)
+            self.assertAlmostEqual(strayed, float(wrong.mean()), delta=1e-5)
+            torch.testing.assert_close((some.sum(1) * m).sum(1), (whole.sum(1) * m).sum(1), rtol=1e-5, atol=0)
+            self.assertTrue(op.numbers > before[0] and strayed < before[1] and op.frequency == sorted(op.frequency))
+            before = op.numbers, strayed
+
+    def test_a_patch_keeps_the_directions_that_are_worth_it(self):
+        """worth(): the least of what strays and what is held, by the patch's own area: on a mesh patch by patch, whatever other patches there are; on an analytic surface the most that one of its patches asks for."""
+        area = torch.tensor([.001, .1, 1., 4., .001, 1.], dtype=DT, device="cuda")
+        car = SimpleNamespace(device="cuda", patch_area=area, patch_surface=torch.tensor([0, 0, 0, 0, 1, 1], device="cuda"), specs=[SimpleNamespace(patch_size=1., kind="mesh"), SimpleNamespace(patch_size=2., kind="rect")])
+        strayed, numbers, price = [.5, .1, .02], [1, 64, 256], 1e-3
+        pick = worth(car, torch.arange(6, device="cuda"), .8, strayed, numbers, price).tolist()
+        cost = lambda a, k: a * .8 * strayed[k] + price * (numbers[k] + HOLDS * (k > 0))
+        self.assertEqual(pick[:4], [min(range(3), key=lambda k: cost(a, k)) for a in area[:4].tolist()])
+        self.assertEqual((pick[0], pick[3]), (0, 2))
+        self.assertEqual(pick[4:], [pick[2]] * 2)
+        car.patch_area = area * torch.tensor([1, 1, 1, 100., 1, 1], device="cuda")              # another patch grows: nothing changes for the others
+        self.assertEqual(worth(car, torch.arange(6, device="cuda"), .8, strayed, numbers, price).tolist()[:3], pick[:3])
+        self.assertEqual(worth(car, torch.arange(6, device="cuda"), .8, strayed, numbers, 0.).tolist(), [2] * 6)
+
+    def test_a_response_in_shorter_forms(self):
+        """SplitResponse(price=): with nothing to pay it is the whole response, at any price the flux alone, and in between the form that was chosen answers, in the state and for a reader."""
+        car, x = self.car, self.state(INCIDENT)
+        make = lambda price: SplitResponse(car, self.ops, self.spatial, reduce=1e-9, price=price)
+        free, dear, some = make(0.), make(1e3), make(1e-4)
+        self.assertEqual([op.numbers for _, op, _ in free.forms], [self.exact.operators[1].numbers])
+        torch.testing.assert_close(free.respond(self.split_state(free, x)).values, self.exact.respond(self.split_state(self.exact, x)).values)
+        self.assertEqual((dear.forms, bool(dear.split.flat.all())), ([], True))
+        (_, op, on), = some.forms
+        self.assertTrue(1 < op.numbers < free.forms[0][1].numbers and len(some.split.lobed_patches) == int(on.sum()))
+        written = RotationOperator(op.dense().float().contiguous(), car.nz, car.nphi)
+        glossy_patches = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        glossy_patches[self.spatial.groups[1][0]] = True
+        want = apply_response(x, {0: self.ops[0], 1: written, 2: self.ops[2]}, self.spatial).values.view(car.NP, -1, 3)
+        got = some.respond(self.split_state(some, x)).dense().values.view(car.NP, -1, 3)
+        self.assertGreater(int((on & glossy_patches).sum()), 10)
+        torch.testing.assert_close(got[on], want[on], rtol=0, atol=2e-5 * float(want.abs().max()))
+        patch, bins, q = reading_points(car, 20000)
+        read = lambda r: r.readout().respond(self.split_state(r, x)).assemble().radiance(patch, bins, q)
+        near, far = (float((read(r) - read(self.exact))[on[patch]].abs().mean()) for r in (some, dear))
+        self.assertLess(near, .6 * far)                                         # (nearer to the whole response than the flux alone)
+        with self.assertRaisesRegex(ValueError, "one of them"):
+            SplitResponse(car, self.ops, self.spatial, price=1e-4, small=on)
+
+    def test_responses_that_hold_the_same_numbers_share_a_part(self):
+        """Two glossy responses that both hold the light bin by bin: one part of the state, each patch answered by its own; the state, what it sends, its coupling and a reader's view are those of two parts."""
+        car, K = self.car, self.ops[1]
+        weaker = object.__new__(RotationOperator)
+        weaker.nz, weaker.nphi, weaker.shape, weaker.spectrum = K.nz, K.nphi, K.shape, K.spectrum * torch.tensor([.9, .5, .3], device=K.spectrum.device).view(3, 1, 1, 1)
+        ops = {0: self.ops[0], 1: K, 2: weaker}
+        bins = lambda operator, **how: [f for f in shorter(operator, **how) if f[0].numbers in (1, 64)]
+        with mock.patch.object(split_states, "shorter", bins), mock.patch.object(split_states, "lobe", lambda K, t: [op for op, _ in shorter(K) if op.numbers == 64][0]):
+            one = SplitResponse(car, ops, self.spatial, price=0.)
+            with mock.patch.object(split_states, "StateSplit", lambda c, flat, lobes: StateSplit(c, flat, [(op, p) for op, p in lobes if setattr(op, "shares", None) is None])):
+                two = SplitResponse(car, ops, self.spatial, price=0.)
+        mixed = [p for p in one.split.parts if len(p.ops) == 2]
+        self.assertEqual((len(mixed), [len(p.ops) for p in two.split.parts][:2]), (1, [1, 1]))
+        self.assertEqual(len(set(mixed[0].which.tolist())), 2)
+        x = self.state(INCIDENT)
+        a, b = (r.respond(self.split_state(r, x)) for r in (one, two))
+        near = lambda u, v, rtol=3e-6: torch.testing.assert_close(u, v, rtol=0, atol=rtol * float(v.abs().max()))
+        near(a.dense().values, b.dense().values)
+        near(*(self.dense_flux(self.coupling.apply(s)) for s in (a, b)))
+        patch, bins, q = reading_points(car, 20000)
+        near(*(r.readout().respond(self.split_state(r, x)).assemble().radiance(patch, bins, q) for r in (one, two)))
+
+    def dense_flux(self, incident):
+        """[patches, s^2, 3]: the flux at the nodes of an incident split state, whatever parts it has: of a part that holds the light bin by bin the numbers of frequency 0, by what even light gives."""
+        out = torch.zeros((self.car.NP, incident.nodes[0] ** 2, 3), device="cuda")
+        out[incident.split.flat_patches] = incident.flat
+        for part, z in zip(incident.split.parts, incident.held):
+            m = part.op.E.sum(0) if part.op.numbers == 1 else torch.linalg.lstsq(part.op.E, torch.ones((len(part.op.E), 1), device="cuda")).solution[:, 0]
+            out[part.patches] = torch.maximum(out[part.patches], torch.einsum("pnsc,n->psc", z, m if part.op.numbers > 1 else torch.ones(1, device="cuda")))
+        return out
 
     def test_hidden_patches_are_left_out(self):
         car = self.car

@@ -151,7 +151,7 @@ class _Leaving:
         lit = np.ones(len(lobed), dtype=bool) if dark is None else ~on_host(dark)[lobed]
         self.sends = split.slots if dark is None else torch.where(dark, NOBODY, split.slots).to(torch.int32)
         self.parts, self.size, self.lines, held = [], 0, 0, []                  # parts: (part, its number, its rows, their lobed patches on the device and on the host, the rows on the host)
-        self.direct = []                                                        # of every one of ``parts``: whether its numbers at the nodes are read in the state
+        self.direct, ops = [], []                                               # of every one of ``parts``: whether its numbers at the nodes are read in the state; the operators of all of them
         for k, part in enumerate(split.parts):
             on = np.flatnonzero(lit[part.at])
             if len(on):
@@ -160,7 +160,8 @@ class _Leaving:
                 if isinstance(part.op, Columns) and not lean:
                     line = self.lines + np.arange(len(on))
                     self.lines += len(on)
-                held.append(np.stack((part.at[on], np.full(len(on), len(self.parts)), self.size + np.arange(len(on)) * size, line, np.full(len(on), part.op.stride), np.arange(len(on)))))
+                held.append(np.stack((part.at[on], np.full(len(on), len(self.parts)), self.size + np.arange(len(on)) * size, line, np.full(len(on), part.op.stride), np.arange(len(on)), len(ops) + part.which[on])))
+                ops += part.ops
                 self.size += len(on) * size
                 self.parts.append((part, k, run(on), upload(part.at[on], torch.long), part.at[on], on))
                 self.direct.append(direct)
@@ -168,10 +169,10 @@ class _Leaving:
         if held:                                                                # (none where the state is dark on every lobed patch: no row, no part, no operator)
             held = np.concatenate(held, 1)
             held = held[:, np.argsort(held[0], kind="stable")]
-            self.data = dict(holds=index(np.concatenate(([0], np.cumsum(np.bincount(held[0], minlength=len(lobed)))))), part=index(held[1]), begins=upload(held[2], torch.int64), line=index(held[3]),
+            self.data = dict(holds=index(np.concatenate(([0], np.cumsum(np.bincount(held[0], minlength=len(lobed)))))), part=index(held[6]), begins=upload(held[2], torch.int64), line=index(held[3]),
                              stride=index(held[4]))
             self.of = held[1], held[5]                                          # of every row of these: which of ``parts``, and which of its jobs
-            self.senders = Senders([part.op for part, *_ in self.parts], program).data
+            self.senders = Senders(ops, program).data
 
 
 class SplitCoupling:
@@ -576,6 +577,11 @@ class SplitCoupling:
             self._order = rel, state, order, first[n:] if listed else None, arrives, to[m:] if fans else None
         return self._order[2:]
 
+    @staticmethod
+    def _on(out, part):
+        """The rows of a part that a _Leaving reads, on the host."""
+        return next(on for other, *_, on in out.parts if other is part)
+
     def _lobes(self, outgoing):
         """What the kernel reads of the lobed patches: the numbers of their parts at the places that are read, and what those with few numbers send from the wide
         cells; and the lists of their operators."""
@@ -600,7 +606,11 @@ class SplitCoupling:
                 size = n * places * part.op.stride * 4
                 if isinstance(part.op, Columns):
                     held = part.op.arranged(weigh, outgoing.held[k], numbers[first:first + size].view(n, places, part.op.stride, 4), self.wide)
-                    part.op.table(held, table[line:line + n], radiance=True)
+                    for op, rows in part.by_operator(self._on(out, part)):
+                        if isinstance(rows, slice) and rows.stop - rows.start == n:
+                            op.table(held, table[line:line + n], radiance=True)
+                        else:
+                            table[line:line + n][rows] = op.table(held[rows], torch.empty_like(table[line:line + n][rows]), radiance=True)
                     line += n
                 else:
                     part.op.arranged(weigh, outgoing.held[k], numbers[first:first + size].view(n, places, part.op.stride, 4))

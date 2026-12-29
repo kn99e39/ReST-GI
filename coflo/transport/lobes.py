@@ -294,15 +294,80 @@ def _spectrum(operator, tolerance):
     return B, m_out, m_in, rho
 
 
+STEPS = .02, .04, .08, .16, .32         # of the albedo: tolerances of the shorter forms of a response by its singular directions (``shorter``)
+HATS = 1, 2, 3, 4                       # .. and nodes along an axis of a direction bin of those that hold the light bin by bin
+
+
+def shorter(operator, tolerances=STEPS, hats=HATS):
+    """The operator with fewer directions, [(Columns, strayed)], the fewest first. The first one holds the flux alone, and sends it on evenly with the albedo of the operator. The others are of two kinds:
+
+      by singular directions    how much light comes, and beside it the largest directions of what the operator does besides, down to a tolerance: they serve a broad lobe, a metal above all. What even light is
+                                answered with is kept
+      bin by bin                how much light comes from every direction bin, or its values at the nodes of a lattice of hats in every bin: a narrow lobe on a diffuse base, a glazed thing, whose singular values fall
+                                slowly, needs a tenth of the numbers in this form. The operator answers as to light that lies in a bin as these say. Its flux is kept, for every direction it comes from
+
+    strayed: of the light that such a form sends for light that arrives evenly from all directions, the share that leaves in another direction bin than with the operator itself, direction by direction, mean over the
+    colours. A form that strays no less than one of fewer numbers is left out."""
+    nz, nphi = operator.nz, operator.nphi
+    m_out, m_in = (node_shares(nz, nphi, round(math.sqrt(n // (nz * nphi))), operator.device) for n in operator.shape[1:])
+    K = operator.spectrum.to(torch.complex128)                                  # [3, frequencies, nz ao, nz ai]
+    rho = (K[:, 0].real.sum(1) * m_in).sum(1) / m_in.sum()
+    rest = K.clone()
+    rest[:, 0] -= nphi * rho[:, None, None] * m_out[None, :, None]
+    L2 = lambda x: x * m_in.sqrt() / m_out.sqrt()[:, None]
+    B, R, top = L2(K), L2(rest), float(rho.max())
+
+    def strayed(held, basis):
+        """basis [frequencies, incident nodes, directions]: orthonormal in L2 coordinates; what is left of ``held`` without them, by outgoing bin."""
+        gone = (held - held @ basis @ basis.mH) * m_out.sqrt()[:, None] / m_in.sqrt()
+        by_bin = torch.fft.irfft(gone, n=nphi, dim=1).view(3, nphi, nz, -1, gone.shape[-1]).sum(3)
+        return float((.5 * (by_bin.abs().sum((1, 2)) * m_in).sum(1) / (rho * m_in.sum()).clamp_min(1e-12)).mean())
+    size, V = torch.linalg.eigh((R.mH @ R).sum(0) / 3)
+    size, incident = size.clamp_min(0).sqrt(), round(math.sqrt(len(m_in) // nz))
+    flux = Columns.uniform(nz, nphi, round(math.sqrt(len(m_out) // nz)), incident, operator.device)
+    flux._sent = flux._sent * rho[:, None, None]
+    forms = [(flux, strayed(R, torch.zeros_like(V[..., :1])))]
+    for t in tolerances:
+        keep = size > t * top
+        bases = [V[m][:, keep[m]] for m in range(len(V))]
+        bases[0] = torch.linalg.qr(torch.cat((m_in.sqrt()[:, None].to(V.dtype), bases[0]), 1)).Q
+        op = object.__new__(Columns)
+        op._set(nz, nphi, *_in_waves(B, m_out, m_in, nz, nphi, bases), m_out)
+        wide = torch.zeros((len(V), len(m_in), max(v.shape[1] for v in bases)), dtype=V.dtype, device=V.device)
+        for m, v in enumerate(bases):
+            wide[m, :, :v.shape[1]] = v
+        forms.append((op, strayed(B, wide)))
+    axis = torch.linspace(0, 1, incident, dtype=DT, device=operator.device)
+    for a in hats:
+        h = torch.ones_like(axis)[:, None] if a == 1 else (1 - (axis[:, None] * (a - 1) - torch.arange(a, dtype=DT, device=axis.device)).abs()).clamp_min(0)
+        h = (h[:, None, :, None] * h[None, :, None, :]).reshape(len(axis) ** 2, a * a)
+        rings = [torch.linalg.qr(m[:, None].sqrt() * h).Q for m in m_in.view(nz, -1)]
+        basis = torch.block_diag(*rings).to(K.dtype).expand(len(V), -1, -1)     # (the same in every sector: for all frequencies)
+        op = object.__new__(Columns)
+        op._set(nz, nphi, *_in_waves(B, m_out, m_in, nz, nphi, basis), m_out)
+        op.shares = "bin by bin", a, len(m_in), len(m_out)
+        forms.append((op, strayed(B, basis)))
+    out = []
+    for op, wrong in sorted(forms, key=lambda f: (f[0].numbers, f[1])):
+        if not out or wrong < out[-1][1]:
+            out.append((op, wrong))
+    return out
+
+
 def _columns(B, m_out, m_in, nz, nphi, least):
     """The singular directions of B (_spectrum) with values above ``least``: (E [incident nodes, R], what they send into the sector at azimuth 0
-    [colours, nz A^2, R], the frequency of every column, its partner). A direction of a frequency between 0 and nphi / 2 is two real
-    columns that follow each other, cosine (partner 1) and sine (partner -1); else it is one (partner 0). One basis for all colours."""
+    [colours, nz A^2, R], the frequency of every column, its partner). One basis for all colours."""
     size, V = torch.linalg.eigh((B.mH @ B).sum(0) / len(B))
     keep = size.clamp_min(0).sqrt() > least                                     # [frequencies, nz ai]
+    return _in_waves(B, m_out, m_in, nz, nphi, [V[m][:, keep[m]] for m in range(len(keep))])
+
+
+def _in_waves(B, m_out, m_in, nz, nphi, bases):
+    """As _columns, for these incident directions: of every frequency an orthonormal basis [incident nodes of a sector, its directions] in L2 coordinates. A direction of a frequency between 0 and nphi / 2 is two
+    real columns that follow each other, cosine (partner 1) and sine (partner -1); else it is one (partner 0)."""
     sector, encode, sent, frequency, partner = torch.arange(nphi, dtype=DT, device=B.device), [], [], [], []
-    for m in range(len(keep)):
-        v, pair = V[m][:, keep[m]], 0 < 2 * m < nphi
+    for m, v in enumerate(bases):
+        pair = 0 < 2 * m < nphi
         turn = torch.exp(-2j * math.pi * m * sector / nphi)
         e = ((v.conj() / m_in.sqrt()[:, None]).view(nz, 1, len(m_in) // nz, v.shape[1]) * turn.view(1, nphi, 1, 1)).reshape(nphi * len(m_in), v.shape[1])
         d = (B[:, m] @ v) * m_out.sqrt()[:, None] * ((1 + pair) / nphi)
@@ -314,7 +379,10 @@ def _columns(B, m_out, m_in, nz, nphi, least):
 
 
 class Columns:
-    """K = D E^T by the largest singular directions of the operator (see the module text). ``numbers``: how many there are."""
+    """K = D E^T by the largest singular directions of the operator (see the module text). ``numbers``: how many there are. shares: None, or what operators have in common that hold the same numbers of the light
+    that arrives, whatever they answer with (the same E, the same waves): a state keeps those of all of them together (coflo.transport.split_states.Part)."""
+
+    shares = None
 
     def __init__(self, operator, tolerance):
         """operator: a RotationOperator; tolerance: of the albedo."""

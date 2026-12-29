@@ -53,7 +53,7 @@ from ..physical.cuda_kernel import on_host, upload
 from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
-from .lobes import LIT_READS, LIT_SHARE, Columns, LitShare, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares
+from .lobes import LIT_READS, LIT_SHARE, Columns, LitShare, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares, shorter
 from .lobes import program as lobe_program
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
@@ -63,6 +63,7 @@ DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
 SEEN = 1 << 24                                      # records of a camera that one launch answers, at most (a launch must not hold the device long: these take 8 ms in the Dining Room)
+HOLDS = 230                                         # what a patch that holds directions at all costs a build beside the directions, in directions (worth): the time of a frame of the Dining Room under four rules, 0.0034 ms a patch and 0.015 a thousand
 KEPT = 1 << 29                                      # bytes: up to which size a state is kept from build to build beside those that a build needs (StateSplit.keeps)
 EVEN = 1e-6                                         # of its largest weight: how far the matrix of a flat patch may be from the plain one times an albedo to be taken for it
 GROUP, PIECE = 256, 1024                            # lobes.cu, evenly: the lanes that write a piece of a state, and its floats
@@ -143,10 +144,17 @@ class PatchField(FunctionalField):
 
 
 class Part:
-    """The patches of a split state that hold the numbers of one operator (coflo.transport.lobes)."""
+    """The patches of a split state that hold the numbers of one operator (coflo.transport.lobes), or of several that hold the same ones of the light that arrives (Columns.shares) and answer it each in its way:
+    ``op`` is any of them, ``ops`` are all, and ``which`` says whose a patch is."""
 
-    def __init__(self, op, patches, at):
+    def __init__(self, op, patches, at, ops=None, which=None):
         self.op, self.patches, self.at = op, patches, at                        # at: their rows among the lobed patches, ascending (on the host)
+        self.ops, self.which = [op] if ops is None else ops, np.zeros(len(at), dtype=np.int64) if which is None else which       # which: for the rows of ``at``, on the host
+
+    def by_operator(self, rows=None):
+        """[(operator, which of these rows are its, as an index)]; rows: on the host, None: all."""
+        which = self.which if rows is None else self.which[rows]
+        return [(op, run(np.flatnonzero(which == k))) for k, op in enumerate(self.ops) if (which == k).any()]
 
     def __len__(self):
         return len(self.at)
@@ -189,11 +197,21 @@ class StateSplit:
     """The flat, the lobed and the full patches of a carrier (see the module text)."""
 
     def __init__(self, carrier, flat, lobes=()):
-        """flat: [NP] bool. lobes: (operator, patches): the parts of the state on lobed patches, which are not flat; a patch can be in several."""
+        """flat: [NP] bool. lobes: (operator, patches): the parts of the state on lobed patches, which are not flat; a patch can be in several. Those of operators that share their numbers (Columns.shares) become
+        one part, as long as no patch has two of them: ``part_of`` says which one everybody's is."""
         self.carrier, self.flat, dev = carrier, flat, carrier.device
+        joined, self.part_of = [], []                                           # of every part to be: [(operator, patches)]
+        for op, patches in lobes:
+            new = on_host(patches)
+            k = next((k for k, have in enumerate(joined) if getattr(op, "shares", None) is not None and getattr(have[0][0], "shares", None) == op.shares
+                      and not any(np.isin(new, there).any() for _, there in have)), len(joined))
+            joined += [[]] if k == len(joined) else []
+            joined[k].append((op, new))
+            self.part_of.append(k)
+        lobes = [(have[0][0], np.concatenate([there for _, there in have])) for have in joined]
         host, seen, order = on_host(flat), np.zeros(carrier.NP, dtype=bool), []
         for _, patches in lobes:                                                # the patches of a part lie together, as far as they can
-            new = on_host(patches)
+            new = patches
             order.append(new[~seen[new]])
             seen[new] = True
         if (seen & host).any():
@@ -207,10 +225,12 @@ class StateSplit:
         slots = np.where(host, row, -1 - row)
         slots[order] -= len(kinds[1])
         self.row, self.slots = upload(row, torch.long), upload(slots, torch.int32)      # slots, for kernels: a flat row; -1 - k: full row k, behind them the lobed ones
-        self.parts = [Part(op, None, np.sort(row[on_host(patches)])) for op, patches in lobes]
-        for part in self.parts:
-            part.patches = upload(order[part.at], torch.long)
-        self.place = {id(part.op): k for k, part in enumerate(self.parts)}
+        self.parts = []
+        for have, (op, patches) in zip(joined, lobes):
+            at, which = row[patches], np.concatenate([np.full(len(there), k) for k, (_, there) in enumerate(have)])
+            by = np.argsort(at, kind="stable")
+            self.parts.append(Part(op, upload(order[at[by]], torch.long), at[by], [op for op, _ in have], which[by]))
+        self.place = {id(op): k for k, part in enumerate(self.parts) for op in part.ops}
         self.black = None                                                       # [NP] bool: the patches that never send anything (set by the responses that know of any)
         self._lattices, self._sorted, self._landings = {}, WeakTensorKeyDictionary(), {}
 
@@ -494,8 +514,9 @@ class SplitField:
         if self.full is not None:
             view[self.split.full_patches] = self.full.values.view(-1, *view.shape[1:])
         for part, z in zip(self.split.parts, self.held):
-            for k in torch.arange(len(part), device=car.device).split(64):
-                view[part.patches[k]] += part.op.table(z[k], torch.empty((len(k), *view.shape[1:]), dtype=torch.float32, device=car.device)).to(self.dtype)
+            for op, rows in part.by_operator():
+                for k in torch.arange(len(part), device=car.device)[rows].split(64):
+                    view[part.patches[k]] += op.table(z[k], torch.empty((len(k), *view.shape[1:]), dtype=torch.float32, device=car.device)).to(self.dtype)
         return out
 
 
@@ -515,17 +536,43 @@ def smallest_patches(carrier, share):
     return out
 
 
+def worth(carrier, patches, albedo, strayed, numbers, price):
+    """[len(patches)] (long): which of several forms of a response each of these patches takes: the one at which
+
+        (area of the patch / area of a nominal patch) x albedo x strayed  +  price x (numbers + HOLDS where it is more than the flux)
+
+    is least. Of light that comes evenly from all sides the first term is what a patch sends in a wrong direction with that form, in units of what falls on a nominal patch (a square of the carrier's least patch size,
+    the length by which its owner chose how finely light is resolved). So a direction is held where it puts right more than ``price`` of such a unit. The patch's own area and its material alone enter: no light, no
+    pose, and nothing of the other surfaces.
+    strayed, numbers: of every form. On an analytic surface all patches take the form of the largest number that one of them asks for: its assembly joins patches that hold the same."""
+    dev = carrier.device
+    nominal = min(float(s.patch_size) for s in carrier.specs) ** 2
+    strayed, numbers = (torch.as_tensor(v, dtype=DT, device=dev) for v in (strayed, numbers))
+    wrong = (carrier.patch_area[patches].to(DT) / nominal * float(albedo))[:, None] * strayed[None]
+    pick = (wrong + float(price) * (numbers + HOLDS * (numbers > 1))[None]).argmin(1)
+    for i, spec in enumerate(carrier.specs):
+        if spec.kind != "mesh":
+            on = carrier.patch_surface[patches] == i
+            if bool(on.any()):
+                pick[on] = pick[on][numbers[pick[on]].argmax()]
+    return pick
+
+
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), small=None):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), small=None, price=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
         ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction.
         small: [NP] bool (smallest_patches), an economy that is off by default: on these patches a response that is not diffuse answers like a diffuse one of its
         mean albedo, so that they hold the flux alone. The light they pass on keeps its amount and loses its direction; a rule by the patches' share of
-        the area, not by what they are made of. Not an exact marginal: whoever turns it on says how much of the area it covers."""
+        the area, not by what they are made of. Not an exact marginal: whoever turns it on says how much of the area it covers.
+        price: another economy, off by default, in its place: every patch holds of a response that is not diffuse as many directions as are worth it to that patch (``worth``), from the flux alone to all
+        of them, by its own area and its material. The flux of the light is kept by every form."""
+        if small is not None and price is not None:
+            raise ValueError("small and price are two ways to the same end: one of them")
         car = self.carrier = carrier
         self.domains = [d for d in domains if getattr(d, "forms", ())]
         self.spatial, self.tolerance = spatial, float(tolerance)
@@ -549,19 +596,40 @@ class SplitResponse:
             if bool(few.any()):
                 self.plain[g] = (mean_albedo(K).to(car.device), few)
                 needs[g] = needs[g] & ~few
-        self.operators = {g: lobe(K, float(reduce)) for g, K in rotation.items() if bool(needs[g].any())}       # the groups with a lobe (coflo.transport.lobes)
+        self.forms = []                                                         # (group with a lobe, its operator as some patches hold it (coflo.transport.lobes), [NP] bool: these patches)
+        for g, K in rotation.items():
+            if not bool(needs[g].any()):
+                continue
+            whole = lobe(K, float(reduce))
+            if price is None:
+                self.forms.append((g, whole, needs[g]))
+                continue
+            forms = [(op, strayed) for op, strayed in shorter(K) if op.numbers < whole.numbers] + [(whole, 0.)]
+            patches, albedo = torch.nonzero(needs[g])[:, 0], mean_albedo(K)
+            pick = worth(car, patches, albedo.mean(), [s for _, s in forms], [op.numbers for op, _ in forms], price)
+            for k, (op, _) in enumerate(forms):
+                on = torch.zeros_like(needs[g])
+                on[patches[pick == k]] = True
+                if not bool(on.any()):
+                    continue
+                if op.numbers == 1:                                             # (the flux alone: a flat patch)
+                    self.plain[g], needs[g] = (albedo.to(car.device), on), needs[g] & ~on
+                else:
+                    self.forms.append((g, op, on))
         none = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
-        lobed = torch.stack([none, *(needs[g] for g in self.operators)]).any(0)
+        lobed = torch.stack([none, *(on for _, _, on in self.forms)]).any(0)
         flux = lobed & torch.stack([none, *(needs[g] for g in self.albedo), *(few for _, few in self.plain.values())]).any(0)
         listed = lambda mask: torch.nonzero(mask)[:, 0]
-        parts = [(op, listed(needs[g])) for g, op in self.operators.items()]
+        parts = [(op, listed(on)) for _, op, on in self.forms]
         if bool(flux.any()):
             parts.append((Columns.uniform(car.nz, car.nphi, OUTGOING[1], INCIDENT[1], car.device), listed(flux)))
-        surfaces = len(parts)                                                   # (behind them the parts of the domains, to which no surface responds)
+        lists = len(parts)                                                      # (behind them those of the domains, to which no surface responds)
         parts += [(form, d.patches) for d in self.domains for form in d.forms]
         self.split = split = StateSplit(car, (primary >= 0) & ~lobed, parts)
+        self.part_of, surfaces = split.part_of[:len(self.forms)], len(set(split.part_of[:lists]))        # of every form: the part of the state that holds its numbers
+        uniform = split.parts[split.part_of[lists - 1]] if bool(flux.any()) else None
         # flat patches, and the flux of lobed ones: spatial weights times albedo, summed over the groups of the patch: one matrix per patch and channel
-        some = torch.cat((split.flat_patches, *(p.patches for p in split.parts[len(self.operators):surfaces])))
+        some = split.flat_patches if uniform is None else torch.cat((split.flat_patches, uniform.patches))
         diffuse = torch.zeros((len(some), 3, OUTGOING[0] ** 2, INCIDENT[0] ** 2), dtype=torch.float32, device=car.device)
         row = torch.full((car.NP,), -1, dtype=torch.long, device=car.device)
         row[some] = torch.arange(len(some), device=car.device)
@@ -573,16 +641,22 @@ class SplitResponse:
             on = few[patches]
             diffuse.index_add_(0, row[patches[on]], W[on] * rho.float()[None, :, None, None])
         self.matrix, self._responds, self._weighs = diffuse[:len(split.flat_patches)], [], []
-        for part, g in zip(split.parts[:surfaces], [*self.operators, None]):
-            if g is None:
-                which, W = np.arange(len(part)), diffuse[len(split.flat_patches):]
+        for k, part in enumerate(split.parts[:surfaces]):
+            if part is uniform:
+                responds, W = np.ones(len(part), dtype=bool), diffuse[len(split.flat_patches):]
             else:                                                               # a patch that is only read with the group does not respond with it
-                patches, W = spatial.groups[g]
-                row = np.full(car.NP, -1)
-                row[on_host(patches)] = np.arange(len(patches))
-                which = row[on_host(part.patches)]
-            self._responds.append(which >= 0)
-            self._weighs.append(Weigh(W[run(which[which >= 0])]))
+                responds, of, W, at = np.zeros(len(part), dtype=bool), np.zeros(len(part), dtype=np.int64), [], 0
+                for g in dict.fromkeys(g for (g, _, _), j in zip(self.forms, self.part_of) if j == k):
+                    patches, matrix = spatial.groups[g]
+                    row = np.full(car.NP, -1)
+                    row[on_host(patches)] = np.arange(len(patches))
+                    mine = np.flatnonzero(np.isin(part.which, [i for i, op in enumerate(part.ops) if any(op is o and h == g for h, o, _ in self.forms)]) & (row[on_host(part.patches)] >= 0))
+                    responds[mine], of[mine] = True, at + row[on_host(part.patches)[mine]]
+                    W.append(matrix)
+                    at += len(matrix)
+                W = (W[0] if len(W) == 1 else torch.cat(W))[run(of[responds])]
+            self._responds.append(responds)
+            self._weighs.append(Weigh(W))
         for part in split.parts[surfaces:]:
             self._responds.append(np.zeros(len(part), dtype=bool))
             self._weighs.append(None)
@@ -596,6 +670,11 @@ class SplitResponse:
         black = torch.zeros(car.NP, dtype=torch.bool, device=car.device)       # patches that send nothing, whatever arrives
         black[split.flat_patches] = self.matrix.abs().amax((1, 2, 3)) == 0
         split.black = black if bool(black.any()) and not self.domains and not len(split.full_patches) else None
+
+    @property
+    def operators(self):
+        """{group with a lobe: its operator, the form with the most directions that a patch holds}."""
+        return {g: op for g, op, _ in self.forms}
 
     def holds(self, domain):
         """Whether the states hold the numbers of this domain operator, which then works on them (its ``respond``)."""
@@ -846,7 +925,7 @@ class SplitReadout(MaterialReadout):
         boundary, own = rows(row_group < 0), torch.zeros(car.NP, dtype=torch.bool, device=dev)
         own[split.full_patches] = True
         media = [boundary[torch.isin(self.row_patch[boundary], d.patches)] for d in response.domains]
-        self.flat_rows, by_group = rows(flat), [boundary[own[self.row_patch[boundary]]], *(rows((row_group == g) & ~flat) for g in response.operators), *media]
+        self.flat_rows, by_group = rows(flat), [boundary[own[self.row_patch[boundary]]], *(rows((row_group == g) & on[self.row_patch]) for g, _, on in response.forms), *media]
         self.full_rows = torch.cat(by_group)
         self.slot = torch.full((len(row_group),), NOBODY, dtype=torch.long, device=dev)
         self.slot[self.flat_rows] = torch.arange(len(self.flat_rows), device=dev)
@@ -870,8 +949,8 @@ class SplitReadout(MaterialReadout):
         self.domain = self.row_patch[by_group[0]]                                                # the patches whose rows a domain operator writes
         self.own, self.present = _SomePatches(car, self.domain, self.S, self.A), _present(car, self.domain)
         self.lobes, first = [], len(self.domain)
-        for k, (g, op) in enumerate(response.operators.items()):
-            some = by_group[1 + k]
+        for form, (g, op, _) in enumerate(response.forms):
+            some, k = by_group[1 + form], response.part_of[form]
             if len(some):
                 patches, own = self.row_patch[some], int((some < car.NP).sum())
                 place = np.full(car.NP, -1)
