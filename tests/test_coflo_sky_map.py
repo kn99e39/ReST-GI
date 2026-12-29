@@ -593,7 +593,7 @@ class SkyInTheImageTest(unittest.TestCase):
             patch, q, scale = points[0]
             cls.operators[g] = compiler.compile([point_response(a, car, patch, q, scale, seed=17)], 16, seed=5 + g)
         cls.spatial = SpatialWeights(car, 7, 5, cls.groups.group_scale, per_node=64, seed=2, stratified=True)
-        cls.camera, cls.points = cls.renderer(), cls.renderer(sky=dict(suns=4))
+        cls.camera, cls.points = cls.renderer(sky=None), cls.renderer(sky=dict(suns=4))
         cls.seen, cls.names = seen_shapes(cls.camera.tracer, a)
 
     @classmethod
@@ -790,6 +790,39 @@ class SkyInTheImageTest(unittest.TestCase):
             self.renderer(sky="map")
         with self.assertRaises(TypeError):
             self.renderer(sky=dict(rayz=2))
+
+    def test_it_is_the_default_where_it_can_be_had(self):
+        r = self.renderer()
+        self.assertEqual((r.unmapped, r.points.sky.suns, r.points.standing.passes), ("", self.points.points.sky.suns, self.points.points.standing.passes))
+        same = self.renderer(sky="points")
+        for one in (r, same):
+            one.update()
+        a, b = (one.image(64, 9)[1]["L1"] for one in (r, same))
+        self.assertLess(float((a - b).abs().mean() / a.mean()), 1e-3)
+        for settings, why in ((dict(sky=None), "not asked for"), (dict(tracer="mitsuba"), "Mitsuba was asked for"), (dict(source="traced", launches=1, packets=1 << 16), "does not come from points")):
+            r = self.renderer(**settings)
+            self.assertIn(why, r.unmapped)
+            self.assertTrue(r.points is None or r.points.sky is None and r.points.standing is None)
+        dense = self.renderer(split=False)                                                                   # states with every direction node: the maps are the same light
+        dense.update()
+        self.assertEqual(dense.unmapped, "")
+        self.assertLess(abs(float(dense.image(64, 9)[1]["L1"].mean() / a.mean()) - 1), .02)
+
+    def test_without_an_environment_the_default_asks_every_emitter_and_the_option_is_refused(self):
+        folder = tempfile.mkdtemp()
+        try:
+            _, adapter, carrier = made(folder, sky=None)
+            groups = MaterialGroups(adapter, carrier)
+            self.assertEqual(len(groups), len(self.groups))
+            make = lambda **how: fh.FirstHitRenderer(adapter, carrier, self.operators, SpatialWeights(carrier, 7, 5, groups.group_scale, per_node=64, seed=2, stratified=True), None, None, links=LINKS, **how)
+            r = make()
+            self.assertEqual((r.unmapped, r.points.sky, r.points.standing), ("the scene has no environment", None, None))
+            r.update()
+            self.assertGreater(float(r.image(4, 1)[0].mean()), 0)
+            with self.assertRaisesRegex(ValueError, "no environment"):
+                make(sky="points")
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 if __name__ == "__main__":

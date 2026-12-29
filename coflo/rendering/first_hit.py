@@ -39,10 +39,11 @@ the next update() on either way (scene_kernel reads its tables again then, some 
 the adapter by the next image(); materials belong to the renderer (its responses are made of them), whose edit needs a new one,
 which reads them anew.
 
-The sky (``sky="points"``). One light sample a pixel is what an image of one sample is noisy by: it asks an environment, of which a point in a room sees a few hundredths. On
-request the camera's sample asks the sun alone, the environment's brightest spots (coflo.physical.sky_light), and the light of the sky at the read point is read from the map
+The sky (``sky``). One light sample a pixel is what an image of one sample is noisy by: it asks an environment, of which a point in a room sees a few hundredths. So
+the camera's sample asks the sun alone, the environment's brightest spots (coflo.physical.sky_light), and the light of the sky at the read point is read from the map
 that the points of the source state leave on every patch (coflo.transport.sky_map); the rays of these points then go where their patch sees the sky. Who owns which light path does not
-change. The maps are smoothed, so the image has a small error that more samples do not take away; the images of a camera that Mitsuba traces are as without.
+change. The maps are smoothed, so the image has a small error that more samples do not take away; the images of a camera that Mitsuba traces are as without. That is the default where the scene has an
+environment, the kernels trace it and the source state comes from points; ``unmapped`` says why a renderer has no maps. Then the camera's light sample asks every emitter of the scene.
 
 The noise of the image (``reconstructor``). An image of few samples goes through the Reconstructor by default (coflo.rendering.reconstructor: a filter that a small network draws for every pixel from the image's own
 first hits), where the kernels trace the camera and a network was trained on the scene: its weights hold for no other one. ``unreconstructed`` says why a renderer has none; then the image is the sum of its parts. The parts
@@ -127,7 +128,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky=None, curved=True, clusters=False, reconstructor="auto", price=PRICE):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters=False, reconstructor="auto", price=PRICE):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -163,8 +164,8 @@ class FirstHitRenderer:
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
-        sky: who finds the light that arrives straight from an environment at the camera's read points (see the module text). None (default): the camera's light sample.
-        "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
+        sky: who finds the light that arrives straight from an environment at the camera's read points (see the module text). "auto" (default): "points" where that can be had, else None (``unmapped``: why).
+        None: the camera's light sample. "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
         coflo.transport.standing_light.StandingLight, passes=0 for none): that sample asks the sun alone, and the sky is read from what the points of the source state find of it, on the patches that
         stand over many builds; ValueError where Mitsuba traces, without an environment or without such points.
         clusters: the relation among the surfaces in another form (coflo.transport.cluster_relation): links between clusters of patches for what is far, and for what is near rays from the patches, in place of links between every two patches. True, or a
@@ -201,9 +202,9 @@ class FirstHitRenderer:
         if source not in ("points", "relation", "traced"):
             raise ValueError("source must be 'points', 'relation' or 'traced'")
         self.points = DirectSource(carrier, rays=rays, scene=self.tracer) if source == "points" else None
-        if sky not in (None, "points") and not isinstance(sky, dict):
-            raise ValueError("sky must be None, 'points' or a dict of settings")
-        self._sky = None if sky is None else {} if sky == "points" else dict(sky)
+        if not isinstance(sky, dict) and sky not in (None, "auto", "points"):
+            raise ValueError("sky must be 'auto', None, 'points' or a dict of settings")
+        self._sky = sky
         self._take_sky()
         self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
         self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
@@ -271,12 +272,24 @@ class FirstHitRenderer:
             self.unreconstructed = "no network was trained on this scene"
 
     def _take_sky(self):
-        """The maps of the sky for the present scene for kernels, where the renderer was asked for them (``sky``)."""
+        """The maps of the sky for the present scene for kernels (``sky``), or none, and ``unmapped`` (then: why there are none)."""
+        self.unmapped = ""
+        if self.points is not None:
+            self.points.sky = self.points.standing = None
         if self._sky is None:
+            self.unmapped = "they were not asked for"
             return
-        if self.tracer is None or self.points is None:
-            raise ValueError("the sky from the points of the source state needs the scene for kernels and a source state from points" + (f" ({self.untraced})" if self.tracer is None else ""))
-        settings = dict(self._sky)
+        if self.tracer is None:
+            self.unmapped = f"Mitsuba traces ({self.untraced})"
+        elif self.points is None:
+            self.unmapped = "the source state does not come from points"
+        elif self.tracer.parts.sky is None:
+            self.unmapped = "the scene has no environment"
+        if self.unmapped:
+            if self._sky != "auto":
+                raise ValueError(f"the sky from the points of the source state needs an environment, the scene for kernels and a source state from points: {self.unmapped}")
+            return
+        settings = dict(self._sky) if isinstance(self._sky, dict) else {}
         taken = lambda *names: {k: settings.pop(k) for k in names if k in settings}
         light, kept = SkyLight(self.tracer, **taken("share", "fields")), taken("passes", "first")
         self.points.sky = SkyMap(self.points, light, **settings)
