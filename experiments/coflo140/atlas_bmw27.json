@@ -1,0 +1,26 @@
+{
+ "what": "BMW27 of WL140 on the atlas partition: the scene and the common settings of the trainings of worklog 140A; what a training adds is in its protocol (the development before section 5.9 had no population)",
+ "base": "protocol_bmw27.json",
+ "mesh": {
+  "partition": "atlas"
+ },
+ "frozen_parts": "results/coflo140/scenes/bmw27",
+ "out": "results/coflo140a/bmw27",
+ "training": {
+  "normaliser": "prediction",
+  "select": "patch_l2",
+  "every_patch": false,
+  "places": false,
+  "by_light": false,
+  "shares": null,
+  "generator": {},
+  "floor": 0.05,
+  "clip": 10.0,
+  "budget": null,
+  "steps": 3000,
+  "steps_per_record": 500,
+  "validation_launches": 4,
+  "validation_every": 500,
+  "population": 4194304
+ }
+}

@@ -52,7 +52,7 @@ def main():
     names = [L.adapter.medium["shape_id"]] + [d["shape_id"] for d in L.adapter.dielectrics]
     got, seconds = {}, {}
     for arm in ("physical", "learned"):
-        for k, dom in enumerate(L.domains(arm, out)[:1 if a.medium_only else None]):
+        for k, dom in enumerate(L.domains(arm)[:1 if a.medium_only else None]):
             sel = torch.nonzero(car.patch_surface == L.spec(names[k]))[:, 0]
             for seed in (1, 2):
                 f, t = FunctionalField(car, 5, 11), time.time()

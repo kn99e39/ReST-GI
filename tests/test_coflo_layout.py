@@ -498,8 +498,26 @@ class GeneratorLayoutTests(unittest.TestCase):
         patches = torch.randperm(car.NP, generator=torch.Generator().manual_seed(4))[:24]
         loss = GT.chunk_loss(model, record, ops, patches)
         loss.backward()
+        loss = loss.detach()
         self.assertTrue(math.isfinite(float(loss)) and float(loss) > 0)
         self.assertGreater(float(model.node_modes.grad.abs().sum()), 0)
+        # the choice of normaliser: Eq. 20 as before, or the prediction's own mean, or both
+        self.assertRaises(ValueError, GT.chunk_loss, model, record, ops, patches, kind="prediction")
+        base = (.05 * total.mean(0, keepdim=True) / (layout.outgoing.per() * car.NB)[:, None]).float()
+        held = GT.Record(dict(geometry=self.geo.to_dict(), layout=layout, spatial=spatial, moments=m_mixed, target=blocks,
+                              den=den, base=base, info={}), device="cpu")
+        self.assertEqual(float(GT.chunk_loss(model, held, ops, patches)), float(loss))
+        with torch.no_grad():
+            for kind in ("prediction", "symmetric"):
+                want = 0.
+                for rows, pred, k, local in GT.predict_blocks(model, held, ops, patches):
+                    at = patches[rows]
+                    x, y = pred.mean(dim=(1, 2)) + base[at], den[at]
+                    d = x if kind == "prediction" else (x * (x + y) / 2).sqrt()
+                    want += float((((pred - held.block_rows(k, local)) / d[:, None, None, :]) ** 2).mean(dim=(1, 2, 3)).sum()) / len(patches)
+                self.assertAlmostEqual(float(GT.chunk_loss(model, held, ops, patches, kind=kind)) / want, 1., places=5)
+                whole = float(GT.chunk_loss(model, held, ops, torch.arange(car.NP), kind=kind))
+                self.assertAlmostEqual(GT.evaluate(model, held, ops, normaliser=kind)["loss"] / whole, 1., places=5)
 
 
 if __name__ == "__main__":

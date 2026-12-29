@@ -1,0 +1,26 @@
+{
+ "what": "development: spaceship of WL140 on the atlas partition (not frozen)",
+ "base": "protocol_spaceship.json",
+ "mesh": {
+  "partition": "atlas"
+ },
+ "frozen_parts": "results/coflo140/scenes/spaceship",
+ "out": "results/coflo140a/spaceship",
+ "training": {
+  "normaliser": "prediction",
+  "select": "patch_l2", "every_patch": false, "places": false, "by_light": false, "shares": null, "generator": {},
+  "floor": 0.05,
+  "clip": 10.0,
+  "budget": null,
+  "steps": 3000,
+  "steps_per_record": 500,
+  "validation_launches": 32,
+  "validation_every": 500,
+  "launches": 16
+ },
+ "relation_training": {
+  "launches": 16,
+  "validation_launches": 32
+ },
+ "note": "few packets reach the small dim parts of this scene (noise of a patch's target 0.30 with 8 launches), and its paths are cheap: four times the launches of the other scenes"
+}

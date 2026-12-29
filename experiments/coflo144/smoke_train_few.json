@@ -1,0 +1,15 @@
+{
+ "name": "trial, no result: WL140A, Lego, the same with the corrected loss",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/smoke_protocol/lego_few",
+ "training": {
+  "steps": 20,
+  "validation_every": 10,
+  "steps_per_record": 10,
+  "warmup": 5,
+  "seed": 11,
+  "normaliser": "prediction",
+  "stop": 10
+ }
+}

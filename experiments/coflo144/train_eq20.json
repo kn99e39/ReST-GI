@@ -1,0 +1,12 @@
+{
+ "name": "WL140A, Lego, WL144's procedure (Eq. 20, 48 patches a step), its first 1,000 steps",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/final/lego_eq20",
+ "training": {
+  "steps": 20000,
+  "seed": 140101,
+  "normaliser": "target",
+  "stop": 1000
+ }
+}

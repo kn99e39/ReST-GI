@@ -1,0 +1,783 @@
+{
+ "name": "WL140A: training of the Global generator on LR3, BMW27, Spaceship and Lego",
+ "out": "results/coflo140a/final",
+ "scenes": {
+  "lr3": "atlas_lr3.json",
+  "bmw27": "atlas_bmw27.json",
+  "spaceship": "atlas_spaceship_glass.json"
+ },
+ "tries": 3,
+ "gb": 9.5,
+ "lanes": {
+  "A": [
+   "canonical_lr3_1",
+   "canonical_lr3_few",
+   "canonical_lr3_eq20",
+   "canonical_lr3_2",
+   "evaluate_lr3",
+   "canonical_spaceship_1",
+   "canonical_spaceship_few",
+   "canonical_spaceship_eq20",
+   "canonical_spaceship_2",
+   "evaluate_spaceship",
+   "view_lr3_0",
+   "view_lr3_1",
+   "score_lr3",
+   "view_spaceship_0",
+   "view_spaceship_1",
+   "score_spaceship"
+  ],
+  "B": [
+   "canonical_bmw27_1",
+   "canonical_bmw27_few",
+   "canonical_bmw27_eq20",
+   "canonical_bmw27_2",
+   "evaluate_bmw27",
+   "lego_records_1",
+   "lego_canonical_1",
+   "lego_few",
+   "lego_eq20",
+   "lego_records_2",
+   "lego_canonical_2",
+   "evaluate_lego",
+   "view_bmw27_0",
+   "view_bmw27_1",
+   "score_bmw27",
+   "states_lego_0",
+   "states_lego_1",
+   "score_lego"
+  ]
+ },
+ "steps": {
+  "canonical_lr3_1": {
+   "kind": "canonical",
+   "scene": "lr3",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 7,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_lr3_2": {
+   "kind": "canonical",
+   "scene": "lr3",
+   "seed": 140102,
+   "set": {
+    "record_seed": 140210000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 7,
+   "weights": "final"
+  },
+  "canonical_lr3_few": {
+   "kind": "canonical",
+   "scene": "lr3",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000
+   },
+   "gb": 7,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_lr3_eq20": {
+   "kind": "canonical",
+   "scene": "lr3",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000,
+    "normaliser": "target"
+   },
+   "gb": 7,
+   "weights": "final",
+   "records": true,
+   "stop": 1000
+  },
+  "evaluate_lr3": {
+   "kind": "evaluate",
+   "scene": "lr3",
+   "arms": {
+    "eq20": "canonical_lr3_eq20",
+    "few": "canonical_lr3_few",
+    "canonical_1": "canonical_lr3_1",
+    "canonical_2": "canonical_lr3_2",
+    "no_learning": "compiled:4:E1"
+   },
+   "launches": 16,
+   "seed": 140900000,
+   "records": true,
+   "gb": 8
+  },
+  "view_lr3_0": {
+   "kind": "view",
+   "scene": "lr3",
+   "half": 0,
+   "arms": {
+    "canonical_1": "canonical_lr3_1",
+    "canonical_2": "canonical_lr3_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "passes": 2,
+   "alone": true,
+   "gb": 16
+  },
+  "view_lr3_1": {
+   "kind": "view",
+   "scene": "lr3",
+   "half": 1,
+   "arms": {
+    "canonical_1": "canonical_lr3_1",
+    "canonical_2": "canonical_lr3_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "passes": 2,
+   "alone": true,
+   "gb": 16
+  },
+  "score_lr3": {
+   "kind": "score",
+   "scene": "lr3",
+   "labels": [
+    "canonical_1",
+    "canonical_2"
+   ],
+   "reference": "results/coflo140/scenes/lr3/lr3_R0.npz",
+   "parts": "results/coflo140a/reference/lr3_parts.npz",
+   "needs": [
+    "view_lr3_0",
+    "view_lr3_1"
+   ],
+   "gb": 2
+  },
+  "canonical_bmw27_1": {
+   "kind": "canonical",
+   "scene": "bmw27",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 8.5,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_bmw27_2": {
+   "kind": "canonical",
+   "scene": "bmw27",
+   "seed": 140102,
+   "set": {
+    "record_seed": 140210000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 8.5,
+   "weights": "final"
+  },
+  "canonical_bmw27_few": {
+   "kind": "canonical",
+   "scene": "bmw27",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000
+   },
+   "gb": 8.5,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_bmw27_eq20": {
+   "kind": "canonical",
+   "scene": "bmw27",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000,
+    "normaliser": "target"
+   },
+   "gb": 8.5,
+   "weights": "final",
+   "records": true,
+   "stop": 1000
+  },
+  "evaluate_bmw27": {
+   "kind": "evaluate",
+   "scene": "bmw27",
+   "arms": {
+    "eq20": "canonical_bmw27_eq20",
+    "few": "canonical_bmw27_few",
+    "canonical_1": "canonical_bmw27_1",
+    "canonical_2": "canonical_bmw27_2",
+    "no_learning": "compiled:4:E1"
+   },
+   "launches": 16,
+   "seed": 140900000,
+   "records": true,
+   "gb": 10.5
+  },
+  "view_bmw27_0": {
+   "kind": "view",
+   "scene": "bmw27",
+   "half": 0,
+   "arms": {
+    "canonical_1": "canonical_bmw27_1",
+    "canonical_2": "canonical_bmw27_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "passes": 2,
+   "alone": true,
+   "gb": 16
+  },
+  "view_bmw27_1": {
+   "kind": "view",
+   "scene": "bmw27",
+   "half": 1,
+   "arms": {
+    "canonical_1": "canonical_bmw27_1",
+    "canonical_2": "canonical_bmw27_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "passes": 2,
+   "alone": true,
+   "gb": 16
+  },
+  "score_bmw27": {
+   "kind": "score",
+   "scene": "bmw27",
+   "labels": [
+    "canonical_1",
+    "canonical_2"
+   ],
+   "reference": "results/coflo140/scenes/bmw27/bmw27_R0.npz",
+   "parts": "results/coflo140a/reference/bmw27_parts.npz",
+   "needs": [
+    "view_bmw27_0",
+    "view_bmw27_1"
+   ],
+   "gb": 2
+  },
+  "canonical_spaceship_1": {
+   "kind": "canonical",
+   "scene": "spaceship",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 9.5,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_spaceship_2": {
+   "kind": "canonical",
+   "scene": "spaceship",
+   "seed": 140102,
+   "set": {
+    "record_seed": 140210000,
+    "validation_seed": 140190000,
+    "every_patch": true,
+    "places": true,
+    "chunk": 0,
+    "by_light": true,
+    "shares": [
+     0.95,
+     8
+    ],
+    "generator": {
+     "octaves": 10,
+     "by_place": true,
+     "sight": 32
+    },
+    "validation_every": 500,
+    "steps": 6000
+   },
+   "gb": 9.5,
+   "weights": "final"
+  },
+  "canonical_spaceship_few": {
+   "kind": "canonical",
+   "scene": "spaceship",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000
+   },
+   "gb": 9.5,
+   "weights": "final",
+   "records": true
+  },
+  "canonical_spaceship_eq20": {
+   "kind": "canonical",
+   "scene": "spaceship",
+   "seed": 140101,
+   "set": {
+    "record_seed": 140110000,
+    "validation_seed": 140190000,
+    "steps": 6000,
+    "normaliser": "target"
+   },
+   "gb": 9.5,
+   "weights": "final",
+   "records": true,
+   "stop": 1000
+  },
+  "evaluate_spaceship": {
+   "kind": "evaluate",
+   "scene": "spaceship",
+   "arms": {
+    "eq20": "canonical_spaceship_eq20",
+    "few": "canonical_spaceship_few",
+    "canonical_1": "canonical_spaceship_1",
+    "canonical_2": "canonical_spaceship_2",
+    "no_learning": "compiled:4:E1"
+   },
+   "launches": 64,
+   "seed": 140900000,
+   "records": true,
+   "gb": 9.5
+  },
+  "view_spaceship_0": {
+   "kind": "view",
+   "scene": "spaceship",
+   "half": 0,
+   "arms": {
+    "canonical_1": "canonical_spaceship_1",
+    "canonical_2": "canonical_spaceship_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "spp": 16,
+   "passes": 4,
+   "focus": 192,
+   "alone": true,
+   "gb": 16
+  },
+  "view_spaceship_1": {
+   "kind": "view",
+   "scene": "spaceship",
+   "half": 1,
+   "arms": {
+    "canonical_1": "canonical_spaceship_1",
+    "canonical_2": "canonical_spaceship_2"
+   },
+   "launches": 16,
+   "light": 1024,
+   "spp": 16,
+   "passes": 4,
+   "focus": 192,
+   "alone": true,
+   "gb": 16
+  },
+  "score_spaceship": {
+   "kind": "score",
+   "scene": "spaceship",
+   "labels": [
+    "canonical_1",
+    "canonical_2"
+   ],
+   "reference": "results/coflo140a/reference/deep/spaceship_R0.npz",
+   "parts": "results/coflo140a/reference/spaceship_parts.npz",
+   "needs": [
+    "view_spaceship_0",
+    "view_spaceship_1"
+   ],
+   "gb": 2
+  },
+  "lego_records_1": {
+   "kind": "lego_records",
+   "protocol": "train_canonical_1.json",
+   "gb": 8
+  },
+  "lego_canonical_1": {
+   "kind": "lego_train",
+   "protocol": "train_canonical_1.json",
+   "gb": 11.8,
+   "weights": "final",
+   "needs": [
+    "lego_records_1"
+   ]
+  },
+  "lego_few": {
+   "kind": "lego_train",
+   "protocol": "train_few.json",
+   "gb": 11.8,
+   "weights": "final"
+  },
+  "lego_eq20": {
+   "kind": "lego_train",
+   "protocol": "train_eq20.json",
+   "gb": 11.8,
+   "weights": "final"
+  },
+  "lego_records_2": {
+   "kind": "lego_records",
+   "protocol": "train_canonical_2.json",
+   "gb": 8
+  },
+  "lego_canonical_2": {
+   "kind": "lego_train",
+   "protocol": "train_canonical_2.json",
+   "gb": 11.8,
+   "weights": "final",
+   "needs": [
+    "lego_records_2"
+   ]
+  },
+  "evaluate_lego": {
+   "kind": "lego_evaluate",
+   "protocol": "evaluate_training.json",
+   "arms": {
+    "eq20": "$COFLO144_DATA/results/coflo144/dev_e2/generator_final.pt",
+    "few": "$COFLO144_DATA/results/coflo140a/lego/generator_final.pt",
+    "canonical_1": "lego_canonical_1",
+    "canonical_2": "lego_canonical_2"
+   },
+   "gb": 10.5,
+   "needs": [
+    "lego_records_1"
+   ]
+  },
+  "states_lego_0": {
+   "kind": "lego_state",
+   "protocol": "evaluate_training.json",
+   "half": 0,
+   "arm": "learned",
+   "arms": {
+    "canonical_1": "lego_canonical_1",
+    "canonical_2": "lego_canonical_2"
+   },
+   "alone": true,
+   "gb": 21.5
+  },
+  "states_lego_1": {
+   "kind": "lego_state",
+   "protocol": "evaluate_training.json",
+   "half": 1,
+   "arm": "learned",
+   "arms": {
+    "canonical_1": "lego_canonical_1",
+    "canonical_2": "lego_canonical_2"
+   },
+   "alone": true,
+   "gb": 21.5
+  },
+  "score_lego": {
+   "kind": "lego_score",
+   "protocol": "evaluate_training.json",
+   "needs": [
+    "states_lego_0",
+    "states_lego_1"
+   ],
+   "gb": 2
+  }
+ },
+ "verdicts": {
+  "V1": {
+   "kind": "cause",
+   "says": "with the same weights, records and patch draws, the light of the generator goes out when the error is divided by the target (on Lego, whose settings keep it from going out: falls under one half) and stays within a factor of two when it is divided by the prediction",
+   "pairs": {
+    "lr3": [
+     "canonical_lr3_eq20",
+     "canonical_lr3_few"
+    ],
+    "bmw27": [
+     "canonical_bmw27_eq20",
+     "canonical_bmw27_few"
+    ],
+    "spaceship": [
+     "canonical_spaceship_eq20",
+     "canonical_spaceship_few"
+    ],
+    "lego": [
+     "lego_eq20",
+     "lego_few"
+    ]
+   },
+   "step": {
+    "lr3": 1000,
+    "bmw27": 1000,
+    "spaceship": 1000,
+    "lego": 1000
+   },
+   "dark": {
+    "lr3": 0.1,
+    "bmw27": 0.1,
+    "spaceship": 0.1,
+    "lego": 0.5
+   },
+   "alive": [
+    0.5,
+    2.0
+   ]
+  },
+  "V2": {
+   "kind": "no_worse",
+   "says": "with the same seeds and records and as many steps, the full procedure (the light of all patches in every step, every patch counted by its light, more inputs of the generator) ends with a patch error lower by 0.05 or more than the corrected loss on 48 patches a step alone",
+   "runs": {
+    "bmw27": [
+     "canonical_1"
+    ],
+    "spaceship": [
+     "canonical_1"
+    ]
+   },
+   "than": "few",
+   "margin": -0.05
+  },
+  "V3": {
+   "kind": "learned",
+   "says": "the generator learns the light of every scene, with every seed: over all patches, and over the others when the few that hold 5 % or more of the squared light by themselves are left out",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship, glass": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego, surfaces": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego, medium and glass": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "patch_error": {
+    "lr3": 0.04,
+    "bmw27": 0.1,
+    "spaceship": 0.2,
+    "spaceship, glass": 0.1,
+    "lego, surfaces": 0.14,
+    "lego, medium and glass": 0.05
+   },
+   "light": [
+    0.9,
+    1.1
+   ]
+  },
+  "V4": {
+   "kind": "placed",
+   "says": "it knows where on a patch the light lies, which the training with 48 patches does not teach (all patches, and without the same few)",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship, glass": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego, surfaces": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego, medium and glass": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "share": 0.8
+  },
+  "V5": {
+   "kind": "no_worse",
+   "says": "its patch error is not higher than that of the control without learning, which moves the light over traced rays between the patches and applies the compiled responses of the materials (it knows no glass: on Spaceship it loses the light that meets the canopy)",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "than": "no_learning",
+   "margin": 0.0
+  },
+  "V6": {
+   "kind": "better",
+   "says": "in the pictures the generator's part alone is nearer to the light it stands for (the fourth and later bounces) than no light",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "than": "without Global",
+   "band": "tail"
+  },
+  "V7": {
+   "kind": "better",
+   "says": "with the generator's part the light of three bounces and more is nearer to the reference than without it",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "than": "without Global",
+   "band": "n3p"
+  },
+  "V8": {
+   "kind": "image",
+   "says": "the whole image with a trained generator is adequate against the independent path-traced reference, in the second-hit and in the first-hit readout",
+   "runs": {
+    "lr3": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "bmw27": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "spaceship": [
+     "canonical_1",
+     "canonical_2"
+    ],
+    "lego": [
+     "canonical_1",
+     "canonical_2"
+    ]
+   },
+   "band": "total",
+   "kinds": [
+    "camera",
+    "first hit"
+   ]
+  }
+ }
+}

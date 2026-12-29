@@ -18,34 +18,21 @@ import numpy as np
 import torch
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("protocol")
-    ap.add_argument("out")
-    ap.add_argument("--spp", type=int, default=256)
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--offset", type=float, default=None, help="step off the medium boundary, in place of the scene's")
-    ap.add_argument("--batch", type=int, default=16)
-    a = ap.parse_args()
-    P = json.loads(Path(a.protocol).read_text(encoding="utf8"))
-    L = R.Lego(P)
+def trace(ad, cam, orders, spp, seed, told=None):
+    """Sums over the samples and squares of the batch means of the light by order, [orders + 1, pixels, 3] each ([0]: emitter seen directly), and the
+    number of samples taken. cam: a TransportCamera with the walks (medium_excursion, connect); its batch is the samples of one pass.
+    told: called with the number of samples after every pass."""
     import drjit as dr
     import mitsuba as mi
     from coflo.physical.emission import direct_light
     from coflo.physical.interop import release_device_memory, rng
-    from coflo.rendering.transport_camera import TransportCamera
-    ad, orders, pixels = L.adapter, P["depth"], P["resolution"] ** 2
-    if a.offset is not None:
-        ad.medium["offset"] = a.offset
-    cam = TransportCamera(ad, L.car, a.spp, a.seed, batch=a.batch, medium_excursion=True, connect=True)
-    total = torch.zeros(orders + 1, pixels, 3, dtype=torch.float64, device="cuda")      # [0]: emitter seen directly
-    square = torch.zeros_like(total)
-    t, done = time.time(), 0
-    while done < a.spp:
+    total = torch.zeros(orders + 1, cam.pixels, 3, dtype=torch.float64, device="cuda")
+    square, done = torch.zeros_like(total), 0
+    while done < spp:
         band = torch.zeros_like(total)
-        ad.reseed(a.seed * 100003 + done + 13)
-        ray, pixel = ad.rays(a.seed * 7919 + done, cam.batch)
-        gen = rng(dr.width(pixel), a.seed * 104729 + done + 1)
+        ad.reseed(seed * 100003 + done + 13)
+        ray, pixel = ad.rays(seed * 7919 + done, cam.batch)
+        gen = rng(dr.width(pixel), seed * 104729 + done + 1)
         weight, active = mi.Color3f(1.), dr.full(mi.Bool, True, dr.width(pixel))
         for n in range(1, orders + 1):
             si = ad.scene.ray_intersect(ray, active)
@@ -71,7 +58,29 @@ def main():
         total += band
         square += (band / cam.batch) ** 2
         done += cam.batch
+        if told is not None:
+            told(done)
     release_device_memory()
+    return total, square, done
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("protocol")
+    ap.add_argument("out")
+    ap.add_argument("--spp", type=int, default=256)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--offset", type=float, default=None, help="step off the medium boundary, in place of the scene's")
+    ap.add_argument("--batch", type=int, default=16)
+    a = ap.parse_args()
+    P = json.loads(Path(a.protocol).read_text(encoding="utf8"))
+    L = R.Lego(P)
+    from coflo.rendering.transport_camera import TransportCamera
+    ad, orders = L.adapter, P["depth"]
+    if a.offset is not None:
+        ad.medium["offset"] = a.offset
+    cam, t = TransportCamera(ad, L.car, a.spp, a.seed, batch=a.batch, medium_excursion=True, connect=True), time.time()
+    total, square, done = trace(ad, cam, orders, a.spp, a.seed)
     batches = done // cam.batch
     mean = total / done
     var = (square / batches - mean ** 2).clamp_min(0) / max(batches - 1, 1)

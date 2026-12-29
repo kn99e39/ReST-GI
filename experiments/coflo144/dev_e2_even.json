@@ -1,0 +1,19 @@
+{
+ "name": "WL140A development: Lego with the chosen procedure of the other scenes on records of packets of equal light (5.9)",
+ "base": "dev_e2_chosen.json",
+ "parts": "results/coflo140a/lego",
+ "records": "results/coflo140a/lego_even_records",
+ "geometry": "results/coflo144/dev_e2/records",
+ "out": "results/coflo140a/lego_even",
+ "training": {
+  "population": 4194304,
+  "records": 8,
+  "launches": 4,
+  "validation_launches": 8,
+  "evaluation_launches": 8,
+  "record_seed": 1454000,
+  "validation_seed": 1459000,
+  "evaluation_seed": 1460000,
+  "steps_per_record": 250
+ }
+}

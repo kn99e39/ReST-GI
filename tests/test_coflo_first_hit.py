@@ -52,6 +52,7 @@ def uniform_state(car):
 
 MIRROR = dict(type="conductor", specular_reflectance=dict(type="rgb", value=[REFLECTANCE] * 3))
 DIFFUSE = dict(type="diffuse", reflectance=dict(type="rgb", value=[.6, .6, .6]))
+COAT = dict(type="roughplastic", distribution="beckmann", alpha=.01, int_ior=1.5, diffuse_reflectance=dict(type="rgb", value=[.6, .1, .05]))    # car paint
 gloss = lambda alpha: dict(type="roughconductor", alpha=alpha, distribution="ggx", specular_reflectance=dict(type="rgb", value=[REFLECTANCE] * 3))
 
 
@@ -203,6 +204,30 @@ class FirstHitReadout(unittest.TestCase):
         self.assertLess(noise(parts(True)), 1.5 * noise(even))
         self.assertGreater(noise(parts(False)), 1.5 * noise(parts(True)))
 
+    def test_a_sharp_coat_on_a_diffuse_base_shows_the_emitter(self):
+        """Car paint is read at the hit (its lobe is that of the base) and its direct light is found by directions of the coat too."""
+        from coflo.physical.response_sampling import scene_coats, scene_lobes
+        scene = room(COAT)
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        floor = [s.shape_id for s in adapter.specs].index("floor")
+        share, lobe = float(scene_coats(adapter, car)[floor]), float(scene_lobes(adapter, car)[floor])
+        print("coat of the paint: %.3f of its flux, half-angle of its lobe %.1f degrees" % (share, math.degrees(lobe)))
+        self.assertGreater(share, .1)
+        self.assertGreater(lobe, 2 * math.pi / car.nphi)                             # not a narrow lobe
+        self.assertLess(float(scene_coats(adapter, car)[1 - floor if floor < 2 else 0].abs()), .02)
+        reference = passes(scene, 2, 4096).mean(-1)
+        many = self.own_part(adapter, car, 4096, 3)
+        noise = lambda image: float(np.sqrt(((image - reference) ** 2).mean()) / reference.mean())
+        few = {s: self.own_part(adapter, car, 64, 11, shared=s) for s in (False, True)}
+        print("first hit: over the path tracer %.4f, distance %.4f, noise at 64 samples: next-event estimate %.3f, both %.3f"
+              % (many.mean() / reference.mean(), noise(many), noise(few[False]), noise(few[True])))
+        self.assertLess(abs(many.mean() / reference.mean() - 1), .01)
+        self.assertLess(noise(few[True]), .6 * noise(few[False]))
+        _, samples = TransportCamera(adapter, car, 64, seed=3).trace_first()
+        self.assertTrue(bool((samples["surface"] == floor).all()))
+        self.assertEqual(len(samples["pixel"]), 64 * 32 * 32)
+
     def test_a_narrow_lobe_shares_the_emitter_with_its_continuation(self):
         scene = room(gloss(.05))
         adapter = MeshSceneAdapter(scene, .5)
@@ -255,7 +280,7 @@ def assert_same_pass(case, plain, loop, batches):
 
 class DepthsAsOneLoop(unittest.TestCase):
     def test_a_mirror_and_a_narrow_lobe_in_one_recorded_loop(self):
-        for floor in (MIRROR, gloss(.05)):
+        for floor in (MIRROR, gloss(.05), COAT):
             scene = room(floor)
             adapter = MeshSceneAdapter(scene, .5)
             car = SurfaceCarrier(adapter.specs, device="cuda")
@@ -301,6 +326,40 @@ class SecondHitDeltaLight(unittest.TestCase):
         self.assertLess(abs(with_mirror.mean() / reference.mean() - 1), .03)
         plain = room(DIFFUSE)                                                    # how much the mirror adds: the test's reach
         self.assertGreater(reference.mean() / passes(plain, 3).mean(), 1.05)
+
+
+class SecondHitSharedLight(unittest.TestCase):
+    """The second-hit camera finds the direct light at both of its hits by directions towards the emitter and by directions of the response. A sharp coat over
+    a diffuse base (car paint) shows the emitter where points drawn on it hardly ever fall into the lobe."""
+
+    def part(self, scene, spp, seed, both):
+        adapter = MeshSceneAdapter(scene, .5)
+        cam = TransportCamera(adapter, SurfaceCarrier(adapter.specs, device="cuda"), spp, seed=seed, batch=64)
+        cam.shared_light = both
+        base, _ = cam.trace()
+        return {k: base[k].mean(-1).cpu().numpy() for k in ("EMIT", "L1", "L2")}
+
+    def compare(self, scene, name, most):
+        """Buffer ``name`` with both kinds of directions against the path tracer, and its noise at 64 samples against that of the next-event estimate alone."""
+        fine = [passes(scene, d, 4096).mean(-1) for d in ((1, 2) if name == "L1" else (2, 3))]
+        reference = fine[1] - fine[0]
+        many = self.part(scene, 4096, 3, True)[name]
+        noise = lambda image: float(np.sqrt(((image - reference) ** 2).mean()) / reference.mean())
+        few = {both: noise(self.part(scene, 64, 11, both)[name]) for both in (False, True)}
+        print(name, "over the path tracer %.4f, distance of pixels %.4f, noise at 64 samples: next-event estimate %.3f, both %.3f"
+              % (many.mean() / reference.mean(), noise(many), few[False], few[True]))
+        self.assertLess(abs(many.mean() / reference.mean() - 1), .01)
+        self.assertLess(noise(many), .08)                                            # the noise of 4,096 samples on both sides
+        self.assertLess(few[True], most * few[False])
+
+    def test_a_coat_at_the_first_hit(self):
+        self.compare(room(COAT), "L1", .5)
+
+    def test_a_coat_at_the_second_hit(self):
+        self.compare(room(DIFFUSE, back=COAT), "L2", .4)
+
+    def test_a_diffuse_scene_keeps_the_next_event_estimate(self):
+        self.compare(room(DIFFUSE), "L1", 1.001)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+{
+ "name": "development smoke on the development room with a glass dome (not a target scene, no result): the whole path of atlas_spaceship_glass.json at a few steps",
+ "base": "dev_room_atlas.json",
+ "scene": "devglass",
+ "glass": {
+  "dome": {
+   "ior": 1.5,
+   "alpha": 0.01,
+   "max_internal": 128
+  }
+ },
+ "glass_boundary": {
+  "seed": 140601,
+  "n_train": 65536,
+  "n_val": 4096,
+  "steps": 1000
+ },
+ "glass_atoms": 262144,
+ "out": "results/coflo140a/smoke_glass",
+ "training": {
+  "by_light": true,
+  "shares": [
+   0.95,
+   8
+  ],
+  "chunk": 0,
+  "generator": {
+   "octaves": 10,
+   "by_place": true,
+   "sight": 32
+  },
+  "steps": 400,
+  "steps_per_record": 100,
+  "warmup": 50,
+  "validation_every": 100
+ }
+}

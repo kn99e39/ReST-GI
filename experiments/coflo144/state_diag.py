@@ -42,7 +42,7 @@ def main():
 
     mark("scene")
     ops, spatial = L.operators(), SpatialWeights(L.car, 7, 5, L.group_scale, per_node=P["spatial_per_node"], seed=3)
-    doms = L.domains(a.arm, R.DATA / P["out"])
+    doms = L.domains(a.arm)
     mark("operators, domains")
     e = _source(L.adapter, L.car, P["packets"], P["launches"], 5, doms)
     mark("source")

@@ -1,0 +1,12 @@
+{
+ "name": "WL140A, Lego, the same with the corrected loss",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "out": "results/coflo140a/final/lego_few",
+ "training": {
+  "steps": 20000,
+  "seed": 140101,
+  "normaliser": "prediction",
+  "stop": 1000
+ }
+}

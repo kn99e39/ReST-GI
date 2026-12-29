@@ -62,6 +62,17 @@ class TestBoundaryTraining(unittest.TestCase):
         self.assertLess(float((got.sum(0) / want.sum(0) - 1).abs().max()), .01)
         self.assertLess(float((got - want).norm() / want.norm()), .05)
 
+    def test_incident_target_wanted_on_the_glass_alone(self):
+        """The packets of the other surfaces are left out of the state, and their light still counts in the mean patch behind the floor."""
+        car, glass = self.car, torch.unique(self.car.patch_surface[self.border])
+        whole, part = (probe_states(self.a, car, {"Eg": FunctionalField(car, 7, 7)}, 6, 1 << 18, 2, 5, population=1 << 18, only=only)["Eg"]
+                       for only in (None, {"Eg": glass}))
+        rows = lambda f: f.values.view(car.NP, -1, 3)
+        torch.testing.assert_close(rows(part)[self.border], rows(whole)[self.border], rtol=1e-4, atol=1e-9)
+        self.assertEqual(float(rows(part)[~self.on_glass].abs().max()), 0.)
+        there = rows(whole)[~self.on_glass].double().sum((0, 1))
+        torch.testing.assert_close(part.elsewhere, there, rtol=2e-3, atol=0.)            # packets on the very edge of a surface have no patch
+
     def test_stored_target_keeps_the_flux_of_small_deposits(self):
         """A saved and reloaded record holds the traced target although single deposits are far below float16's range."""
         car, scale = self.car, 1e-6
@@ -76,6 +87,15 @@ class TestBoundaryTraining(unittest.TestCase):
         self.assertLess(float((rec.rows(rows) - want).norm() / want.norm()), 1e-3)
         stored, unit = GT._stored(want * scale, (want * scale).mean())
         self.assertLess(float(((stored.float() * unit).sum() / (want.sum() * scale) - 1).abs()), 1e-3)
+
+    def test_record_saved_without_its_floor(self):
+        """Records from before the choice of normaliser hold the normaliser of Eq. 20 but not its floor: it is recovered on loading."""
+        d = GT.build_record(self.a, self.car, self.group_scale, self.ops, 6, ([0., 0., 0.], 1.), launches=1, count=1 << 18, seed=7,
+                            relation_rays=256, boundary=self.border, floor=.5)
+        new = GT.Record(d)
+        old = GT.Record({k: {a: b for a, b in v.items() if a != "base"} if k == "boundary" else v for k, v in d.items() if k != "base"})
+        torch.testing.assert_close(old.base, new.base, rtol=1e-5, atol=0.)
+        torch.testing.assert_close(old.boundary["base"], new.boundary["base"], rtol=1e-3, atol=0.)
 
     def test_training_lowers_both_parts_of_the_loss(self):
         car = self.car

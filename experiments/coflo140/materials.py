@@ -112,12 +112,31 @@ def _volume_t(nodes, device):
     return v
 
 
+class SurfaceGroups(MaterialGroups):
+    """The material groups of an adapter whose scene may hold dielectric objects (coflo.physical.optical_scene). Their boundaries have no surface
+    operator: their patches are in group -1, listed in ``border``, and their BSDFs make no group."""
+
+    def __init__(self, adapter, carrier):
+        super().__init__(adapter, carrier)
+        glass = {d["shape_id"] for d in getattr(adapter, "dielectrics", None) or []}
+        is_glass = [s.shape_id in glass for s in adapter.specs]
+        self.border = torch.nonzero(torch.tensor(is_glass, device=carrier.device)[carrier.patch_surface])[:, 0]
+        if glass:
+            surfaces, own = ({int(g) for g, on in zip(self.of_spec, is_glass) if on is kind} for kind in (False, True))
+            first = min(own)
+            if surfaces & own or max(surfaces) > first:         # the adapter lists its dielectric objects last
+                raise ValueError("the groups of the dielectric objects are not the last ones")
+            self.patch_group[self.border] = -1                  # group -1 reads the last entry of ``textured``: that of the glass
+            self.info = self.info[:first]
+
+
 class SceneMaterials:
     """Groups, responses and the state layout of one mesh scene configuration."""
 
     def __init__(self, adapter, carrier, rule, *, arm="family", compilers=None, log=print):
         self.adapter, self.carrier, self.rule, self.arm = adapter, carrier, rule, arm
-        self.groups = MaterialGroups(adapter, carrier)
+        self.groups = SurfaceGroups(adapter, carrier)
+        self.border = self.groups.border    # patches of dielectric boundaries: they stay on the reference lattices
         self.group_scale = self.groups.group_scale
         self.reps = self.groups.representatives(per_group=1, seed=rule["seed"])
         self.binds, self.sources = {}, {}
@@ -158,6 +177,7 @@ class SceneMaterials:
     def decide_layout(self, patch_size, fixed=None):
         """Runs the angular rule on every group and builds the layout. Returns (layout, features, table)."""
         rule = self.rule
+        fixed = self.border if fixed is None else fixed
         nodes, table, features = {}, {}, {}
         for g in sorted(self.reps):
             K = [self._compile(g, INCIDENT[1], OUTGOING[1], rule["per_node"], rule["seed"], k) for k in range(2)]
@@ -182,6 +202,7 @@ class SceneMaterials:
         """decide_layout, decided once per scene and arm: the group node counts, error table and response descriptors
         are kept in ``store`` and reused by later processes (both halves of a run use one layout)."""
         store = Path(store)
+        fixed = self.border if fixed is None else fixed
         if store.exists():
             d = torch.load(store, map_location="cuda", weights_only=False)
             self.nodes, self.table, self.features = d["nodes"], d["table"], d["features"]

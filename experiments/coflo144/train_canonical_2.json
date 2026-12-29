@@ -1,0 +1,37 @@
+{
+ "name": "WL140A, Lego, the procedure of all scenes, second seed",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "records": "results/coflo140a/final/lego_records_2",
+ "geometry": "results/coflo144/dev_e2/records",
+ "out": "results/coflo140a/final/lego_canonical_2",
+ "training": {
+  "steps": 6000,
+  "seed": 140102,
+  "normaliser": "prediction",
+  "every_patch": true,
+  "places": true,
+  "chunk": 0,
+  "by_light": true,
+  "shares": [
+   0.95,
+   8
+  ],
+  "generator": {
+   "octaves": 10,
+   "by_place": true,
+   "sight": 32
+  },
+  "validation_every": 500,
+  "floor": 0.05,
+  "clip": 10.0,
+  "record_seed": 140210000,
+  "validation_seed": 140190000,
+  "population": 4194304,
+  "records": 8,
+  "launches": 4,
+  "validation_launches": 8,
+  "evaluation_launches": 8,
+  "steps_per_record": 250
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "trial, no result: WL140A, Lego, the procedure of all scenes",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "records": "results/coflo140a/smoke_protocol/lego_records_1",
+ "geometry": "results/coflo144/dev_e2/records",
+ "out": "results/coflo140a/smoke_protocol/lego_canonical_1",
+ "training": {
+  "steps": 20,
+  "validation_every": 10,
+  "steps_per_record": 10,
+  "warmup": 5,
+  "seed": 11,
+  "normaliser": "prediction",
+  "every_patch": true,
+  "places": true,
+  "chunk": 0,
+  "by_light": true,
+  "shares": [
+   0.95,
+   8
+  ],
+  "generator": {
+   "octaves": 10,
+   "by_place": true,
+   "sight": 32
+  },
+  "floor": 0.05,
+  "clip": 10.0,
+  "record_seed": 11000,
+  "validation_seed": 19000,
+  "population": 4194304,
+  "records": 1,
+  "launches": 1,
+  "validation_launches": 1,
+  "evaluation_launches": 1
+ }
+}

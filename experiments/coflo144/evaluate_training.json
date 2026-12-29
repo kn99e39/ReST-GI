@@ -1,0 +1,16 @@
+{
+ "name": "WL140A, evaluation of the Lego trainings",
+ "base": "dev_e2_prediction.json",
+ "parts": "results/coflo140a/lego",
+ "reference": "results/coflo140a/lego_reference_x100",
+ "records": "results/coflo140a/final/lego_records_1",
+ "geometry": "results/coflo144/dev_e2/records",
+ "out": "results/coflo140a/final/lego",
+ "seed": 140900,
+ "launches": 8,
+ "training": {
+  "population": 4194304,
+  "evaluation_launches": 8,
+  "evaluation_seed": 140950000
+ }
+}

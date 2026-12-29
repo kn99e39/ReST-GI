@@ -94,6 +94,7 @@ def run_state(P, half, out):
     from coflo.transport.compose import explicit_orders
     from coflo.transport.generator import PatchGeometry
     from coflo.transport.operator import LayoutSpatial
+    from coflo.transport.relation_generator import CellGeometry, RelationGenerator
     from coflo.transport.relations import form_factors
     from coflo.transport.scene_state import SceneState, module_hash, tensor_hash
 
@@ -119,7 +120,7 @@ def run_state(P, half, out):
 
     torch.cuda.reset_peak_memory_stats()
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=scenes.partition(P))
     car = SurfaceCarrier(adapter.specs, device="cuda")
     width, height = adapter.resolution
     lap("scene_carrier")
@@ -134,10 +135,13 @@ def run_state(P, half, out):
     generator, geometry, meta = None, None, None
     if P.get("generator"):
         generator, meta = GT.load(ROOT / P["generator"])
-        F, opened = form_factors(adapter, car, P["relation_rays"], seed + 1)
-        geometry = PatchGeometry(car, F, opened, GT.patch_response_features(car, mats.group_scale, ops, table=mats.features),
-                                 meta["frame"])
-        del F
+        if isinstance(generator, RelationGenerator):
+            geometry = CellGeometry.build(adapter, car, ops, spatial, layout, generator.cells(car), rays=P["relation_rays"], seed=seed + 1)
+        else:
+            F, opened = form_factors(adapter, car, P["relation_rays"], seed + 1)
+            geometry = PatchGeometry(car, F, opened, GT.patch_response_features(car, mats.group_scale, ops, table=mats.features),
+                                     meta["frame"])
+            del F
         lap("generator_geometry")
     identity = dict(scene=name, path=scenes.SCENES[name]["path"], patch_size=P["patch_size"], back=P["back"], sizes=P.get("sizes"),
                     patches=car.NP)

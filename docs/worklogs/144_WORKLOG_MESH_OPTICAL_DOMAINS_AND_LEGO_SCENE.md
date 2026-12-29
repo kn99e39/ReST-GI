@@ -668,3 +668,58 @@ which is stable (6.3e-3 to 9.0e-3): b_2 below 0.5 and b_3 below 0.8 of it, and n
 
 **Checks.** Nine repeats in three processes: all pass, largest values 1.74e-3 (b_2), 5.1e-3 (b_3), 1.8e-4 (total flux). A layout build whose wall
 reflectance is wrong by 0.3 % or by 0.1 % is rejected: its total flux in b_2 is off by 5.4e-3 and 1.9e-3.
+
+### 4.11 Defect of the Lego reference: the red lamp (2026-12-26, found in the work of 140A)
+
+**What is wrong.** `glass_red` absorbs green and blue and lets red pass: its extinction for red is exactly 0. Mitsuba's `volpathmis`, which renders the reference R0 (`reference.py`), loses the light of such a channel; `volpath` returns NaN there.
+On the lamp of the cab (some 30 pixels at 256 x 256) R0 has a red radiance of 0.045. With a thousandth of the largest extinction in that channel it has 0.221, and with the tint put on the interfaces in place of the volume as well.
+The package does not read these volumes; its images were right and the reference was not.
+
+**Repair.** `lego_scene.py` gives every channel at least a thousandth of the largest extinction, and `reference.py` switches `AtomicReduceLocal` off (4.9). New references with the seeds and samples of the old ones (2 x 2,048 a pixel):
+`results/coflo140a/lego_reference/R0_h{0,1}.npz`. The old ones stay where they are (`results/coflo144/dev/`). 99 % of the pixels are equal bit by bit; red is brighter by 0.16 % over the image, nine tenths of it on the lamp.
+
+**What it changes.** The scores of this worklog were taken against the old reference. The development images of `dev_e2` against both:
+
+| | whole image, relative error | light R / G / B | red lamp, light R / G / B |
+| --- | --- | --- | --- |
+| learned boundaries, old reference | 0.0300 +- 0.0113 | 0.958 / 1.026 / 1.012 | 4.50 / 0.87 / 0.96 |
+| learned boundaries, repaired | 0.0298 +- 0.0114 | 0.957 / 1.026 / 1.012 | 0.86 / 0.87 / 0.96 |
+| physical boundaries, old reference | 0.0464 +- 0.0071 | 0.939 / 1.020 / 1.012 | 3.82 / 0.86 / 0.96 |
+| physical boundaries, repaired | 0.0469 +- 0.0069 | 0.938 / 1.020 / 1.012 | 0.74 / 0.86 / 0.96 |
+
+No statement of this worklog on the whole image changes. A statement on the red lamp alone would have been wrong.
+
+### 4.12 Defect of the Lego reference: thin yellow layers over opaque parts, and the blue of the yellow parts (2026-12-26, found in the work of 140A)
+
+**How it was seen.** In a picture of 512 x 512 the six holes in the end plate of the bucket are dark red in the reference and as bright as the plate in CoFLO, also in the light that the camera traces alone, without a state. At the bottom of a hole stands an
+opaque yellow disc, 1.5e-4 under the surface of the yellow body: the parts were grown by 1e-4 before their union (2.2).
+
+**Cause.** Mitsuba starts a ray (1 + max |p|) x 8.9e-5 off the surface that it leaves, here up to 1.8e-4. A path that leaves such a disc starts beyond the yellow layer, in the open, and `volpathmis` goes on as if it were in the medium, which takes the green and the
+blue. On all yellow parts the same offset skips the first part of the medium. 3.5 and 3.7 had read this from the package's own walk with other offsets; here Mitsuba itself is asked.
+
+**Test.** The constant part of the offset shrinks against a larger scene. `lego_scene.build(enlarge=100)` has all lengths times 100 and the extinctions divided by 100: the same picture, but the offset on the yellow parts is 4.1e-5 of the scene and no longer 1.29e-4 (means).
+`volpathmis`, scalar variant on the CPU, 256 x 256, two runs of 512 samples each:
+
+| light of a CoFLO picture (140A, Lego, half 0) over Mitsuba's, R / G / B | whole image | yellow parts |
+| --- | --- | --- |
+| scene at its own size, offset 1.29e-4 | 0.978 / 1.027 / 1.012 | 0.979 / 1.054 / 1.138 |
+| 100 times as large, 4.1e-5 | 0.974 / 1.002 / 1.002 | 0.975 / 1.010 / 1.043 |
+| on the line through these two, offset 0 | 0.972 / 0.991 / 0.998 | 0.973 / 0.991 / 1.004 |
+| on the parabola with a third size (one half, 2.18e-4), offset 0 | 0.969 / 0.990 / 0.997 | 0.971 / 0.989 / 0.998 |
+
+In the holes (36 pixels), red / green: 0.136 / 0.015 at its own size, 0.516 / 0.126 at 100 times, 0.501 / 0.131 at 10,000 times; CoFLO 0.430 / 0.114.
+
+**Observation 3 of 4.8 has its cause.** The blue of the yellow parts was not 14 to 15 % too bright in CoFLO; it was that much too dark in the reference.
+
+**Repair.** `reference.py` renders the scene 100 times as large (`--enlarge`, 100 by default). New references with the seeds and samples of the old ones: `results/coflo140a/lego_reference_x100/` (`R0_h{0,1}.npz`, 256 x 256, 2 x 2,048 samples; `total_512_h{0,1}.npz`, 512 x 512,
+2 x 1,024). The old ones stay where they are. What is left of the offset still costs the new reference, by the line above, about 1 % of the green and 0.5 % of the blue of the whole image, 2 % and 4 % on the yellow parts.
+
+**What it changes.** The pictures of 4.8 against both references, relative error of 8 x 8 blocks of the sum of the channels:
+
+| | old reference | rendered 100 times as large |
+| --- | --- | --- |
+| production composition, learned boundaries | 0.0256 +- 0.0113, light 0.973 / 1.025 / 1.012 | 0.0338 +- 0.0108, light 0.968 / 0.998 / 1.003 |
+| physical control, explicit orders | 0.0464 +- 0.0071, light 0.939 / 1.020 / 1.012 | 0.0588 +- 0.0070, light 0.934 / 0.994 / 1.003 |
+
+The errors grow: too little red in the picture and too little green in the reference had cancelled in the sum. Green and blue are now right, and 3 % of the red are missing in the production composition, 7 % in the control; 3.5 and 3.7 place that in the states from
+the third event on. The control is above the tolerance of 5 % against the new reference, and was below it against the old one.

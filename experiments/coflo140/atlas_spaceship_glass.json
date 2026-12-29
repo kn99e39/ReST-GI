@@ -1,0 +1,25 @@
+{
+ "what": "spaceship of WL140 on the atlas partition, with its glass canopy in the transport (owner's order of 2026-12-26; worklog 140A)",
+ "base": "atlas_spaceship.json",
+ "glass": {
+  "Glass": {
+   "ior": 1.5,
+   "alpha": 0.01,
+   "max_internal": 128
+  }
+ },
+ "glass_boundary": {
+  "seed": 140601,
+  "n_train": 262144,
+  "n_val": 16384,
+  "steps": 6000
+ },
+ "out": "results/coflo140a/spaceship_glass",
+ "training": {
+  "normaliser": "prediction",
+  "select": "patch_l2",
+  "steps_per_record": 500,
+  "validation_launches": 16,
+  "population": 4194304
+ }
+}
