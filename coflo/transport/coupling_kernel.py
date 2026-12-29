@@ -471,9 +471,9 @@ class SplitCoupling:
                 bare = new(count, NB, S * S, A * A, 3)
                 step(outgoing.full.values, bare)
         if split.parts:
+            onto_lobed = zeros(t["lobed_numbers"])                              # (the largest one first: a GB in one piece is not found any more once the senders' tables have taken their places from the free ones)
             more, senders = self._lobes(outgoing)
             leaving.update(more)
-            onto_lobed = zeros(t["lobed_numbers"])
             amounts = zeros(len(split.lobed_patches), 2, t["many"], 3) if fans else None
         self.data.set(rows=rows, inside=int(rel.car is C.car), takes=t["takes"], flat=flat, wide=wide, values=outgoing.full.values if m else None, bare=bare,
                       own=sent["own"], many=t["many"], base=t["base"], span=t["span"], lands=t["lands"], strides=t["strides"], onto_flat=onto_flat, onto_full=onto_full, onto_lobed=onto_lobed,
