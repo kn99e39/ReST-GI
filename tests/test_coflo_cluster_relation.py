@@ -337,6 +337,23 @@ class ThingsOnSurfacesTest(unittest.TestCase):
                 adapter = car = scene = ex = before = None
                 gc.collect()
 
+    def test_a_room_covers_nothing_that_stands_in_it(self):
+        """A room as one closed mesh, and in it a block with its back 6 cm before a wall, nearer than twice the size of its patches: the wall is met from within in all directions there, but the block stands in the room. What a second
+        block stands on without a gap is covered as ever."""
+        with tempfile.TemporaryDirectory() as folder:
+            meshes = dict(room=box((2, 1.5, 1), (0, 0, 1)), block=box((.5, .4, .3), (0, 1.04, .8)), low=box((.3, .3, .2), (-1, -.6, .2)))
+            meshes["room"] = meshes["room"][0], meshes["room"][1][:, ::-1], None, None                  # (towards the inside)
+            for name, mesh in meshes.items():
+                write_obj(Path(folder) / f"{name}.obj", *mesh)
+            grey = dict(type="diffuse", reflectance=dict(type="rgb", value=.5))
+            scene = mi.load_dict(dict(type="scene", sensor=dict(type="perspective"), **{name: dict(type="obj", id=name, filename=str(Path(folder) / f"{name}.obj"), face_normals=True, bsdf=grey) for name in meshes}))
+        adapter = MeshSceneAdapter(scene, .4, mesh=dict(partition="atlas"))
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        ex = scene_exposure(adapter, car, scene=KernelScene(adapter, car))
+        under = {name: float(((1 - ex.exposed) * car.patch_area)[car.patch_surface == car.index[name]].sum()) for name in ("room", "block", "low")}
+        self.assertLess(under["block"], 1e-6)                                   # (its back alone has .6 m^2)
+        self.assertAlmostEqual(under["room"], .36, delta=.02)                   # the floor under the low block
+
     def test_the_light_lies_where_nothing_near_shades_it(self):
         """Every surface but the things on the floor and on the wall sends the same light: how much of it comes to the places of a patch is the share of their directions in which something bright is met first. What comes from far
         away used to lie on all of a patch, on its covered part and in the shade of a thing too."""
