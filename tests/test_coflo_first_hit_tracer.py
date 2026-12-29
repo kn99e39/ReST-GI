@@ -27,6 +27,7 @@ from coflo.rendering import first_hit as fh                             # noqa: 
 from coflo.rendering import kernel_camera as kc                         # noqa: E402
 from coflo.rendering.kernel_camera import LEFT, KernelCamera            # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport import split_states                                # noqa: E402
 from coflo.transport.split_states import NOBODY                         # noqa: E402
 from tests.test_coflo_kernel_camera import apart, by_pixel              # noqa: E402
 from tests.test_coflo_scene_kernel import made, rays                    # noqa: E402
@@ -224,11 +225,12 @@ class FirstHitTracerTest(unittest.TestCase):
         R = self.ours
         R.update()
         camera = lambda spp, seed: KernelCamera(R.adapter, R.carrier, spp, seed, scene=R.tracer, material=R._material(), chains=R.chains)
-        self.assertTrue(R.state.sees(1000))
-        for spp, reads in ((1, None), (4, None), (6, 2)):
+        self.assertTrue(R.state.sees())
+        for spp, reads, most in ((1, None, 1 << 24), (4, None, 1 << 24), (6, 2, 1 << 24), (4, None, 5000)):          # (the last one by several launches)
             base, records = camera(spp, 9).trace_first(reads=reads)
             H = camera(spp, 9).read(records, R.state)
-            whole, seen, count = camera(spp, 9).whole(R.state, reads=reads)
+            with mock.patch.object(split_states, "SEEN", most):
+                whole, seen, count = camera(spp, 9).whole(R.state, reads=reads)
             self.assertEqual(count, len(records["pixel"]))
             self.assertGreater(float(H.abs().max()), 0)
             self.assertLess(float((seen - H).abs().max() / H.abs().max()), 2e-6)
