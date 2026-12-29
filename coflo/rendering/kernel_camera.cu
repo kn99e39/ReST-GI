@@ -183,7 +183,17 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     float coat[3] = {0, 0, 0};                          // SKY: of a direction drawn at the read point, beta for the glossy part of the response alone
     const int depths = least(view.depths, DEPTHS - 1);
     if (shots.key) shots.key[id] = -1;
-    for (int depth = 0; depth <= depths; ++depth) {
+    // Where the path meets glass before anything else has happened to it, it goes both ways: what comes back at once, what goes through after that path has ended. (A lamp that is mirrored in a dome of glass is a
+    // hundred times as bright as what lies behind it: a coin that sends one path in twenty-five there made two thirds of the noise of the Spaceship.) Later events draw one way.
+    struct { bool held; int depth; float beta[3]; vec way, o, from; real pdf; } fork = {false, 0, {0, 0, 0}, way, o, eye, 0};
+    unsigned seed = view.seed;
+    for (int branch = 0, first = 0; branch < 2; ++branch) {
+    if (branch) {
+        if (!fork.held) break;
+        first = fork.depth + 1, way = fork.way, o = fork.o, reach = FAR, part = true, part_pdf = fork.pdf, part_from = fork.from, ending = own = false, seed = mixed(view.seed ^ 0x9e3779b9u);
+        for (int c = 0; c < 3; ++c) beta[c] = fork.beta[c];
+    }
+    for (int depth = first; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
         float L[3];
         reach = FAR;
@@ -219,7 +229,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         // the light that comes straight from the emitters
         const bool apart = SKY && !narrow;
         for (int k = 0, many = apart ? view.suns : 1; k < many; ++k) {
-            const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, view.seed), uniform(id, dimension + 32 * k + 1, view.seed)} : point(index * many + k, pixel, view.key, 1);
+            const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, seed), uniform(id, dimension + 32 * k + 1, seed)} : point(index * many + k, pixel, view.key, 1);
             const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, 0, to_light.y, true) : towards(scene, x.p, to_light.x, to_light.y);
             const vec to = to_local(x, lit.d);
             if (lit.pdf > 0 && (open_both ? fabs(to.z) : to.z) > real(1e-7)) {
@@ -263,7 +273,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             if (known) {
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
-                if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, view.seed), beta, view.share, direct);
+                if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
                 if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct);
             } else
                 sums.left[0] = 1;
@@ -274,8 +284,14 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             open += 1;
             break;
         }
-        const Pair onward = depth ? Pair{uniform(id, dimension + 4, view.seed), uniform(id, dimension + 5, view.seed)} : point(index, pixel, view.key, 2);
-        const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, view.seed), onward.x, onward.y);
+        const Pair onward = depth ? Pair{uniform(id, dimension + 4, seed), uniform(id, dimension + 5, seed)} : point(index, pixel, view.key, 2);
+        const bool both = open_both && own && !branch;
+        if (both) {
+            const Scattered through = sample(scene, x.material, x.u, x.v, wi, 0, onward.x, onward.y, false, 2);
+            fork.held = through.pdf > 0, fork.depth = depth, fork.way = to_world(x, through.wo), fork.o = leave(x, fork.way), fork.from = x.p, fork.pdf = through.pdf;
+            for (int c = 0; c < 3; ++c) fork.beta[c] = beta[c] * through.weight[c];
+        }
+        const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, seed), onward.x, onward.y, false, both ? 1 : 0);
         if (!(drawn.pdf > 0) || !((open_both ? fabs(drawn.wo.z) : drawn.wo.z) > real(1e-7))) break;
         if (SKY && !narrow) {
             matte(scene, x.material, x.u, x.v, wi, drawn.wo.z, coat);
@@ -285,6 +301,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         if (!(isfinite(beta[0]) && isfinite(beta[1]) && isfinite(beta[2]))) break;
         way = to_world(x, drawn.wo), o = leave(x, way);
         part = true, part_pdf = drawn.pdf, part_from = x.p, ending = coated, own = false;
+    }
     }
     const float opened[3] = {open, open, open};
     add(sums.emit + 3 * size_t(pixel), emit), add(sums.direct + 3 * size_t(pixel), direct), add(sums.open + 3 * size_t(pixel), opened);

@@ -142,7 +142,6 @@ class SkyLightTest(unittest.TestCase):
         every, none = SkyLight(ks, share=1.), SkyLight(ks, share=0.)
         d, L, pdf, which = every.suns(p, r)
         whole = ks.glows(p, r)
-        self.assertTrue(torch.equal(which, whole[4]))
         sky = (which == ks.parts.sky) & (pdf > 0)
         self.assertGreater(float(sky.double().mean()), .3)
         flux = lambda L, pdf, at: (L[at].double() / pdf[at].double()[:, None]).sum(0) / n

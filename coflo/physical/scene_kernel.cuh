@@ -381,8 +381,9 @@ struct Scattered {
 // A direction drawn from a material for light or sight from wi. pick, r1, r2: three numbers in [0, 1). The parts are chosen as Mitsuba's
 // plugins choose them (roughplastic: by its specular sampling weight and the share that goes through the boundary); pdf is the density of all
 // parts together, the one that eval_pdf returns. Of glass wo can lie on the other side; light: a path that carries flux from a source, which
-// a boundary between two indices does not divide by the square of the index.
-FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, real pick, real r1, real r2, bool light = false) {
+// a boundary between two indices does not divide by the square of the index. only: 1, 2: of glass what comes back, what goes through, for a caller who follows both: the weight then holds the share of the light that
+// goes there, and pdf stays the density of ``eval_pdf``, for weights against another way to find the same light.
+FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, real pick, real r1, real r2, bool light = false, int only = 0) {
     Scattered out = {vec{0, 0, 1}, 0, {0, 0, 0}, false};
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
@@ -390,12 +391,14 @@ FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, re
         if (wi.z == 0) return out;
         const vec m = visible_normal(row[M_FLAGS] & GGX, matter[F_ALPHA], wi.z < 0 ? -1 * wi : wi, r1, r2);
         const real index = matter[F_ETA], c = dot(wi, m), over = c >= 0 ? 1 / index : index, square = 1 - (1 - c * c) * over * over;     // (over: the index here over that beyond)
-        const bool through = pick >= fresnel(c, index) && square > 0;
+        const real back = fresnel(c, index);
+        const bool through = only ? only == 2 : pick >= back && square > 0;
+        if (through && !(square > 0)) return out;
         out.wo = through ? unit((c * over + (c >= 0 ? -sqrt(most(square, 0_r)) : sqrt(most(square, 0_r)))) * m - over * wi) : 2 * c * m - wi;
         float value[3];
         out.glossy = true, out.pdf = eval_pdf(scene, material, u, v, wi, out.wo, value);
         if (!(out.pdf > 0) || (out.wo.z * wi.z > 0) == through) { out.pdf = 0; return out; }
-        for (int k = 0; k < 3; ++k) out.weight[k] = float(value[k] / out.pdf * (light && through ? 1 / (over * over) : 1_r));
+        for (int k = 0; k < 3; ++k) out.weight[k] = float(value[k] / out.pdf * (light && through ? 1 / (over * over) : 1_r) * (only ? (through ? 1 - back : back) : 1_r));
         return out;
     }
     const bool behind = wi.z < 0;

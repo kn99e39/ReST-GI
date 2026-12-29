@@ -199,6 +199,7 @@ class KernelCamera:
         self.sky, self.middle, self.shots, self._wants_shots = sky, bool(middle), None, bool(shots)
         self.program = Program(SOURCE) if sky is None else Program(SOURCE, SKY=1)
         self.left = 0                                   # records of the last pass whose address the carrier gave
+        self.ways = 2 if getattr(adapter, "dielectrics", None) else 1
 
     def _narrow(self, min_lobe):
         """[surfaces] int32: where the path goes on (see the module text); None: nowhere."""
@@ -232,7 +233,7 @@ class KernelCamera:
             return (base, H, 0 if samples["pixel"] is None else len(samples["pixel"]), *(() if made is None else (made(base, H),)))
         out, rec, reads, count, left, late = self.start(max_delta, min_lobe, reads, points=False) if passed is None else passed
         H, bad = torch.zeros((self.pixels, 3), dtype=DT, device="cuda"), torch.zeros(1, dtype=torch.int32, device="cuda")
-        field.seen(rec, self.pixels * reads, count, H, bad)
+        field.seen(rec, self.pixels * reads * self.ways, count, H, bad)
 
         def answer():
             mean = lambda x, many: x if many == 1 else x / many
@@ -272,7 +273,7 @@ class KernelCamera:
         zeros = lambda: torch.zeros((n, 3), dtype=DT, device="cuda")
         out = dict(EMIT=zeros(), L1=zeros(), medium_first=zeros(), open=zeros())
         left, count = (torch.zeros(1, dtype=torch.int32, device="cuda") for _ in range(2))
-        groups, rows = _groups(self.material), n * reads                         # a sample leaves one record at most
+        groups, rows = _groups(self.material), n * reads * self.ways             # a sample leaves one record at most, one that meets glass first two
         empty = lambda *shape, dtype=torch.float32: torch.empty(shape, dtype=dtype, device="cuda") if rows else None
         rec = dict({k: empty(rows, dtype=torch.int32) for k in ("surface", "prim", "pixel", "patch", "bin")}, group=empty(rows, dtype=torch.int32) if groups is not None else None,
                    point=empty(rows, 3), direction=empty(rows, 3), weight=empty(rows, 3), scale=empty(rows, 3) if groups is not None else None, q=empty(rows, 4))

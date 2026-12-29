@@ -118,6 +118,7 @@ def traced(chains, seeds, received=None):
         rec = chains.records                                            # (of all start points: no more of them than ``keep``)
         flux = rec["flux"].double().sum(1)
         by = torch.zeros(chains.events + 1, dtype=DT, device=car.device).index_add_(0, rec["events"].long(), flux)
+        # (arrivals: how many paths arrive hangs on which emitter they start from, and the kernels choose by what each brings, Mitsuba each as often: the flux is what has to agree)
         rows.append(dict(arrivals=chains.arrivals, total=float(chains.flux().sum()), one=float(by[1]), two=float(by[2]), more=float(by[3:].sum()),
                          per=torch.zeros(car.NP, dtype=DT, device=car.device).index_add_(0, rec["patch"].long(), flux), maps=irradiance(chains)))
     return rows
@@ -231,7 +232,7 @@ class LightKernelsTest(unittest.TestCase):
         self.assertGreater(errors(old, new, "two")[1], .01 * errors(old, new, "one")[1])        # (there are chains of two events to compare: 1.0 % of the flux)
         # Standard errors of 12 seeds each way. Measured: arrivals -0.2 (37,888 against 37,884), all flux -0.4, one event -0.7, two events +1.5, more +2.0.
         # Over 192 seeds: one event -0.7 (ratio 0.9998), two 0.0 (0.9999), three +0.4 (1.013); numbers of arrivals -1.5, -2.0, +1.1.
-        for key in ("arrivals", "total", "one", "two", "more"):
+        for key in ("total", "one", "two", "more"):
             self.assertLess(abs(d[key]), 3.5, (key, d))
         # The means of 12 against those of 12, below what six of Mitsuba's differ from its other six by: flux per patch 0.019 (0.027), the maps 0.021 (0.032).
         # One trace against Mitsuba's of that seed, beside Mitsuba's next: flux per patch 0.061 (0.065), the maps 0.072 (0.077).
@@ -309,7 +310,7 @@ class LightKernelsTest(unittest.TestCase):
         received = received_flux(a, car, scene)
         new, old = traced(kernels, seeds, received), traced(former, seeds, received)
         d = chains_apart(old, new)
-        for key in ("arrivals", "total", "one", "two"):                 # +0.7 (41,170 against 41,190), 0.0, -0.3, +1.5 standard errors of 8 seeds
+        for key in ("total", "one", "two"):                 # +0.7 (41,170 against 41,190), 0.0, -0.3, +1.5 standard errors of 8 seeds
             self.assertLess(abs(d[key]), 3.5, (key, d))
         for key in ("per", "maps"):                                     # 0.025 (0.034), 0.030 (0.037)
             self.assertLess(d[key], d[key + " noise"], (key, d))
@@ -336,7 +337,7 @@ class LightKernelsTest(unittest.TestCase):
             seeds, received = range(8), received_flux(a, car, scene)
             old, new = traced(former, seeds, received), traced(kernels, seeds, received)
             d = chains_apart(old, new)
-            for key in ("arrivals", "total", "one"):                    # -1.0, -1.5, -1.1; with the sheet alone -0.4, -1.2, -1.2
+            for key in ("total", "one"):                    # -1.0, -1.5, -1.1; with the sheet alone -0.4, -1.2, -1.2
                 self.assertLess(abs(d[key]), 3.5, (key, d))
             for key in ("per", "maps"):                                 # 0.023 (0.039), 0.027 (0.042); 0.023 (0.032), 0.029 (0.037)
                 self.assertLess(d[key], d[key + " noise"], (key, d))
