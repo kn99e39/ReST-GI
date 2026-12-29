@@ -311,6 +311,17 @@ class MeshSceneAdapter:
             frames[spec.shape_id] = spec, np.array(spec.to_world, np.float64).reshape(4, 4)
         return frames[spec.shape_id][1]
 
+    def _called(self, name):
+        """What a mesh is called among the parameters of Mitsuba's scene: its id, or, where the file gave it none, something else, found by its vertices."""
+        names = self.__dict__.setdefault("_names", {})
+        if name not in names:
+            end, params = ".vertex_positions", self._params
+            names[name] = name
+            if name + end not in params:
+                own = self.mi.traverse(next(s for s in self.mitsuba_scene.shapes() if s.id() == name))[end[1:]].index
+                names[name] = next(key[:-len(end)] for key in params.keys() if key.endswith(end) and params[key].index == own)
+        return names[name]
+
     def catch_up(self):
         """Brings Mitsuba's scene to the poses that edits with mitsuba=False gave the carrier. Returns whether it was behind."""
         mi, dr, poses = self.mi, self.dr, self._stands.behind
@@ -320,7 +331,7 @@ class MeshSceneAdapter:
             self._params = mi.traverse(self.mitsuba_scene)
         params, normals = self._params, {}
         for name, pose in poses.items():
-            keys = f"{name}.vertex_positions", f"{name}.vertex_normals"
+            keys = tuple(f"{self._called(name)}.{what}" for what in ("vertex_positions", "vertex_normals"))
             if name not in self._loaded:
                 shaded = keys[1] in params and dr.width(params[keys[1]]) > 0
                 self._loaded[name] = (dr.unravel(mi.Point3f, mi.Float(params[keys[0]])), dr.unravel(mi.Normal3f, mi.Float(params[keys[1]])) if shaded else None)

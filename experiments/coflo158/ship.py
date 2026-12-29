@@ -4,7 +4,7 @@ all that is on it rises by 0.3 (group 0) and turns by 30 degrees about the uprig
 COFLO158_BUDGET: patches of a surface at most, by its area (coflo.physical.mesh_scene.budget_sizes); the protocol of worklog 140 has 4,096, which gives the two sheets of the backdrop, 80 m wide, 12,696 of the scene's 16,377 patches.
 The carrier of another budget is kept beside the responses.
 COFLO158_PARTS: the folder of worklog 140A with spaceship/ and spaceship_glass/ (carriers, the boundary network of the glass) and the generators. COFLO158_KEPT: where compiled responses are kept."""
-import json, math, os, sys, time
+import copy, json, math, os, sys, time
 from pathlib import Path
 import coflo                                                            # noqa: F401  (first)
 import mitsuba as mi
@@ -66,11 +66,11 @@ class Ship:
         name = "spaceship_glass" if glass else "spaceship"
         self.P = scenes.protocol(scenes.ROOT / "experiments" / "coflo140" / f"atlas_{name}.json")
         self.kept = KEPT / f"{name}_{BUDGET}"
-        if BUDGET == 4096:
-            what = torch.load(PARTS / name / "spaceship_carrier.pt", map_location="cpu", weights_only=False)["what"]
-            self.P.update(out=os.path.relpath(PARTS / name, scenes.ROOT), surface_budget=None, sizes=dict(zip(what["shapes"], what["sizes"])))
-        else:
-            self.P.update(out=os.path.relpath(self.kept, scenes.ROOT), surface_budget=BUDGET, sizes=None)
+        what = torch.load(PARTS / name / "spaceship_carrier.pt", map_location="cpu", weights_only=False)["what"]
+        sizes = dict(zip(what["shapes"], what["sizes"]))
+        if BUDGET != 4096:                                                                          # (sqrt(area / budget): from the sizes of the protocol, since shape.surface_area() does not come back here)
+            sizes = {n: max(size * math.sqrt(4096 / BUDGET), self.P["patch_size"]) if size > self.P["patch_size"] else size for n, size in sizes.items()}
+        self.P.update(out=os.path.relpath(PARTS / name if BUDGET == 4096 else self.kept, scenes.ROOT), surface_budget=None, sizes=sizes)
         scenes.SCENES["spaceship"] = dict(path=str(scenes.ROOT / "datasets/Spaceship/scene.xml") if glass else BARE, resolution=size)
         if glass:
             scenes.SCENES["spaceship"]["path"] = "C:/Projects/ReST-GI/datasets/Spaceship/scene.xml"
@@ -152,3 +152,42 @@ class Ship:
 
     def renderer(self, model=None, **settings):
         return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (self.features, self.frame), **settings)
+
+
+FINE = 4
+
+
+def tent(x):
+    """[H, W, C] with the scene's pixel filter from an image of FINE x FINE sub-pixels (experiments/coflo155/data.py)."""
+    k = torch.arange(-FINE, FINE, device=x.device)
+    w = (1 - (k + .5).abs() / FINE).to(x.dtype)
+    for _ in range(2):
+        n = x.shape[0] // FINE
+        at = torch.arange(n, device=x.device)[:, None] * FINE + FINE // 2 + k
+        v = w * ((at >= 0) & (at < n * FINE))
+        x = torch.einsum("pk,pkwc->pwc", v / v.sum(1, keepdim=True), x[at.clamp(0, n * FINE - 1)]).transpose(0, 1)
+    return x
+
+
+def filtered(r, seed, each=16, adapter=None):
+    """[H, W, 3] on the host: the held state's image with the scene's pixel filter, by FINE^2 x ``each`` samples a pixel."""
+    view = copy.copy(r.adapter if adapter is None else adapter)
+    W, H = view.resolution
+    view.resolution, out = (W * FINE, H * FINE), 0
+    for j in range(each):
+        out = out + r.image(1, seed + j, adapter=view, reconstructor=None)[0].float() / each
+    return tent(out.view(H * FINE, W * FINE, 3)).double().cpu().numpy()
+
+
+def references():
+    """{frame: image} of the poses that the reference point was measured at (C:/Projects/NRC_Scenes: Mitsuba, 32,768 samples, the scene's pixel filter; path_of(frame), the lamps in the cabin go along)."""
+    z = np.load("C:/Projects/NRC_Scenes/Scenes/runs/reference_spaceship.npz")
+    return {k: z[f"frame_{k}"].astype(np.float64) for k in (0, 16, 32)}
+
+
+def errors(x, y):
+    """The numbers of the reference point (C:/Projects/NRC_Scenes/Scenes/scores.py)."""
+    if "C:/Projects/NRC_Scenes/Scenes" not in sys.path:
+        sys.path.append("C:/Projects/NRC_Scenes/Scenes")
+    import scores
+    return scores.errors(x, y)

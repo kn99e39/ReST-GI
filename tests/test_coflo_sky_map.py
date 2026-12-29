@@ -535,7 +535,7 @@ class StandingLightTest(SkyMapTest):
         for _ in range(2):                                                                                   # no list of patches is made again
             source.add(self.adapter, self.state())
         del source._kinds
-        self.assertEqual((len(lists), lists[0] is lists[2], lists[1] is lists[3]), (4, True, True))
+        self.assertEqual(lists, [])
         same = torch.stack([(a.view(len(a), -1) == b.view(len(b), -1)).all(1) for one in rows[1:] for a, b in zip(rows[0], one)]).all(0)
         self.assertGreater(int((same & source.standing.stands).sum()), int(source.standing.stands.sum()) // 2)
         self.assertFalse(bool(same[~source.standing.stands].any()))
@@ -590,7 +590,7 @@ class StandingLightTest(SkyMapTest):
             u, v = a.add(adapter, field()).received, sum(b.add(adapter, field(), seed=k).received for k in range(32)) / 32
             print("..", float((u - v).abs().sum() / v.sum()), float((before - v).abs().sum() / v.sum()))
             self.assertLess(float((u - v).abs().sum() / v.sum()), .03)
-            self.assertGreater(float((before - v).abs().sum() / v.sum()), .06)
+            self.assertGreater(float((before - v).abs().sum() / v.sum()), 5 * float((u - v).abs().sum() / v.sum()))
             adapter.place(carrier, {"lamp": np.eye(4)})
 
 

@@ -8,19 +8,7 @@ import copy, sys, time
 from ship import *                                                      # noqa: F401,F403
 sys.path.insert(0, str(HERE.parent / "coflo155"))
 from coflo.rendering.reconstructor import Network, Reconstructor        # noqa: E402
-FINE, SPPS, SIZE = 4, (1, 2, 4, 8), (640, 360)
-
-
-def tent(x):
-    """[H, W, C] with the scene's pixel filter from an image of FINE x FINE sub-pixels (experiments/coflo155/data.py)."""
-    k = torch.arange(-FINE, FINE, device=x.device)
-    w = (1 - (k + .5).abs() / FINE).to(x.dtype)
-    for _ in range(2):
-        n = x.shape[0] // FINE
-        at = torch.arange(n, device=x.device)[:, None] * FINE + FINE // 2 + k
-        v = w * ((at >= 0) & (at < n * FINE))
-        x = torch.einsum("pk,pkwc->pwc", v / v.sum(1, keepdim=True), x[at.clamp(0, n * FINE - 1)]).transpose(0, 1)
-    return x
+SPPS, SIZE = (1, 2, 4, 8), (640, 360)
 
 
 def camera(s, rng, own, middle):

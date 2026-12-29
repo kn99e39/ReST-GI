@@ -102,6 +102,7 @@ class SkyMap:
                 self.within = torch.zeros_like(self.apart), torch.zeros_like(self.parted)
                 self._part(stand, STANDING, None, self.within)
             self._part(everything, ALL, self.within, anew=True)
+            self._near((), worlds)                                              # (.. with something near them now: they are asked again when it has gone)
         else:
             moved = tuple(i for i, (a, b) in enumerate(zip(self._worlds, worlds)) if a is not b and not torch.equal(a, b))
             if not moved:
@@ -141,7 +142,7 @@ class SkyMap:
 
     def _near(self, moved, worlds):
         """The patches (on the host) that may be cut otherwise than at the build before: those with something of another body near them (KernelScene.kinds: what of their own is near them stays), now or then, and those of the
-        moved shapes that belong to no body that has a kind."""
+        moved shapes that belong to no body that has a kind. All of them where the bodies are others than then."""
         scene, car = self.points.scene, self.points.car
         kinds = scene.surface_kinds
         if self._rest is None or self._rest[2] != scene.divisions:              # the boxes of the patches, middle and half size, where they were loaded, and by bodies
@@ -157,7 +158,7 @@ class SkyMap:
             for kind in sorted(set(kinds.tolist())):
                 for some in ([np.flatnonzero(kinds == kind)] if kind != REST else np.flatnonzero(kinds == kind)[:, None]):       # (those without a kind of their own one by one)
                     self._bodies[kind, int(some[0])] = np.flatnonzero(np.isin(surface, some))
-            self._close = np.zeros(self.P, dtype=bool)
+            self._close = np.ones(self.P, dtype=bool)
         boxes, shapes, _ = scene.body_boxes()
         of, now = scene.kinds[shapes], np.zeros(self.P, dtype=bool)
         on = on_host(scene.surface)[shapes]
