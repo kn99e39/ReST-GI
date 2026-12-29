@@ -64,7 +64,7 @@ def one_room(room, patch, out):
         torch.cuda.reset_peak_memory_stats()
         torch.manual_seed(1)
         t = time.time()
-        r = room.renderer(GlobalGenerator(octaves=10, by_place=True).to("cuda").eval(), links=links, rays=16, factors=.1, small=small)
+        r = room.renderer(GlobalGenerator(octaves=10, by_place=True).to("cuda").eval(), links=links, rays=16, factors=.1, small=small, reconstructor=None)
         wait()
         made, rows, split = time.time() - t, [], r.states.split
         for k in range(-4, int(P["frames"])):

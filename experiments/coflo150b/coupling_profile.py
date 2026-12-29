@@ -62,7 +62,7 @@ else:
     model, meta = load(P["generator"])
     S.update({k: meta["settings"][k] for k in ("patch_size", "budget", "links", "rays")})
 room = dining.Room(512, 512, S["patch_size"], S["budget"], log=lambda s: None).compile()
-R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"])
+R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
 N, split = int(P["frames"]), R.states.split
 print(f"{room.carrier.NP} patches: {len(split.flat_patches)} flat, {len(split.full_patches)} full, {len(split.lobed_patches)} lobed; parts (patches, numbers, leaving, form): "
       f"{[(len(p), p.op.numbers, p.op.leaving, type(p.op).__name__) for p in split.parts]}; chain surfaces {0 if R.chains is None else len(R.chains.patches)} patches")

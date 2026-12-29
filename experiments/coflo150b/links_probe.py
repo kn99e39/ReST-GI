@@ -19,7 +19,7 @@ P.update({k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[1:])})
 wait = torch.cuda.synchronize
 room = dining.Room(512, 512, .8, log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"])
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"], reconstructor=None)
 rel, car = R.coupling.rel, room.carrier
 for k in range(2):
     room.place(path_of(k, 40)); R.coupling.update(); wait()

@@ -245,7 +245,7 @@ def main():
         from coflo.transport.generator import GlobalGenerator
         torch.manual_seed(1)
         model = GlobalGenerator().to("cuda").eval()
-    R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=P["small"])
+    R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=P["small"], reconstructor=None)
     ways, told, follow = Ways(room, R), {}, R.coupling.update
 
     def update(*more, **how):                                                  # what the relation says of its update

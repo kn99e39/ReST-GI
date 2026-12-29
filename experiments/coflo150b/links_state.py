@@ -26,7 +26,7 @@ P.update({k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[3:])})
 model, meta = load(sys.argv[1])
 P.update({k: meta["settings"][k] for k in ("patch_size", "budget", "links", "rays")})
 room = dining.Room(512, 512, P["patch_size"], P["budget"], log=lambda s: None).compile()
-R = room.renderer(model, links=dict(P["links"], **P["set"]), rays=P["rays"], small=P["small"])
+R = room.renderer(model, links=dict(P["links"], **P["set"]), rays=P["rays"], small=P["small"], reconstructor=None)
 car, out = room.carrier, {}
 draw = torch.Generator(device="cuda").manual_seed(7)
 held = torch.nonzero(R.read.slot[:car.NP] != NOBODY)[:, 0]

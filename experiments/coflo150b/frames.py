@@ -32,7 +32,7 @@ def main():
     model, meta = load(a.generator)
     P.update({k: meta["settings"][k] for k in ("patch_size", "budget", "links", "rays")})
     room = dining.Room(*a.size, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=P["small"])
+    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=P["small"], reconstructor=None)
     told, follow, wait, rows = {}, renderer.coupling.update, torch.cuda.synchronize, []
 
     def update(*more, **how):                                                  # what the relation says of its update

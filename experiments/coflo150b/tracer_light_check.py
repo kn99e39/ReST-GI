@@ -58,7 +58,7 @@ def save():
 t0 = time.time()
 room = dining.Room(512, 512, DEFAULTS["patch_size"], DEFAULTS["budget"], log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=DEFAULTS["links"], rays=DEFAULTS["rays"], factors=.1, small=P["small"])
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=DEFAULTS["links"], rays=DEFAULTS["rays"], factors=.1, small=P["small"], reconstructor=None)
 a, car, chains, points, states = room.adapter, room.carrier, R.chains, R.points, R.states
 t1 = time.time()
 ok, why = sk.supported(a)

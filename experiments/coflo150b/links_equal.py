@@ -118,7 +118,7 @@ def compare(a, b, car):
 LK.KernelLinkRelation.__init__ = kept
 room = dining.Room(512, 512, .8, log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=dict(P["links"], **P["set"]), small=P["small"])
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=dict(P["links"], **P["set"]), small=P["small"], reconstructor=None)
 rel, car = R.coupling.rel, room.carrier
 args, settings = made[0]
 print(f"{car.NP} patches on {len(car.specs)} surfaces, {rel.stats['leaves']:,} leaves, {len(rel.row):,} entries; settings {json.dumps(dict(P['links'], **P['set']))}, small {P['small']}, "

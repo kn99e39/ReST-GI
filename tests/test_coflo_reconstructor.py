@@ -1,9 +1,10 @@
-"""The Reconstructor (coflo.rendering.reconstructor): its kernels against the same on tensors, its two networks, and its place behind the first-hit camera."""
+"""The Reconstructor (coflo.rendering.reconstructor): its kernels against the same on tensors, its networks, the scene that one belongs to, and its place behind the first-hit camera, by default and on request."""
 import gc
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import torch
@@ -44,7 +45,7 @@ def same(key, dy, dx):
 class ReconstructorTest(unittest.TestCase):
     def test_what_the_network_is_told(self):
         parts, r = lights(1), rc.Reconstructor(rc.Network("folded"))
-        for spp in (1, 2, 3, 4):
+        for spp in (1, 2, 3, 4, 6):                                      # (6: told as an image of 4, the most that the networks are trained with)
             s = shots(spp, spp)
             told, light = r.tell(*parts, s, spp, (W, H), fold=1)
             told, key, shade = told.view(H, W, -1).double(), s["key"].view(H, W, spp), s["shade"].view(H, W, spp, 8).double()
@@ -56,7 +57,7 @@ class ReconstructorTest(unittest.TestCase):
             albedo = mean(shade[..., 4:7])
             ring = lambda k: sum(same(key, k * dy, k * dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx) / 8
             want = torch.cat((torch.log1p(low), torch.log1p(high), hit.mean(2), *(same(key, *d)[..., None] for d in ((0, 0), (0, 1), (1, 0), (1, 1), (1, -1))), *(ring(k)[..., None] for k in (2, 4, 8)),
-                              mean(shade[..., :3]), mean(shade[..., 3:4]) / 5, torch.full_like(low[..., :1], np.log2(spp) / 11), albedo, (mean(bright(shade[..., 4:7]) ** 2) - bright(albedo) ** 2).clamp_min(0).sqrt()), 2)
+                              mean(shade[..., :3]), mean(shade[..., 3:4]) / 5, torch.full_like(low[..., :1], np.log2(min(spp, 4)) / 11), albedo, (mean(bright(shade[..., 4:7]) ** 2) - bright(albedo) ** 2).clamp_min(0).sqrt()), 2)
             torch.testing.assert_close(told, want, rtol=2e-3, atol=2e-3)
             again = r.tell(*parts, s, spp, (W, H))[0]                    # .. and folded
             torch.testing.assert_close(again.permute(2, 0, 1)[None].float(), rc.folded(told.permute(2, 0, 1)[None].float(), 2), rtol=1e-3, atol=1e-3)
@@ -105,6 +106,29 @@ class ReconstructorTest(unittest.TestCase):
         finally:
             shutil.rmtree(folder, ignore_errors=True)
 
+    def test_the_images_that_it_is_for(self):
+        """Down to 9 x 9 pixels the image is one of numbers; what is smaller, whose borders could not be mirrored, is refused."""
+        r, half = rc.Reconstructor(rc.Network("full")), rc.Reconstructor(rc.Network("folded"))
+        parts, s = lights(9), shots(1, 10)
+        for w, h in ((9, 9), (9, 16), (33, 10)):
+            n = w * h
+            x = r(*(p[:n] for p in parts), dict(key=s["key"][:n], shade=s["shade"][:n]), 1, (w, h))
+            self.assertTrue(r.fits((w, h)) and bool(torch.isfinite(x).all()))
+            self.assertGreater(float(x.min()), 0)
+        with self.assertRaisesRegex(ValueError, "at least 9 x 9"):
+            r(*(p[:8 * 20] for p in parts), s, 1, (20, 8))
+        self.assertEqual([r.fits((20, 8)), r.fits((20, 20), rc.MOST), r.fits((20, 20), rc.MOST + 1), half.fits((20, 21)), half.fits((20, 22))], [False, True, False, False, True])
+
+    def test_the_networks_that_are_kept(self):
+        """Every file in ``networks`` is one of a Network and carries the mark of a scene."""
+        files = sorted(rc.NETWORKS.iterdir())
+        self.assertGreater(len(files), 0)
+        for file in files:
+            self.assertRegex(file.name, r"^[a-z0-9_]+_[0-9a-f]{16}\.pt$")
+            kept = torch.load(file, map_location="cpu", weights_only=True)
+            rc.Network(kept["kind"]).load_state_dict(kept["state"])
+            self.assertTrue(all(x.dtype == torch.float16 and bool(torch.isfinite(x).all()) for x in kept["state"].values()))
+
 
 @unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
 class ReconstructorInTheRenderer(unittest.TestCase):
@@ -139,6 +163,85 @@ class ReconstructorInTheRenderer(unittest.TestCase):
         far = (records["point"].double() - eye).norm(dim=1)
         off = (shade[:, 3].view(-1, 2)[records["pixel"]].double() - far[:, None]).abs().amin(1)
         self.assertGreater(float((off < 1e-3 * far).double().mean()), .6)                                     # (the others were read behind a mirror)
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
+class ReconstructorByDefault(unittest.TestCase):
+    """The renderer takes the network that is kept for its scene, and none where there is none."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tests.test_coflo_first_hit_tracer import FirstHitTracerTest as Base
+        Base.setUpClass()
+        cls.base, cls.folder = Base, Path(tempfile.mkdtemp())
+        torch.manual_seed(5)
+        net = rc.Network("full")
+        torch.nn.init.normal_(net.head.weight, std=.3)
+        cls.file = cls.folder / f"small_scene_{rc.mark(Base.carrier)}.pt"
+        rc.Reconstructor.save(net, cls.file)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.base.tearDownClass()
+        shutil.rmtree(cls.folder, ignore_errors=True)
+        gc.collect()
+
+    def test_the_mark_is_that_of_the_scene(self):
+        """The same after an edit, with other patches and other direction bins; another one for a scene with another shape."""
+        from coflo.geometry.surfaces import SurfaceCarrier
+        from coflo.physical.mesh_scene import MeshSceneAdapter
+        from tests.test_coflo_first_hit_tracer import EDIT, REST
+        a, car = self.base.adapter, self.base.carrier
+        mine = rc.mark(car)
+        a.place(car, EDIT)
+        self.assertEqual(rc.mark(car), mine)
+        a.place(car, REST)
+        coarse = SurfaceCarrier(MeshSceneAdapter(self.base.scene, 1.1, mesh=dict(partition="atlas")).specs, nz=2, nphi=8, device="cuda")
+        self.assertNotEqual((coarse.NP, coarse.NB), (car.NP, car.NB))
+        self.assertEqual(rc.mark(coarse), mine)
+        self.assertNotEqual(rc.mark(SurfaceCarrier(a.specs[1:], device="cuda")), mine)
+
+    def test_the_image_goes_through_the_network_of_the_scene(self):
+        renderer = self.base.renderer
+        with mock.patch.object(rc, "NETWORKS", self.folder):
+            r, never = renderer(), renderer(reconstructor=None)
+            by_dr_jit = renderer(tracer="mitsuba")
+        for x in (r, never, by_dr_jit):
+            x.update()
+        self.assertEqual((r.unreconstructed, never.reconstructor, by_dr_jit.reconstructor), ("", None, None))
+        self.assertIn("Mitsuba was asked for", by_dr_jit.unreconstructed)
+        (image, parts), (plain, same_parts) = r.image(4, 3), r.image(4, 3, reconstructor=None)
+        self.assertEqual((parts["reconstructed"], same_parts["reconstructed"]), (True, False))
+        near = lambda a, b: torch.testing.assert_close(a, b, rtol=1e-4, atol=1e-6)                             # (two passes add the records of a pixel up in another order)
+        for k in ("EMIT", "L1", "H", "open"):
+            near(parts[k], same_parts[k])                                                                      # what was traced stays as it is
+        self.assertTrue(torch.equal(plain, same_parts["EMIT"] + same_parts["L1"] + same_parts["H"]))
+        self.assertGreater(float((image - plain).abs().max()), .01 * float(plain.max()))
+        close = lambda a, b: self.assertLess(float((a - b).abs().max()), .003 * float(plain.max()))            # (.. and the network runs in half precision)
+        close(image, r.image(4, 3, reconstructor=rc.Reconstructor(self.file))[0])
+        close(plain, never.image(4, 3)[0])
+        # rays that were sent off ahead for a view are those of its image
+        r.update(view=dict(spp=4, seed=3))
+        close(r.image(4, 3)[0], image)
+        # .. and what it is not for: too many samples, a tiny view, a camera that Mitsuba traces
+        self.assertFalse(r.image(rc.MOST + 1, 3)[1]["reconstructed"])
+        import copy
+        view = copy.copy(self.base.adapter)
+        view.resolution = (8, 12)
+        self.assertFalse(r.image(1, 3, adapter=view)[1]["reconstructed"])
+        self.assertFalse(by_dr_jit.image(1, 3)[1]["reconstructed"])
+        with self.assertRaisesRegex(ValueError, "does not keep what the Reconstructor asks"):
+            by_dr_jit.image(1, 3, reconstructor=r.reconstructor)
+        with self.assertRaisesRegex(ValueError, "does not keep what the Reconstructor asks"):
+            renderer(tracer="mitsuba", reconstructor=self.file)
+
+    def test_a_scene_without_a_network(self):
+        r = self.base.ours
+        self.assertEqual((r.reconstructor, r.unreconstructed), (None, "no network was trained on this scene"))
+        r.update()
+        image, parts = r.image(1, 3)
+        self.assertFalse(parts["reconstructed"])
+        self.assertTrue(torch.equal(image, parts["EMIT"] + parts["L1"] + parts["H"]))
 
 
 if __name__ == "__main__":

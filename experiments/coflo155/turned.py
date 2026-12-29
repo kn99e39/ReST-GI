@@ -26,6 +26,7 @@ def main(table, out, nets):
     cases = {"as the scene has it": (ASIS, {}, path_of(0, 48)), **{f"light at {a} degrees": (a, {}, path_of(0, 48)) for a in TRIED},
              "objects turned": (ASIS, turned(rooms.room.carrier, lambda: 50, 120), [.5, .4, .1, .1, .1])}          # (the chairs by 50 degrees, the things on the table by 120, the lamps low: worklog 152)
     for case, (angle, objects, pose) in cases.items():
+        r = None                                                        # (the renderer of the case before goes first: two of the default settings do not fit)
         r = rooms.arranged(case, angle, objects)
         rooms.place(pose)
         r.update()

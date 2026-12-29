@@ -43,7 +43,7 @@ def timed(f, name):
 
 room = dining.Room(512, 512, .8, log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"], small=P["small"])
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=P["links"], small=P["small"], reconstructor=None)
 
 
 def frame(k):

@@ -28,7 +28,7 @@ def main():
     model, meta = load(a.generator)
     P, got, t0 = meta["settings"], dict(ours=[], camera=[], traced=[], traced_one=[], v=[]), time.time()
     room = dining.Room(*a.size, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=a.small)
+    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=a.small, reconstructor=None)
     shape = lambda x: x.float().cpu().numpy().reshape(a.size[1], a.size[0], 3).astype(np.float16)
     for k in range(a.first, min(a.first + a.count, a.frames)):
         v = path_of(k, a.frames)

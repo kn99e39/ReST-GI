@@ -40,7 +40,7 @@ def main():
     model, meta = load(GENERATOR)
     S = meta["settings"]
     room = dining.Room(512, 512, S["patch_size"], S["budget"], log=say).compile()
-    r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"])
+    r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
     car, K = room.carrier, r.factors
     NP, NB, split, rel, area = int(car.NP), int(car.NB), r.states.split, r.coupling.rel, car.patch_area.double()
     traced = np.load(MOVIE)["traced"]

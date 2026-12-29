@@ -3,6 +3,7 @@
 #include "../physical/half.cuh"
 
 constexpr int TOLD = 24, SIDE = 5, TAPS = SIDE * SIDE, INNER = 32, PASSES = 3;      // numbers that the network is told of a pixel; taps of a pass; numbers that it gives a pixel
+constexpr int TAUGHT = 4;                   // samples a pixel up to which the networks are trained: an image of more is told as one of so many
 FN int mirrored(int i, int n) { return i < 0 ? -i : i >= n ? 2 * n - 2 - i : i; }
 
 struct Shots {                              // the first hits of the camera's rays (kernel_camera.cu)
@@ -81,7 +82,7 @@ KERNEL tell(unsigned n, Shots s, const double *emit, const double *direct, const
     for (int c = 0; c < 7; ++c) mean[c] *= per;
     const float bright = .2126f * mean[4] + .7152f * mean[5] + .0722f * mean[6];
     for (int c = 0; c < 3; ++c) out[15 + c] = mean[c], out[20 + c] = mean[4 + c];
-    out[18] = mean[3] / 5, out[19] = log2f(float(s.spp)) / 11, out[23] = sqrtf(most(mean[7] * per - bright * bright, 0.f));
+    out[18] = mean[3] / 5, out[19] = log2f(float(least(s.spp, TAUGHT))) / 11, out[23] = sqrtf(most(mean[7] * per - bright * bright, 0.f));
     uint4 *to = (uint4 *)told + ((size_t(y / fold) * (s.width / fold) + x / fold) * (fold * fold) + (y % fold * fold + x % fold)) * (TOLD / 8);
     #pragma unroll
     for (int k = 0; k < TOLD / 8; ++k) to[k] = eight(out + 8 * k);

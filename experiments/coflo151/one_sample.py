@@ -36,7 +36,7 @@ def main():
     model, meta = load(sys.argv[1])
     P, movie, t0 = meta["settings"], np.load(sys.argv[2])["traced"], time.time()
     room = dining.Room(512, 512, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    r = room.renderer(model, links=P["links"], rays=P["rays"], small=float(sys.argv[5]) if len(sys.argv) > 5 else None, sky=SKY)
+    r = room.renderer(model, links=P["links"], rays=P["rays"], small=float(sys.argv[5]) if len(sys.argv) > 5 else None, sky=SKY, reconstructor=None)
     maps, standing, rows, kept = r.points.sky, r.points.standing, [], dict(path=[], camera=[], points=[])
     shape = lambda x: x.float().cpu().numpy().reshape(512, 512, 3)
     for k in range(48):

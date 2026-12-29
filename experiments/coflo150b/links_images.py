@@ -47,7 +47,7 @@ P.update({k: json.loads(v) for k, v in (s.split("=", 1) for s in sys.argv[3:])})
 model, meta = load(sys.argv[1])
 S, got = meta["settings"], dict(ours=[], camera=[], v=[])
 room = dining.Room(512, 512, S["patch_size"], S["budget"], log=lambda s: None).compile()
-R = room.renderer(model, links=dict(S["links"], **P["set"]), rays=S["rays"], factors=.1, small=P["small"])
+R = room.renderer(model, links=dict(S["links"], **P["set"]), rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
 shape = lambda x: x.float().cpu().numpy().reshape(512, 512, 3).astype(np.float16)
 for k in range(48):
     v = path_of(k, 48)

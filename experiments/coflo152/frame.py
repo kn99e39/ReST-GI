@@ -30,7 +30,7 @@ def made(exact):
     P = meta["settings"]
     room = dining.Room(N, N, P["patch_size"], P["budget"], log=lambda s: None).compile()
     room.place(path_of(0, 48))
-    r = room.renderer(model, links=P["links"], rays=P["rays"], small=None if exact else .04, sky=dict(suns=4, first=8), clusters=True)
+    r = room.renderer(model, links=P["links"], rays=P["rays"], small=None if exact else .04, sky=dict(suns=4, first=8), clusters=True, reconstructor=None)
     r.update()
     return room, r
 

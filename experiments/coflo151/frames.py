@@ -19,7 +19,7 @@ def main():
     model, meta = load(sys.argv[1])
     P, wait, small = meta["settings"], torch.cuda.synchronize, float(sys.argv[3]) if len(sys.argv) > 3 else None
     room = dining.Room(512, 512, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    r = room.renderer(model, links=P["links"], rays=P["rays"], small=small, sky=SKY)
+    r = room.renderer(model, links=P["links"], rays=P["rays"], small=small, sky=SKY, reconstructor=None)
     maps, kept, rows, begin = r.points.sky, r.points.standing, dict(camera=[], points=[]), []
     while kept.count < kept.passes:
         room.adapter.place(room.carrier, dining.placement(path_of(len(begin), FRAMES)), mitsuba=False); wait(); t = time.perf_counter()

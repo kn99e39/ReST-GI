@@ -58,7 +58,7 @@ def main():
         mask = {"as it is": lambda: None, "small": lambda: smallest, "unread small": lambda: smallest & unread, "unread": lambda: unread.clone()}[name]()
         FH.smallest_patches = lambda carrier, share, mask=mask: mask
         torch.cuda.reset_peak_memory_stats()
-        r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=None if mask is None else .04)
+        r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=None if mask is None else .04, reconstructor=None)
         if unread is None:
             unread = r.chains.unread.clone()
         wait()

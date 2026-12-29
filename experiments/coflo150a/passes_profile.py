@@ -33,7 +33,7 @@ def wrap(owner, name):
 
 room = dining.Room(512, 512, .8, log=lambda s: None).compile()
 torch.manual_seed(1)
-R = room.renderer(GlobalGenerator().to("cuda").eval(), links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1))
+R = room.renderer(GlobalGenerator().to("cuda").eval(), links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1), reconstructor=None)
 
 
 def frame(k):

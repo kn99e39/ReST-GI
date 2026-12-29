@@ -22,7 +22,8 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
                           coflo.transport.material_readout: R is read at the surface point itself, so the material
                           group and the scale of that point are applied at the read, not on the state's lattice
   image()                 the camera-side first-hit pass (trace_first of a KernelCamera or a TransportCamera: EMIT and L1, hits
-                          with a delta response continued physically) and the read of R at its records: image = EMIT + L1 + H
+                          with a delta response continued physically) and the read of R at its records: image = EMIT + L1 + H,
+                          and in a scene that a Reconstructor was trained on this sum without its noise (``reconstructor``)
 
 Who traces the rays through the scene (``tracer``). Three passes of a frame do: the camera, the delta chains and the source
 state. In a scene that the kernels of this package know entirely (coflo.physical.scene_kernel.supported: triangle meshes and
@@ -42,6 +43,10 @@ The sky (``sky="points"``). One light sample a pixel is what an image of one sam
 request the camera's sample asks the sun alone, the environment's brightest spots (coflo.physical.sky_light), and the light of the sky at the read point is read from the map
 that the points of the source state leave on every patch (coflo.transport.sky_map); the rays of these points then go where their patch sees the sky. Who owns which light path does not
 change. The maps are smoothed, so the image has a small error that more samples do not take away; the images of a camera that Mitsuba traces are as without.
+
+The noise of the image (``reconstructor``). An image of few samples goes through the Reconstructor by default (coflo.rendering.reconstructor: a filter that a small network draws for every pixel from the image's own
+first hits), where the kernels trace the camera and a network was trained on the scene: its weights hold for no other one. ``unreconstructed`` says why a renderer has none; then the image is the sum of its parts. The parts
+that image() returns beside it are always those that were traced: what a state lacks is measured on them, or on an image that was asked for without it (image(reconstructor=None)).
 
 In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
 that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,
@@ -93,6 +98,7 @@ from ..transport.standing_light import StandingLight
 from ..transport.split_states import SplitResponse, smallest_patches
 from .kernel_camera import KernelCamera
 from .kernel_camera import supported as camera_supported
+from .reconstructor import Reconstructor, of_scene
 from .transport_camera import TransportCamera, pixel_count
 
 SAMPLES = 1 << 24               # camera samples of one kernel pass, at most
@@ -121,7 +127,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True, clusters=False):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True, clusters=False, reconstructor="auto"):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -164,9 +170,12 @@ class FirstHitRenderer:
         clusters: the relation among the surfaces in another form (coflo.transport.cluster_relation): links between clusters of patches for what is far, and for what is near rays from the patches, in place of links between every two patches. True, or a
         dict of its settings (eps, eps_r); ``links`` is then not used. It needs the scene for kernels (``tracer``) with surfaces that are meshes in atlas charts, or rectangles; ValueError where it cannot be.
         curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
-        link lies evenly on its element, and the read state joins what the dense one does."""
+        link lies evenly on its element, and the read state joins what the dense one does.
+        reconstructor: what takes the noise out of the images (see the module text): "auto" (the network that was trained on this scene, coflo.rendering.reconstructor.of_scene, where there is one), a Reconstructor of
+        this scene or the file of one (ValueError where Mitsuba traces), or None: the images as they are."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
+        self._take_reconstructor(reconstructor)
         self.generator, self.local, self.medium = generator, local, medium
         able = rotation and material and getattr(generator, "start", "s") == "s"
         if split and not able:
@@ -246,6 +255,20 @@ class FirstHitRenderer:
                 raise scene_kernel.Unsupported(self.untraced)
         else:
             raise ValueError("tracer must be 'auto', 'kernels', 'mitsuba' or a KernelScene")
+
+    def _take_reconstructor(self, asked):
+        """``reconstructor`` (what image() takes the noise out by, or None) and ``unreconstructed`` (then: why there is none)."""
+        self.reconstructor, self.unreconstructed = None, ""
+        if asked is None or asked is False:
+            self.unreconstructed = "it was not asked for"
+        elif self.tracer is None:
+            self.unreconstructed = f"the camera through Mitsuba does not keep what the Reconstructor asks ({self.untraced})"
+            if asked != "auto":
+                raise ValueError(self.unreconstructed)
+        elif asked != "auto" or (asked := of_scene(self.carrier)) is not None:
+            self.reconstructor = asked if isinstance(asked, Reconstructor) else Reconstructor(asked)
+        else:
+            self.unreconstructed = "no network was trained on this scene"
 
     def _take_sky(self):
         """The maps of the sky for the present scene for kernels, where the renderer was asked for them (``sky``)."""
@@ -395,9 +418,12 @@ class FirstHitRenderer:
         for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
         self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
-    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=None):
+    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
         """The arguments of image(), those that were not given filled in."""
         adapter = self.adapter if adapter is None else adapter
+        if reconstructor is True:
+            size = adapter.resolution if isinstance(adapter.resolution, (tuple, list)) else (adapter.resolution,) * 2
+            reconstructor = self.reconstructor if self.reconstructor is not None and self.reconstructor.fits(size, spp) else None
         if getattr(adapter, "medium", None) is not None:
             raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
         batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution))) if batch is None else batch
@@ -406,22 +432,24 @@ class FirstHitRenderer:
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains, shots=view["reconstructor"] is not None)
+                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]))
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
         return (self.carrier.pose_revision, None if self.chains is None or self.chains.standing is None else self.chains.standing.now, None if self.points is None or self.points.sky is None else self.points.builds)
 
-    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=None):
+    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
-        EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
+        EMIT, L1 and H as they were traced, whether the image is reconstructed or their sum, the mask open, the number of read records and the seconds of the camera pass and of the read).
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
         Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
         max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass. middle: the one sample of a pixel (spp=1) goes through its middle
         and not through a random point of it (KernelCamera; ValueError where Mitsuba traces). Rays that update(view=) sent off for these arguments are not sent again.
-        reconstructor: a coflo.rendering.reconstructor.Reconstructor of this scene, which takes the noise out of the image; its parts stay as they were traced. None (default): the image as it is."""
+        reconstructor: True (default): the renderer's own, where it has one, the kernels trace this camera and the image is one for it (Reconstructor.fits: neither tiny nor of very many samples); another Reconstructor of this
+        scene (ValueError where Mitsuba traces); None: the image as it is, the sum of its parts."""
         if self.state is None:
             raise RuntimeError("no state: call update() first")
+        own = reconstructor is True
         view, (drawn, self._drawn), stages = self._view(spp, seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle, reconstructor=reconstructor), (self._drawn, None), Stages()
         kernels = passed = None
         if drawn is not None and drawn[0] == view and drawn[1] == self._read_by_camera() and not self.stale and self._with_chains == (self.chains is not None):
@@ -437,12 +465,13 @@ class FirstHitRenderer:
                     self.points.sky.follow(self.seed)   # (as the chains: the camera's part is up to date also with a state from before an edit)
                 camera = self._camera(view, self.chains if self._with_chains else None)
             else:
-                if middle or reconstructor is not None:
+                if middle or view["reconstructor"] and not own:
                     raise ValueError("the camera through Mitsuba draws its place in the pixel, and does not keep what the Reconstructor asks")
+                view["reconstructor"] = None
                 camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None)
-        together = lambda base, H: base["EMIT"] + base["L1"] + H
+        together, reconstructor = lambda base, H: base["EMIT"] + base["L1"] + H, view["reconstructor"]
         if kernels:
-            made = together if reconstructor is None else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height))
+            made = together if not reconstructor else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height))
             base, H, count, image = camera.whole(self.state, max_delta=max_delta, min_lobe=min_lobe, reads=reads, passed=passed, made=made)
             stages.lap("trace")
         else:
@@ -451,4 +480,4 @@ class FirstHitRenderer:
             H, count = camera.read(records, self.state), 0 if records["pixel"] is None else len(records["pixel"])
             image = together(base, H)
         stages.lap("read")
-        return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count, seconds=stages)
+        return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, reconstructed=bool(reconstructor), open=base["open"], records=count, seconds=stages)

@@ -1,6 +1,6 @@
 """train_reconstructor.py: WL155: trains a Reconstructor on the views of data.py.
 
-    python train_reconstructor.py data_folder out.pt kind [steps]     kind: full, folded or light (coflo.rendering.reconstructor.Network)
+    python train_reconstructor.py data_folder out.pt kind [steps]     kind: full, folded or light (coflo.rendering.reconstructor.Network); data_folder: several with a comma between them (worklog 155A)
 
 It goes on from out.pt.part where it was stopped (COFLO155_SECONDS: how long a run may take). Views whose number ends in 9 are left out and looked at at the end alone. The loss is what PSNR sees, the squared difference of
 the images as they are shown (white at 1, sRGB), and beside it a little of the difference of the logarithms of the two lights, so that light above white counts too. The last weights are taken; no choice among them."""
@@ -43,7 +43,7 @@ def loss_of(net, told, light, clean):
 
 class Views:
     def __init__(self, folder, held_out=False):
-        files = [p.parent for p in sorted(Path(folder).glob("[0-9]*/clean.npy")) if (p.parent.name[-1] == "9") == held_out]
+        files = [p.parent for f in str(folder).split(",") for p in sorted(Path(f).glob("[0-9]*/clean.npy")) if (p.parent.name[-1] == "9") == held_out]
         self.rows, self.spps = [{p.stem: np.load(p, mmap_mode="r") for p in f.glob("*.npy")} for f in files], (1, 2, 4)      # (half precision; on the disk, the system keeps what it can)
         print(len(files), "views" + (" held out" if held_out else ""), f"{sum(x.nbytes for r in self.rows for x in r.values()) / 1e9:.1f} GB on the disk", flush=True)
 
@@ -99,13 +99,14 @@ def main(folder, out, kind, steps):
                 os._exit(0)                                             # (the threads have batches in hand)
     Reconstructor.save(net, out, steps=steps, log=log, seconds=spent + time.time() - t0)
     part.unlink(missing_ok=True)
-    held, net = Views(folder, held_out=True), net.eval()
-    with torch.no_grad():
+    net = net.eval()
+    for held in (Views(f, held_out=True) for f in folder.split(",")):
         for s in held.spps:
             e = []
             for r in held.rows:
                 told, light, clean = (torch.from_numpy(np.array(r[k])).cuda().permute(2, 0, 1)[None].float() for k in (f"told_{s}", f"light_{s}", "clean"))
-                made, want = loss_of(net, told, light, clean)[1], clean[:, :3] + clean[:, 3:]
+                with torch.no_grad():
+                    made, want = loss_of(net, told, light, clean)[1], clean[:, :3] + clean[:, 3:]
                 e.append([float(-10 * torch.log10((shown(x) - shown(want)).square().mean())) for x in (light[:, :3] + light[:, 3:], made)])
             print(f"held-out views, {s} samples: {np.mean(e, 0)[0]:.2f} -> {np.mean(e, 0)[1]:.2f} dB against the same state without noise", flush=True)
     print("done", kind, steps, f"steps, {spent + time.time() - t0:.0f} s", flush=True)

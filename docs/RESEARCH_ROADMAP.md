@@ -36,4 +36,4 @@ Runtime optimization is subordinate to the central question. Global-factor reuse
 - Extend supported optical domains, non-rigid edits and participating media only under separately approved scope.
 - Dataset acquisition and provenance may continue under existing bounded authorisation; expensive reference generation, training and custom datasets require their own scope.
 
-Reconstruction research is closed; no mandatory integration. Historical experimental candidates are not active development dependencies. Consult worklogs only when relevant to an actual current problem.
+Reconstruction research is closed; what it left is the default last step of an image ([Architecture](Architecture.md#execution-and-evaluation)), not a part of the transport. Historical experimental candidates are not active development dependencies. Consult worklogs only when relevant to an actual current problem.

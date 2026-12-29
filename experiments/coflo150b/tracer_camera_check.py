@@ -50,7 +50,7 @@ t0 = time.time()
 model, meta = load(a.generator)
 P = meta["settings"]
 room = dining.Room(SIZE, SIZE, P["patch_size"], P["budget"], log=lambda s: None).compile()
-renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=a.small)
+renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=a.small, reconstructor=None)
 adapter, car = room.adapter, room.carrier
 scale = getattr(renderer.spatial, "group_scale", None)
 material = getattr(getattr(scale, "__self__", scale), "at_hit", None) if renderer.read is not None else None

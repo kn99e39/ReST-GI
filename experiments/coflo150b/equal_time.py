@@ -23,7 +23,7 @@ def main():
     model, meta = load(sys.argv[1])
     P, wait, out = meta["settings"], torch.cuda.synchronize, []
     room = dining.Room(512, 512, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    R = room.renderer(model, links=P["links"], rays=P["rays"], small=float(sys.argv[3]) if len(sys.argv) > 3 else None)
+    R = room.renderer(model, links=P["links"], rays=P["rays"], small=float(sys.argv[3]) if len(sys.argv) > 3 else None, reconstructor=None)
     path, ours, traced = mi.load_dict(dict(type="path", max_depth=8, rr_depth=100)), {s: [] for s in OURS}, {s: [] for s in TRACED}
     turns = [path_of(k, 48) for k in range(REPEAT + 4)]
     for spp in OURS:                                                    # the first few of every setting do not count

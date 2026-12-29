@@ -46,7 +46,7 @@ def main():
         log.flush()
     t0 = time.time()
     room = dining.Room(256, 256, P["patch_size"], P["budget"], log=lambda s: say(event="scene", text=s)).compile()
-    renderer = room.renderer(None, links=P["links"], rays=P["rays"])
+    renderer = room.renderer(None, links=P["links"], rays=P["rays"], reconstructor=None)
     say(event="relation", patches=room.carrier.NP, entries=len(renderer.coupling.rel.row), seconds=time.time() - t0)
     records = teach.Placements(room, renderer, P["depth"], max(1, math.ceil(P["steps"] / P["steps_per_record"])), P["seed"], P["floor"])
     held = teach.Placements(room, renderer, P["depth"], P["held_out"], P["seed"] + 1, P["floor"])

@@ -17,4 +17,4 @@ mitsuba = ["mitsuba==3.5.1", "drjit==0.4.6"]
 include = ["coflo", "coflo.*"]
 
 [tool.setuptools.package-data]
-coflo = ["**/*.cu", "**/*.cuh"]
+coflo = ["**/*.cu", "**/*.cuh", "rendering/networks/*.pt"]

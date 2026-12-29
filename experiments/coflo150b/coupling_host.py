@@ -31,7 +31,7 @@ model, meta = load(P["generator"])
 S = dict(DEFAULTS)
 S.update({k: meta["settings"][k] for k in ("patch_size", "budget", "links", "rays")})
 room = dining.Room(512, 512, S["patch_size"], S["budget"], log=lambda s: None).compile()
-R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"])
+R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
 wait = torch.cuda.synchronize
 
 host, lap, take, start = [], Stages.lap, Stages.take, Stages.start

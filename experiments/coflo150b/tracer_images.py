@@ -19,7 +19,7 @@ def render(a):
     model, meta = load(a.generator)
     P, got, t0 = meta["settings"], dict(ours=[], camera=[], v=[]), time.time()
     room = dining.Room(*a.size, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=a.small, seed=a.seed, tracer=a.way)
+    R = room.renderer(model, links=P["links"], rays=P["rays"], factors=.1, small=a.small, seed=a.seed, tracer=a.way, reconstructor=None)
     assert R.on_kernels == (a.way == "kernels"), R.untraced
     shape = lambda x: x.float().cpu().numpy().reshape(a.size[1], a.size[0], 3).astype(np.float16)
     for k in range(a.first, min(a.first + a.count, a.frames)):

@@ -52,7 +52,7 @@ P.update({k: v if k == "generator" else json.loads(v) for k, v in (s.split("=", 
 model, meta = load(P["generator"])
 S = meta["settings"]
 room = dining.Room(512, 512, S["patch_size"], S["budget"], log=lambda s: None).compile()
-R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"])
+R = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
 car, dev = room.carrier, room.carrier.device
 gen = torch.Generator(device="cpu").manual_seed(150)
 read = torch.nonzero(R.read.slot[:car.NP] != NOBODY)[:, 0].cpu()         # the patches that the state has rows for

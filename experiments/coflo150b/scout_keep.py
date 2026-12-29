@@ -55,7 +55,7 @@ def main():
     model, meta = load(GENERATOR)
     S = meta["settings"]
     room = dining.Room(512, 512, S["patch_size"], S["budget"], log=say).compile()
-    r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"])
+    r = room.renderer(model, links=S["links"], rays=S["rays"], factors=.1, small=P["small"], reconstructor=None)
     car = room.carrier
     NP, split, area = int(car.NP), r.states.split, car.patch_area.double()
     here = (lambda x: x.cpu()) if P["host"] else (lambda x: x)
