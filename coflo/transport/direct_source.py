@@ -45,11 +45,11 @@ import mitsuba as mi
 import numpy as np
 import torch
 
-from ..physical.cuda_kernel import Program, upload
+from ..physical.cuda_kernel import Program, on_host, upload
 from ..physical.emission import direct_light
 from ..physical.interop import array
 from ..physical.ray_kernel import ray_kernel
-from .kept_rays import KeptRays
+from .kept_rays import STEPS, KeptRays
 from .links import rest_frames, rest_poses
 from .lobes import LitShare
 from .split_states import Landing
@@ -58,7 +58,6 @@ DT = torch.float64
 GOLDEN = (.7548776662466927, .5698402909980532)     # the additive recurrence of low discrepancy in two dimensions
 SEEDS = (math.sqrt(2) - 1, math.sqrt(3) - 1)        # .. and from seed to seed: steps of the same recurrence would only hand a cell its neighbours' points
 LANES = 1 << 23                                     # rays of a kernel pass on the patches that see several a point
-STEPS = (1, 2, 3)                                   # the points of a build: one of so many cells squared (KeptRays)
 NOW, STOOD, TAKEN = 0, 1, 2                         # direct_source.cu: the light through the scene as it is; past the shapes that stand alone; what the moving shapes take of that
 
 
@@ -73,7 +72,7 @@ class _Pick:
 
 
 class DirectSource:
-    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 20):
+    def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 21):
         """side: cells of a patch along u and v (a multiple of the state's node intervals, 6 for the incident lattice).
         rays: points on the area emitters that a point of a patch sees that is not flat in a split state.
         scene: the caller's coflo.physical.scene_kernel.KernelScene of this carrier, where the scene is one that kernels can trace (scene_kernel.supported):
@@ -266,6 +265,7 @@ class DirectSource:
             state = self._added(adapter, incident, seed, unread)
             return lambda: state
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
+        self._leave_out(None if incident.moments is not None else unread)
         stands = self.standing.follow(incident, unread)
         self.sky.aim()
         if stands is None or not self.scene.loose:
@@ -280,6 +280,18 @@ class DirectSource:
             incident.received.clamp_(min=0.)                                                            # (where all is taken away the difference of two sums is left)
             return incident
         return finish
+
+    def _leave_out(self, patches):
+        """The maps of the sky are not brought to the poses for these patches (indices; None: for all of them they are)."""
+        kept = self.__dict__.setdefault("_left_out", (None, None))
+        if kept[0] is not patches:
+            blind = None
+            if patches is not None and len(patches):
+                blind = np.zeros(int(self.car.NP), dtype=bool)
+                blind[on_host(patches)] = True
+            self._left_out = patches, blind
+            self.sky.view = None                                                                        # (from now on others are looked at: all of them once)
+        self.sky.blind = self._left_out[1]
 
     def blank(self, make, split, moments):
         """An empty incident state for ``ahead(.., apart=True)``: a new one of make(), or the one that is kept for the differences from the light that stands."""
@@ -301,7 +313,8 @@ class DirectSource:
             return incident
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         if self.sky is not None:
-            self.sky.taken = None                                                                       # (the maps are whole)
+            self.sky.taken = None                                                                       # (the maps are whole, and of all patches)
+            self._leave_out(None)
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
         if stands is False:

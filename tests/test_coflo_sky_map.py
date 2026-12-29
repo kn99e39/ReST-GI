@@ -507,9 +507,14 @@ class StandingLightTest(SkyMapTest):
             kept = sources[0]._kept
             self.assertGreater(kept.stopped, 100)
             self.assertGreater(kept.near, kept.stopped)
-            for name, u, v in (("flat", a.flat, b.flat), ("columns", a.held[0], b.held[0]), ("mirror", a.held[1], b.held[1]), ("moments", a.moments, b.moments), ("received", a.received, b.received)):
+            read = lambda patches: ~torch.isin(patches.long(), unread.long())                                # (what nobody reads by direction is asked at a few points, for its moments)
+            every, NP = torch.arange(int(self.carrier.NP), device="cuda"), int(self.carrier.NP)
+            split = a.split
+            for name, u, v, of in (("flat", a.flat, b.flat, split.flat_patches), ("columns", a.held[0], b.held[0], split.parts[0].patches), ("mirror", a.held[1], b.held[1], split.parts[1].patches),
+                                   ("moments", a.moments.view(NP, -1), b.moments.view(NP, -1), every), ("received", a.received, b.received, every)):
                 self.assertGreater(float(v.abs().max()), 0)
-                self.assertLess(gap(u, v), 2e-5, (n, name))
+                self.assertLess(gap(u[read(of)], v[read(of)]), 2e-5, (n, name))
+            self.assertLess(gap(a.received[unread.long()], b.received[unread.long()]), .1)
             maps, taken = [s.sky for s in sources], sources[0].sky.taken == 1                                # (where the block takes light the map stays that past the shapes that stand, and is marked)
             self.assertIsNone(maps[1].taken)
             self.assertGreater(int(taken.sum()), 5)
@@ -518,12 +523,13 @@ class StandingLightTest(SkyMapTest):
                 self.assertLess(gap(u[~taken], v[~taken]), 1e-4, (n, name))
                 self.assertTrue(torch.equal(u[taken], stood[taken]))
             self.assertTrue(torch.equal(a.unlit, b.unlit) or int((a.unlit != b.unlit).sum()) < 5)
+            state = a
         count, wide, room = kept.count, kept.wide, kept.singles.room
         kept.wide, kept.singles.room = 10, 5                                                                  # lanes and room that do not do: the build is made once more
         kept.singles._given = {}
         again = sources[0].add(self.adapter, self.lobed(), seed=2, unread=unread)
         self.assertGreater(kept.wide, 10)
-        self.assertLess(gap(again.values, b.values), 2e-5)
+        self.assertLess(gap(again.values, state.values), 2e-5)
         self.assertEqual((kept.count, kept.wide), (count, wide))
         self.assertGreater(kept.singles.room, 5)
         sources[0].add(self.adapter, self.lobed(), seed=3, unread=unread)                                    # another seed: other rays

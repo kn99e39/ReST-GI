@@ -664,8 +664,9 @@ KERNEL rays_stopped(unsigned n, Scene scene, Rays r, const int *list, const int 
 
 // Rays onto a split state, one by one: those of a list (from its entry ``first`` on, tally [1] of them), or all (list: null). sign: -1 for light that is taken away. received [NP]. The lobed patches
 // take it by direction where they have a row for that (State.lands), else in ``single``. box [NP, BOXES^2, BOX]: what they bring to the maps of the sky (always added; null: nobody asks), with skies [NP] rays
-// to the sky a cell; which: set to ``mark`` for the patches that get any of it
-KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first, float sign, Points P, Parts parts, State s, float *received, const float *skies, float *box, unsigned char *which, int mark, Singles singles) {
+// to the sky a cell; which: set to ``mark`` for the patches that get any of it. flux_alone [NP] (null: none): the patches whose rows with direction nobody reads:
+// their flux and their moments alone are kept, and nothing for the maps
+KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first, float sign, Points P, Parts parts, State s, float *received, const float *skies, float *box, unsigned char *which, int mark, Singles singles, const unsigned char *flux_alone) {
     LANE(n);
     const int place = first + int(lane);
     if (place >= tally[0] || (!list && place >= r.room)) return;
@@ -683,6 +684,7 @@ KERNEL deposit(unsigned n, Rays r, const int *list, const int *tally, int first,
     else {
         const bool whole = -1 - row < s.wholes;
         const int lands = whole ? -1 - row : s.lands ? s.lands[-1 - row - s.wholes] : -1, along = whole ? AA : 1, across = whole ? 1 : SS;          // (as in ``lay``)
+        if (flux_alone && flux_alone[p]) return;
         if (lands < 0) single(singles, p, r.bin[k], u, v, q[0], q[1], sign, light);
         else {
             const Between z(q[0] * (s.A - 1), s.A), t(q[1] * (s.A - 1), s.A);

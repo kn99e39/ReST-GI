@@ -22,7 +22,7 @@ whatever they do in the world, and "the moving shapes" are for each of them all 
 
   a link between things that stand passes what it passed, but for what the moving shapes now take of it. Those whose way meets the box of a moving shape ask these shapes alone
   the rays of a patch that stands end where they ended, or before that on a moving shape: the patches with one in their reach ask these shapes alone
-  the links from body to body are made anew, and those of the small ones for which nothing is kept; the patches of these look around anew
+  the links from body to body are made anew, but for those that would arrive from where the receiving patch sees nothing but its own body (``looks_out``: found once), and those of the small ones for which nothing is kept; the patches of these look around anew
 
 A shape that leaves the body, moving for the first time or otherwise than the others, leaves what stands: the kept part is made anew without it, once.
 
@@ -49,6 +49,7 @@ EVERYTHING, OWN, OTHERS = range(3)              # whom a ray asks (there)
 STEPS, ROUNDS = 12, 24                          # steps of a lane of ``descend``; rounds of it, at most
 LINKS = 1 << 18                                 # links of a launch with rays (sixteen each: the display waits for them)
 LOOKS = 1 << 12                                 # patches of a launch with rays (a thousand each)
+OUTLOOKS = 1 << 17                              # lanes of a launch of ``looks_out`` (some hundred rays each, at most)
 MOVED = 1 << 17                                 # room for the links of the moving shapes, and for the pairs of a round, before one knows how many there are
 SAMPLES, PLACES = 32, 1 << 23                   # of the patches of the scene's triangles: along the edge of a patch; at most in all
 
@@ -200,12 +201,13 @@ class ClusterRelation:
         out[QUEUE] = pairs
         return upload(out, torch.int32)
 
-    def _descend(self, pairs, links, first, tally, queue_room, lanes):
+    def _descend(self, pairs, links, first, tally, queue_room, lanes, outlook=None):
         """Launches the rounds of ``descend`` for these pairs of nodes, ``lanes`` wide (no lane beyond the pairs of a round does anything), without waiting for what they find. The links go to ``links`` from ``first`` on."""
         queues = [torch.empty((queue_room, 2), dtype=torch.int32, device=self.car.device) for _ in range(2)]
         queues[0][:len(pairs)] = pairs
+        outlook = self.program.struct("Outlook", kind=None, free=None, ball=None) if outlook is None else outlook
         for k, n in enumerate(lanes):
-            self.program.descend(min(n, queue_room), self._given[1], self.rule, queues[k & 1], queues[1 - (k & 1)], links, first, tally, k, queue_room, len(links) - first, STEPS)
+            self.program.descend(min(n, queue_room), self._given[1], self.rule, outlook, queues[k & 1], queues[1 - (k & 1)], links, first, tally, k, queue_room, len(links) - first, STEPS)
 
     def _look_from(self, n, some, listed, tally, whom, before, stands, hits, away=None):
         """What n rays meet, of the patches ``some`` or those ``listed``."""
@@ -261,6 +263,12 @@ class ClusterRelation:
         for some in np.array_split(self._still, -(-len(self._still) // LOOKS) or 1):
             self._look_from(len(some) * rays, upload(some, torch.int32), None, None, OWN, None, None, self.hits_stood, self.away)
         self.hits = self.hits_stood.clone()
+        # .. and which ways lead out of their body (of the shapes that never moved: all around them; nothing is outside)
+        D, of = self.clusters.T ** 2, np.flatnonzero(kinds[surface] > STANDING)
+        self._free = torch.full((self.P, D // 32), -1, dtype=torch.int32, device=dev)
+        self._free[upload(of, torch.long)] = 0
+        for some in np.array_split(of, -(-len(of) * D // OUTLOOKS) or 1):
+            ray_kernel(run, "looks_out")(len(some) * D, *self._given, self._kind, upload(some, torch.int32), LIFT, self._free)
         self._reach_around()
         # for the updates: the pairs of surfaces that are not done once, the rays of the moving patches, and how wide the launches were
         self._pairs_moved = self._pairs(self._root, self._root)
@@ -298,7 +306,14 @@ class ClusterRelation:
 
     def _begin(self):
         """The boxes of the shapes, and which patches have one of another body in their reach, now or at the last update."""
-        boxes, _, moving = self.scene.body_boxes(2 * LIFT)
+        boxes, shapes, moving = self.scene.body_boxes(2 * LIFT)
+        balls, kinds = np.zeros((8, 4)), self.scene.kinds[shapes]
+        for b in range(1, 8):
+            some = boxes[kinds == 1 << b]
+            if len(some):
+                low, high = some[:, :3].min(0), some[:, 3:].max(0)
+                balls[b] = *((low + high) / 2), np.linalg.norm(high - low) / 2
+        self._outlook = self.program.struct("Outlook", kind=self._kind, free=self._free, ball=upload(balls, torch.float32))
         self._movers = self.program.struct("Bodies", boxes=upload(boxes, torch.float32) if len(boxes) else None, kind=self._box_kinds, count=len(boxes), moving=moving)
         self._near = torch.empty(self.P, dtype=torch.uint8, device=self.car.device)
         self.program.reached(self.P, self._given[1], self._around, self._movers, self._near_now, self._near)
@@ -326,7 +341,7 @@ class ClusterRelation:
         rounds = ROUNDS // 2 if self._told is None else min(ROUNDS, max(2, sum(k > 0 for k in self._told[QUEUE:]) + 1))
         queues = [wide(QUEUE + k, queue) for k in range(1, rounds)]
         if len(self._pairs_moved):
-            self._descend(self._pairs_given, self.links, stood, tally, max(queue, len(self._pairs_moved)), [len(self._pairs_moved)] + queues)
+            self._descend(self._pairs_given, self.links, stood, tally, max(queue, len(self._pairs_moved)), [len(self._pairs_moved)] + queues, self._outlook)
         spots, spots_again = self._spots_for(made + open_)[:made], self._spots[made:made + open_]
         run.aim_again(open_, C, self._kind, self.links, list_, movers, tally, spots_again, some)
         run.aim(made, C, self.links, stood, tally, spots)

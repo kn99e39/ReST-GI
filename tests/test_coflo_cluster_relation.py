@@ -217,6 +217,25 @@ class ClusterRelationTest(unittest.TestCase):
             self.assertLess(float((F - want).abs().sum(1).mean()), .003)
             self.assertLess(float((F.sum(1) - want.sum(1)).abs().max()), .05)
 
+    def test_links_from_behind_the_own_body_are_not_made(self):
+        """A shell of many patches, the ball, goes about in the room: links that would arrive on its patches through the ball itself are left out, and what is left lets the same light pass."""
+        from coflo.transport import cluster_relation as module
+        self.put(ball=shift(.4, .2, 0))
+        rel = self.relation(["ball"])
+        begin = module.ClusterRelation._begin
+
+        def blind(self):                                                                            # as if every patch saw out everywhere
+            begin(self)
+            self._free.fill_(-1)
+        with mock.patch.object(module.ClusterRelation, "_begin", blind):
+            whole = self.relation(["ball"])
+        ball = self.carrier.index["ball"]
+        arrive = lambda r: int((r.clusters._node_surface[r.links[:r.held, 0].long()] == ball).sum())
+        print("links onto the ball:", arrive(rel), "of", arrive(whole))
+        self.assertLess(arrive(rel), arrive(whole))
+        F, G = rel.shares(rel.P), whole.shares(rel.P)
+        self.assertLess(float((F - G).abs().max()), 2e-6)
+
     @mock.patch.object(scene_kernel, "BODIES", 0)
     def test_an_update_that_needs_more_room_than_there_is_makes_it(self):
         from coflo.transport import cluster_relation as module

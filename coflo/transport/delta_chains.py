@@ -338,7 +338,7 @@ class DeltaChains:
             if wait:
                 self.settle()
             return self
-        first, weight = self._allocate(seed * 1000003 + 17, received)
+        first, weight = self._allocate(seed * 1000003 + 17, None if self.on_kernels else received)       # (a pilot takes a tenth of a millisecond there, and the source state may leave these patches out)
         # a pass of its own for the few points beyond a batch would cost what a full one does
         size = -(-self.count // max(1, round(self.count / self.batch)))
         if self.on_kernels:

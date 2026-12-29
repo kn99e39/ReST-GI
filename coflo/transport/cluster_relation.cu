@@ -18,6 +18,14 @@ struct Rule {                           // what is far (cluster_relation.py)
     float wide;                         // the same for a patch that receives
 };
 
+// Which way out of its own body a patch sees, found once (``looks_out``): of what lies outside of the body it can see something in these directions alone, wherever the body goes
+struct Outlook {
+    const int *kind;                    // [patches]: the bit of the body that a patch belongs to (0: none that is kept); null: nothing is known
+    const unsigned *free;               // [patches, T T / 32]: a bit for every texel of the map of directions, in the frame of the patch's surface: whether anything of the patch sees out anywhere within SPREAD of it
+    const float *ball;                  // [8, 4]: a ball around each body, by its bit, as it stands now
+};
+constexpr float SPREAD = .325f;         // tangent of 18 degrees: a texel reaches 8 from its middle, and the ends of a link's segments spread over a direction bin, 10 around its middle
+
 FN float angle(float area, float d2) { return area / (d2 + area / NEAR_PI); }
 FN float squared(vec a) { return dot(a, a); }
 
@@ -51,7 +59,7 @@ FN bool averted(const float *axis, float cosine, float open) {
 // From pairs of nodes down their trees to the links: a patch and a node that are far enough apart stand as one link, of any other pair the node that is too large (of two the one that is so by more) gives way to its two parts; a cluster
 // that receives always is. Pairs of patches that are not far enough apart are left to the rays. A lane takes a pair and follows it for ``steps`` steps at most, those pairs first that it met first: what it leaves to the next round is then as wide as it can be, and
 // every pair of it goes to a lane of its own
-KERNEL descend(unsigned n, Clusters c, Rule u, const int *queue, int *next, int *links, int first, int *tally, int round, int queue_room, int link_room, int steps) {
+KERNEL descend(unsigned n, Clusters c, Rule u, Outlook o, const int *queue, int *next, int *links, int first, int *tally, int round, int queue_room, int link_room, int steps) {
     LANE(n);
     if (int(lane) >= least(tally[QUEUE + round], queue_room)) return;
     constexpr int ROOM = 64;
@@ -79,6 +87,11 @@ KERNEL descend(unsigned n, Clusters c, Rule u, const int *queue, int *next, int 
             const vec w = 1 / sqrtf(r2) * between_middles, wr = at_rest(c, c.surface[to], w), ws = at_rest(c, c.surface[from], -1 * w);
             float x[2], y[2];
             on_map(wr, c.T, x[0], y[0]), on_map(ws, c.T, x[1], y[1]);
+            if (const int own = o.kind ? o.kind[to] : 0) {                  // (seen from a ship most of what is around it is behind the ship: such links were made, asked, and let nothing pass)
+                const float *ball = o.ball + 4 * (__ffs(own) - 1), apart = ball[3] + bs[3];
+                const int k = between(int(floorf(x[0] + .5f)), 0, c.T - 1) * c.T + between(int(floorf(y[0] + .5f)), 0, c.T - 1);
+                if (o.kind[c.patch[c.begin[from]]] != own && squared(read(ball) - read(bs)) > apart * apart && !(o.free[size_t(to) * (c.T * c.T / 32) + k / 32] >> (k % 32) & 1)) continue;
+            }
             const Four a(x[0], y[0], c.T), b(x[1], y[1], c.T);
             float shows_r = 0, shows_s = 0;
             const int D = c.T * c.T;
@@ -182,6 +195,21 @@ KERNEL see(unsigned n, Scene scene, Clusters c, const int *kind, int *links, int
     }
     l[BITS] = int(counts << 16 | pass);
     l[COEF] = __float_as_int(counts ? __int_as_float(l[REACH]) * __popc(pass) / __popc(counts) : 0.f);
+}
+// Outlook.free of the patches ``some``, a lane for each of them and each texel: rays from its cells past its own body, into directions all around the texel
+KERNEL looks_out(unsigned n, Scene scene, Clusters c, const int *kind, const int *some, float lift, unsigned *out) {
+    LANE(n);
+    const int D = c.T * c.T, p = some[lane / D], k = lane % D, rays = 12;
+    const vec d = from_rest(c, c.surface[p], direction(k / c.T, k % c.T, c.T)), side = tracer::unit(fabs(d.x) > real(.7) ? cross(d, vec{0, 1, 0}) : cross(d, vec{1, 0, 0})), up = cross(d, side);
+    for (int s = 0; s < rays * CELLS; ++s) {                                // (cell after cell a direction each, from the middle outwards)
+        const float *x = c.cell + (size_t(p) * CELLS + s % CELLS) * 9;
+        const float r = SPREAD * sqrtf((s + .5f) / (rays * CELLS)), turn = 2.39996323f * s;
+        const vec way = tracer::unit(d + r * cosf(turn) * side + r * sinf(turn) * up);
+        if (dot(way, read(x + 3)) > 1e-6f && passes(scene.world, read(x), way, lift, tracer::FAR, kind[p])) {
+            atomicOr(out + size_t(p) * (D / 32) + k / 32, 1u << (k % 32));
+            return;
+        }
+    }
 }
 // Links of which it is known what stands in their way: what the moving shapes take of them comes on top of it for now, and is not kept
 KERNEL see_again(unsigned n, Scene scene, Clusters c, const int *kind, int *links, const int *list, const int *some, const int *tally, const int *spots, float lift) {

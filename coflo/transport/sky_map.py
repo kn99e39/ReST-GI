@@ -58,7 +58,7 @@ LOOKS = 1 << 23                                             # rays of a launch o
 
 
 class SkyMap:
-    def __init__(self, points, light, rays=1, fine=4, look=64, again=1, open=.02, suns=None):
+    def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=None):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
         open: see the module text. suns: how many directions towards the sun (and the emitters that are no environment) the camera draws at a read point (they cost a shadow ray each, no other camera ray); None: 4 where the
@@ -83,6 +83,7 @@ class SkyMap:
         self.revision, self._worlds, self._given, self._of = None, None, {}, {}
         self._any = (torch.arange(light.fields, dtype=torch.float64, device=car.device) + 1) / light.fields
         self._cut = torch.zeros((P, points.cells, 3), dtype=torch.uint8, device=car.device)     # what stood between the points of the patches when their parts were found last
+        self.blind = None                                                           # [NP] bool, on the host, or None: patches to which no ray to the sky is sent and whose map nobody reads (coflo.transport.kept_rays)
         self.stands, self.within = None, None                                       # divide: the patches that stand ([NP] bool, on the host), and their parts (apart, parted) among the shapes that stand
 
     def divide(self, stands):
@@ -113,9 +114,11 @@ class SkyMap:
             moved = tuple(i for i, (a, b) in enumerate(zip(self._worlds, worlds)) if a is not b and not torch.equal(a, b))
             if not moved:
                 return
-            if moved not in self._of:                                           # (the list is kept: to find it waits for the device)
-                self._of[moved] = upload(np.sort(np.concatenate([self._rows[self._on[i]] for i in moved])), torch.int32)
-            self._look(self._of[moved], self.again)
+            key = moved, id(self.blind)
+            if key not in self._of:                                             # (the list is kept: to find it waits for the device)
+                some = np.sort(np.concatenate([self._rows[self._on[i]] for i in moved]))
+                self._of[key] = upload(some if self.blind is None else some[~self.blind[some]], torch.int32)
+            self._look(self._of[key], self.again)
             near = self._near(moved, worlds)
             if len(near):
                 self._part(upload(near, torch.int32), ALL, self.within)

@@ -12,6 +12,10 @@ among the directions. A build then
   asks on the patches that stand the light of the emitters that move, if there are any: what is kept is the light of the others;
   makes the maps of the sky of the patches that got any of it (settled), each by one block of lanes.
 
+On a patch whose rows nobody reads (``unread``: the chain surfaces of a first-hit reader, to which the chains bring the light of the sources themselves) that light counts for the generator alone, which reads its flux and moments: without a
+generator (a state without ``moments``) no ray is sent to such a patch, else the fewest points, one ray each; its numbers by direction and its map of the sky are not made. (Of the Spaceship's 3,681 patches that move 3,161 are metal or glass:
+two thirds of this stage were for them, WL158.)
+
 These rays are fewer than those of the light that is gathered once: the points of a build are shared out by the areas of the patches (DirectSource.step).
 
 The host lists no patch for it and waits once, for how many rays were found (``start`` sends all off, and the wait can come later). The state is that of the former way (DirectSource._take_away) where every point is asked, but for the
@@ -29,6 +33,7 @@ from .split_states import INCIDENT, OUTGOING, Stood
 
 STOOD, NOW = 1, 0                                           # direct_source.cu
 LANES = 1 << 22                                             # rays of a launch
+STEPS = (1, 2, 3)                                           # the points of a build: one of so many cells squared
 FOUND = 1 << 18                                             # room for the rays on moving shapes that find light, before one knows how many do
 SINGLES, CROWD = 1 << 15, 1 << 17                           # rays on lobed patches: those that a build takes away, and those that it finds on moving shapes (more room is made where it takes more)
 
@@ -51,13 +56,17 @@ class KeptRays:
         most = sum(len(some) * (points.cells // step ** 2) * (suns + skies) for some, suns, skies, step in kinds)
         return Fresh(self, kinds, lamps, mark, most) if most else None
 
-    def _kinds(self, split, unread, among):
-        """[(patches, rays to the whole of the light, step)]: DirectSource._kinds, each of them in as many as there are steps."""
-        out = []
+    def _kinds(self, split, unread, among, moments):
+        """[(patches, rays to the whole of the light, step)]: DirectSource._kinds, each of them in as many as there are steps; those that nobody reads for the moments alone, if there are any (see the module text)."""
+        out, blind = [], np.zeros(int(self.points.car.NP), dtype=bool)
+        if unread is not None:
+            blind[on_host(unread)] = True
         for some, per in self.points._kinds(split, unread, among, one=self.points.rays == 1):
             numbers = on_host(some)
-            step = self.points.step[numbers]
-            out += [(upload(numbers[step == s], torch.int32), per, int(s)) for s in np.unique(step)]
+            read, step = numbers[~blind[numbers]], self.points.step
+            out += [(upload(read[step[read] == s], torch.int32), per, int(s)) for s in np.unique(step[read])]
+            if moments and blind[numbers].any():
+                out.append((upload(numbers[blind[numbers]], torch.int32), 1, max(s for s in STEPS if not self.points.side % s)))
         return out
 
     def _rays(self, room, ways):
@@ -80,12 +89,13 @@ class KeptRays:
         """Brings the kept rays to the present division of the scene."""
         points, split = self.points, incident.split
         scene, standing, sky, car = points.scene, points.standing, points.sky, points.car
-        of = scene, sky, standing.stands, unread, split, scene.structures, seed
+        moments = incident.moments is not None
+        of = scene, sky, standing.stands, unread, split, scene.structures, seed, moments
         if self._of is not None and all(a is b for a, b in zip(self._of[:5], of)) and self._of[5:] == of[5:]:
             return
         self._of = of
         stand, move = standing.light_of(True), standing.light_of(False)
-        of_stand, of_moving = (self._kinds(split, unread, among) for among in (standing.stands, standing.moves))
+        of_stand, of_moving = (self._kinds(split, unread, among, moments) for among in (standing.stands, standing.moves))
         kinds = [(some, *points._ways(per, stand), step) for some, per, step in of_stand]
         room = LANES // 2
         while True:
@@ -106,7 +116,11 @@ class KeptRays:
         self.skies = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
         for some, _, skies, step in [*kinds, *moving]:
             self.skies[some.long()] = skies / step ** 2
-        self._which = 2 * standing.moves.to(torch.uint8)
+        self._which, self._blind = 2 * standing.moves.to(torch.uint8), None
+        if unread is not None and len(unread):
+            self._blind = torch.zeros(int(car.NP), dtype=torch.uint8, device=car.device)
+            self._blind[unread.long()] = 1
+            self._which[unread.long()] = 0
         if self.singles is None:
             self.singles, self.crowd = Singles(SINGLES), Singles(CROWD)
 
@@ -163,9 +177,9 @@ class KeptRays:
                            full=None if incident.full is None else incident.full.values, apart=None, moments=incident.moments)
         box, which, singles, crowd, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
         if self.count:
-            run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, None, which, 1, singles.given_to(run))
+            run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, None, which, 1, singles.given_to(run), self._blind)
         for k, x in enumerate(self.fresh):
-            run.deposit(x.room, x.rays, None, x.tally, 0, 1., asked, parts, state, incident.received, self.skies, box, which, x.mark, crowd.given_to(run))
+            run.deposit(x.room, x.rays, None, x.tally, 0, 1., asked, parts, state, incident.received, self.skies, box, which, x.mark, crowd.given_to(run), self._blind)
             tally[2 + k:3 + k] = x.tally
         sky.taken = which                                                                                       # (1: the map stays that past the shapes that stand, and the camera asks what the others take)
         run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, self._which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
