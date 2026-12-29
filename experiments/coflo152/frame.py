@@ -4,7 +4,7 @@
                                                         worklog 154), and with 1 and 4 samples a pixel (eight images each): the errors of worklog 154 and the PSNR
     python frame.py time out.json [exact]               40 frames, all five groups moving, with 1 and 4 samples a pixel: the stages, each awaited, and the frame without awaiting anything inside
 
-exact: every patch as its response says; without it the smallest patches that hold 4 % of the area keep their flux alone (small=.04).
+exact: every patch as its response says; without it a patch holds the directions that are worth it (price; until worklog 156A the smallest patches kept their flux alone, small=.04).
 COFLO153_MODEL: the trained generator (WL150); COFLO153_REFERENCE: npz with frame_0, frame_1, frame_2 (frames 0, 16, 32, path traced). It runs with experiments/coflo150, coflo150a and coflo154 on its path."""
 
 import copy
@@ -21,6 +21,7 @@ from equal import errors
 from profile_moving import path_of
 
 from coflo.training.global_training import load
+from coflo.transport.split_states import PRICE
 
 N, wait = 512, torch.cuda.synchronize
 
@@ -30,7 +31,7 @@ def made(exact):
     P = meta["settings"]
     room = dining.Room(N, N, P["patch_size"], P["budget"], log=lambda s: None).compile()
     room.place(path_of(0, 48))
-    r = room.renderer(model, links=P["links"], rays=P["rays"], small=None if exact else .04, sky=dict(suns=4, first=8), clusters=True, reconstructor=None)
+    r = room.renderer(model, links=P["links"], rays=P["rays"], price=None if exact else PRICE, sky=dict(suns=4, first=8), clusters=True, reconstructor=None)
     r.update()
     return room, r
 

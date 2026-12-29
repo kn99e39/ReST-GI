@@ -63,6 +63,7 @@ DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
 NOBODY = -(1 << 30)                                 # slot of a patch or row that a state does not hold
 SEEN = 1 << 24                                      # records of a camera that one launch answers, at most (a launch must not hold the device long: these take 8 ms in the Dining Room)
+PRICE = 4e-5                                        # what a direction has to put right to be held, by default (worth): as far from the states with all directions as 0.6 % of blocks of 8 x 8 pixels, at 16 of 58 ms a frame (Dining Room, WL156)
 HOLDS = 230                                         # what a patch that holds directions at all costs a build beside the directions, in directions (worth): the time of a frame of the Dining Room under four rules, 0.0034 ms a patch and 0.015 a thousand
 KEPT = 1 << 29                                      # bytes: up to which size a state is kept from build to build beside those that a build needs (StateSplit.keeps)
 EVEN = 1e-6                                         # of its largest weight: how far the matrix of a flat patch may be from the plain one times an albedo to be taken for it
@@ -527,15 +528,6 @@ def mean_albedo(operator):
     return (operator.spectrum.to(torch.complex128)[:, 0].real.sum(1) * m_in).sum(1) / m_in.sum()
 
 
-def smallest_patches(carrier, share):
-    """[NP] bool: the smallest patches of a carrier that together hold at most ``share`` of the area of all its patches."""
-    area = carrier.patch_area.to(DT)
-    order = torch.argsort(area, stable=True)
-    out = torch.zeros(carrier.NP, dtype=torch.bool, device=carrier.device)
-    out[order[torch.cumsum(area[order], 0) <= float(share) * area.sum()]] = True
-    return out
-
-
 def worth(carrier, patches, albedo, strayed, numbers, price):
     """[len(patches)] (long): which of several forms of a response each of these patches takes: the one at which
 
@@ -561,23 +553,18 @@ def worth(carrier, patches, albedo, strayed, numbers, price):
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), small=None, price=None):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
         ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction.
-        small: [NP] bool (smallest_patches), an economy that is off by default: on these patches a response that is not diffuse answers like a diffuse one of its
-        mean albedo, so that they hold the flux alone. The light they pass on keeps its amount and loses its direction; a rule by the patches' share of
-        the area, not by what they are made of. Not an exact marginal: whoever turns it on says how much of the area it covers.
-        price: another economy, off by default, in its place: every patch holds of a response that is not diffuse as many directions as are worth it to that patch (``worth``), from the flux alone to all
-        of them, by its own area and its material. The flux of the light is kept by every form."""
-        if small is not None and price is not None:
-            raise ValueError("small and price are two ways to the same end: one of them")
+        price: every patch holds of a response that is not diffuse as many directions as are worth it to that patch (``worth``), from the flux alone to all of them, by its own area and its material. The flux of
+        the light is kept by every form; a patch that holds the flux alone answers like a diffuse one of the mean albedo of its response. None: all directions that the response tells apart."""
         car = self.carrier = carrier
         self.domains = [d for d in domains if getattr(d, "forms", ())]
         self.spatial, self.tolerance = spatial, float(tolerance)
         used = [g for g in spatial.groups if g >= 0]
-        self.albedo, self.plain, rotation = {}, {}, {}                          # the diffuse groups; the small patches of the others, (mean albedo, patches)
+        self.albedo, self.plain, rotation = {}, {}, {}                          # the diffuse groups; the patches of the others that hold the flux alone, (mean albedo, patches)
         for g in used:
             K = operators[g]
             K = K if isinstance(K, RotationOperator) else RotationOperator(K, car.nz, car.nphi)
@@ -591,11 +578,6 @@ class SplitResponse:
         needs = {g: primary == g for g in used}
         for g, patches in [*further, *((g, spatial.groups[g][0]) for g in used)]:
             needs[g][patches] = True
-        for g, K in rotation.items() if small is not None else ():
-            few = needs[g] & small
-            if bool(few.any()):
-                self.plain[g] = (mean_albedo(K).to(car.device), few)
-                needs[g] = needs[g] & ~few
         self.forms = []                                                         # (group with a lobe, its operator as some patches hold it (coflo.transport.lobes), [NP] bool: these patches)
         for g, K in rotation.items():
             if not bool(needs[g].any()):
@@ -916,7 +898,7 @@ class SplitReadout(MaterialReadout):
         row_group = torch.cat((self.primary, torch.div(self._keys, car.NP, rounding_mode="floor")))
         diffuse = torch.tensor(sorted(response.albedo), dtype=torch.long, device=dev)
         flat = torch.isin(row_group, diffuse)
-        for g, (_, few) in response.plain.items():                              # the small patches of a group with a lobe: read like a diffuse one
+        for g, (_, few) in response.plain.items():                              # the patches of a group with a lobe that hold the flux alone: read like a diffuse one
             flat |= (row_group == g) & few[self.row_patch]
         held = torch.ones_like(flat) if self.unread is None else ~self.unread[self.row_patch]
         rows = lambda mask: torch.nonzero(mask & held)[:, 0]

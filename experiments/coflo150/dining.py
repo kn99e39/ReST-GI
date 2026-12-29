@@ -106,6 +106,11 @@ class Room:
         self.adapter.place(self.carrier, placement(v))
 
     def renderer(self, generator, **settings):
+        """small: of the scripts of worklogs 150 to 155A, which name it: None is what it was, states with every direction; the economy itself is gone since worklog 156A."""
+        if "small" in settings:
+            if settings.pop("small") is not None:
+                raise ValueError("small= went with worklog 156A, for price=: a script that needs it runs on the commit of its worklog")
+            settings.setdefault("price", None)
         return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, generator, (self.features, self.frame), **settings)
 
 

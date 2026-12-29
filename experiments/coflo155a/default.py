@@ -3,7 +3,8 @@
     python default.py quality default|options out.npz out.json     frames 0, 16, 32 of 48, 1 to 64 samples a pixel, one image each, against COFLO153_REFERENCE (path traced, 8,192 samples)
     python default.py time default|options out.json                all five groups moving, 80 frames a way, the ways by turns: the whole frame without awaiting anything inside
 
-default: nothing is asked of the renderer but the links and rays that its generator was trained with. options: with the three economies that are off by default (small=.04, clusters, sky="points"; worklog 152).
+default: nothing is asked of the renderer but the links and rays that its generator was trained with. options: with clusters and sky="points" (worklog 152), which are off by default. full: as default,
+with every direction (price=None). Until worklog 156A the default was full, and options had small=.04.
 COFLO153_MODEL as in experiments/coflo152/frame.py. COFLO155A_NET: a network's file in place of the one that is kept for the scene."""
 
 import json
@@ -21,7 +22,7 @@ from profile_moving import path_of
 
 from coflo.training.global_training import load
 
-WAYS = dict(default={}, options=dict(small=.04, sky=dict(suns=4, first=8), clusters=True))
+WAYS = dict(default={}, options=dict(sky=dict(suns=4, first=8), clusters=True), full=dict(price=None))
 SPPS, ARMS = (1, 2, 4), dict(as_it_is=None, by_default=True)
 
 

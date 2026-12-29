@@ -28,7 +28,7 @@ from coflo.rendering import kernel_camera as kc                         # noqa: 
 from coflo.rendering.kernel_camera import LEFT, KernelCamera            # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
 from coflo.transport import split_states                                # noqa: E402
-from coflo.transport.split_states import NOBODY                         # noqa: E402
+from coflo.transport.split_states import INCIDENT, NOBODY, PRICE, SplitResponse       # noqa: E402
 from tests.test_coflo_kernel_camera import apart, by_pixel              # noqa: E402
 from tests.test_coflo_scene_kernel import made, rays                    # noqa: E402
 
@@ -219,6 +219,17 @@ class FirstHitTracerTest(unittest.TestCase):
         self.agree(after, self.images(self.theirs, 16))
         self.assertGreater(float((after["H"].mean(0) - before["H"].mean(0)).abs().sum() / before["H"].mean(0).sum()), .02)     # and the edit is seen
         print(f"   the edit moved {float((after['H'].mean(0) - before['H'].mean(0)).abs().sum() / before['H'].mean(0).sum()):.3f} of H")
+
+    def test_a_patch_holds_the_directions_that_are_worth_it_by_default(self):
+        """The renderer's states are those of SplitResponse(price=PRICE); with price=None they hold every direction that the responses tell apart, and are larger."""
+        size = lambda s: sum(s.split.sizes(*INCIDENT))
+        kinds = lambda s: [(g, op.numbers, int(on.sum())) for g, op, on in s.forms]
+        ours, whole = self.ours.states, self.renderer(price=None).states
+        self.assertEqual(kinds(ours), kinds(SplitResponse(self.carrier, self.ours.operators, self.spatial, price=PRICE)))
+        self.assertEqual(kinds(whole), kinds(SplitResponse(self.carrier, self.ours.operators, self.spatial)))
+        self.assertEqual(whole.plain, {})
+        print(f"numbers of an incident state: {size(ours):,} by default, {size(whole):,} with every direction")
+        self.assertLess(size(ours), .7 * size(whole))
 
     def test_the_state_is_read_at_the_hits_in_one_launch(self):
         """KernelCamera.whole against the pass and the read apart: the same samples, the same sums, also where a record gets its address from the carrier."""

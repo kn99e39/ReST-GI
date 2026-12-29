@@ -2,6 +2,7 @@
 from one patch's frame to the other's."""
 import math
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
@@ -163,9 +164,11 @@ class BordersTest(unittest.TestCase):
         cls.ops = rotation_operators({0: AngularCompiler(car.nz, car.nphi, 7, 11).compile([coated], 1024, seed=1)}, car)
         cls.spatial = SpatialWeights(car, 7, 5, lambda patch, q: (torch.zeros_like(patch), torch.ones(len(patch), 3, dtype=DT, device=patch.device)), per_node=64, seed=2, stratified=True)
 
-    def response(self, reduce=.1, small=None):
-        from coflo.transport.split_states import SplitResponse
-        return SplitResponse(self.car, self.ops, self.spatial, reduce=reduce, small=small)
+    def response(self, reduce=.1, few=None):
+        """few: [NP] bool: patches that hold their flux alone."""
+        from coflo.transport import split_states as S
+        with mock.patch.object(S, "worth", lambda car, patches, albedo, strayed, numbers, price: torch.where(few[patches], 0, len(numbers) - 1)):
+            return S.SplitResponse(self.car, self.ops, self.spatial, reduce=reduce, price=None if few is None else 1.)
 
     def lit(self, response, radiance):
         """The incident split state of a light that arrives from every direction w of the world with radiance(points, normals, w)."""
@@ -244,8 +247,8 @@ class BordersTest(unittest.TestCase):
         w, length = self.directions(a), length.cuda()
         few = torch.zeros(self.car.NP, dtype=torch.bool, device="cuda")
         few[::3] = True
-        for name, small, bound in (("all by direction", None, .35), ("a third by their flux alone", few, .6)):
-            response = self.response(small=small)
+        for name, some, bound in (("all by direction", None, .35), ("a third by their flux alone", few, .6)):
+            response = self.response(few=some)
             light_ = self.lit(response, near)
             jump = []
             for borders in (False, True):

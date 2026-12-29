@@ -95,7 +95,7 @@ from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
 from ..transport.sky_map import SkyMap
 from ..transport.standing_light import StandingLight
-from ..transport.split_states import SplitResponse, smallest_patches
+from ..transport.split_states import PRICE, SplitResponse
 from .kernel_camera import KernelCamera
 from .kernel_camera import supported as camera_supported
 from .reconstructor import Reconstructor, of_scene
@@ -127,7 +127,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None, tracer="auto", sky=None, curved=True, clusters=False, reconstructor="auto", price=None):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky=None, curved=True, clusters=False, reconstructor="auto", price=PRICE):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -157,11 +157,9 @@ class FirstHitRenderer:
         the state, at the resolution of its lattice).
         split: states that keep the direction only where a response uses it (default: where they can be used: with
         rotation and material, and a generator that starts from s); False: dense states.
-        small: an economy that is off by default (split states): the smallest patches that together hold this share of the area of all patches keep the flux
-        alone, whatever their response (coflo.transport.split_states.SplitResponse, small), and the links of a surface whose patches all do are no finer
-        than those of a diffuse one. The camera and the chains go on as the responses themselves say.
-        price: an economy in place of ``small``, off by default (split states): every patch keeps as many directions of its response as are worth it to its own area and material (coflo.transport.split_states.worth): one
-        that puts right less than this share of the light that falls on a nominal patch is not held. The links as with ``small``.
+        price: how many directions the states hold (split states): a patch holds those that are worth it to its own area and material (coflo.transport.split_states.worth), and not one that puts right less than this
+        share of the light that falls on a nominal patch. The links of a surface whose patches all hold their flux alone are no finer than those of a diffuse one. The camera and the chains go on as the responses
+        themselves say. None: every direction that the responses tell apart, for a comparison: in the Dining Room four times the time.
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
@@ -186,7 +184,7 @@ class FirstHitRenderer:
         self.states = None
         if able and split is not False:
             self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
-                                        small=None if small is None else smallest_patches(carrier, small), price=price)
+                                        price=price)
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
             settings = dict(events=GLOBAL_CHAIN, scene=self.tracer) if generator is not None else dict(scene=self.tracer)
@@ -214,7 +212,7 @@ class FirstHitRenderer:
                 raise ValueError("the link relation does not hold every emitter of this scene")
             if isinstance(lobes, str):
                 lobes = scene_lobes(adapter, carrier)
-                if (small is not None or price is not None) and self.states is not None:           # a surface whose states hold no direction anywhere passes none on
+                if price is not None and self.states is not None:           # a surface whose states hold no direction anywhere passes none on
                     keeps = torch.zeros(len(carrier.specs), dtype=torch.bool, device=carrier.device)
                     keeps[carrier.patch_surface[torch.cat((self.states.split.full_patches, self.states.split.lobed_patches))]] = True
                     lobes = torch.where(keeps, lobes, torch.full_like(lobes, math.inf))

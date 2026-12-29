@@ -12,7 +12,7 @@ from coflo.training.global_training import load
 out, how = sys.argv[1], {k: float(v) for k, v in (a.split("=") for a in sys.argv[2:])}; now = time.perf_counter
 model, meta = load(os.environ["COFLO153_MODEL"]); P = meta["settings"]
 room = dining.Room(N, N, P["patch_size"], P["budget"], log=lambda s: None).compile(); room.place(path_of(0, 48))
-t = now(); r = room.renderer(model, links=P["links"], rays=P["rays"], sky=dict(suns=4, first=8), clusters=True, reconstructor=None, **how); made = now() - t
+t = now(); r = room.renderer(model, links=P["links"], rays=P["rays"], sky=dict(suns=4, first=8), clusters=True, reconstructor=None, **(how or dict(price=None))); made = now() - t
 r.update(); k = 0
 while k < 8 or r.points.standing.count < r.points.standing.passes: to(room, k, 48), r.update(), r.image(1, 5); k += 1
 s = r.states.split; sizes = [s.sizes(*n) for n in ((7, 7), (5, 11))]

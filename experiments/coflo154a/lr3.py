@@ -32,7 +32,7 @@ def main(out, table, reference):
         traced = [sum(np.asarray(mi.render(ad.mitsuba_scene, integrator=mi.load_dict(dict(type="path", max_depth=d, rr_depth=100)), spp=32, seed=1000 * d + k))[..., :3].astype(np.float64) for k in range(64)) / 64 for d in (2, 3)]
         np.savez(reference, n2=(traced[1] - traced[0]).astype(np.float32))
     y = np.load(reference)["n2"].astype(np.float64)
-    r = first_hit.FirstHitRenderer(ad, car, scene.operators, scene.spatial, None, (scene.features, scene.frame), clusters=True, small=.04)
+    r = first_hit.FirstHitRenderer(ad, car, scene.operators, scene.spatial, None, (scene.features, scene.frame), clusters=True, **({"price": None} if os.environ.get("COFLO154A_FULL") else {}))
     r.update()
     x = sum(r.image(32, 50 + k)[1]["H"].cpu().numpy().reshape(H, W, 3) for k in range(4)) / 4
     cam = r._camera(r._view(1, 3, middle=True), r.chains)

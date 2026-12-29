@@ -7,7 +7,7 @@ from data import ASIS, Rooms, turned
 from frame import N
 from profile_moving import path_of
 how = {k: float(v) for k, v in (a.split("=") for a in sys.argv[2:])}; made = dining.Room.renderer
-dining.Room.renderer = lambda room, model, small=None, **k: made(room, model, **k, **how)
+dining.Room.renderer = lambda room, model, price=None, **k: made(room, model, **k, **(how or dict(price=None)))
 from coflo.rendering.first_hit import FirstHitRenderer as F
 def lean(step):
     def run(self, *a, **k): self.state = None; torch.cuda.empty_cache(); return step(self, *a, **k)

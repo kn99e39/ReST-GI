@@ -32,7 +32,7 @@ def as_by_default():
             return step(self, *a, **k)
         return run
     made = dining.Room.renderer
-    dining.Room.renderer = lambda room, model, small=None, sky=None, clusters=False, **how: made(room, model, **how)
+    dining.Room.renderer = lambda room, model, price=None, sky=None, clusters=False, **how: made(room, model, **how)
     FirstHitRenderer.update, FirstHitRenderer._composed = lean(FirstHitRenderer.update), lean(FirstHitRenderer._composed)
 
 
