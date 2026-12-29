@@ -63,6 +63,35 @@ class ReconstructorTest(unittest.TestCase):
             again = r.tell(*parts, s, spp, (W, H))[0]                    # .. and folded
             torch.testing.assert_close(again.permute(2, 0, 1)[None].float(), rc.folded(told.permute(2, 0, 1)[None].float(), 2), rtol=1e-3, atol=1e-3)
 
+    def test_what_a_network_of_samples_is_told(self):
+        """The light under the scene's pixel filter, a tent of two pixels' width, and the numbers about how the samples lie apart, against sums over all pairs of a pixel and a sample; light below 0 as the camera can leave it."""
+        r = rc.Reconstructor(rc.Network("full", told=rc.SAMPLED))
+        self.assertTrue(r.by_samples)
+        ys, xs = torch.meshgrid(torch.arange(H, device="cuda"), torch.arange(W, device="cuda"), indexing="ij")
+        bright = lambda x: torch.log1p((x * torch.tensor([.2126, .7152, .0722], dtype=torch.float64, device="cuda")).sum(-1).clamp_min(0))
+        for spp in (1, 4):
+            gen, s = torch.Generator(device="cuda").manual_seed(spp), shots(spp, spp)
+            emit, direct, state = (4 * torch.rand((H * W * spp, 3), generator=gen, dtype=torch.float64, device="cuda") ** 4 - low for low in (0, .05, 0))
+            place = torch.rand((H * W * spp, 2), generator=gen, device="cuda").half().float()                        # (as the kernel keeps it: a sample at the tent's very edge would else count for one and not for the other)
+            mean = lambda x: x.view(H * W, spp, 3).mean(1)
+            told, light = r.tell(mean(emit), mean(direct), mean(state), s, spp, (W, H), samples=dict(EMIT=emit, L1=direct, H=state, place=place))
+            told, light = told.view(H, W, -1).double(), light.view(H, W, 8)[..., :6].double()
+            at = torch.stack((xs, ys), 2).view(-1, 1, 2) + place.view(H * W, spp, 2).double()                       # where the rays go through, in pixels
+            middle = torch.stack((xs, ys), 2).view(-1, 1, 2) + .5
+            w = (1 - (at.view(1, -1, 2) - middle).abs()).clamp_min(0).prod(2)                                       # [pixels, samples]
+            per = w / w.sum(1, keepdim=True)
+            low, high = per @ (emit + direct), per @ state
+            torch.testing.assert_close(light.view(-1, 6), torch.cat((low, high), 1), rtol=2e-3, atol=2e-3)
+            b, h = bright(emit + direct), bright(state)
+            apart = lambda v: (per @ v ** 2 - (per @ v) ** 2).clamp_min(0).sqrt()
+            own = b.view(H * W, spp)
+            top = torch.where(w > 0, b[None], torch.zeros_like(b)[None]).amax(1)
+            want = torch.stack((*torch.log1p(mean(emit + direct).clamp_min(0)).unbind(1), apart(b), ((own ** 2).mean(1) - own.mean(1) ** 2).clamp_min(0).sqrt(), apart(h), (per ** 2).sum(1) * spp, top - per @ b), 1)
+            torch.testing.assert_close(told[..., 24:].reshape(-1, 8), want, rtol=5e-3, atol=5e-3)
+            torch.testing.assert_close(told[..., :6].reshape(-1, 6), torch.log1p(torch.cat((low, high), 1).clamp_min(0)), rtol=3e-3, atol=3e-3)
+            plain = rc.Reconstructor(rc.Network("full")).tell(mean(emit), mean(direct), mean(state), s, spp, (W, H))[0].view(H, W, -1)
+            self.assertTrue(torch.equal(told[..., 6:24].half(), plain[..., 6:24]))                                 # what it is told of the first hits does not change
+
     def test_the_layers_as_they_run(self):
         """The network by the calls that __call__ uses is the network by torch's operations, also where a level has an odd size."""
         torch.manual_seed(4)
@@ -127,7 +156,7 @@ class ReconstructorTest(unittest.TestCase):
         for file in files:
             self.assertRegex(file.name, r"^[a-z0-9_]+_[0-9a-f]{16}\.pt$")
             kept = torch.load(file, map_location="cpu", weights_only=True)
-            rc.Network(kept["kind"]).load_state_dict(kept["state"])
+            rc.Network(kept["kind"], kept.get("told", rc.TOLD)).load_state_dict(kept["state"])
             self.assertTrue(all(x.dtype == torch.float16 and bool(torch.isfinite(x).all()) for x in kept["state"].values()))
 
 
@@ -159,6 +188,16 @@ class ReconstructorInTheRenderer(unittest.TestCase):
         hit = key >= 0
         torch.testing.assert_close(shade[hit][:, :3].norm(dim=1), torch.ones(int(hit.sum()), device="cuda"), rtol=0, atol=2e-3)
         self.assertTrue(bool((shade[hit][:, 3] > 0).all()) and bool((shade[hit][:, 4:7] >= 0).all()))
+        # .. and the light left sample by sample: the same image, its samples' means the pixels', every place within its pixel
+        own = KernelCamera(a, car, 2, 5, shots=True, apart=True, **how)
+        again, _ = own.trace_first()
+        self.assertTrue(torch.equal(own.shots["key"], key) and torch.equal(own.shots["shade"].float()[key >= 0][:, :7], shade[key >= 0][:, :7]))      # (nothing is written where a ray meets nothing)
+        for k in ("EMIT", "L1"):
+            torch.testing.assert_close(again[k], plain[k], rtol=1e-12, atol=1e-12)
+            torch.testing.assert_close(own.samples[k].view(-1, 2, 3).mean(1), plain[k], rtol=1e-12, atol=1e-12)
+        self.assertEqual(tuple(own.samples["place"].shape), (2 * own.pixels, 2))
+        self.assertTrue(0 <= float(own.samples["place"].min()) and float(own.samples["place"].max()) <= 1)
+        self.assertGreater(float(own.samples["place"].std(0).min()), .25)                                     # (even over the pixel: .289)
         # every record at the first hit lies at the distance that is kept for its pixel, for one of its samples
         eye = torch.as_tensor(np.asarray(a.pinhole()[0], np.float64).reshape(3), device="cuda")
         far = (records["point"].double() - eye).norm(dim=1)
