@@ -1,0 +1,354 @@
+{
+ "worklog": "docs/worklogs/154B_WORKLOG_ONE_RULE_FOR_THE_RELATION.md",
+ "commit": "cc36f82c",
+ "date": "2026-12-29",
+ "scene": "Dining Room (Su et al. 2024)",
+ "machine": "local RTX 5080",
+ "decision": "owner, 2026-12-29",
+ "frame_ms": {
+  "before": {
+   "as_it_is, 1": 40.2239000031841,
+   "by_default, 1": 40.755099995294586,
+   "as_it_is, 2": 40.94479999912437,
+   "by_default, 2": 41.64834999392042,
+   "as_it_is, 4": 42.0763000001898,
+   "by_default, 4": 42.85220000019763
+  },
+  "now": {
+   "as_it_is, 1": 16.244949998508673,
+   "by_default, 1": 16.781549995357636,
+   "as_it_is, 2": 16.753000003518537,
+   "by_default, 2": 17.35674999508774,
+   "as_it_is, 4": 17.550050004501827,
+   "by_default, 4": 18.1783500011079
+  }
+ },
+ "psnr": {
+  "before": {
+   "as_it_is, 1": 25.692355241011295,
+   "as_it_is, 2": 28.9876271693482,
+   "as_it_is, 4": 31.486658189585018,
+   "as_it_is, 64": 35.344780824449,
+   "by_default, 1": 36.13759443078579,
+   "by_default, 2": 37.922785069040884,
+   "by_default, 4": 38.98547428172998,
+   "by_default, 64": 39.71318849330047
+  },
+  "now": {
+   "as_it_is, 1": 25.710187675346162,
+   "as_it_is, 2": 29.01432551251429,
+   "as_it_is, 4": 31.531814395712615,
+   "as_it_is, 64": 35.43620921762366,
+   "by_default, 1": 36.215473825175785,
+   "by_default, 2": 38.0348988450603,
+   "by_default, 4": 39.133693962639605,
+   "by_default, 64": 39.87385759184381
+  }
+ },
+ "memory_gb": {
+  "before": 5.502280704,
+  "now": 4.644054016
+ },
+ "tried": {
+  "dining": {
+   "used: 4 bins, cap 1": {
+    "name": "used: 4 bins, cap 1",
+    "bins": 4.0,
+    "cap_m": 0.5552071775152331,
+    "frame": 15.549750001810025,
+    "links": 1172097,
+    "memory_gb": 5.808561152,
+    "psnr": 40.84765310242347,
+    "median": 0.009184004469545003,
+    "blocks": 0.05193752515711867,
+    "light": 1.0011664721662414
+   },
+   "cap 0 (a patch alone receives)": {
+    "name": "cap 0 (a patch alone receives)",
+    "bins": 4.0,
+    "cap_m": -1.0,
+    "frame": 16.31130000896519,
+    "links": 1359278,
+    "memory_gb": 5.865283584,
+    "psnr": 40.85060020847443,
+    "median": 0.009203591464287356,
+    "blocks": 0.05125904527959952,
+    "light": 1.0010980445387407
+   },
+   "cap 0.5": {
+    "name": "cap 0.5",
+    "bins": 4.0,
+    "cap_m": 0.27760358875761654,
+    "frame": 16.23105000180658,
+    "links": 1260339,
+    "memory_gb": 6.626457088,
+    "psnr": 40.85298698543394,
+    "median": 0.009195932073046089,
+    "blocks": 0.0511978311047511,
+    "light": 1.0010593057962331
+   },
+   "cap 2": {
+    "name": "cap 2",
+    "bins": 4.0,
+    "cap_m": 1.1104143550304661,
+    "frame": 15.411599997605663,
+    "links": 605859,
+    "memory_gb": 6.446301184,
+    "psnr": 40.389821357566056,
+    "median": 0.010032113426263927,
+    "blocks": 0.052498967289719554,
+    "light": 1.0012955538744333
+   },
+   "links of every two patches": {
+    "name": "links of every two patches",
+    "bins": 4.0,
+    "cap_m": -1.0,
+    "frame": 40.143199992598966,
+    "links": 0,
+    "memory_gb": 6.330128896,
+    "psnr": 40.67520859958035,
+    "median": 0.009049759528055708,
+    "blocks": 0.05277981193975371,
+    "light": 0.9993707049316253
+   },
+   "no cap": {
+    "name": "no cap",
+    "bins": 4.0,
+    "cap_m": 1000000000.0,
+    "frame": 17.318900005193427,
+    "links": 234747,
+    "memory_gb": 5.594223616,
+    "psnr": 39.188189083933956,
+    "median": 0.01346824642448074,
+    "blocks": 0.054788458566876634,
+    "light": 0.9994304407941427
+   },
+   "1 bin": {
+    "name": "1 bin",
+    "bins": 1.0,
+    "cap_m": 0.5552071775152331,
+    "frame": 15.695349997258745,
+    "links": 1099618,
+    "memory_gb": 6.310862848,
+    "psnr": 40.844281468368145,
+    "median": 0.00917727196847728,
+    "blocks": 0.05174268207540078,
+    "light": 1.000807583939019
+   },
+   "2 bins": {
+    "name": "2 bins",
+    "bins": 2.0,
+    "cap_m": 0.5552071775152331,
+    "frame": 15.622750004695263,
+    "links": 1133359,
+    "memory_gb": 6.528181248,
+    "psnr": 40.85612972132923,
+    "median": 0.00922380043106946,
+    "blocks": 0.051809329773804653,
+    "light": 1.0010755925522659
+   },
+   "8 bins": {
+    "name": "8 bins",
+    "bins": 8.0,
+    "cap_m": 0.5552071775152331,
+    "frame": 15.72834999387851,
+    "links": 1254797,
+    "memory_gb": 5.834516992,
+    "psnr": 40.846394238375325,
+    "median": 0.009133103322439757,
+    "blocks": 0.05304158399345426,
+    "light": 1.0012940831880466
+   },
+   "1 bin, no cap": {
+    "name": "1 bin, no cap",
+    "bins": 1.0,
+    "cap_m": 1000000000.0,
+    "frame": 15.85884999803966,
+    "links": 584089,
+    "memory_gb": 6.423702528,
+    "psnr": 40.5938174319858,
+    "median": 0.009718172702846466,
+    "blocks": 0.05196851243593817,
+    "light": 1.0004216178277776
+   },
+   "2 bins, no cap": {
+    "name": "2 bins, no cap",
+    "bins": 2.0,
+    "cap_m": 1000000000.0,
+    "frame": 16.45305000420194,
+    "links": 387592,
+    "memory_gb": 6.23360256,
+    "psnr": 40.15095165569492,
+    "median": 0.010667427704885766,
+    "blocks": 0.05268024492317533,
+    "light": 0.99987924849112
+   },
+   "1 bin, a patch alone receives": {
+    "name": "1 bin, a patch alone receives",
+    "bins": 1.0,
+    "cap_m": -1.0,
+    "frame": 16.172399999049958,
+    "links": 1274883,
+    "memory_gb": 5.845931008,
+    "psnr": 40.85119027389709,
+    "median": 0.009188987969591764,
+    "blocks": 0.05100778394481215,
+    "light": 1.0007054787275447
+   },
+   "2 bins, a patch alone receives": {
+    "name": "2 bins, a patch alone receives",
+    "bins": 2.0,
+    "cap_m": -1.0,
+    "frame": 16.16834999731509,
+    "links": 1316920,
+    "memory_gb": 6.62316544,
+    "psnr": 40.86388648045637,
+    "median": 0.009240817070130759,
+    "blocks": 0.05106393626891428,
+    "light": 1.0009956670220188
+   }
+  },
+  "lr3": {
+   "used: 4 bins, cap 1": {
+    "name": "used: 4 bins, cap 1",
+    "bins": 4.0,
+    "cap_m": 0.17709413182820732,
+    "blocks": 0.07605394272647602,
+    "light": 1.0085827311780486,
+    "update_ms": 48.382050001237076,
+    "links": 1153551,
+    "memory_gb": 6.640337408
+   },
+   "cap 0 (a patch alone receives)": {
+    "name": "cap 0 (a patch alone receives)",
+    "bins": 4.0,
+    "cap_m": -1.0,
+    "blocks": 0.07612031162429675,
+    "light": 1.0086500442352888,
+    "update_ms": 49.16195000259904,
+    "links": 1225682,
+    "memory_gb": 7.7544576
+   },
+   "cap 0.5": {
+    "name": "cap 0.5",
+    "bins": 4.0,
+    "cap_m": 0.08854706591410366,
+    "blocks": 0.07612009665249411,
+    "light": 1.008650675050117,
+    "update_ms": 49.032199996872805,
+    "links": 1200972,
+    "memory_gb": 7.78494464
+   },
+   "1 bin, a patch alone receives": {
+    "name": "1 bin, a patch alone receives",
+    "bins": 1.0,
+    "cap_m": -1.0,
+    "blocks": 0.07672791420026383,
+    "light": 1.0068460092614389,
+    "update_ms": 48.68125000211876,
+    "links": 1140633,
+    "memory_gb": 7.488600576
+   },
+   "cap 2": {
+    "name": "cap 2",
+    "bins": 4.0,
+    "cap_m": 0.35418826365641465,
+    "blocks": 0.08893327137938987,
+    "light": 0.9983631591201821,
+    "update_ms": 46.23320000246167,
+    "links": 646359,
+    "memory_gb": 6.485799936
+   },
+   "no cap": {
+    "name": "no cap",
+    "bins": 4.0,
+    "cap_m": 1000000000.0,
+    "blocks": 0.18799987619502528,
+    "light": 0.9650044218563478,
+    "update_ms": 54.94005000218749,
+    "links": 156652,
+    "memory_gb": 7.296044032
+   },
+   "1 bin": {
+    "name": "1 bin",
+    "bins": 1.0,
+    "cap_m": 0.17709413182820732,
+    "blocks": 0.07669917343216735,
+    "light": 1.0067961269445145,
+    "update_ms": 48.29720000270754,
+    "links": 1072971,
+    "memory_gb": 7.436401664
+   },
+   "2 bins": {
+    "name": "2 bins",
+    "bins": 2.0,
+    "cap_m": 0.17709413182820732,
+    "blocks": 0.07638201931996677,
+    "light": 1.0074689833916277,
+    "update_ms": 48.18760000489419,
+    "links": 1105046,
+    "memory_gb": 6.625853952
+   },
+   "8 bins": {
+    "name": "8 bins",
+    "bins": 8.0,
+    "cap_m": 0.17709413182820732,
+    "blocks": 0.07606205558369322,
+    "light": 1.0105707833766597,
+    "update_ms": 49.00345000351081,
+    "links": 1278080,
+    "memory_gb": 7.746847232
+   },
+   "1 bin, no cap": {
+    "name": "1 bin, no cap",
+    "bins": 1.0,
+    "cap_m": 1000000000.0,
+    "blocks": 0.11103058856076597,
+    "light": 0.9903221928059385,
+    "update_ms": 49.75310000736499,
+    "links": 429587,
+    "memory_gb": 7.572564992
+   },
+   "2 bins, no cap": {
+    "name": "2 bins, no cap",
+    "bins": 2.0,
+    "cap_m": 1000000000.0,
+    "blocks": 0.1369059278473796,
+    "light": 0.9812149157138884,
+    "update_ms": 51.97300000145333,
+    "links": 268332,
+    "memory_gb": 6.397671424
+   },
+   "2 bins, a patch alone receives": {
+    "name": "2 bins, a patch alone receives",
+    "bins": 2.0,
+    "cap_m": -1.0,
+    "blocks": 0.07644192380621573,
+    "light": 1.007530048881681,
+    "update_ms": 48.727199995482806,
+    "links": 1175273,
+    "memory_gb": 7.744351744
+   }
+  }
+ },
+ "other_scenes": {
+  "lr3": {
+   "scene": "lr3",
+   "patches": 7052,
+   "lobed": 2621,
+   "clusters": true,
+   "unclustered": "",
+   "unmapped": "the scene has no environment",
+   "links": 1382651,
+   "entries": 415494,
+   "blocks": 0.07672791882748528,
+   "light": 1.0068460105990023,
+   "moved": "table",
+   "update_ms": 43.11349999625236,
+   "start_s": 25.011042594909668,
+   "load_s": 2.2649264335632324,
+   "memory_gb": 6.472779776
+  }
+ },
+ "tests": "64 of 64 test files pass on cc36f82c (exported copy, four processes side by side, 2026-12-29 19:57 to 20:07). The later commit of this record changes no code of the package."
+}
