@@ -86,3 +86,19 @@ The shadows that the camera asks bring noise that this scene's Reconstructor was
 ## Tests
 
 65 of 65 test files OK (`8f88aba4`, on an exported copy). New: `tests/test_coflo_glass_kernels.py`; new cases for bodies, their kept relation, links from behind the own body, emitters that move, and shadows of moving shapes. Two tests of the relation ask for equality to the last bit and run with nothing kept for moving bodies; tests of the sky's maps leave out the patches whose shadow the camera asks.
+
+## Addendum, 2026-12-30: the device hardly waits for the host (a correction of section 6)
+
+Section 6 says "At 4 samples the kernels work 16.8 ms of a frame of 22 to 24: the device waits for the host." The first half was measured, the second half was concluded from it and is wrong. The 16.8 ms are our own kernels and rays, without torch's work on the device, and the frame beside them (24.1 ms) was made longer by the events around every launch. The owner asked why the Spaceship should wait where the Dining Room does not, on the same code.
+
+Measured on `9d2e7828` with `experiments/coflo158/waiting.py`, the same script for both scenes, 4 samples, no Reconstructor, the camera's rays sent off early (`update(view=)`), local RTX 5080, medians of 40 frames:
+
+| | Spaceship | Dining Room |
+| --- | --- | --- |
+| frame, nothing marked inside, ms | 20.5 | 19.9 |
+| the device works (all kernels by the profiler, rays by events), ms | 17.8 | 18.2 |
+| .. of it rays | 9.3 | 7.3 |
+| the rest: gaps between the pieces of work and any waiting, ms | 2.7 | 1.7 |
+| how far the device is behind the host at the ends of the stages before the image, ms | 1.9 to 5.8 | 0.8 to 3.5 |
+
+At no end of a stage had the device run out of work. Waiting within a stage is not excluded by this; with the gaps between the pieces it is 2.7 ms at most. So no 5 to 7 ms are to be had there. The Dining Room's frame is longer here than in section 5 (18.1 ms with the Reconstructor); whether that comes from the rays sent early or from the later code was not looked into.
