@@ -1,0 +1,100 @@
+"""ship.py: WL158: the Spaceship (datasets/Spaceship, 640 x 360) for the first-hit renderer: scene, carrier, responses, generator, and the motion that the NRC reference point was measured with (C:/Projects/NRC_Scenes, README_SCENES.md): the ship with
+all that is on it rises by 0.3 (group 0) and turns by 30 degrees about the upright axis through its middle (group 1), path_of of experiments/coflo150.
+
+COFLO158_PARTS: the folder of worklog 140A with spaceship/ and spaceship_glass/ (carriers, the boundary network of the glass) and the generators. COFLO158_KEPT: where compiled responses are kept."""
+import json, math, os, sys, time
+from pathlib import Path
+import coflo                                                            # noqa: F401  (first)
+import mitsuba as mi
+import numpy as np
+import torch
+mi.set_variant("cuda_ad_rgb")
+import drjit as dr                                                      # noqa: E402
+dr.set_flag(dr.JitFlag.AtomicReduceLocal, False)                        # wrong float32 sums on the RTX 5080 (worklog 144, 4.9)
+torch.cuda.set_per_process_memory_fraction(float(os.environ.get("COFLO158_DEVICE", .75)))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent / k) for k in ("coflo140",)]
+import scenes                                                           # noqa: E402
+from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
+from coflo.physical.mesh_scene import MaterialGroups                    # noqa: E402
+from coflo.physical.response_sampling import point_response             # noqa: E402
+from coflo.rendering.first_hit import FirstHitRenderer                  # noqa: E402
+from coflo.training import global_training as GT                        # noqa: E402
+from coflo.transport.generator import response_features                 # noqa: E402
+from coflo.transport.operator import AngularCompiler, RotationOperator, SpatialWeights     # noqa: E402
+
+PARTS = Path(os.environ.get("COFLO158_PARTS", "C:/Projects/ReST-GI_wt144/results/coflo140a"))
+KEPT = Path(os.environ.get("COFLO158_KEPT", "C:/Projects/ReST-GI/results/spaceship/kept"))
+BARE = "C:/Projects/ReST-GI/results/spaceship/no_glass.xml"             # the scene file without the canopy
+T0 = time.time()
+
+
+def say(*a):
+    print(f"[{time.time() - T0:6.1f}]", *a, f"| torch {torch.cuda.memory_allocated() / 1e9:.1f} now, {torch.cuda.max_memory_reserved() / 1e9:.1f} GB at most", flush=True)
+
+
+def path_of(k, frames=48):
+    return [.5 + .5 * math.sin(2 * math.pi * (k / frames + p)) for p in (0., .25)]
+
+
+class Ship:
+    def __init__(self, glass=False, size=(640, 360)):
+        name = "spaceship_glass" if glass else "spaceship"
+        self.P = scenes.protocol(scenes.ROOT / "experiments" / "coflo140" / f"atlas_{name}.json")
+        file = PARTS / name / "spaceship_carrier.pt"
+        what = torch.load(file, map_location="cpu", weights_only=False)["what"]
+        self.P.update(out=os.path.relpath(PARTS / name, scenes.ROOT), surface_budget=None, sizes=dict(zip(what["shapes"], what["sizes"])))
+        scenes.SCENES["spaceship"] = dict(path=str(scenes.ROOT / "datasets/Spaceship/scene.xml") if glass else BARE, resolution=size)
+        if glass:
+            scenes.SCENES["spaceship"]["path"] = "C:/Projects/ReST-GI/datasets/Spaceship/scene.xml"
+        self.glass, self.adapter = glass, scenes.adapter(self.P, mi)
+        self.carrier = car = scenes.kept_carrier(self.P, self.adapter, lambda: SurfaceCarrier(self.adapter.specs, device="cuda"))
+        self.groups = MaterialGroups(self.adapter, car)
+        ids = [s.id() for s in self.adapter.mitsuba_scene.shapes()]
+        stand = lambda n: n.startswith("Backdrop") or any(s.id() == n and not s.is_mesh() for s in self.adapter.mitsuba_scene.shapes())
+        self.moving = [n for n in ids if not stand(n)]
+        box = [s.bbox() for s in self.adapter.mitsuba_scene.shapes() if s.id() in self.moving]
+        self.middle = (np.min([np.array(b.min) for b in box], 0) + np.max([np.array(b.max) for b in box], 0)) / 2
+        say(car.NP, "patches on", len(car.specs), "surfaces,", len(self.groups), "materials,", len(self.moving), "shapes move about", self.middle.round(3))
+
+    def compile(self, per_node=1024, seed=7):
+        """The responses of the material groups (the scene's own BSDFs), kept."""
+        car, (self.operators, features) = self.carrier, ({}, {})
+        KEPT.mkdir(parents=True, exist_ok=True)
+        reps = self.groups.representatives(per_group=1, seed=seed)
+        for g in sorted(reps):
+            path = KEPT / f"{'glass' if self.glass else 'bare'}_{g}_{per_node}_{seed}.pt"
+            if path.is_file():
+                d = torch.load(path, map_location="cuda", weights_only=False)
+                if d["bsdf"] != self.groups.info[g]["text"]:
+                    raise SystemExit(f"{path} is the response of another material")
+                op = object.__new__(RotationOperator)
+                op.nz, op.nphi, op.shape, op.spectrum = car.nz, car.nphi, d["shape"], d["spectrum"]
+                self.operators[g], features[g] = op, d["features"]
+                continue
+            p, q, scale = reps[g][0]
+            K = AngularCompiler(car.nz, car.nphi, 7, 11).compile([point_response(self.adapter, car, p, q, scale, seed=seed + g)], per_node, seed=seed + 31 * g)
+            features[g] = response_features(K)
+            self.operators[g] = op = RotationOperator(K, car.nz, car.nphi)
+            torch.save(dict(shape=op.shape, spectrum=op.spectrum, features=features[g], bsdf=self.groups.info[g]["text"]), path)
+            del K
+        self.spatial = SpatialWeights(car, 7, 5, self.groups.group_scale, per_node=64, seed=seed + 1)
+        self.features = GT.patch_response_features(car, self.groups.group_scale, self.operators, features)
+        c = car.rays(torch.arange(car.NP, device="cuda"), torch.zeros(car.NP, dtype=torch.long, device="cuda"), torch.full((car.NP, 4), .5, dtype=torch.float64, device="cuda"))[0]
+        lo, hi = c.min(0).values, c.max(0).values
+        self.frame = ((lo + hi) / 2).tolist(), float((hi - lo).max() / 2)
+        say("responses of", len(self.operators), "materials")
+        return self
+
+    def pose(self, v):
+        """{shape id: [4, 4]} of the ship's shapes at the two numbers of path_of."""
+        a = math.radians(30. * v[1])
+        R, M = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]), np.eye(4)
+        M[:3, :3], M[:3, 3] = R, self.middle - R @ self.middle + np.array([0, .3 * v[0], 0])
+        return {n: M for n in self.moving if n in self.carrier.index}                  # (two small lamps are no surfaces of the carrier and stay behind so far)
+
+    def place(self, v, mitsuba=False):
+        self.adapter.place(self.carrier, self.pose(v), mitsuba=mitsuba)
+
+    def renderer(self, model=None, **settings):
+        return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (self.features, self.frame), **settings)

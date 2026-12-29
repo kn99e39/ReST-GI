@@ -90,7 +90,8 @@ class ClusterRelation:
         self._open_all, self._state, self._division, self._spots = torch.full((self.P,), 0xffff, dtype=torch.int32, device=dev), None, None, None
         self._link_room, self._entry_room, self._surveyed, self.version = 1 << 16, 1 << 14, None, 0
         self._pending, self._answer, self._counted, self._stats, self._told, self.wide, self.wide_links = None, None, None, None, None, 0, 0
-        self._far = self._blank = self._ahead = None
+        self._far = self._F = self._ahead = None                                # (shares)
+        self._known = self._blank = False                                       # whether _far is that of the present division; whether _F is a copy of it
         self.update()
 
     # ------------------------------------------------------------------------------------------------ the poses
@@ -102,8 +103,9 @@ class ClusterRelation:
         """Sends off what of update() asks the poses alone, the rays of the links and of the patches: work for a device that has none yet, while the host prepares the rest of a build. update() goes on from
         there. Nothing where more than that has to be done. poses=False: only what does not even ask these, before they are on the device."""
         scene = self.scene
-        if self._blank is None and self._far is not None:
-            self._blank = self._far.clone()
+        if self._known and not self._blank:
+            self._F.copy_(self._far)
+            self._blank = True
         if scene is None or not poses:
             return
         scene.follow()
@@ -209,7 +211,7 @@ class ClusterRelation:
         self.program.place(n, self._given[0], self._places, self._given[1], self.rays, some, listed, tally, met, stands, hits, away)
 
     def _spots_for(self, n):
-        if self._spots is None or len(self._spots) < n:
+        if self._spots is None or len(self._spots) < n or len(self._spots) > 4 * n + (1 << 20):         # (the first update of a scene can need many times what the later ones do)
             self._spots = None
             self._spots = torch.empty((n + n // 4 + 1024, 2, SEGMENTS), dtype=torch.int32, device=self.car.device)
         return self._spots
@@ -244,7 +246,7 @@ class ClusterRelation:
         run.gather_links(made, links, keep, place, self._stood_links)
         # receiver after receiver, and there by the direction from which the light comes: the lanes of the coupling that write at one place then lie together (0.54 -> 0.43 ms a frame, Dining Room)
         self._stood_links = self._stood_links[torch.argsort(self._stood_links[:, 0].long() << 32 | self._stood_links[:, 2].long() & 0xffffffff)].contiguous()
-        self._far, self._blank, self._used = None, None, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
+        self._known, self._blank, self._used = False, False, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
         run.mark(self.stood, self._stood_links, self.clusters.N, self._used)
         # near: what the rays of the standing patches meet of what stands
         surface = self.clusters.surface_of_patch
@@ -305,6 +307,8 @@ class ClusterRelation:
         list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, self.P * rays))
         run.pick(self.P * rays, C, self.rays, self._near, self._limit, movers, self.hits_stood, self.away, self.hits, picked, tally)
         run.review(stood, C, self.links, movers, list_, tally)
+        if self._told is None:                                                  # nothing is known of this scene yet: the host asks, once, rather than make room for every link that stands
+            open_ = asked = min(stood, int(tally[OPEN]) + 1)
         rounds = ROUNDS // 2 if self._told is None else min(ROUNDS, max(2, sum(k > 0 for k in self._told[QUEUE:]) + 1))
         queues = [wide(QUEUE + k, queue) for k in range(1, rounds)]
         if len(self._pairs_moved):
@@ -394,12 +398,18 @@ class ClusterRelation:
         self.coef, self.ang = real[:, 5], real[:, 6:12]
 
     def shares(self, P):
-        """F [P, P]: the share of the directions of patch r, in projected solid angle, that patch s fills (LinkCoupling.form_factors)."""
+        """F [P, P]: the share of the directions of patch r, in projected solid angle, that patch s fills (LinkCoupling.form_factors). The same tensor at every call: a call writes over what the one before returned, and so
+        does ahead() (a gigabyte for 16,000 patches)."""
         run, C, (list_, tally, open_) = self.program, self._given[1], self._reviewed
-        if self._far is None or len(self._far) != P:                            # what the links between things that stand bring, with nothing in their way that moves
-            self._far, self._blank = torch.zeros((P, P), dtype=torch.float32, device=self.car.device), None
+        if self._F is None or len(self._F) != P:
+            self._far = self._F = None
+            self._far, self._F, self._known = *(torch.empty((P, P), dtype=torch.float32, device=self.car.device) for _ in range(2)), False
+        if not self._known:                                                     # what the links between things that stand bring, with nothing in their way that moves
+            self._far.zero_()
             run.far_factors(self.stood, C, self._stood_links, self._far)
-        F, self._blank = self._far.clone() if self._blank is None or len(self._blank) != P else self._blank, None
+            self._known, self._blank = True, False
+        F = self._F if self._blank else self._F.copy_(self._far)
+        self._blank = False
         run.near_factors(self.wide, self.data, self.NB, P, self._projected, F)
         run.far_changes(open_, C, self.links, list_, tally, F)
         run.far_factors(self.wide_links - self.stood, C, self.links[self.stood:], F)
