@@ -160,9 +160,9 @@ class SkyLight:
         self._run("skies", len(r), view, r, d, L, pdf)
         return d, L, pdf
 
-    def parts(self, d):
-        """Of the directions d [n, 3]: (the radiance from there, whether it is the sun's, the density with which towards_sun draws it, its field)."""
+    def parts(self, d, at=None):
+        """Of the directions d [n, 3]: (the radiance from there, whether it is the sun's, the density with which towards_sun draws it at the points at [n, 3] (None: the origin), its field)."""
         L, density, sun, field = (torch.empty(shape, dtype=torch.float32, device="cuda") for shape in ((len(d), 3), len(d), len(d), len(d)))
         sun, field = sun.to(torch.bool), field.to(torch.int32)
-        self._run("parts", len(d), d, L, sun, density, field)
+        self._run("parts", len(d), d, at, L, sun, density, field)
         return L, sun, density, field

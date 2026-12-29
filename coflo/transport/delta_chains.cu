@@ -367,17 +367,6 @@ struct Ends {                               // the arrays of Arrivals, to write
     int *at;                                // the number of the start point (null: nobody asks)
 };
 
-// The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
-// emitter with it, so that two numbers a point are enough, and their strata stay whole in a scene of one emitter.
-FN real again(const Scene &scene, real pick) {
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        const real chance = scene.glow[size_t(k) * tracer::G_COLUMNS + tracer::G_CHANCE];
-        if (pick < chance || k == scene.lights - 1) return chance > 0 ? between(pick / chance, 0_r, real(.99999994)) : pick;
-        pick -= chance;
-    }
-    return pick;
-}
-
 // A start point of the chain patch ``row``, the index-th of that patch: its numbers x [dims]; the scene's surface there, seen from the patch's side (a ray from just
 // above the point has to meet the patch's own surface); and the light that arrives there straight from the sources, by one direction drawn towards them, shadow ray
 // included. True where light arrives: flux [3] is then radiance / density x cosine x the chart's density, ``toward`` where it comes from, and ``far`` from how far.
@@ -396,7 +385,7 @@ FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned 
     y = surface(scene, hit);
     if (y.light >= 0 || y.surface != w.surface[row]) return false;
     face(y, down);
-    const Lit lit = towards(scene, y.p, x[2], again(scene, x[2]), x[3]);
+    const Lit lit = towards(scene, y.p, x[2], x[3]);
     const real cosine = dot(y.ng, lit.d);
     if (!(lit.pdf > 0) || !(cosine > 0) || !reaches(scene, y, lit.d, lit.distance, w.kinds)) return false;      // (no ray is asked for light that comes from behind)
     const real scale = cosine * density / lit.pdf;

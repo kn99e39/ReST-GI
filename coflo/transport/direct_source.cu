@@ -108,17 +108,6 @@ struct Points {                             // the points of the patches (Direct
 
 constexpr float GOLDEN[2] = {.7548776662466927f, .5698402909980532f};     // direct_source.GOLDEN
 
-// The number that chose an emitter, as a number of [0, 1) once more, within that emitter's share: Mitsuba's scene.sample_emitter_direction draws the point on the
-// emitter with it, so that two numbers a point are enough, and their strata stay whole in a scene of one emitter.
-FN real once_more(const Scene &scene, real pick) {
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        const real chance = scene.glow[size_t(k) * tracer::G_COLUMNS + tracer::G_CHANCE];
-        if (pick < chance || k == scene.lights - 1) return chance > 0 ? between(pick / chance, 0_r, real(.99999994)) : pick;
-        pick -= chance;
-    }
-    return pick;
-}
-
 // One ray of one point of the patches: where it starts, its two numbers, and what is needed to write down what it brings
 struct Asker {
     tracer::Surface x;                      // of the surface, what a shadow ray needs: the point and its side
@@ -175,7 +164,7 @@ KERNEL arriving(unsigned n, Scene scene, Points P, int light, float *red, float 
     using namespace tracer;
     red[lane] = green[lane] = blue[lane] = zz[lane] = pp[lane] = 0, bin[lane] = 0;
     const Asker A = asker(P, lane / P.rays, lane % P.rays, P.rays);
-    const Lit lit = towards(scene, A.x.p, A.number[0], once_more(scene, A.number[0]), A.number[1]);
+    const Lit lit = towards(scene, A.x.p, A.number[0], A.number[1]);
     if (!(lit.pdf > 0)) return;
     const real c = dot(lit.d, A.normal);
     if (!(c > 0) || !counts(scene, light, A.x, lit.d, lit.distance)) return;
@@ -194,7 +183,7 @@ FN bool part_of(const Scene &scene, const SkyLight &sky, const Points &P, const 
     x.to = point * P.rays + ray, x.field = sky.across * sky.down;
     x.A = asker(P, point, sunwards ? ray : ray - h.suns, sunwards ? h.suns : P.rays - h.suns);
     x.lit = {vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1};
-    if (sunwards) x.lit = towards_sun(scene, sky, x.A.x.p, x.A.number[0], sun_again(scene, sky, x.A.number[0]), x.A.number[1]);
+    if (sunwards) x.lit = towards_sun(scene, sky, x.A.x.p, x.A.number[0], 0, x.A.number[1], true);
     else x.lit.pdf = from_sky(scene, sky, h.view + size_t(x.A.patch) * (sky.across * sky.down), x.A.number[0], x.A.number[1], x.lit.d, x.lit.L, x.field);
     return x.lit.pdf > 0 && x.lit.L[0] + x.lit.L[1] + x.lit.L[2] > 0 && dot(x.lit.d, x.A.normal) > 0;
 }

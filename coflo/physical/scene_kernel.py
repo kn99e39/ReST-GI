@@ -56,7 +56,8 @@ F_DIFFUSE, F_SPECULAR, F_ALPHA, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K
 F_COLUMNS = F_THROUGH + THROUGH
 LIGHT = ("kind", "shape", "first", "triangles", "map")                          # L_KIND ..
 LIGHTS = ("envmap", "constant", "area")
-G_CHANCE, G_RADIANCE, G_AREA, G_COLUMNS = 0, 1, 4, 5
+G_CHANCE, G_RADIANCE, G_AREA, G_MEAN, G_MIDDLE, G_FACING, G_SIZE, G_COLUMNS = 0, 1, 4, 5, 6, 9, 12, 13
+LUMINANCE = np.array([.212671, .715160, .072169])
 AGREES = 2e-3                                   # the gate: a material, an environment or a light answers as its plugin does within this (measured: 1e-5, the test)
 STANDS, RIGID = 2e-6, 1e-5                      # by the size of the coordinates: corners that Mitsuba loaded lie where the carrier's description has them, and, of a shape that was moved, on them after a rigid motion
 SQUARE = ((-1., -1., 0.), (1., -1., 0.), (1., 1., 0.), (-1., 1., 0.))           # the corners of Mitsuba's rectangle in its own frame
@@ -445,6 +446,12 @@ class _Parts:
                     corners = positions[b][faces[b]]
                     areas = .5 * np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
                     row[G_AREA] = areas.sum()
+                    row[G_MEAN] = LUMINANCE @ (row[G_RADIANCE:G_RADIANCE + 3] if texture < 0 else textures.texels[texture].reshape(-1, 3).mean(0))
+                    middle = np.average(corners.mean(1), axis=0, weights=areas)
+                    normal = normals[b][faces[b]].mean(1) if shapes[b]["flags"] & SMOOTH else np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+                    normal = (normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-300) * areas[:, None]).sum(0) / areas.sum()
+                    row[G_MIDDLE:G_MIDDLE + 3], row[G_FACING:G_FACING + 3] = middle, -normal if shapes[b]["flags"] & FLIPPED else normal
+                    row[G_SIZE] = np.average(((corners - middle) ** 2).sum(2).mean(1), weights=areas)
                     lights.append((LIGHTS.index("area"), b, sum(map(len, chance)), len(areas), texture))
                     chance.append(np.cumsum(areas) / areas.sum())
                     shapes[b]["light"] = k
@@ -452,11 +459,14 @@ class _Parts:
                     row[G_RADIANCE:G_RADIANCE + 3], texture = textures.colour(params, "radiance", parts.get("radiance"), f"{emitter.id() or kind}, radiance")
                     if texture >= 0:
                         raise Unsupported("a constant environment with a bitmap")
+                    row[G_MEAN] = LUMINANCE @ row[G_RADIANCE:G_RADIANCE + 3]
                     lights.append((LIGHTS.index("constant"), -1, 0, 0, -1))
                     self.sky = k
                 elif kind == "EnvironmentMapEmitter":
                     lights.append((LIGHTS.index("envmap"), -1, 0, 0, -1))
                     self.sky, self._map = k, self._environment(mi, params)
+                    light = self._map["data"].astype(np.float64) @ LUMINANCE * self._map["scale"]
+                    row[G_MEAN] = np.average(light, weights=np.broadcast_to(np.sin(np.arange(len(light)) * (math.pi / (len(light) - 1)))[:, None], light.shape))
                 else:
                     raise Unsupported("an area light on a shape that the kernels do not have" if kind == "AreaLight" else f"an emitter of the kind {kind}")
                 glow.append(row)
@@ -599,10 +609,10 @@ def responses(program, given, material, uv, wi, wo):
     return value.double(), density.double(), reflectance.double()
 
 
-def skies(program, given, d):
-    """(radiance from outside the scene against the unit directions d [n, 3], the density with which a direction towards the emitters is d [n]), float64."""
+def skies(program, given, d, at=None):
+    """(radiance from outside the scene against the unit directions d [n, 3], the density with which a direction towards the emitters is d [n], at the points at [n, 3] (None: the origin)), float64."""
     L, density = _empty(len(d), 3, 1)
-    program.skies(len(d), given, d, L, density)
+    program.skies(len(d), given, d, at, L, density)
     return L.double(), density.double()
 
 
@@ -824,9 +834,15 @@ class KernelScene:
         self.program.texels(len(uv), self.given(), texture, uv, rgb)
         return rgb
 
-    def skies(self, d):
+    def skies(self, d, at=None):
         """``skies`` of the module for this scene."""
-        return skies(self.program, self.given(), d)
+        return skies(self.program, self.given(), d, at)
+
+    def choices(self, p):
+        """The probabilities with which the emitters are drawn at the points p [n, 3] (float32): [n, lights] (scene_kernel.cuh, Choice: among several by what each can bring to the point)."""
+        by, = _empty(len(p), int(len(self.parts.members["light"])))
+        self.program.choices(len(p), self.given(), p, by)
+        return by.double()
 
     def glows(self, p, r):
         """Directions drawn from the points p towards the emitters with the numbers r [n, 3]: (d [n, 3], radiance [n, 3], density [n], distance [n], light [n])."""

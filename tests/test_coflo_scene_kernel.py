@@ -440,6 +440,10 @@ class SceneKernelTest(unittest.TestCase):
         expected, pdf = sk.plugin_sky(self.adapter, sky, d)
         chance = float(np.array(self.scene.pdf_emitter(mi.UInt32(ks.parts.sky))).reshape(-1)[0])
         self.assertAlmostEqual(chance, 1 / 3, places=6)
+        by = ks.choices(torch.zeros((1, 3), dtype=F32, device="cuda"))[0]                               # (at the origin, where ``skies`` asks)
+        self.assertAlmostEqual(float(by.sum()), 1., places=6)
+        self.assertGreater(float(by.min()), .2 / 3 - 1e-6)                                              # none is left out
+        chance = float(by[ks.parts.sky])
         print("sky", apart(L, expected, 1e-3 * float(expected.mean())), "density", apart(density, chance * pdf, 1e-3 * float(pdf.mean())), float(expected.max()), float(expected.mean()))
         self.assertLess(apart(L, expected, 1e-3 * float(expected.mean())), 2e-3)
         self.assertLess(float(((L - expected).abs() / expected.abs().clamp_min(1e-3 * float(expected.mean()))).mean()), 1e-5)
@@ -456,13 +460,14 @@ class SceneKernelTest(unittest.TestCase):
         self.assertGreater(int((sign & (expected.sum(1) > 0)).sum()), 1000)
         print("found", apart(L, expected, 1e-3), "density lamp", apart(density[~sign], pdf[~sign], 1e-4), float(pdf[lamp].max()))
         self.assertLess(apart(L, expected, 1e-3), 2e-3)
-        self.assertLess(apart(density[~sign], pdf[~sign], 1e-4), 2e-3)
+        by = 3 * ks.choices(o)[torch.arange(n, device="cuda"), torch.where(lamp, [ks.shape_ids[k] if k >= 0 else "" for k in ks.parts.members["light"][:, 1].tolist()].index("lamp"), int(ks.parts.sky))]
+        self.assertLess(apart(density[~sign], (by * pdf)[~sign], 1e-4), 2e-3)                           # (Mitsuba chooses each as often as the others)
         self.assertTrue(bool((density[(expected.sum(1) == 0) & (shape >= 0)] == 0).all()))               # nothing from what does not shine towards the ray's start
         # the sign's radiance is a picture: Mitsuba would draw its points by the picture, the kernels draw them evenly on the triangles
         hit = sign & (expected.sum(1) > 0)
         p, normal = to_torch3(si.p)[hit], to_torch3(si.sh_frame.n)[hit]
         way = p - o[hit].double()
-        even = (1 / 3) * (way * way).sum(1) / (-(way * normal).sum(1) / way.norm(dim=1)) / 1.2 / math.sqrt(.3 ** 2 + .9 ** 2)
+        even = ks.choices(o)[hit, [ks.shape_ids[k] if k >= 0 else "" for k in ks.parts.members["light"][:, 1].tolist()].index("sign")] * (way * way).sum(1) / (-(way * normal).sum(1) / way.norm(dim=1)) / 1.2 / math.sqrt(.3 ** 2 + .9 ** 2)
         self.assertLess(apart(density[hit], even, 1e-6), 1e-4)
 
     def test_directions_towards_the_emitters_are_drawn_with_the_density_that_is_reported(self):
@@ -472,7 +477,7 @@ class SceneKernelTest(unittest.TestCase):
             p = torch.tensor([at], dtype=F32, device="cuda").expand(n, 3).contiguous()
             d, L, density, distance, light = ks.glows(p, self.rand(n, 3, seed=30 + case))
             share = torch.bincount(light.long(), minlength=3).double() / n
-            self.assertLess(float((share - 1 / 3).abs().max()), 5 * math.sqrt(2 / 9 / n))               # each emitter as often as the others
+            self.assertLess(float((share - ks.choices(p[:1])[0]).abs().max()), 5 * math.sqrt(2 / 9 / n))        # each emitter as often as it says
             drawn = density > 0
             self.assertLess(float((d[drawn].double().norm(dim=1) - 1).abs().max()), 1e-5)
             # what was drawn is what a ray in that direction finds, with the density that is reported for it
@@ -812,12 +817,14 @@ class SkiesOfOtherKindsTest(unittest.TestCase):
                     continue
                 expected, pdf = sk.plugin_sky(adapter, scene.environment(), d)
                 self.assertLess(float((L - expected).abs().max()), 1e-6)
-                self.assertLess(float((density - pdf / 2).abs().max()), 1e-7)
-                to, _, density, distance, light = ks.glows(torch.tensor([[0., 0., 1.]], dtype=F32, device="cuda").expand(n, 3).contiguous(), rand(1))
+                at = torch.tensor([[0., 0., 1.]], dtype=F32, device="cuda").expand(n, 3).contiguous()
+                chance = float(ks.choices(at[:1])[0, ks.parts.sky])
+                self.assertLess(float((ks.skies(d, at)[1] - pdf * chance).abs().max()), 1e-7)
+                to, _, density, distance, light = ks.glows(at, rand(1))
                 sky_light = light == int(ks.parts.sky)
-                self.assertLess(abs(float(sky_light.sum()) / n - .5), 5 * .5 / math.sqrt(n))
+                self.assertLess(abs(float(sky_light.sum()) / n - chance), 5 * .5 / math.sqrt(n))
                 self.assertLess(float(to[sky_light].double().mean(0).abs().max()), 5 / math.sqrt(3 * float(sky_light.sum())))       # from everywhere alike
-                self.assertLess(float((density[sky_light] - 1 / (8 * math.pi)).abs().max()), 1e-7)
+                self.assertLess(float((density[sky_light] - chance / (4 * math.pi)).abs().max()), 1e-7)
                 o, d2 = rays(scene, n, 61)
                 which = ks.meets(o, d2)[0]
                 ours = sum(ks.direct(o, d2, samples=4, seed=k).double() for k in range(4)) / 4

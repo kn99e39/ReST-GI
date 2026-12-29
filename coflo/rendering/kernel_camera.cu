@@ -108,18 +108,6 @@ FN void gain(float *sum, const float *beta, real w, const float *L) {
     if (isfinite(r) && isfinite(g) && isfinite(b)) sum[0] += r, sum[1] += g, sum[2] += b;
 }
 
-// A direction from p towards the emitters by two numbers. The first one chooses the emitter and is used again within the emitter's share, as Mitsuba's
-// sample_emitter_direction does: two numbers that are stratified over the samples of a pixel then cover the emitters and their points together.
-FN Lit lit_by(const Scene &scene, vec p, real r1, real r2) {
-    real before = 0, chance = 1;
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        chance = scene.glow[size_t(k) * G_COLUMNS + G_CHANCE];
-        if (r1 < before + chance || k == scene.lights - 1) break;
-        before += chance;
-    }
-    return towards(scene, p, before + real(.5) * chance, chance > 0 ? between((r1 - before) / chance, 0_r, real(.99999994)) : r1, r2);
-}
-
 // The light of the source that reaches the point x of a patch through delta chains and leaves along wi (of x's frame): the irradiance of the patch's map at
 // (u, v), bilinear, with a direction of arrival drawn from those kept in its cell, times the response without the cosine (DeltaChains.look_up,
 // TransportCamera._chain_light).
@@ -203,9 +191,9 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             escaped(scene, way, L);
             if (own) gain(emit, beta, 1, L);
             if (part && SKY && ending) {
-                if (above(sky, L)) gain(direct, beta, share(part_pdf, view.suns * sun_density(scene, sky, way)), L);
+                if (above(sky, L)) gain(direct, beta, share(part_pdf, view.suns * sun_density(scene, sky, way, part_from)), L);
                 else gain(direct, coat, 1, L);
-            } else if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way)), L);
+            } else if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way, part_from)), L);
             break;
         }
         Surface x = surface(scene, hit);
@@ -232,7 +220,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         const bool apart = SKY && !narrow;
         for (int k = 0, many = apart ? view.suns : 1; k < many; ++k) {
             const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, view.seed), uniform(id, dimension + 32 * k + 1, view.seed)} : point(index * many + k, pixel, view.key, 1);
-            const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, sun_again(scene, sky, to_light.x), to_light.y) : lit_by(scene, x.p, to_light.x, to_light.y);
+            const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, 0, to_light.y, true) : towards(scene, x.p, to_light.x, to_light.y);
             const vec to = to_local(x, lit.d);
             if (lit.pdf > 0 && (open_both ? fabs(to.z) : to.z) > real(1e-7)) {
                 float f[3];

@@ -21,12 +21,12 @@ KERNEL skies(unsigned n, Scene scene, SkyLight sky, const float *view, const flo
     put(d + 3 * size_t(lane), way);
 }
 
-KERNEL parts(unsigned n, Scene scene, SkyLight sky, const float *d, float *L, bool *sun, float *density, int *field) {
+KERNEL parts(unsigned n, Scene scene, SkyLight sky, const float *d, const float *from, float *L, bool *sun, float *density, int *field) {
     LANE(n);
     const vec way = read3(d + 3 * size_t(lane));
     float *to = L + 3 * size_t(lane);
     escaped(scene, way, to);
-    sun[lane] = above(sky, to), density[lane] = float(sun_density(scene, sky, way));
+    sun[lane] = above(sky, to), density[lane] = float(sun_density(scene, sky, way, from ? read3(from + 3 * size_t(lane)) : vec{0, 0, 0}));
     const vec local = rotated(sky.turn + 9, way);
     real a = atan2(local.x, -local.z) / (2 * PI) - real(.5) / (sky.width - 1);
     const real b = acos(between(local.y, -1_r, 1_r)) / PI;

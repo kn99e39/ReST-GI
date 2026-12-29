@@ -46,16 +46,15 @@ FN void in_cell(const float *v, int W, real r1, real r2, real &x, real &y) {
     x = slanted(r2, fma(y, real(v[W]) - v[0], real(v[0])), fma(y, real(v[W + 1]) - v[1], real(v[1])));
 }
 
-// ``towards`` with the sun in place of the environment. A direction that ends on a cell of the sun but beside the sun itself brings nothing: it is the sky's.
-FN Lit towards_sun(const Scene &scene, const SkyLight &K, vec p, real pick, real r1, real r2) {
+// tracer::Choice with the sun in place of the environment
+FN Choice sun_choice(const Scene &scene, const SkyLight &K, vec p) { return Choice(scene, K.chance, 1, K.sun_total, p); }
+
+// ``towards`` with the sun in place of the environment. again: the number that chose the light is used once more in place of r1. A direction that ends on a cell of the sun but beside the sun itself brings nothing: it is the sky's.
+FN Lit towards_sun(const Scene &scene, const SkyLight &K, vec p, real pick, real r1, real r2, bool again = false) {
     Lit out = {vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1};
     real chance = 0;
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        if (!(K.chance[k] > 0)) continue;
-        chance = K.chance[k], out.light = k;
-        if (pick < chance) break;
-        pick -= chance;
-    }
+    out.light = sun_choice(scene, K, p).pick(pick, chance);
+    if (again) r1 = pick;
     if (out.light < 0) return out;
     if (out.light != scene.sky_light) return towards_one(scene, p, out.light, chance, r1, r2);
     const int W = scene.sky_width, H = scene.sky_height, k = K.sun[chosen(K.sun_share, K.suns, r1)], i = k % (W - 1), j = k / (W - 1);
@@ -69,21 +68,9 @@ FN Lit towards_sun(const Scene &scene, const SkyLight &K, vec p, real pick, real
     return out;
 }
 
-// The number that chose a light in towards_sun, once more as a number of [0, 1) (Mitsuba's sample_emitter_direction uses it again within the light's share)
-FN real sun_again(const Scene &scene, const SkyLight &K, real pick) {
-    real chance = 0, before = 0;
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        if (!(K.chance[k] > 0)) continue;
-        if (chance > 0) before += chance;
-        chance = K.chance[k];
-        if (pick < before + chance) break;
-    }
-    return chance > 0 ? between((pick - before) / chance, 0_r, real(.99999994)) : pick;
-}
-
-// the density per solid angle with which towards_sun draws a direction that was found another way: d, which leaves the scene towards the sun; and one that ended on the
+// the density per solid angle with which towards_sun draws at the point ``from`` a direction that was found another way: d, which leaves the scene towards the sun; and one that ended on the
 // emitter's surface x
-FN real sun_density(const Scene &scene, const SkyLight &K, vec d) {
+FN real sun_density(const Scene &scene, const SkyLight &K, vec d, vec from) {
     if (scene.sky_light < 0 || !K.suns) return 0;
     const int W = scene.sky_width, H = scene.sky_height;
     real a, b, measure;
@@ -91,12 +78,10 @@ FN real sun_density(const Scene &scene, const SkyLight &K, vec d) {
     a -= real(.5) / (W - 1), a = (a - floor(a)) * (W - 1), b = b * (H - 1);
     const int i = between(int(a), 0, W - 2), j = between(int(b), 0, H - 2);
     if (!K.marked[size_t(j) * (W - 1) + i]) return 0;
-    return K.chance[scene.sky_light] * between_nodes(scene.sky_node + size_t(j) * W + i, W, a - i, b - j) / K.sun_total * measure;
+    return sun_choice(scene, K, from).of(scene.sky_light) * between_nodes(scene.sky_node + size_t(j) * W + i, W, a - i, b - j) / K.sun_total * measure;
 }
 FN real sun_density(const Scene &scene, const SkyLight &K, const Surface &x, vec from) {
-    if (x.light < 0) return 0;
-    const real own = scene.glow[size_t(x.light) * G_COLUMNS + G_CHANCE];
-    return own > 0 ? towards_density(scene, x, from) * (K.chance[x.light] / own) : 0;
+    return x.light < 0 ? 0_r : towards_density(scene, sun_choice(scene, K, from), x, from);
 }
 
 // A direction of the sky. view: [down across], the share of a patch's light from each field of the map, up to and with each (coflo.transport.sky_map). Returns its density per

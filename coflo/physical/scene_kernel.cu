@@ -60,7 +60,7 @@ KERNEL direct(unsigned n, Scene scene, const float *o, const float *d, int sampl
         const vec to = to_world(x, drawn.wo);
         const Hit next = nearest(scene.world, leave(x, to), to, 0, FAR);
         real other;
-        if (next.prim < 0) other = towards_density(scene, to), escaped(scene, to, light);
+        if (next.prim < 0) other = towards_density(scene, to, x.p), escaped(scene, to, light);
         else {
             const Surface y = surface(scene, next);
             other = towards_density(scene, y, x.p), emitted(scene, y, -1 * to, light);
@@ -128,10 +128,17 @@ KERNEL texels(unsigned n, Scene scene, int which, const float *uv, float *rgb) {
 }
 
 // the radiance from outside the scene against d [n, 3], and the density with which ``towards`` draws d
-KERNEL skies(unsigned n, Scene scene, const float *d, float *L, float *density) {
+KERNEL skies(unsigned n, Scene scene, const float *d, const float *from, float *L, float *density) {
     LANE(n);
     escaped(scene, read3(d + 3 * size_t(lane)), L + 3 * size_t(lane));
-    density[lane] = float(towards_density(scene, read3(d + 3 * size_t(lane))));
+    density[lane] = float(towards_density(scene, read3(d + 3 * size_t(lane)), from ? read3(from + 3 * size_t(lane)) : vec{0, 0, 0}));
+}
+
+// the probabilities with which the emitters are drawn at the points p [n, 3]: by [n, lights]
+KERNEL choices(unsigned n, Scene scene, const float *p, float *by) {
+    LANE(n);
+    const Choice c = choice(scene, read3(p + 3 * size_t(lane)));
+    for (int k = 0; k < scene.lights; ++k) by[size_t(lane) * scene.lights + k] = float(c.of(k));
 }
 
 // directions drawn from the points p [n, 3] towards the emitters with the numbers r [n, 3]: d [n, 3], radiance [n, 3], (density, distance) [n, 2], the light [n]
@@ -151,7 +158,7 @@ KERNEL found(unsigned n, Scene scene, const float *o, const float *d, float *L, 
     const Hit hit = nearest(scene.world, from, way, 0, FAR);
     if (hit.prim < 0) {
         escaped(scene, way, L + 3 * size_t(lane));
-        density[lane] = float(towards_density(scene, way));
+        density[lane] = float(towards_density(scene, way, from));
         return;
     }
     const Surface x = surface(scene, hit);

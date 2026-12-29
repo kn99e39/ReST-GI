@@ -46,7 +46,8 @@ enum { F_DIFFUSE = 0, F_SPECULAR = 3, F_ALPHA = 6, F_ETA, F_INV_ETA_2, F_INSIDE,
 enum { T_FIRST, T_WIDTH, T_HEIGHT, T_COLUMNS };                             // of a texture: its first texel, its size
 enum { L_KIND, L_SHAPE, L_FIRST, L_TRIANGLES, L_MAP, L_COLUMNS };           // of a light: kind, its shape, its first triangle in ``chance`` and their number, the texture of its radiance or -1
 enum { SKY_MAP, SKY_FLAT, AREA };                                           // .. kinds: Mitsuba's envmap, constant, area
-enum { G_CHANCE = 0, G_RADIANCE = 1, G_AREA = 4, G_COLUMNS };               // .. the probability that a direction is drawn towards it, radiance, area
+enum { G_CHANCE = 0, G_RADIANCE = 1, G_AREA = 4, G_MEAN, G_MIDDLE, G_FACING = G_MIDDLE + 3, G_SIZE = G_FACING + 3, G_COLUMNS };     // .. Mitsuba's probability that a direction is drawn towards it, radiance, area; for the choice among
+                                                                            // several (Choice): the luminance of its radiance in the mean, and of an area light, as loaded: the middle of its area, the mean of its normals, the mean square of the distances from the middle
 
 enum { STANDING = 1, MOVING = 2, ALL = 255 };       // kinds of shapes, for a ray that asks some alone (passes): that never moved, that moved (KernelScene.loose); all
 constexpr real FAR = real(1e30);                    // further than any scene
@@ -520,32 +521,76 @@ FN Lit towards_one(const Scene &scene, vec p, int light, real chance, real r1, r
     return out;
 }
 
-// A direction drawn from p towards the emitters. pick, r1, r2: three numbers in [0, 1). An emitter is chosen with its probability (G_CHANCE:
-// Mitsuba's, the same for each unless the scene weights them), then a point of it (towards_one).
-FN Lit towards(const Scene &scene, vec p, real pick, real r1, real r2) {
-    int light = -1;
-    real chance = 0;
-    for (int k = 0; k < scene.lights && k < 4096; ++k) {
-        chance = scene.glow[size_t(k) * G_COLUMNS + G_CHANCE];
-        light = k;
-        if (pick < chance) break;
-        pick -= chance;
+// What an emitter can bring to the point p if nothing is in the way, for a choice among several: an estimate, by the middle of a light. sun: 0, or the share of the environment's light that is asked for alone (its sun)
+FN real pull(const Scene &scene, vec p, int k, real sun) {
+    const int *row = scene.light + size_t(k) * L_COLUMNS;
+    const float *glow = scene.glow + size_t(k) * G_COLUMNS;
+    if (row[L_KIND] != AREA) return glow[G_MEAN] * PI * (sun > 0 ? 4 * sun : 1_r);
+    const float *m = scene.pose + size_t(row[L_SHAPE]) * 12;
+    const vec way = p - carried(m, read3(glow + G_MIDDLE)), n = turned(m, read3(glow + G_FACING));
+    const real square = dot(way, way);
+    const real facing = most(dot(n, way) / sqrt(most(square, real(1e-30))), 0_r) + real(.25) * most(1 - norm(n), 0_r);         // (of a closed lamp a quarter of its area faces every side)
+    return glow[G_MEAN] * glow[G_AREA] * facing / most(square + glow[G_SIZE], real(1e-30));
+}
+
+// The probabilities with which the emitters are drawn at a point: among 2 to CHOICE of them by what each can bring (pull), and by ``base`` (stride: from one light to the next) in one case of five, so that none is
+// left out; else ``base`` alone, which is Mitsuba's G_CHANCE, or SkyLight.chance
+constexpr int CHOICE = 16;
+struct Choice {
+    real by[CHOICE], total;                 // total 0: base alone
+    int lights;
+    const float *base;
+    int stride;
+    FN Choice(const Scene &scene, const float *base, int stride, real sun, vec p) : total(0), lights(scene.lights), base(base), stride(stride) {
+        int many = 0;
+        if (lights > CHOICE || lights < 2 || !scene.pose) return;          // (no poses: the gate looks at the tables before there is a scene)
+        for (int k = 0; k < lights; ++k) {
+            by[k] = base[k * stride] > 0 ? pull(scene, p, k, sun) : 0_r;
+            total += by[k], many += base[k * stride] > 0;
+        }
+        if (many < 2 || !(total > 0) || !isfinite(total)) total = 0;
     }
+    FN real of(int k) const { return total > 0 ? real(.8) * by[k] / total + real(.2) * base[k * stride] : real(base[k * stride]); }
+    FN int pick(real &r, real &chance) const {              // the light that the number r chooses, its probability, and r as a number of [0, 1) once more within its share (Mitsuba's sample_emitter_direction uses it again); -1: none
+        int light = -1;
+        for (int k = 0; k < lights && k < 4096; ++k) {
+            const real own = of(k);
+            if (!(own > 0)) continue;
+            if (light >= 0) r -= chance;
+            light = k, chance = own;
+            if (r < own) break;
+        }
+        if (light >= 0) r = between(r / chance, 0_r, real(.99999994));
+        return light;
+    }
+};
+FN Choice choice(const Scene &scene, vec p) { return Choice(scene, scene.glow + G_CHANCE, G_COLUMNS, 0, p); }
+
+// A direction drawn from p towards the emitters. pick, r1, r2: three numbers in [0, 1): one for the emitter (Choice), two for a point of it (towards_one). With two numbers the first one is used again within the
+// emitter's share: two numbers that are stratified then cover the emitters and their points together.
+FN Lit towards(const Scene &scene, vec p, real pick, real r1, real r2) {
+    real chance = 0;
+    const int light = choice(scene, p).pick(pick, chance);
+    return light < 0 ? Lit{vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1} : towards_one(scene, p, light, chance, r1, r2);
+}
+FN Lit towards(const Scene &scene, vec p, real r1, real r2) {
+    real chance = 0;
+    const int light = choice(scene, p).pick(r1, chance);
     return light < 0 ? Lit{vec{0, 0, 1}, FAR, 0, {0, 0, 0}, -1} : towards_one(scene, p, light, chance, r1, r2);
 }
 
 // The density per solid angle with which ``towards`` draws, from the point ``from``, the direction of a ray that was found another way: one that
 // ended on the surface x (0 unless x is an emitter that faces the point), and one that left the scene along d. For multiple importance sampling.
-FN real towards_density(const Scene &scene, const Surface &x, vec from) {
+FN real towards_density(const Scene &scene, const Choice &all, const Surface &x, vec from) {
     if (x.light < 0) return 0;
     const vec way = x.p - from;
     const real square = dot(way, way), cosine = -dot(way, x.n) / sqrt(square);
-    const float *glow = scene.glow + size_t(x.light) * G_COLUMNS;
-    return cosine > 0 ? glow[G_CHANCE] * square / (cosine * glow[G_AREA]) : 0;
+    return cosine > 0 ? all.of(x.light) * square / (cosine * scene.glow[size_t(x.light) * G_COLUMNS + G_AREA]) : 0;
 }
-FN real towards_density(const Scene &scene, vec d) {
+FN real towards_density(const Scene &scene, const Surface &x, vec from) { return x.light < 0 ? 0_r : towards_density(scene, choice(scene, from), x, from); }
+FN real towards_density(const Scene &scene, vec d, vec from) {
     if (scene.sky_light < 0) return 0;
-    const real chance = scene.glow[size_t(scene.sky_light) * G_COLUMNS + G_CHANCE];
+    const real chance = choice(scene, from).of(scene.sky_light);
     if (scene.light[size_t(scene.sky_light) * L_COLUMNS + L_KIND] == SKY_FLAT) return chance / (4 * PI);
     real a, b, measure;
     sky_place(scene, d, a, b, measure);
