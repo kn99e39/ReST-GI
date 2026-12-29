@@ -4,7 +4,7 @@
     python default.py time default|options out.json                all five groups moving, 80 frames a way, the ways by turns: the whole frame without awaiting anything inside
 
 default: nothing is asked of the renderer but the links and rays that its generator was trained with. options: with clusters and sky="points" (worklog 152). full: as default,
-with every direction (price=None). Until worklog 156A the default was full, and options had small=.04; until worklog 151A the default had no maps of the sky.
+with every direction (price=None). Until worklog 156A the default was full, and options had small=.04; until worklog 151A the default had no maps of the sky, until 154B no links from clusters: it is what options asks for since.
 COFLO153_MODEL as in experiments/coflo152/frame.py. COFLO155A_NET: a network's file in place of the one that is kept for the scene."""
 
 import json

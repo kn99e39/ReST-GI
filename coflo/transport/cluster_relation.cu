@@ -15,13 +15,13 @@ enum { MADE, OPEN, ASKED, LOOKED, ENTRIES, QUEUE };                 // what an u
 
 struct Rule {                           // what is far (cluster_relation.py)
     const float *fine;                  // of a surface: the solid angle up to which a part of it that sends is small enough
-    float wide, room;                   // the same for a part that receives; the radius of the largest cluster that receives
+    float wide;                         // the same for a patch that receives
 };
 
 FN float angle(float area, float d2) { return area / (d2 + area / NEAR_PI); }
 FN float squared(vec a) { return dot(a, a); }
 
-// whether two patches are far enough apart: one link stands for them, or for clusters that hold them
+// whether two patches are far enough apart: one link stands for them, or for the patch that receives and a cluster that holds the other one
 FN bool far_apart(const Clusters &c, const Rule &u, int to, int from) {
     const float d2 = squared(read(c.middle + 3 * size_t(from)) - read(c.middle + 3 * size_t(to)));
     return angle(c.section[from], d2) <= u.fine[c.surface[from]] && angle(c.section[to], d2) <= u.wide;
@@ -48,8 +48,8 @@ FN bool averted(const float *axis, float cosine, float open) {
     return ca * cb - sa * open > 0 && cosine <= -(sa * cb + ca * open);         // (a + b under 90 degrees)
 }
 
-// From pairs of nodes down their trees to the links: a pair of nodes that are far enough apart stands as one link, of any other the node that is too large (of two the one that is so by more) gives way to its two parts. Pairs of
-// patches that are not far enough apart are left to the rays. A lane takes a pair and follows it for ``steps`` steps at most, those pairs first that it met first: what it leaves to the next round is then as wide as it can be, and
+// From pairs of nodes down their trees to the links: a patch and a node that are far enough apart stand as one link, of any other pair the node that is too large (of two the one that is so by more) gives way to its two parts; a cluster
+// that receives always is. Pairs of patches that are not far enough apart are left to the rays. A lane takes a pair and follows it for ``steps`` steps at most, those pairs first that it met first: what it leaves to the next round is then as wide as it can be, and
 // every pair of it goes to a lane of its own
 KERNEL descend(unsigned n, Clusters c, Rule u, const int *queue, int *next, int *links, int first, int *tally, int round, int queue_room, int link_room, int steps) {
     LANE(n);
@@ -66,7 +66,7 @@ KERNEL descend(unsigned n, Clusters c, Rule u, const int *queue, int *next, int 
         const float d2 = squared(way), d = sqrtf(d2), reach = br[3] + bs[3];
         if (d > reach && (averted(ar, dot(read(ar), way) / d, reach / d) || averted(as, -dot(read(as), way) / d, reach / d))) continue;
         const float fine = u.fine[c.surface[from]], size_s = angle(c.section[from], d2), size_r = angle(c.section[to], d2);
-        const bool too_s = size_s > fine, too_r = size_r > u.wide || (many_r && br[3] > u.room);
+        const bool too_s = size_s > fine, too_r = many_r || size_r > u.wide;
         bool far = !too_s && !too_r;
         if (pair) far = far_apart(c, u, to, from);
         else if (far) {                                                     // .. and so is every pair of their patches
@@ -428,7 +428,7 @@ KERNEL near_factors(unsigned n, const int *entries, int NB, int P, const float *
     if (e[0] < 0) return;
     atomicAdd(F + size_t(r) * P + e[1] / NB, projected[e[0] - r * NB] * __int_as_float(e[5]) / NEAR_PI);
 }
-// a link is dealt out to the pairs of its patches, by what each of them shows
+// a link is dealt out to the patch that receives and each of those that send, by what they show
 FN void share_out(const Clusters &c, const int *l, float coef, float *F) {
     const Four a = unpacked(l[WAY_TO], c.T), b = unpacked(l[WAY_FROM], c.T);
     const auto shows = [&](int node, int row, const Four &f) {
@@ -436,14 +436,12 @@ FN void share_out(const Clusters &c, const int *l, float coef, float *F) {
         for (int k = 0; k < 4; ++k) x += f.w[k] * c.seen[row_at(c, node, f.k[k], row)];
         return x;
     };
-    for (int i = 0; i < c.size[l[TO]]; ++i) {
-        const int p = c.patch[c.begin[l[TO]] + i];
-        const float up = shows(l[TO], i, a) * coef / (c.area[p] * NEAR_PI);
-        if (up == 0) continue;
-        for (int j = 0; j < c.size[l[FROM]]; ++j) {
-            const float down = shows(l[FROM], j, b);
-            if (down > 0) atomicAdd(F + size_t(p) * c.P + c.patch[c.begin[l[FROM]] + j], up * down);
-        }
+    const int p = l[TO];
+    const float up = shows(p, 0, a) * coef / (c.area[p] * NEAR_PI);
+    if (up == 0) return;
+    for (int j = 0; j < c.size[l[FROM]]; ++j) {
+        const float down = shows(l[FROM], j, b);
+        if (down > 0) atomicAdd(F + size_t(p) * c.P + c.patch[c.begin[l[FROM]] + j], up * down);
     }
 }
 
@@ -462,31 +460,24 @@ KERNEL uncovered(unsigned n, const int *code, const bool *e, int G, int *out, fl
     if (2 * open > all) atomicOr(out + p, 1 << k);
 }
 
-// What the light of a node's links counts for in the cells that it can reach: a link passes by the share of its sixteen places that see each other, and what is near a cell, or lies on it, is in the way of that cell
-// alone. The places are the middles of the cells that the node shows. laid [nodes, T T]: the area that it shows in a direction over that in its clear cells (clear [NP, NB], see found); where none is clear, the same
-// with the cells of ``open``, below 0; 0: these are none either. Made for the nodes at which a link arrives (used), where it does not hold any more (there: outdated)
-KERNEL outdated(unsigned n, Clusters c, const bool *other, bool *there) {
-    LANE(n);
-    if (there[lane]) for (int r = 0; r < c.size[lane]; ++r) if (other[c.patch[c.begin[lane] + r]]) { there[lane] = false; return; }
-}
+// What the light of a patch's links counts for in the cells that it can reach: a link passes by the share of its sixteen places that see each other, and what is near a cell, or lies on it, is in the way of that cell
+// alone. The places are the middles of the cells that the patch shows. laid [patches, T T]: the area that it shows in a direction over that in its clear cells (clear [NP, NB], see found); where none is clear, the same
+// with the cells of ``open``, below 0; 0: these are none either. Made for the patches at which a link arrives (used), where it does not hold any more (there)
 KERNEL lay_out(unsigned n, Clusters c, const int *open, const int *clear, int NB, const bool *used, const bool *there, float *laid) {
     LANE(n);
-    const int D = c.T * c.T, node = lane / D, texel = lane % D;
-    if (!used[node] || there[node]) return;
-    const size_t first = row_at(c, node, texel, 0);
+    const int D = c.T * c.T, p = lane / D, texel = lane % D;
+    if (!used[p] || there[p]) return;
+    laid[lane] = 0;
+    if (!(c.seen[lane] > 0)) return;            // (the rows of the patches by themselves are the first ones: row_at(c, p, texel, 0) is the lane)
+    const int way = c.bins[lane], cells = c.cells[lane], free = open[p] & (way == -1 ? open[p] : clear[size_t(p) * NB + (unsigned(way) >> 24)]);
+    if ((free & cells) == cells) { laid[lane] = 1; return; }
     float all = 0, some = 0, bare = 0;
-    const vec d = from_rest(c, c.surface[node], direction(texel / c.T, texel % c.T, c.T));
-    for (int r = 0; r < c.size[node]; ++r) {
-        const float whole = c.seen[first + r];
-        if (!(whole > 0)) continue;
-        const int p = c.patch[c.begin[node] + r], way = c.bins[size_t(p) * D + texel], cells = c.cells[first + r], free = open[p] & (way == -1 ? open[p] : clear[size_t(p) * NB + (unsigned(way) >> 24)]);
-        if ((free & cells) == cells) { all += whole, some += whole, bare += whole; continue; }
-        for (int k = 0; k < CELLS; ++k) {
-            const float a = shown(c, p, cells, d, k);
-            all += a;
-            if (free >> k & 1) some += a;
-            if (open[p] >> k & 1) bare += a;
-        }
+    const vec d = from_rest(c, c.surface[p], direction(texel / c.T, texel % c.T, c.T));
+    for (int k = 0; k < CELLS; ++k) {
+        const float a = shown(c, p, cells, d, k);
+        all += a;
+        if (free >> k & 1) some += a;
+        if (open[p] >> k & 1) bare += a;
     }
     laid[lane] = some > 0 ? all / some : bare > 0 ? -all / bare : 0;
 }

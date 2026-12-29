@@ -580,7 +580,7 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
 
 
 def cluster_coupling(scene, carrier, *, lobes=None, lobe_floor=.25, exposure=None, **settings):
-    """The link coupling of a scene for kernels (coflo.physical.scene_kernel.KernelScene) over a ClusterRelation: links between clusters of patches for what is far, rays for what is near. lobes, exposure: as scene_coupling;
+    """The link coupling of a scene for kernels (coflo.physical.scene_kernel.KernelScene) over a ClusterRelation: links from clusters of patches for what is far, rays for what is near. lobes, exposure: as scene_coupling;
     settings: the relation's (eps, eps_r)."""
     from .cluster_relation import ClusterRelation
     lobe = None if lobes is None else (torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)).clamp(max=1.).square().clamp_min(lobe_floor)

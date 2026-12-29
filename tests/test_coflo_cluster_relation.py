@@ -6,6 +6,7 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import torch
@@ -99,7 +100,7 @@ class ClusterRelationTest(unittest.TestCase):
         self.assertTrue(torch.equal(*links))
         self.assertTrue(torch.equal(a.clear, b.clear))
         self.assertTrue(torch.equal(a.used, b.used))
-        self.assertTrue(torch.equal(a.laid[a.used[0]], b.laid[b.used[0]]))
+        self.assertTrue(torch.equal(a.laid[a.used[0, :a.P]], b.laid[b.used[0, :b.P]]))
         self.assertTrue(a.bare is None and b.bare is None or torch.equal(a.bare, b.bare))
 
     def test_the_trees_hold_every_patch_and_their_balls_hold_the_patches(self):
@@ -153,7 +154,9 @@ class ClusterRelationTest(unittest.TestCase):
         car, rel = self.carrier, self.relation()
         P, F = car.NP, rel.shares(car.NP)
         self.assertGreater(int((rel.links[:rel.held, 1] >= P).sum()), 200)                          # links that leave clusters ..
-        self.assertGreater(int((rel.links[:rel.held, 0] >= P).sum()), 50)                           # .. and that arrive at some
+        self.assertLess(int(rel.links[:rel.held, 0].max()), P)                                      # .. and all arrive at patches
+        np.testing.assert_array_equal(rel.clusters.tree.begin[:P], np.arange(P))                    # (which have the first rows of the tables, each its own: the kernels read them so)
+        np.testing.assert_array_equal(rel.clusters.tree.patch[:P], np.arange(P))
         n, times, scene = 4096, 16, rel.scene
         g = torch.Generator(device="cuda").manual_seed(4)
         want, lost = torch.zeros((P, P), device="cuda"), torch.zeros(P, device="cuda")
@@ -343,8 +346,9 @@ class ClusterRendererTest(unittest.TestCase):
                 operators[g] = AngularCompiler(car.nz, car.nphi, 7, 11).compile([point_response(adapter, car, patch, q, scale, seed=17)], 64, seed=5 + g)
             spatial = SpatialWeights(car, 7, 5, groups.group_scale, per_node=64, seed=2, stratified=True)
             local = torch.zeros((car.NP, 16), dtype=torch.float32, device="cuda"), ((0., 0., 1.5), 3.)
-            made = [FirstHitRenderer(adapter, car, operators, spatial, None, local, links=LINKS, clusters=way) for way in (False, True)]
-            self.assertIsInstance(made[1].coupling.rel, ClusterRelation)
+            made = [FirstHitRenderer(adapter, car, operators, spatial, None, local, links=LINKS, **way) for way in (dict(clusters=False), {})]
+            self.assertIsInstance(made[1].coupling.rel, ClusterRelation)                               # (the default)
+            self.assertEqual((made[0].unclustered, made[1].unclustered), ("they were not asked for", ""))
             for step in ({}, dict(ball=shift(.8, -.4, .3)), dict(ball=shift(1., -.4, .3), block=shift(0, -.6, 0, 40))):
                 adapter.place(car, dict({s.shape_id: np.eye(4) for s in car.specs}, **step))
                 light = []
@@ -358,7 +362,22 @@ class ClusterRendererTest(unittest.TestCase):
             for wrong in (dict(tracer="mitsuba"), dict(source="traced", launches=1, packets=16)):     # it needs the scene for kernels, and a generator that reads form factors
                 with self.assertRaises(ValueError):
                     FirstHitRenderer(adapter, car, operators, spatial, None, None if "source" in wrong else local, links=LINKS, clusters=True, **wrong)
-            made = None
+            for wrong, why in ((dict(tracer="mitsuba"), "Mitsuba was asked for"), (dict(local=None), "form factors")):           # .. else the default links every two patches
+                adapter.catch_up()
+                r = FirstHitRenderer(adapter, car, operators, spatial, None, wrong.pop("local", local), links=LINKS, **wrong)
+                self.assertNotIsInstance(r.coupling.rel, ClusterRelation)
+                self.assertIn(why, r.unclustered)
+            # an emitter that is edited so that the kernels no longer know the scene: Mitsuba traces from then on, and the links are those of every two patches
+            r = made[1]
+            adapter.catch_up()
+            with mock.patch.object(type(r.tracer), "lights_edited", lambda self: True), mock.patch("coflo.rendering.first_hit.scene_kernel.supported", lambda adapter: (False, "a new light")):
+                r.update()
+            self.assertIsNone(r.tracer)
+            self.assertIn("a new light", r.unclustered)
+            self.assertNotIsInstance(r.coupling.rel, ClusterRelation)
+            x, y = (float(k.image(16, 3)[1]["H"].sum()) for k in (r, made[0]))
+            self.assertLess(abs(x / y - 1), .05)
+            made = r = None
             gc.collect()
 
 

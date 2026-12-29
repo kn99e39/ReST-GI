@@ -9,7 +9,7 @@ import default                                                          # first 
 
 FAST = dict(sky=dict(suns=4, first=8), clusters=True)
 RULES = dict(small=dict(FAST, small=.04), price=dict(FAST, price=4e-5), full=dict(FAST, price=None),
-             clusters=dict(sky=None, clusters=True), sky=dict(sky=FAST["sky"]), neither=dict(sky=None))        # one economy at a time, else the renderer's defaults (worklog 156A; the sky is a default itself since 151A)
+             clusters=dict(sky=None, clusters=True), sky=dict(sky=FAST["sky"], clusters=False), neither=dict(sky=None, clusters=False))     # one of the two at a time, else the renderer's defaults (worklog 156A; both are defaults since 151A and 154B)
 
 if __name__ == "__main__":
     what, rule, *out = sys.argv[1:]

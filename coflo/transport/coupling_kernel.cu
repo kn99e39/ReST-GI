@@ -282,38 +282,36 @@ KERNEL lie(unsigned n, Coupling c) {
 }
 
 // ------------------------------------------------------------------------------------------------- links between clusters (cluster_relation.py)
-// What is far crosses in four steps: what every patch sends in the directions of the map of its surface (radiate), what every cluster shows of it (rise), the links (cross), what the clusters receive onto their patches (fall)
+// What is far crosses in four steps: what every patch sends in the directions of the map of its surface (radiate), what every cluster shows of it (rise), the links (cross), what arrives at every patch onto its cells or its directions (fall)
 struct Links {
     const int *links;                       // [.., 8] (cluster_relation.cu)
-    const bool *used;                       // [2, nodes]: whether a link arrives at a node; whether one leaves it
-    const int *above;                       // [patches, deep, 2]: the nodes that can receive for a patch, itself the first, and its number among their patches; -1: no more
-    int deep;
-    float *sent, *shown, *arrives;          // [patches, T T, 3]: radiance; [nodes, T T, 3]: radiance x area; radiance x solid angle, that is the light on a square that faces it
+    const bool *used;                       // [2, nodes]: whether a link arrives at a node (a patch, always); whether one leaves it
+    float *sent, *shown, *arrives;          // [patches, T T, 3]: radiance; [nodes, T T, 3]: radiance x area; [patches, T T, 3]: radiance x solid angle, that is the light on a square that faces it
     const float *light;                     // .. as arrives, for reading
     // which cells of a patch the light from far away reaches, by the direction bin it comes from [patches, NB], and those on which nothing lies [patches]; the share of each cell on which nothing lies [patches, CELLS],
-    // null: all of all; [nodes, T T]: what the light of a node's links counts for in these cells, below 0: in those on which nothing lies (ClusterRelation, cluster_relation.cu: lay_out)
+    // null: all of all; [patches, T T]: what the light of a patch's links counts for in these cells, below 0: in those on which nothing lies (ClusterRelation, cluster_relation.cu: lay_out)
     const int *clear, *open;
     const float *bare, *laid;
     int NB;
 };
-struct Reached {                            // .. of a patch for a node and the direction of a texel: its cells, and what each of them counts for
+struct Reached {                            // .. of a patch for the direction of a texel (at: patch x T T + texel): its cells, and what each of them counts for
     unsigned cells;
     float by;
     bool whole;                             // all that it shows, and all of each cell
-    FN Reached(const Clusters &k, const Links &f, int p, int node, int texel, size_t row) {
-        const int way = k.bins[size_t(p) * k.T * k.T + texel];
-        const float laid = f.laid[size_t(node) * k.T * k.T + texel];
-        const unsigned shows = k.cells[row], free = laid < 0 || way == -1 ? f.open[p] : f.clear[size_t(p) * f.NB + (unsigned(way) >> 24)];
+    FN Reached(const Clusters &k, const Links &f, int p, size_t at) {
+        const int way = k.bins[at];
+        const float laid = f.laid[at];
+        const unsigned shows = k.cells[at], free = laid < 0 || way == -1 ? f.open[p] : f.clear[size_t(p) * f.NB + (unsigned(way) >> 24)];
         cells = shows & free, by = fabsf(laid), whole = cells == shows && !f.bare;
     }
     FN float of(const Links &f, int p, int j) const { return f.bare ? by * f.bare[p * CELLS + j] : by; }
 };
-// The area that a patch shows for a node at which links arrive in the direction of a texel, as they have to count it
-FN float shows_clear(const Clusters &k, const Links &f, int p, int node, int texel, size_t row) {
-    if (!(k.seen[row] > 0)) return 0;
-    if (node == p && !f.bare) return k.seen[row];       // (its cells share out what the patch has)
-    const Reached r(k, f, p, node, texel, row);
-    if (r.whole) return k.seen[row] * r.by;
+// The area that a patch shows in the direction of a texel, as the links that arrive from there have to count it. (The rows of the patches by themselves are the first ones of the tables: row_at(k, p, texel, 0) is ``at``)
+FN float shows_clear(const Clusters &k, const Links &f, int p, int texel, size_t at) {
+    if (!(k.seen[at] > 0)) return 0;
+    if (!f.bare) return k.seen[at];                     // (its cells share out what the patch has)
+    const Reached r(k, f, p, at);
+    if (r.whole) return k.seen[at] * r.by;
     const vec d = from_rest(k, k.surface[p], direction(texel / k.T, texel % k.T, k.T));
     float s = 0;
     for (int j = 0; j < CELLS; ++j) s += shown(k, p, r.cells, d, j) * r.of(f, p, j);
@@ -357,24 +355,15 @@ KERNEL cross_over(unsigned n, Clusters k, Links f) {
     for (int i = 0; i < 4; ++i) give(f.arrives + 3 * (size_t(link[L_TO]) * D + a.k[i]), a.w[i], L);
 }
 
-// What arrives at a patch from the direction of a texel, on all of it: from every cluster that can receive for it, by what the patch shows of the cluster there. each(E, row): what is to be done besides with the light E of one of them, and the
-// place of the patch in its tables
-template <class Each> FN bool arriving_from(const Clusters &k, const Links &f, int p, int texel, float *sum, Each each) {
-    const int D = k.T * k.T;
+// What arrives at a patch from the direction of a texel, on all of it. Returns whether that is anything
+FN bool arriving_from(const Clusters &k, const Links &f, int p, int texel, size_t at, float *sum) {
+    const float *E = f.light + 3 * at;
     sum[0] = sum[1] = sum[2] = 0;
-    for (int a = 0; a < f.deep; ++a) {
-        const int *up = f.above + 2 * (size_t(p) * f.deep + a);
-        if (up[0] < 0) break;
-        if (!f.used[up[0]]) continue;
-        const float *E = f.light + 3 * (size_t(up[0]) * D + texel);
-        if (E[0] == 0 && E[1] == 0 && E[2] == 0) continue;
-        const size_t row = row_at(k, up[0], texel, up[1]);
-        const float shows = shows_clear(k, f, p, up[0], texel, row);
-        if (!(shows > 0)) continue;
-        take(sum, shows, E);
-        each(E, row, up[0]);
-    }
-    return sum[0] != 0 || sum[1] != 0 || sum[2] != 0;
+    if (E[0] == 0 && E[1] == 0 && E[2] == 0) return false;
+    const float shows = shows_clear(k, f, p, texel, at);
+    if (!(shows > 0)) return false;
+    take(sum, shows, E);
+    return true;
 }
 
 // Onto the patches without their directions: a lane takes TILE of the directions of one. Where the result is looked at (cells of the second level, or c.amounts) the light lies on the 4 x 4 cells, on each by its own normal
@@ -383,17 +372,16 @@ KERNEL fall(unsigned n, Coupling c, Clusters k, Links f) {
     LANE(n);
     const int tiles = k.T * k.T / TILE, p = lane / tiles, first = lane % tiles * TILE, to = p < c.NP ? c.takes[p] : NOBODY;
     const bool looked = c.many > 1;
-    if (to == NOBODY || (to < 0 && !(looked && c.amounts && -1 - to >= c.wholes))) return;
+    if (to == NOBODY || (to < 0 && !(looked && c.amounts && -1 - to >= c.wholes)) || !f.used[p]) return;
     float on[CELLS][3] = {}, all[3] = {0, 0, 0}, sum[3];
     for (int texel = first; texel < first + TILE; ++texel) {
+        const size_t at = size_t(p) * k.T * k.T + texel;
+        if (!arriving_from(k, f, p, texel, at, sum)) continue;
+        for (int j = 0; j < 3; ++j) all[j] += sum[j];
+        if (!looked) continue;
         const vec d = from_rest(k, k.surface[p], direction(texel / k.T, texel % k.T, k.T));
-        const auto on_cells = [&](const float *E, size_t row, int node) {
-            if (!looked) return;
-            const Reached r(k, f, p, node, texel, row);
-            for (int j = 0; j < CELLS; ++j) take(on[j], shown(k, p, r.cells, d, j) * r.of(f, p, j), E);
-        };
-        if (arriving_from(k, f, p, texel, sum, on_cells))
-            for (int j = 0; j < 3; ++j) all[j] += sum[j];
+        const Reached r(k, f, p, at);
+        for (int j = 0; j < CELLS; ++j) take(on[j], shown(k, p, r.cells, d, j) * r.of(f, p, j), f.light + 3 * at);
     }
     if (all[0] == 0 && all[1] == 0 && all[2] == 0) return;
     if (to >= 0 && !looked) return give(c.onto_flat + size_t(to) * c.many * 3, 1, all);
@@ -407,7 +395,7 @@ KERNEL fall_directed(unsigned n, Coupling c, Clusters k, Links f, const int *dir
     LANE(n);
     const int D = k.T * k.T, p = directed[lane / D], texel = lane % D, to = c.takes[p], way = k.bins[size_t(p) * D + texel];
     float sum[3];
-    if (to == NOBODY || way == -1 || !arriving_from(k, f, p, texel, sum, [](const float *, size_t, int) {})) return;
+    if (to == NOBODY || way == -1 || !f.used[p] || !arriving_from(k, f, p, texel, size_t(p) * D + texel, sum)) return;
     const int bin = unsigned(way) >> 24, nz = c.NB / c.NPHI, ring = bin / c.NPHI, sector = bin % c.NPHI;
     const float pi = 3.14159265358979f, z0 = float(ring) / nz, z1 = float(ring + 1) / nz, z = sqrtf(z0 * z0 + ((way >> 12 & 4095) + .5f) / 4096 * (z1 * z1 - z0 * z0)), turn = (sector + ((way & 4095) + .5f) / 4096) / c.NPHI;
     const float omega = 4 * pi / D, ap = least(sqrtf(omega) / 2 / most(sqrtf(most(1 - z * z, 0.f)), .05f) / (2 * pi), float(c.NPHI - 1) / (2 * c.NPHI)), az = omega / (4 * ap * 2 * pi);

@@ -90,6 +90,7 @@ from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
 from ..transport.direct_source import DirectSource
 from ..transport.kept_factors import KeptFactors, keeps_factors
+from ..transport.cluster_relation import unclustered
 from ..transport.link_coupling import cluster_coupling, scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
@@ -128,7 +129,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters=False, reconstructor="auto", price=PRICE):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -168,8 +169,10 @@ class FirstHitRenderer:
         None: the camera's light sample. "points", or a dict of settings (share, fields: coflo.physical.sky_light.SkyLight; rays, fine, look, again, open, suns: coflo.transport.sky_map.SkyMap; passes, first:
         coflo.transport.standing_light.StandingLight, passes=0 for none): that sample asks the sun alone, and the sky is read from what the points of the source state find of it, on the patches that
         stand over many builds; ValueError where Mitsuba traces, without an environment or without such points.
-        clusters: the relation among the surfaces in another form (coflo.transport.cluster_relation): links between clusters of patches for what is far, and for what is near rays from the patches, in place of links between every two patches. True, or a
-        dict of its settings (eps, eps_r); ``links`` is then not used. It needs the scene for kernels (``tracer``) with surfaces that are meshes in atlas charts, or rectangles; ValueError where it cannot be.
+        clusters: the relation among the surfaces by links between patches and clusters of patches for what is far, and by rays from the patches for what is near (coflo.transport.cluster_relation), in place of links between
+        every two patches; ``links`` is then not used. "auto" (default): where that can be had, else links between every two patches (``unclustered``: why). True, or a dict of its settings (eps, eps_r): ValueError where it
+        cannot be: it needs the scene for kernels (``tracer``) with surfaces that are meshes in atlas charts, or rectangles, a source that is not the relation's, and a generator that reads form factors (local: a pair).
+        False: links between every two patches.
         curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
         link lies evenly on its element, and the read state joins what the dense one does.
         reconstructor: what takes the noise out of the images (see the module text): "auto" (the network that was trained on this scene, coflo.rendering.reconstructor.of_scene, where there is one), a Reconstructor of
@@ -208,6 +211,7 @@ class FirstHitRenderer:
         self._take_sky()
         self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
         self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
+        self._couple, self._clusters, self.unclustered = None, clusters, ""
         if coupling is None:
             if source == "relation" and not relation_holds_emitters(adapter):
                 raise ValueError("the link relation does not hold every emitter of this scene")
@@ -217,21 +221,25 @@ class FirstHitRenderer:
                     keeps = torch.zeros(len(carrier.specs), dtype=torch.bool, device=carrier.device)
                     keeps[carrier.patch_surface[torch.cat((self.states.split.full_patches, self.states.split.lobed_patches))]] = True
                     lobes = torch.where(keeps, lobes, torch.full_like(lobes, math.inf))
-            cover = None
-            if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
-                from ..transport.exposure import ShapeCover, scene_exposure
-                cover = scene_exposure(adapter, carrier, scene=self.tracer, skip=self.read.primary < 0)              # not on domain boundaries
-                if self.tracer is not None and isinstance(cover.sampler, ShapeCover) and cover.sampler.scene is None:
-                    cover.sampler.take(self.tracer)
-                self._ask_by_kernels(cover)
-            settings = dict(links or {})
-            if clusters:
-                if self.tracer is None or source == "relation" or not isinstance(local, tuple):
-                    raise ValueError("links between clusters need the scene for kernels, a source that is not the relation's, and a generator that reads form factors" + (f" ({self.untraced})" if self.tracer is None else ""))
-                coupling = cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **(clusters if isinstance(clusters, dict) else {}))
-            else:
-                settings.setdefault("fans", bool(curved) and self.states is not None and settings.get("segments", 4) == 4)
-                coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)
+            fans = bool(curved) and self.states is not None
+
+            def couple():
+                cover = None
+                if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
+                    from ..transport.exposure import ShapeCover, scene_exposure
+                    cover = scene_exposure(adapter, carrier, scene=self.tracer, skip=self.read.primary < 0)              # not on domain boundaries
+                    if self.tracer is not None and isinstance(cover.sampler, ShapeCover) and cover.sampler.scene is None:
+                        cover.sampler.take(self.tracer)
+                    self._ask_by_kernels(cover)
+                if self._takes_clusters(source, local):
+                    return cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **(clusters if isinstance(clusters, dict) else {}))
+                settings = dict(links or {})
+                settings.setdefault("fans", fans and settings.get("segments", 4) == 4)
+                return scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)
+            self._couple = couple
+            coupling = couple()
+        else:
+            self.unclustered = "the caller gave a coupling"
         self.coupling = coupling
         if (medium is not None or source == "traced") and (launches is None or packets is None):
             raise ValueError("a traced source and domain operators need launches and packets")
@@ -256,6 +264,24 @@ class FirstHitRenderer:
                 raise scene_kernel.Unsupported(self.untraced)
         else:
             raise ValueError("tracer must be 'auto', 'kernels', 'mitsuba' or a KernelScene")
+
+    def _takes_clusters(self, source, local):
+        """Whether the relation joins what is far by links between clusters of patches (``clusters``), and ``unclustered`` (if not: why)."""
+        asked, self.unclustered = self._clusters, ""
+        if asked is None or asked is False:
+            self.unclustered = "they were not asked for"
+            return False
+        if self.tracer is None:
+            self.unclustered = f"Mitsuba traces ({self.untraced})"
+        elif source == "relation":
+            self.unclustered = "the relation holds the emitters"
+        elif not isinstance(local, tuple):
+            self.unclustered = "the generator does not read form factors"
+        else:
+            self.unclustered = unclustered(self.carrier)
+        if self.unclustered and asked != "auto":
+            raise ValueError(f"links between clusters need the scene for kernels, a source that is not the relation's, a generator that reads form factors, and meshes in atlas charts or rectangles: {self.unclustered}")
+        return not self.unclustered
 
     def _take_reconstructor(self, asked):
         """``reconstructor`` (what image() takes the noise out by, or None) and ``unreconstructed`` (then: why there is none)."""
@@ -307,7 +333,9 @@ class FirstHitRenderer:
             for part in (self.chains, self.points):
                 if part is not None and part.scene is old:
                     part.scene = self.tracer
-            if getattr(self.coupling.rel, "scene", None) is old:
+            if self.tracer is None and self._clusters == "auto" and not self.unclustered:                           # (there are no links between clusters without the kernels)
+                self.coupling, self._relation_revision = self._couple(), None
+            elif getattr(self.coupling.rel, "scene", None) is old:
                 self.coupling.rel.scene, self._relation_revision = self.tracer, None
             sampler = getattr(getattr(self.coupling, "exposure", None), "sampler", None)
             if getattr(sampler, "scene", None) is old:
