@@ -943,7 +943,7 @@ class SplitReadout(MaterialReadout):
                 first += len(some)
         for some, domain in zip(media, response.domains):
             if len(some):
-                patches, (form, across) = self.row_patch[some], domain.forms
+                patches, (form, across) = self.row_patch[some], (*domain.forms, None)[:2]                                # (no part for light that crosses a medium that lets none across)
                 self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
                 first += len(some)
         self._reader, self.borders, self.flat_nodes, self._jobs = None, None, None, {}
@@ -1041,7 +1041,7 @@ class SplitReadout(MaterialReadout):
     def boundary(self, state, domain, poles=False):
         """[patches x NB s^2 a^2, 3]: the light that an outgoing state says a medium scatters, as the direction nodes of an assembled read state on its boundary, for a reader
         that takes an order from there. domain: the medium's operator, one whose numbers the states hold."""
-        lobe = next(k for k in self.lobes if k.across is domain.forms[1])
+        lobe = next(k for k in self.lobes if k.weigh is None and k.part == self.response.split.place[id(domain.forms[0])])
         nodes = torch.empty((len(lobe), self.carrier.NB, self.S ** 2, self.A ** 2, 3), dtype=torch.float32, device=self.carrier.device)
         lobe.op.table(self._joined(lobe, state.of(domain.forms[0])), nodes)
         return (self._at_poles(lobe, nodes) if poles else nodes).view(-1, 3)

@@ -73,8 +73,11 @@ on a curved receiver where the segments of the link start (coflo.transport.links
 smooth (coflo.transport.borders). Both follow from the surfaces and the links alone. On split states and links of the kernels; elsewhere it is as without.
 
 Limits. Those of coflo_total (states on the device, domains on the state interface only) and of the link relation (analytic
-surfaces and meshes). A scene with a medium boundary (adapter.medium) is refused: the camera reads the order n = 1 there
-from the state q, which this entry point does not keep.
+surfaces and meshes).
+
+Media (adapter.medium, a body that scatters light inside). On its boundary the camera has no light of its own: what the medium sends is all in the state, from the light that it scattered once on. So the
+read state holds there what the first response sent as well (n = 1), beside the orders that it holds everywhere. The light that crosses the medium without a collision keeps its direction; the camera follows
+it itself, with the transmittance of the way, to what lies behind, and the read state leaves it out (coflo_total, ``continued``). It needs split states and the medium's operator among ``medium``.
 """
 
 import math
@@ -87,6 +90,7 @@ from ..physical.mesh_scene import MeshSceneAdapter
 from ..physical.response_sampling import scene_lobes
 from ..physical.sky_light import SkyLight
 from ..physical.stages import Stages
+from ..physical.tracing import medium_spec_index
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
 from ..transport.direct_source import DirectSource
@@ -116,13 +120,11 @@ def relation_holds_emitters(adapter):
 
 def kernels_trace(adapter, carrier):
     """(True, "") where the kernels can trace this adapter's scene for the renderer, else (False, why not): a MeshSceneAdapter whose responses are the scene's own
-    materials, no medium and no point lights of the adapter, glass objects that absorb nothing inside, a carrier on the GPU, and scene_kernel.supported for the scene as it is now."""
+    materials, no point lights of the adapter, a carrier on the GPU, and scene_kernel.supported for the scene as it is now."""
     if not isinstance(adapter, MeshSceneAdapter) or getattr(adapter.bind, "__func__", None) is not MeshSceneAdapter.bind:
         return False, "an adapter whose responses are not those of a loaded Mitsuba scene"
-    if adapter.medium is not None or len(adapter.spots) or getattr(adapter, "dielectric", None) is not None:
-        return False, "a medium, a dielectric domain or point lights"
-    if any(np.any(np.asarray(d.get("sigma_a", 0.)) > 0) for d in getattr(adapter, "dielectrics", None) or ()):
-        return False, "a glass object that absorbs light inside"
+    if len(adapter.spots) or getattr(adapter, "dielectric", None) is not None:
+        return False, "a dielectric domain or point lights"
     if torch.device(carrier.device).type != "cuda":
         return False, "a carrier that is not on the GPU"
     scene_kernel.renew(adapter)
@@ -184,9 +186,13 @@ class FirstHitRenderer:
         self._take_tracer(tracer)
         self._take_reconstructor(reconstructor)
         self.generator, self.local, self.medium = generator, local, medium
+        self._through = self._medium_operator()
+        self._passes = "ballistic" in getattr(self._through, "continued", ())       # whether the camera looks through the medium
         able = rotation and material and getattr(generator, "start", "s") == "s"
         if split and not able:
             raise ValueError("split states need responses in rotation form, the read state and a generator that starts from s")
+        if self._through is not None and (not able or split is False):
+            raise ValueError("the boundary of a medium is read from split states: they need responses in rotation form, the read state and a generator that starts from s")
         self.operators = rotation_operators(operators, carrier) if rotation else operators
         self.states = None
         if able and split is not False:
@@ -250,6 +256,16 @@ class FirstHitRenderer:
         self.launches, self.packets, self.seed = launches or 1, packets or 1, seed
         self.state, self.seconds = None, None
         self._relation_revision, self._state_revision, self._drawn = carrier.pose_revision, None, None
+
+    def _medium_operator(self):
+        """The operator of the scene's medium, whose boundary the camera reads from the state and passes, or None."""
+        spec = medium_spec_index(self.adapter) if getattr(self.adapter, "medium", None) is not None else None
+        if spec is None:
+            return None
+        mine = [d for d in (self.medium if isinstance(self.medium, (list, tuple)) else (self.medium,)) if d is not None and d.spec == spec]
+        if not mine:
+            raise ValueError("the scene has a medium: its operator is missing (medium=)")
+        return mine[0]
 
     def _take_tracer(self, asked):
         """``tracer`` (the KernelScene, or None where Mitsuba traces) and ``untraced`` (then: why)."""
@@ -449,11 +465,23 @@ class FirstHitRenderer:
         if self.factors is not None:
             geometry = self.coupling.patch_geometry(*self.local) if isinstance(self.local, tuple) else (self.local, self.coupling.rel)
         stages.lap("geometry")
+        first, body = [], self._through
+        numbers = body is not None and self.states.holds(body)
+
+        def sent(state):
+            """What the medium's boundary holds of a state: the numbers of the light that it scattered, or the rows by direction."""
+            if numbers:
+                return state.of(body.forms[0]), slice(None)
+            return state.rows(body.patches)[:2]
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
                                  packets=self.packets, seed=self.seed, generator=self.factors, geometry=geometry, medium=self.medium, coupling=self.coupling,
-                                 read=self.read, chains=self.chains, states=self.states, source=points)
+                                 read=self.read, chains=self.chains, states=self.states, source=points, continued=body is not None,
+                                 emit_q=None if body is None else lambda q: first.append((lambda x, rows: x[rows].clone())(*sent(q))))
         stages.take(seconds)
         stages.start()
+        if first:                                       # the order n = 1 on the boundary of the medium, which no camera ray brings
+            x, rows = sent(R)
+            x[rows] += first[0].to(x.dtype)
         if self.read is not None and getattr(self.coupling, "exposure", None) is not None:
             R.expose(self.coupling.exposure)
         assembled(R)
@@ -471,15 +499,13 @@ class FirstHitRenderer:
         if reconstructor is True:
             size = adapter.resolution if isinstance(adapter.resolution, (tuple, list)) else (adapter.resolution,) * 2
             reconstructor = self.reconstructor if self.reconstructor is not None and self.reconstructor.fits(size, spp) else None
-        if getattr(adapter, "medium", None) is not None:
-            raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
         batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution))) if batch is None else batch
         return dict(spp=spp, seed=seed, adapter=adapter, reads=reads, batch=batch, max_delta=max_delta, min_lobe=min_lobe, middle=middle, reconstructor=reconstructor)
 
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False))
+                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes)
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
@@ -515,7 +541,8 @@ class FirstHitRenderer:
                 if middle or view["reconstructor"] and not own:
                     raise ValueError("the camera through Mitsuba draws its place in the pixel, and does not keep what the Reconstructor asks")
                 view["reconstructor"] = None
-                camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None)
+                camera = TransportCamera(view["adapter"], self.carrier, spp, seed, batch=view["batch"], material=material, chains=self.chains if self._with_chains else None,
+                                         medium_through=self._passes)
         together, reconstructor = lambda base, H: base["EMIT"] + base["L1"] + H, view["reconstructor"]
         if kernels:
             made = together if not reconstructor else lambda base, H: reconstructor(base["EMIT"], base["L1"], H, camera.shots, spp, (camera.width, camera.height), camera.samples)

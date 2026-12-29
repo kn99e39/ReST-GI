@@ -14,12 +14,18 @@ of the exit direction on the entry position, given the exit position. Applying i
 the response has no sampling noise. Rows follow the asset under rigid edits, as the carrier's patches do.
 """
 
+from pathlib import Path
+
 import torch
 
+from ..physical.cuda_kernel import Program
 from ..physical.interop import release_device_memory
+from .lobes import node_shares
 from .medium import AtomMediumOperator, hat2
+from .medium_factor import Scattered, _by_frequency, across
 
 S_IN, S_OUT, ANG = 7, 5, 11
+DT = torch.float64
 
 
 class NodeScatterKernel(torch.nn.Module):
@@ -140,4 +146,95 @@ class NodeMediumOperator(AtomMediumOperator):
                 point, _, w = car.rays(patch, bins, q)
                 self._ballistic(adapter, patch, bins, q, flux, point, w, out, launches)
         release_device_memory()
+        return out
+
+
+class CompiledNodes:
+    """The node kernel's response on split states: M_scat as products of matrices, from numbers to numbers, with nothing drawn at random (as CompiledMedium for media that its lattice holds).
+
+    What the kernel asks of the light that arrives at a node of a patch is one number a colour, the flux weighted by the direction of arrival (``direction`` of that patch); what it sends from a node is one number
+    a colour, spread over the directions by the exits of that node. Both weights are nearly the same everywhere, so a state holds few numbers at a node: the light's parts along the directions in which the
+    weights of all patches differ most, coming in and going out. In between stands the matrix P of the positions.
+
+    faint: the entries of P, the smallest first, that hold this share of a node's light are left out, and the rest makes up for them. A medium many mean free paths thick lets next to nothing across without a
+    collision; ``crossing`` says how much of an even light that is, and with less than ``through`` of it the medium has no crossing part: a camera does not look through it (``continued`` is empty)."""
+
+    interface = "state"
+
+    def __init__(self, operator, adapter, *, directions=.02, most=(8, 24), faint=.01, through=2e-3, seed=1):
+        k, car = operator.kernel, operator.car
+        self.operator, self.car, self.spec, self.patches = operator, car, operator.spec, operator.patches
+        self.crossing = self._crossing(adapter, seed)
+        if self.crossing > through:
+            raise NotImplementedError(f"{self.crossing:.1%} of the light crosses this medium without a collision: a node kernel's compiled form has no part for it")
+        self.continued = ()
+        P, NB, dev = len(self.patches), car.NB, car.device
+        # ------------------------------------------------ the numbers of the light that arrives: direction [P, NB, 3] = sum over r of tell [P, r, 3] V [NB, r]
+        rows = k.direction.permute(0, 2, 1).reshape(-1, NB).to(DT)
+        size, V = torch.linalg.eigh(rows.T @ rows)
+        V = V[:, (size > directions ** 2 * size[-1])][:, -most[0]:].flip(1)
+        self.tell = (rows @ V).view(P, 3, -1).transpose(1, 2).float().contiguous()                          # [P, numbers, 3]
+        arriving = V.repeat_interleave(S_IN ** 2, 0)                                                        # every direction node of a bin counts alike
+        # ------------------------------------------------ those of the light that leaves: exit_bin x exit_node, in the L2 norm of radiance
+        m_out = node_shares(car.nz, car.nphi, ANG, dev)
+        root = m_out.view(car.nz, 1, -1).expand(-1, car.nphi, -1).reshape(-1).sqrt()                        # [NB A^2]
+        N, bins = NB * ANG ** 2, k.exit_bin.view(P, S_OUT ** 2, NB, 3)
+
+        def sent(p, c):
+            """[25 len(p), NB A^2]: what a unit of a node sends into the direction nodes, over the root of their measure."""
+            return ((bins[p, :, :, c, None] * k.exit_node[p, :, :, c][:, None]).reshape(-1, N).to(DT) / root)
+        some = torch.arange(P, device=dev).split(64)
+        gram = torch.zeros((N, N), dtype=torch.float32, device=dev)
+        for p in some:
+            for c in range(3):
+                x = sent(p, c).float()
+                gram.addmm_(x.T, x)
+        size, D = torch.linalg.eigh(gram)
+        del gram
+        keep = min(most[1], int((size > directions ** 2 * size[-1]).sum()))
+        D, size = D[:, -keep:].flip(1).to(DT), size[-keep:].flip(0).to(DT)
+        table, frequency, partner, tell = _by_frequency(D, torch.diag(size.clamp_min(0).sqrt()), m_out, car.nz, car.nphi, directions)
+        self.form = Scattered(car.nz, car.nphi, arriving, table, frequency, partner, m_out)
+        self.forms = (self.form,)
+        self.spread = torch.cat([torch.stack([(sent(p, c) @ D) @ tell.T for c in range(3)], -1).float() for p in some]).view(P, S_OUT ** 2, -1, 3).transpose(1, 2).contiguous()       # [P, leaving, 25, 3]
+        # what the few numbers send in all is what the node sends
+        whole = (self.spread * self.form.flux().float().view(1, -1, 1, 1)).sum(1, keepdim=True)
+        self.spread /= whole.clamp_min(.5)
+        # ------------------------------------------------ the positions, by the node that light leaves from
+        K, L, n = P * S_IN ** 2, P * S_OUT ** 2, k.row[1:] - k.row[:-1]
+        row, weight = torch.repeat_interleave(torch.arange(K, device=dev), n), k.value.mean(1)
+        order = torch.argsort(weight)
+        order = order[torch.argsort(row[order], stable=True)]                                               # node after node, the faintest entries first
+        run = torch.cumsum(weight[order].to(DT), 0)
+        first = k.row[:-1][row[order]]
+        behind = run - torch.where(first > 0, run[(first - 1).clamp_min(0)], torch.zeros_like(run))
+        kept = order[behind > faint * torch.zeros(K, dtype=DT, device=dev).index_add_(0, row, weight.to(DT))[row[order]]]
+        del order, run, first, behind
+        a, l, v = row[kept], k.column[kept], k.value[kept]
+        v = v / torch.zeros((K, 3), device=dev).index_add_(0, a, v).clamp_min(1e-30)[a] * k.albedo[a]       # (of a node's light as much leaves as before)
+        by = torch.argsort(l * K + a)
+        self.entries, self.source, self.value = len(kept), a[by].to(torch.int32).contiguous(), torch.cat((v[by], torch.zeros((len(by), 1), device=dev)), 1).contiguous()
+        self.first = torch.cat((torch.zeros(1, dtype=torch.long, device=dev), torch.cumsum(torch.bincount(l, minlength=L), 0))).to(torch.int32).contiguous()
+        self.program = Program(Path(__file__).with_suffix(".cu"))
+
+    def _crossing(self, adapter, seed, rays=1 << 18):
+        """The share of an even illumination of the boundary that comes to the other side without a collision."""
+        gen, car = torch.Generator(device=self.car.device).manual_seed(int(seed)), self.car
+        at = self.patches[torch.multinomial(car.patch_area[self.patches].float(), rays, replacement=True, generator=gen)]
+        bins = torch.multinomial(car.bin_projected.float(), rays, replacement=True, generator=gen)
+        point, _, w = car.rays(at, bins, torch.rand((rays, 4), dtype=DT, generator=gen, device=car.device))
+        _, length = across(self.operator, adapter, point, -w)
+        return float((torch.exp(-torch.as_tensor(self.operator.sigma, dtype=DT, device=length.device) * length[:, None]) * (length > 0)[:, None]).mean())
+
+    def nbytes(self):
+        return sum(x.numel() * x.element_size() for x in (self.tell, self.spread, self.source, self.value, self.first))
+
+    def respond(self, incident, out, **_):
+        """out += the response to incident, on two split states that hold this medium's numbers."""
+        light, to = incident.of(self.form), out.of(self.form)                                               # [P, numbers, 49, 3], [P, leaving, 25, 3]
+        x = torch.empty((len(light) * S_IN ** 2, 4), dtype=torch.float32, device=light.device)
+        self.program.taken(len(x), light, self.tell, self.form.numbers, S_IN ** 2, x)
+        y = torch.empty((len(light) * S_OUT ** 2, 4), dtype=torch.float32, device=light.device)
+        self.program.moved(len(y), self.first, self.source, self.value, x, y)
+        self.program.sent(to.numel() // 3, y, self.spread, self.form.leaving, S_OUT ** 2, to)
         return out

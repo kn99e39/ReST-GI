@@ -432,8 +432,10 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
     vec o = y.p, d = toward;
     int events = 0;
     for (int step = 0; step <= w.events; ++step) {
+        real gone = 0;
         if (step) {
             const Hit hit = nearest(scene.world, o, d, 0, FAR, w.kinds);
+            gone = hit.t;
             note(ways, o, d, hit.prim < 0 ? FAR : hit.t, at);
             if (hit.prim < 0) return;
             y = surface(scene, hit);
@@ -444,6 +446,7 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
         const vec wi = to_local(y, toward);
         const bool through = clear(scene, y.material);
         if (!((through ? fabs(wi.z) : wi.z) > real(1e-6)) || y.surface < 0) return;
+        if (through && step) dimmed(scene, y.material, wi, gone, flux);
         if (!w.chain[y.surface]) {                                      // the first surface off the chain
             if (step) arrive(out, lane, y, toward, events, flux);
             return;

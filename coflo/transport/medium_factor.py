@@ -452,9 +452,25 @@ class ScatterFactor:
         return leaving
 
 
+def across(medium, adapter, point, travel):
+    """(where world rays from the medium's boundary through it meet the boundary again, the way there: 0 where they do not)."""
+    import mitsuba as mi
+    step = (getattr(adapter, "medium", None) or {}).get("offset", EPS)
+    si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + travel * step, mi.Point3f), to_dr3(travel)))
+    hit = si.is_valid().torch().bool() & (index_torch(adapter.shape_index(si)) == medium.spec)
+    length = si.t.torch().to(DT) + step
+    return si, torch.where(hit, length, torch.zeros_like(length))
+
+
 def compiled_medium(operator, adapter, **options):
-    """A medium asset's operator with its scattered response made once (CompiledMedium), or the operator itself where the
-    form does not hold: a kernel that is not in product form, a medium too thick for the lattice."""
+    """A medium asset's operator with its scattered response made once (CompiledMedium; of a node kernel medium_nodes.CompiledNodes), or the operator itself where the
+    form does not hold: a kernel that is not in product form, a medium too thick for the lattice, a node kernel's medium that lets light across."""
+    if type(operator).__name__ == "NodeMediumOperator":
+        from .medium_nodes import CompiledNodes
+        try:
+            return CompiledNodes(operator, adapter, **options)
+        except NotImplementedError:
+            return operator
     if not getattr(operator, "address_product", False):
         return operator
     try:
@@ -471,6 +487,8 @@ class CompiledMedium:
     The light that crosses without a collision goes straight on from every node of the incident state. Of a medium many mean free
     paths thick most of it arrives with nothing: a path that brings less than ``faint`` of its light across is kept with a
     probability in proportion to that, and then stands for the ones left out."""
+
+    interface = "state"
 
     def __init__(self, operator, adapter, *, faint=.02, paths=2., nodes=(4, 6), seed=1, **options):
         """operator: the AtomMediumOperator of the asset in the pose the adapter's scene has now (the paths through the
@@ -495,13 +513,7 @@ class CompiledMedium:
         self.forms = self.scatter.form, across
 
     def _across(self, adapter, point, travel):
-        """(where world rays from the medium's boundary through it meet the boundary again, the way there: 0 where they do not)."""
-        import mitsuba as mi
-        step = (getattr(adapter, "medium", None) or {}).get("offset", EPS)
-        si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + travel * step, mi.Point3f), to_dr3(travel)))
-        hit = si.is_valid().torch().bool() & (index_torch(adapter.shape_index(si)) == self.spec)
-        length = si.t.torch().to(DT) + step
-        return si, torch.where(hit, length, torch.zeros_like(length))
+        return across(self, adapter, point, travel)
 
     def nbytes(self):
         return self.scatter.nbytes() + self.crossing.nbytes()

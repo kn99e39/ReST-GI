@@ -39,6 +39,7 @@ struct View {
     unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
     int suns;                       // SKY: directions towards the sun at a read point
     int middle;                     // whether the one sample of a pixel goes through its middle
+    int through;                    // whether a path goes on through a medium, without a collision
     float share;                    // camera samples a record: spp / reads
     int apart;                      // whether the sums of the light (Sums.emit, direct) and the records are by samples, pixel x spp + sample, and not by pixels
     int points;                     // whether every record says which point of the scene it is: surface, prim, point and direction. Else those alone whose address is left to the carrier
@@ -56,7 +57,8 @@ struct Sums {
 };
 
 struct Records {                    // one row a record, in the order in which the lanes get to them: a lane takes the next row from the counter
-    int *count;                     // [1]: the rows that are taken
+    int *count;                     // [1]: the rows that are taken; more than ``room``: that many were wanted
+    int room;                       // rows
     int *surface, *prim, *pixel, *patch, *bin, *group;
     float *point, *direction, *weight, *scale, *q;
 };
@@ -189,6 +191,19 @@ FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, con
     else if (!reaches(scene, x, d, FAR, MOVING) && reaches(scene, x, d, FAR, STANDING)) gain(sum, beta, -weight / pdf, E);
 }
 
+// Straight on through the body of a medium that begins at x: beta times what of the light is not taken on the way, o: the point behind it. false: the way does not end at the medium's own boundary
+FN bool crossed(const Scene &scene, const Surface &x, vec way, float *beta, vec &o) {
+    const float *matter = scene.matter + size_t(x.material) * F_COLUMNS;
+    const real step = matter[F_ALPHA];
+    const Hit there = nearest(scene.world, x.p + step * way, way, 0, FAR);
+    if (there.prim < 0) return false;
+    const Surface y = surface(scene, there);
+    if (y.shape != x.shape) return false;
+    for (int c = 0; c < 3; ++c) beta[c] *= float(exp(-matter[F_N + c] * (there.t + step)));
+    o = y.p + step * way;
+    return beta[0] + beta[1] + beta[2] > 1e-6f;
+}
+
 FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
 
 // sum += x, by a lane among others that add to the same sum
@@ -257,6 +272,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         face(x, way);
         const vec back = -1 * way, wi = to_local(x, back);
         const bool open_both = clear(scene, x.material);                         // (glass: light and path are on either side)
+        if (open_both) dimmed(scene, x.material, wi, hit.t, beta);
         if (!told && (branch ? !open_both : !depth)) {
             float s[8];
             shots.key[id] = branch ? x.shape + BEHIND : x.shape, told = branch || !open_both;
@@ -265,11 +281,11 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             ((uint4 *)shots.shade)[id] = eight(s);
         }
         if (x.surface < 0 || x.light >= 0 || !((open_both ? fabs(wi.z) : wi.z) > real(1e-6))) break;
-        const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
+        const bool inner = body(scene, x.material), narrow = !inner && view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);
         // the light that comes straight from the emitters
         const bool apart = SKY && !narrow;
-        for (int k = 0, many = apart ? view.suns : 1; k < many; ++k) {
+        for (int k = 0, many = apart ? view.suns : 1; k < many && !inner; ++k) {                             // (what a medium sends is in the state, from the light that it scattered once on)
             const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, seed), uniform(id, dimension + 32 * k + 1, seed)} : point(index * many + k, pixel, view.key, 1);
             const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, 0, to_light.y, true) : towards(scene, x.p, to_light.x, to_light.y);
             const vec to = to_local(x, lit.d);
@@ -281,9 +297,10 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             }
         }
         // the read point: its record, and the light that the chains bring there
-        if (!narrow && recorded) {
+        const int row = !narrow && recorded ? atomicAdd(records.count, 1) : records.room;
+        if (row < records.room) {
             atlas::Spot a;
-            const size_t slot = size_t(atomicAdd(records.count, 1));
+            const size_t slot = size_t(row);
             bool known = atlas::met(hits, scene.pose + 12 * size_t(x.shape), hit.prim, float(hit.u), float(hit.v), back, a);
             if (!known) {
                 atlas::Address slow;
@@ -312,12 +329,22 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             if (known) {
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
-                if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
-                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(at));
+                if (glints.has && !inner) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
+                if (SKY && !inner) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(at));
             } else
                 sums.left[0] = 1;
         }
-        // on, by a direction drawn from the material
+        // on through a medium without a collision, or by a direction drawn from the material
+        if (inner) {
+            if (!view.through) break;
+            if (depth == depths) {
+                open += 1;
+                break;
+            }
+            if (!crossed(scene, x, way, beta, o)) break;
+            own = true, part = ending = false;              // (nobody else brings what an emitter behind it sends this way: to a ray towards it the medium is a wall)
+            continue;
+        }
         if (!shared) break;
         if (depth == depths) {
             open += 1;

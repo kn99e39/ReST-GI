@@ -55,7 +55,7 @@ BODIES, REST = 6, 128                           # bodies that have a kind of the
 SHAPE = ("first", "flags", "material", "light", "surface")                      # .. S_FIRST ..
 SMOOTH, MAPPED, TWO_SIDED, FLIPPED, QUAD = 1, 2, 4, 8, 16
 MATERIAL = ("kind", "flags", "diffuse", "specular")                             # M_KIND ..
-KINDS = ("diffuse", "plastic", "conductor", "glass")
+KINDS = ("diffuse", "plastic", "conductor", "glass", "body")
 BOTH_SIDES, GGX, NONLINEAR = 1, 2, 4
 F_DIFFUSE, F_SPECULAR, F_ALPHA, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K, F_THROUGH, THROUGH = 0, 3, 6, 7, 8, 9, 10, 11, 14, 17, 64
 F_COLUMNS = F_THROUGH + THROUGH
@@ -215,9 +215,10 @@ def _rough_boundary(mi, dr, ggx, alpha, eta):
     return _boundaries[key]
 
 
-def _material(mi, dr, bsdf, textures):
+def _material(mi, dr, bsdf, textures, medium=None, takes=0.):
     """A material row: (kind, flags, diffuse texture, specular texture), its numbers [F_COLUMNS]. The one place, with _emitters, where the kind of a
-    plugin is asked."""
+    plugin is asked. medium: the adapter's description of the medium whose boundary has this material (which is none, a null). takes: what a glass object with it absorbs
+    inside, per unit of length."""
     name, inner, flags, prefix = bsdf.id() or _kind(bsdf), bsdf, 0, ""
     params = mi.traverse(bsdf)
     if _kind(bsdf) == "TwoSidedBRDF":
@@ -229,6 +230,12 @@ def _material(mi, dr, bsdf, textures):
     one = lambda key: float(_numbers(params[prefix + key])[0])
     colour = lambda part: textures.colour(params, prefix + part, parts.get(part), f"{name}, {part}")
     matter[F_SPECULAR:F_SPECULAR + 3], specular = 1., -1
+    if medium is not None:
+        if kind != "Null":
+            raise Unsupported(f"{name}: a medium behind a boundary of the kind {kind}")
+        three = lambda x: np.broadcast_to(np.asarray(x, np.float64), 3)
+        matter[F_DIFFUSE:F_DIFFUSE + 3], matter[F_N:F_N + 3], matter[F_ALPHA] = three(medium["albedo"]), three(medium["sigma"]), medium.get("offset", 1e-4)
+        return (KINDS.index("body"), 0, -1, specular), matter
     if kind == "SmoothDiffuse":
         matter[F_DIFFUSE:F_DIFFUSE + 3], diffuse = colour("reflectance")
         return (KINDS.index("diffuse"), flags, diffuse, specular), matter
@@ -246,6 +253,7 @@ def _material(mi, dr, bsdf, textures):
         if f"{prefix}alpha.value" not in params.keys():
             raise Unsupported(f"{name}: a roughness that is not one number (anisotropic, or a texture)")
         matter[F_ALPHA], matter[F_ETA], matter[F_DIFFUSE:F_DIFFUSE + 3], through = one("alpha.value"), one("eta"), 1., -1
+        matter[F_N:F_N + 3] = np.broadcast_to(np.asarray(takes, np.float64), 3)
         if "specular_transmittance" in parts:
             matter[F_DIFFUSE:F_DIFFUSE + 3], through = colour("specular_transmittance")
         return (KINDS.index("glass"), flags, through, specular), matter
@@ -397,6 +405,7 @@ class _Parts:
         specs = {spec.shape_id: spec for spec in adapter.specs}
         pointer = lambda kind, x: int(dr.reinterpret_array_v(mi.UInt32, kind(x))[0])
         known, positions, normals, uvs, faces, self.registry, probes = {}, [], [], [], [], {}, []
+        inside, taken = {d["shape_id"]: d.get("sigma_a", 0.) for d in getattr(adapter, "dielectrics", None) or ()}, {}
         # ------------------------------------------------ shapes and their materials
         for shape in scene.shapes():
             name = shape.id()
@@ -406,11 +415,16 @@ class _Parts:
                 flat = _kind(shape) == "Rectangle"
                 if not shape.is_mesh() and not flat:
                     raise Unsupported(f"{name}: a shape that is neither a triangle mesh nor a rectangle ({_kind(shape)})")
-                if shape.interior_medium() is not None or shape.exterior_medium() is not None:
-                    raise Unsupported(f"{name}: a shape with a medium")
+                medium = getattr(adapter, "medium", None)
+                medium = medium if medium is not None and medium.get("shape_id") == name else None
+                if (shape.interior_medium() is not None or shape.exterior_medium() is not None) and medium is None and name not in inside:
+                    raise Unsupported(f"{name}: a shape with a medium that the adapter does not know")
                 bsdf = shape.bsdf()
+                takes = tuple(np.broadcast_to(np.asarray(inside.get(name, 0.), np.float64), 3))
+                if taken.setdefault(pointer(mi.BSDFPtr, bsdf), takes) != takes:
+                    raise Unsupported(f"{name}: a material of two glass objects that do not absorb alike")
                 if pointer(mi.BSDFPtr, bsdf) not in known:
-                    row = _material(mi, dr, bsdf, textures)
+                    row = _material(mi, dr, bsdf, textures, medium, takes)
                     known[pointer(mi.BSDFPtr, bsdf)] = len(materials)
                     materials.append(row)
                     self.bsdfs.append(bsdf)
@@ -542,6 +556,8 @@ class _Parts:
         gen = torch.Generator(device="cuda").manual_seed(11)
         off = lambda a, b, floor: float(((a - b).abs() / (b.abs() + floor)).max())
         for k, bsdf in enumerate(self.bsdfs):
+            if int(self.members["material"][k, 0]) == KINDS.index("body"):                          # (no material: its numbers are the adapter's)
+                continue
             matter = self.members["matter"][k]
             glossy = int(self.members["material"][k, 0]) != KINDS.index("diffuse")
             wi, wo = direction_pairs(n, float(matter[F_ALPHA]) if glossy else None, seed=k, index=float(matter[F_ETA]) if int(self.members["material"][k, 0]) == KINDS.index("glass") else None)

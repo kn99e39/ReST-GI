@@ -42,7 +42,8 @@ enum { S_FIRST, S_FLAGS, S_MATERIAL, S_LIGHT, S_SURFACE, S_COLUMNS };       // o
 enum { SMOOTH = 1, MAPPED = 2, TWO_SIDED = 4, FLIPPED = 8, QUAD = 16 };     // .. flags: has vertex normals, has texture coordinates, is a carrier surface with two sides, normals turned over
                                                                             //    (flip_normals), is Mitsuba's rectangle (two triangles here; its hits name the triangle 0, as Mitsuba's do)
 enum { M_KIND, M_FLAGS, M_DIFFUSE, M_SPECULAR, M_COLUMNS };                 // of a material: kind, flags, the textures of its two reflectances or -1
-enum { DIFFUSE, PLASTIC, CONDUCTOR, GLASS };                                // .. kinds: Mitsuba's diffuse, roughplastic, roughconductor, roughdielectric (F_DIFFUSE: its specular transmittance)
+enum { DIFFUSE, PLASTIC, CONDUCTOR, GLASS, BODY };                          // .. kinds: the boundary of a medium of the index of what is around it (BODY; F_DIFFUSE: its scattering albedo, F_N: its extinction, F_ALPHA: how far
+                                                                            //    from the boundary a ray inside starts), Mitsuba's diffuse, roughplastic, roughconductor, roughdielectric (F_DIFFUSE: its specular transmittance)
 enum { BOTH_SIDES = 1, GGX = 2, NONLINEAR = 4 };                            // .. flags: twosided; ggx in place of beckmann; roughplastic's nonlinear
 enum { F_DIFFUSE = 0, F_SPECULAR = 3, F_ALPHA = 6, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K = 14, F_THROUGH = 17, THROUGH = 64, F_COLUMNS = F_THROUGH + THROUGH };
 enum { T_FIRST, T_WIDTH, T_HEIGHT, T_COLUMNS };                             // of a texture: its first texel, its size
@@ -223,8 +224,15 @@ FN real glossy_share(const float *matter, real mu) {
     return glossy / (glossy + matte);
 }
 
-FN bool glossy(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] != DIFFUSE; }       // has a part that is not diffuse
+FN bool body(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] == BODY; }             // a medium begins here: no response of its own (eval_pdf: 0), the states hold what it sends
 FN bool clear(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] == GLASS; }           // light goes through: directions on both sides
+// What the inside of a glass object (F_N: its absorption) leaves of light that came to its surface from inside, along ``length``: wi, in the frame of the surface, points back along the way
+FN void dimmed(const Scene &scene, int material, vec wi, real length, float *flux) {
+    if (!clear(scene, material) || wi.z >= 0) return;
+    const float *takes = scene.matter + size_t(material) * F_COLUMNS + F_N;
+    if (takes[0] + takes[1] + takes[2] > 0) for (int c = 0; c < 3; ++c) flux[c] *= float(exp(-takes[c] * length));
+}
+FN bool glossy(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] != DIFFUSE && !body(scene, material); }       // has a part that is not diffuse
 FN bool two_sided(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_FLAGS] & BOTH_SIDES; }
 FN real roughness(const Scene &scene, int material) { return scene.matter[size_t(material) * F_COLUMNS + F_ALPHA]; }                 // of the glossy part
 
@@ -254,6 +262,7 @@ FN real eval_pdf(const Scene &scene, int material, real u, real v, vec wi, vec w
     value[0] = value[1] = value[2] = 0;
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
+    if (row[M_KIND] == BODY) return 0;
     if (row[M_KIND] == GLASS) {
         real f;
         const real density = glass(row[M_FLAGS] & GGX, matter[F_ALPHA], matter[F_ETA], wi, wo, f);
@@ -319,7 +328,7 @@ FN real pdf(const Scene &scene, int material, real u, real v, vec wi, vec wo) { 
 // Mitsuba's eval_diffuse_reflectance: the reflectance of the diffuse part where a material has one, else pi f(wi, n) (which depends on wi)
 FN void diffuse_reflectance(const Scene &scene, int material, real u, real v, vec wi, float *rgb) {
     const int *row = scene.material + size_t(material) * M_COLUMNS;
-    if (row[M_KIND] < CONDUCTOR) return colour(scene, scene.matter + size_t(material) * F_COLUMNS + F_DIFFUSE, row[M_DIFFUSE], u, v, rgb);
+    if (row[M_KIND] < CONDUCTOR || row[M_KIND] == BODY) return colour(scene, scene.matter + size_t(material) * F_COLUMNS + F_DIFFUSE, row[M_DIFFUSE], u, v, rgb);
     if (row[M_FLAGS] & BOTH_SIDES) wi.z = fabs(wi.z);
     eval_pdf(scene, material, u, v, wi, vec{0, 0, 1}, rgb);
     for (int c = 0; c < 3; ++c) rgb[c] *= float(PI);
@@ -389,6 +398,7 @@ FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, re
     Scattered out = {vec{0, 0, 1}, 0, {0, 0, 0}, false};
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
+    if (row[M_KIND] == BODY) return out;
     if (row[M_KIND] == GLASS) {
         if (wi.z == 0) return out;
         const vec m = visible_normal(row[M_FLAGS] & GGX, matter[F_ALPHA], wi.z < 0 ? -1 * wi : wi, r1, r2);
