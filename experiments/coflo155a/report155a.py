@@ -73,9 +73,9 @@ def chart(n, out):
             xs, ys = [n["frame"][w][a][str(s)] for s in SPPS], [n["images"][w][a][str(s)]["psnr"] for s in SPPS]
             colour = COLOURS[w] if a == "by_default" else "#6b6b6b"
             ax.plot(xs, ys, color=colour, linewidth=2, marker="o", markersize=8, markeredgecolor="white", markeredgewidth=1.5)
-            ax.annotate(t, (xs[0], ys[0]), textcoords="offset points", xytext=(0, -20), fontsize=10, color="#444444")
+            ax.annotate(t, (xs[0], ys[0]), textcoords="offset points", xytext=(9, -29), fontsize=10, color="#111111")
             for s, x, y in zip(SPPS, xs, ys):
-                ax.annotate(f"{s} spp: {y:.1f} dB, {x:.1f} ms", (x, y), textcoords="offset points", xytext=(8, 7), fontsize=9.5, color="#444444")
+                ax.annotate(f"{s} spp: {y:.1f} dB, {x:.1f} ms", (x, y), textcoords="offset points", xytext=(9, -14), fontsize=9.5, color="#444444")
         ax.margins(x=.3, y=.14), ax.set_title(name, fontsize=11), ax.set_xlabel("ms a whole frame, all five groups move, 512 x 512", color="#444444"), bare(ax)
     axes[0].set_ylabel("PSNR, sRGB, white at 1, dB\n(mean of frames 0, 16, 32)", color="#444444")
     fig.tight_layout()
