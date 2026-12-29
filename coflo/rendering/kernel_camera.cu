@@ -1,6 +1,6 @@
 // The camera's first-hit pass (coflo.rendering.kernel_camera): one lane follows one sample of a pixel from the lens to the point where the state is read, and
 // keeps what the camera owns of the light on the way. The estimator is that of TransportCamera's first-hit pass (transport_camera.py, which says who
-// owns which path); the scene is the one for kernels (scene_kernel.cuh), so no response here is a delta distribution:
+// owns which path); the scene is the one for kernels (scene_kernel.cuh), so no response here is a delta distribution (rough glass goes on like a narrow lobe, through it or back):
 //
 //   EMIT  the emitter that the camera's ray meets, or the environment where it meets nothing
 //   L1    at every hit on the carrier the light that arrives straight from the emitters, by a direction drawn towards them; where the material has a glossy part
@@ -224,7 +224,8 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             diffuse_reflectance(scene, x.material, x.u, x.v, wi, s + 4);
             ((uint4 *)shots.shade)[id] = eight(s);
         }
-        if (x.surface < 0 || x.light >= 0 || !(wi.z > real(1e-6))) break;
+        const bool open_both = clear(scene, x.material);                         // (glass: light and path are on either side)
+        if (x.surface < 0 || x.light >= 0 || !((open_both ? fabs(wi.z) : wi.z) > real(1e-6))) break;
         const bool narrow = view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
         const unsigned dimension = 8 * unsigned(depth);
         // the light that comes straight from the emitters
@@ -233,7 +234,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, view.seed), uniform(id, dimension + 32 * k + 1, view.seed)} : point(index * many + k, pixel, view.key, 1);
             const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, sun_again(scene, sky, to_light.x), to_light.y) : lit_by(scene, x.p, to_light.x, to_light.y);
             const vec to = to_local(x, lit.d);
-            if (lit.pdf > 0 && to.z > real(1e-7)) {
+            if (lit.pdf > 0 && (open_both ? fabs(to.z) : to.z) > real(1e-7)) {
                 float f[3];
                 const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
                 if (f[0] + f[1] + f[2] > 0 && reaches(scene, x, lit.d, lit.distance)) {
@@ -287,7 +288,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         }
         const Pair onward = depth ? Pair{uniform(id, dimension + 4, view.seed), uniform(id, dimension + 5, view.seed)} : point(index, pixel, view.key, 2);
         const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, view.seed), onward.x, onward.y);
-        if (!(drawn.pdf > 0) || !(drawn.wo.z > real(1e-7))) break;
+        if (!(drawn.pdf > 0) || !((open_both ? fabs(drawn.wo.z) : drawn.wo.z) > real(1e-7))) break;
         if (SKY && !narrow) {
             matte(scene, x.material, x.u, x.v, wi, drawn.wo.z, coat);
             for (int c = 0; c < 3; ++c) coat[c] = beta[c] * most(drawn.weight[c] - float(coat[c] / drawn.pdf), 0.f);

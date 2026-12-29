@@ -112,10 +112,10 @@ KERNEL responses(unsigned n, Scene scene, const int *material, const float *uv, 
 }
 
 // directions drawn from the material[lane] at uv[lane] for wi, with the numbers r [n, 3]: wo [n, 3], weight [n, 3], density [n], from its glossy part [n]
-KERNEL scatters(unsigned n, Scene scene, const int *material, const float *uv, const float *wi, const float *r, float *wo, float *weight, float *density, bool *shiny) {
+KERNEL scatters(unsigned n, Scene scene, const int *material, const float *uv, const float *wi, const float *r, int light, float *wo, float *weight, float *density, bool *shiny) {
     LANE(n);
     const size_t k = lane;
-    const Scattered s = sample(scene, material[k], uv[2 * k], uv[2 * k + 1], read3(wi + 3 * k), r[3 * k], r[3 * k + 1], r[3 * k + 2]);
+    const Scattered s = sample(scene, material[k], uv[2 * k], uv[2 * k + 1], read3(wi + 3 * k), r[3 * k], r[3 * k + 1], r[3 * k + 2], light != 0);
     put(wo + 3 * k, s.wo);
     for (int c = 0; c < 3; ++c) weight[3 * k + c] = s.weight[c];
     density[k] = float(s.pdf), shiny[k] = s.glossy;

@@ -50,6 +50,8 @@ class Ship:
         self.glass, self.adapter = glass, scenes.adapter(self.P, mi)
         self.carrier = car = scenes.kept_carrier(self.P, self.adapter, lambda: SurfaceCarrier(self.adapter.specs, device="cuda"))
         self.groups = MaterialGroups(self.adapter, car)
+        clear = torch.tensor([s.shape_id in getattr(self.adapter, "boundaries", {}) for s in car.specs], device="cuda")
+        self.clear = clear[car.patch_surface]                                                       # the patches of glass objects: no surface response, a domain's
         ids = [s.id() for s in self.adapter.mitsuba_scene.shapes()]
         stand = lambda n: n.startswith("Backdrop") or any(s.id() == n and not s.is_mesh() for s in self.adapter.mitsuba_scene.shapes())
         self.moving = [n for n in ids if not stand(n)]
@@ -62,7 +64,8 @@ class Ship:
         car, (self.operators, features) = self.carrier, ({}, {})
         KEPT.mkdir(parents=True, exist_ok=True)
         reps = self.groups.representatives(per_group=1, seed=seed)
-        for g in sorted(reps):
+        glass = set(self.groups.patch_group[self.clear].tolist())
+        for g in sorted(k for k in reps if k not in glass):
             path = KEPT / f"{'glass' if self.glass else 'bare'}_{g}_{per_node}_{seed}.pt"
             if path.is_file():
                 d = torch.load(path, map_location="cuda", weights_only=False)
@@ -78,8 +81,11 @@ class Ship:
             self.operators[g] = op = RotationOperator(K, car.nz, car.nphi)
             torch.save(dict(shape=op.shape, spectrum=op.spectrum, features=features[g], bsdf=self.groups.info[g]["text"]), path)
             del K
-        self.spatial = SpatialWeights(car, 7, 5, self.groups.group_scale, per_node=64, seed=seed + 1)
-        self.features = GT.patch_response_features(car, self.groups.group_scale, self.operators, features)
+        def group_scale(patch, q):
+            group, scale = self.groups.group_scale(patch, q)
+            return torch.where(self.clear[patch], torch.full_like(group, -1), group), scale
+        self.spatial = SpatialWeights(car, 7, 5, group_scale, per_node=64, seed=seed + 1)
+        self.features = GT.patch_response_features(car, group_scale, self.operators, features)
         c = car.rays(torch.arange(car.NP, device="cuda"), torch.zeros(car.NP, dtype=torch.long, device="cuda"), torch.full((car.NP, 4), .5, dtype=torch.float64, device="cuda"))[0]
         lo, hi = c.min(0).values, c.max(0).values
         self.frame = ((lo + hi) / 2).tolist(), float((hi - lo).max() / 2)
@@ -95,6 +101,26 @@ class Ship:
 
     def place(self, v, mitsuba=False):
         self.adapter.place(self.carrier, self.pose(v), mitsuba=mitsuba)
+
+    def canopy(self):
+        """The canopy's response from boundary to boundary (the learned boundary network of worklog 140A in its composition), compiled once at the pose where it was loaded."""
+        import glass
+        from coflo.transport import state_matrix
+        from coflo.transport.domain_factor import CompiledDomain
+        path, operators = KEPT / "canopy.pt", glass.operators(self.P, self.adapter, self.carrier)
+        if path.is_file():
+            kept, out = torch.load(path, map_location="cuda", weights_only=False), []
+            for d, held in zip(operators, kept):
+                c, e = object.__new__(CompiledDomain), object.__new__(state_matrix.StateMatrix)
+                e.car, e.patches, e.run = d.car, d.patches, state_matrix.Program(Path(state_matrix.__file__).with_suffix(".cu"))
+                e.__dict__.update(held)
+                c.operator, c.car, c.spec, c.patches, c.ledgers, c.entries = d, d.car, d.spec, d.patches, [], e
+                out.append(c)
+        else:
+            out = [CompiledDomain(d) for d in operators]
+            torch.save([{k: v for k, v in vars(c.entries).items() if k not in ("car", "patches", "run")} for c in out], path)
+        say("canopy:", [len(d.patches) for d in out], "patches")
+        return out
 
     def renderer(self, model=None, **settings):
         return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (self.features, self.frame), **settings)

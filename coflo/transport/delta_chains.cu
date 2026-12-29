@@ -453,15 +453,16 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
             toward = -1 * d;
         }
         const vec wi = to_local(y, toward);
-        if (!(wi.z > real(1e-6)) || y.surface < 0) return;
+        const bool through = clear(scene, y.material);
+        if (!((through ? fabs(wi.z) : wi.z) > real(1e-6)) || y.surface < 0) return;
         if (!w.chain[y.surface]) {                                      // the first surface off the chain
             if (step) arrive(out, lane, y, toward, events, flux);
             return;
         }
         if (events >= w.events) return;
-        const Scattered next = step ? sample(scene, y.material, y.u, y.v, wi, uniform(at, 3 * step, w.seed), uniform(at, 3 * step + 1, w.seed), uniform(at, 3 * step + 2, w.seed))
-                                    : sample(scene, y.material, y.u, y.v, wi, x[4], x[5], x[6]);
-        if (!(next.pdf > 0) || !(next.wo.z > real(1e-7))) return;
+        const Scattered next = step ? sample(scene, y.material, y.u, y.v, wi, uniform(at, 3 * step, w.seed), uniform(at, 3 * step + 1, w.seed), uniform(at, 3 * step + 2, w.seed), true)
+                                    : sample(scene, y.material, y.u, y.v, wi, x[4], x[5], x[6], true);
+        if (!(next.pdf > 0) || !((through ? fabs(next.wo.z) : next.wo.z) > real(1e-7))) return;
         d = to_world(y, next.wo), o = leave(y, d);
         for (int c = 0; c < 3; ++c) flux[c] *= next.weight[c];
         ++events;

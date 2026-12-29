@@ -35,7 +35,7 @@ The records belong to one set of poses: after an edit they are traced again, or,
 this package can trace (coflo.physical.scene_kernel: its ``supported`` is the gate) is walked by one of them (delta_chains.cu, ``walk``): start point,
 the light of the sources there and the events of the chain in one launch that is compiled once, the carrier's address of the arrivals in a second. The caller
 makes the KernelScene and hands it over (``scene``), so that the camera, the chains and the source state of a renderer share one. Any other scene, and
-one whose adapter lists spots or holds a dielectric chain surface, is walked by Mitsuba in a kernel that Dr.Jit records at every trace (``_pass``),
+one whose adapter lists spots or is not known to the kernels (smooth or absorbing glass among them), is walked by Mitsuba in a kernel that Dr.Jit records at every trace (``_pass``),
 with the scene's own plugins. The two draw the same start points; they differ in the maps from numbers to directions, not in what they estimate
 (tests/test_coflo_light_kernels.py). Everything after the walk is done by kernels in CUDA C++ (delta_chains.cu) whose sizes follow from the number of
 start points, which never changes, but for the address of the arrivals, which runs over the arrivals alone. Two numbers are read back for it: how many
@@ -69,6 +69,7 @@ PROBE = 1e-3                                        # the start point's ray leav
 FINEST, COARSEST = 7, 2                             # cells of a patch's grid: 2^level along u and v
 PER_NODE = 32                                       # arrivals of a patch for each node of its finest grid, at least
 PILOT = 64                                          # points a chain patch that tell how much light it receives
+THROUGH = 8                                         # events that a chain may have more where there is glass: four walls
 NODES = 7                                           # spatial nodes of an incident state along u and v
 NOBODY = (1 << 63) - 1                              # a cell without an arrival
 
@@ -184,9 +185,9 @@ class DeltaChains:
     @property
     def on_kernels(self):
         """Whether the chains are walked by this module's kernel on the caller's kernel scene (``scene``). They are where there is one, the adapter lists no
-        spots (the kernels know the emitters of the Mitsuba scene, which the adapter's spots replace) and no chain surface is a dielectric boundary (a
-        scene with one is none that the kernels take). Else Mitsuba walks them."""
-        return self.scene is not None and not len(self.adapter.spots) and not self.diel
+        spots (the kernels know the emitters of the Mitsuba scene, which the adapter's spots replace). Else Mitsuba walks them. (A glass object of a scene that the kernels take is of rough glass: its
+        boundary is a chain surface like a narrow lobe, each passage an event of its own, for which a chain has THROUGH events more.)"""
+        return self.scene is not None and not len(self.adapter.spots)
 
     # ------------------------------------------------------------------------------------------------ tracing
     def _numbers(self, row, index, dims, seed):
@@ -498,7 +499,7 @@ class DeltaChains:
 
     def _way(self, seed, **more):
         """The Walk of a trace with this seed."""
-        return self._course(7, seed * 1000003 + 29, events=self.events, seed=(seed * 15485863 + 7) & 0xffffffff, **more)
+        return self._course(7, seed * 1000003 + 29, events=self.events + (THROUGH if self.diel else 0), seed=(seed * 15485863 + 7) & 0xffffffff, **more)
 
     def _walk(self, first, weight, size, seed, rows=None, kinds=ALL, ways=None):
         """The pass on the kernel scene (delta_chains.cu, ``walk``), ``size`` start points a launch: the arrivals of all start points as tensors by name, as

@@ -19,9 +19,9 @@ rigid motion, triangle by triangle, else the scene is not supported (``_as_loade
 
 What is supported: scenes whose shapes are all triangle meshes or rectangles (which become two triangles), and are to the carrier what they are to
 Mitsuba (a cube that the carrier holds as a box is not), without media; materials diffuse, roughplastic and roughconductor (isotropic,
-Beckmann or GGX, constant roughness), each alone or in a twosided wrapper; reflectances that are one value or a bitmap (bilinear, repeated);
+Beckmann or GGX, constant roughness), each alone or in a twosided wrapper, and roughdielectric (the same distributions); reflectances that are one value or a bitmap (bilinear, repeated);
 emitters envmap, constant and area lights on meshes with a radiance that is one value or a bitmap (bilinear, repeated). Smooth plastic, smooth conductor and
-dielectrics are not: their delta events need another interface than a density per solid angle. A scene that cannot be read at all is one that is
+smooth dielectrics are not: their delta events need another interface than a density per solid angle. A scene that cannot be read at all is one that is
 not supported, with the error as the reason.
 
 The poses. A shape that is a surface of the carrier stands where the carrier has it (carrier.world), every other shape where it was loaded. The
@@ -50,7 +50,7 @@ STANDING, MOVING, ALL = 1, 2, 255                                               
 SHAPE = ("first", "flags", "material", "light", "surface")                      # .. S_FIRST ..
 SMOOTH, MAPPED, TWO_SIDED, FLIPPED, QUAD = 1, 2, 4, 8, 16
 MATERIAL = ("kind", "flags", "diffuse", "specular")                             # M_KIND ..
-KINDS = ("diffuse", "plastic", "conductor")
+KINDS = ("diffuse", "plastic", "conductor", "glass")
 BOTH_SIDES, GGX, NONLINEAR = 1, 2, 4
 F_DIFFUSE, F_SPECULAR, F_ALPHA, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K, F_THROUGH, THROUGH = 0, 3, 6, 7, 8, 9, 10, 11, 14, 17, 64
 F_COLUMNS = F_THROUGH + THROUGH
@@ -224,7 +224,7 @@ def _material(mi, dr, bsdf, textures):
     if kind == "SmoothDiffuse":
         matter[F_DIFFUSE:F_DIFFUSE + 3], diffuse = colour("reflectance")
         return (KINDS.index("diffuse"), flags, diffuse, specular), matter
-    if kind not in ("RoughPlastic", "RoughConductor"):
+    if kind not in ("RoughPlastic", "RoughConductor", "RoughDielectric") or kind == "RoughDielectric" and flags:
         raise Unsupported(f"{name}: a material of the kind {kind}")
     ggx = {"beckmann": False, "ggx": True}.get(_said(inner, "distribution"))
     if ggx is None:
@@ -234,6 +234,13 @@ def _material(mi, dr, bsdf, textures):
         raise Unsupported(f"{name}: directions drawn from all microfacet normals (sample_visible off), not from those that are seen")
     if "specular_reflectance" in parts:
         matter[F_SPECULAR:F_SPECULAR + 3], specular = colour("specular_reflectance")
+    if kind == "RoughDielectric":
+        if f"{prefix}alpha.value" not in params.keys():
+            raise Unsupported(f"{name}: a roughness that is not one number (anisotropic, or a texture)")
+        matter[F_ALPHA], matter[F_ETA], matter[F_DIFFUSE:F_DIFFUSE + 3], through = one("alpha.value"), one("eta"), 1., -1
+        if "specular_transmittance" in parts:
+            matter[F_DIFFUSE:F_DIFFUSE + 3], through = colour("specular_transmittance")
+        return (KINDS.index("glass"), flags, through, specular), matter
     if kind == "RoughPlastic":
         matter[F_ALPHA], matter[F_ETA] = one("alpha"), one("eta")
         matter[F_DIFFUSE:F_DIFFUSE + 3], diffuse = colour("diffuse_reflectance")
@@ -301,9 +308,10 @@ def _as_loaded(name, flat, spec, now, faces, normals):
     return vertices, normals @ turn
 
 
-def direction_pairs(n, alpha=None, seed=0, device="cuda"):
+def direction_pairs(n, alpha=None, seed=0, device="cuda", index=None):
     """n pairs of unit directions (wi, wo) in a shading frame, float32, for comparing materials: on both sides of the surface, uniform over the half
-    spaces, and, where a lobe of the roughness alpha is given, half of them with wo near the mirror image of wi, as close as the lobe is wide."""
+    spaces, and, where a lobe of the roughness alpha is given, half of them with wo near the mirror image of wi, as close as the lobe is wide. index: of glass:
+    wi and wo each on either side, and of those with wo near the lobe two thirds near the direction that goes through."""
     gen = torch.Generator(device=device).manual_seed(int(seed))
     rand = lambda *shape: torch.rand(shape, generator=gen, device=device, dtype=torch.float64)
 
@@ -318,6 +326,14 @@ def direction_pairs(n, alpha=None, seed=0, device="cuda"):
         mirrored = 2 * (wi * m).sum(1, keepdim=True) * m - wi
         near = (rand(n) < .5) & (mirrored[:, 2] > 1e-3)
         wo = torch.where(near[:, None], mirrored, wo)
+        if index is not None:                                                   # from above, then (a half) all turned over with the index the other way round
+            below, c = rand(n) < .5, (wi * m).sum(1)
+            over = torch.where(below, torch.full_like(c, float(index)), torch.full_like(c, 1 / float(index)))
+            square = 1 - (1 - c * c) * over * over
+            through = (c * over - square.clamp_min(0).sqrt())[:, None] * m - over[:, None] * wi
+            wo = torch.where((near & (rand(n) < .67) & (square > 0) & (c > 0))[:, None], through, wo) * torch.where(~near & (rand(n) < .5), -1., 1.)[:, None]
+            side = torch.where(below, -1., 1.)[:, None]
+            return tuple(torch.nn.functional.normalize(x * torch.cat((side, side, side), 1), dim=1).to(torch.float32).contiguous() for x in (wi, wo))
     side = torch.ones((n, 3), dtype=torch.float64, device=device)
     side[:, 2] = torch.where(rand(n) < .25, -1., 1.)                             # a quarter from behind: both below, as a material with two sides wants them
     return tuple(torch.nn.functional.normalize(x * side, dim=1).to(torch.float32).contiguous() for x in (wi, wo))
@@ -508,7 +524,7 @@ class _Parts:
         for k, bsdf in enumerate(self.bsdfs):
             matter = self.members["matter"][k]
             glossy = int(self.members["material"][k, 0]) != KINDS.index("diffuse")
-            wi, wo = direction_pairs(n, float(matter[F_ALPHA]) if glossy else None, seed=k)
+            wi, wo = direction_pairs(n, float(matter[F_ALPHA]) if glossy else None, seed=k, index=float(matter[F_ETA]) if int(self.members["material"][k, 0]) == KINDS.index("glass") else None)
             uv = (3 * torch.rand((n, 2), generator=gen, device="cuda") - 1).contiguous()
             value, density, reflectance = responses(self.program, given, torch.full((n,), k, dtype=torch.int32, device="cuda"), uv, wi, wo)
             expected, pdf, colour = plugin_response(adapter, bsdf, uv, wi, wo)
@@ -795,11 +811,11 @@ class KernelScene:
         """``responses`` of the module for this scene."""
         return responses(self.program, self.given(), material, uv, wi, wo)
 
-    def scatters(self, material, uv, wi, r):
-        """Directions drawn from material[lane] at uv for wi with the numbers r [n, 3]: (wo [n, 3], weight [n, 3], density [n], from the glossy part [n])."""
+    def scatters(self, material, uv, wi, r, light=False):
+        """Directions drawn from material[lane] at uv for wi with the numbers r [n, 3]: (wo [n, 3], weight [n, 3], density [n], from the glossy part [n]). light: for flux that comes from a source (glass)."""
         wo, weight, density = _empty(len(uv), 3, 3, 1)
         shiny = torch.empty(len(uv), dtype=torch.bool, device="cuda")
-        self.program.scatters(len(uv), self.given(), material, uv, wi, r, wo, weight, density, shiny)
+        self.program.scatters(len(uv), self.given(), material, uv, wi, r, int(light), wo, weight, density, shiny)
         return wo.double(), weight.double(), density.double(), shiny
 
     def texels(self, texture, uv):

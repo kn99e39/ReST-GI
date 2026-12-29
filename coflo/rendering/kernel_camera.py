@@ -78,6 +78,7 @@ from ..physical.mesh_scene import MeshSceneAdapter
 from ..physical.ray_kernel import ray_kernel
 from ..physical.scene_kernel import Unsupported, Watch, scene_of
 from ..physical.scene_kernel import supported as scene_supported
+from ..transport.delta_chains import THROUGH
 
 SOURCE = Path(__file__).with_suffix(".cu")
 LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 13 ms in the Dining Room)
@@ -279,7 +280,7 @@ class KernelCamera:
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
         view = program.struct("View", lens=self.lens, narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
-                              depths=int(max_delta), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), share=self.spp / reads if reads else 0., points=int(points))
+                              depths=int(max_delta) + (THROUGH if getattr(self.a, "dielectrics", None) else 0), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), share=self.spp / reads if reads else 0., points=int(points))
         light, map_ = (program.struct("SkyLight", **NO_SKY), program.struct("SkyMap", **NO_MAP)) if sky is None else (sky.light.given(program), sky.given(program))
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
         records = program.struct("Records", count=count, **rec)

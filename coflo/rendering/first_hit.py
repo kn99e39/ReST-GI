@@ -79,6 +79,7 @@ from the state q, which this entry point does not keep.
 
 import math
 
+import numpy as np
 import torch
 
 from ..physical import scene_kernel
@@ -115,11 +116,13 @@ def relation_holds_emitters(adapter):
 
 def kernels_trace(adapter, carrier):
     """(True, "") where the kernels can trace this adapter's scene for the renderer, else (False, why not): a MeshSceneAdapter whose responses are the scene's own
-    materials, no medium, no dielectric domain and no point lights of the adapter, a carrier on the GPU, and scene_kernel.supported for the scene as it is now."""
+    materials, no medium and no point lights of the adapter, glass objects that absorb nothing inside, a carrier on the GPU, and scene_kernel.supported for the scene as it is now."""
     if not isinstance(adapter, MeshSceneAdapter) or getattr(adapter.bind, "__func__", None) is not MeshSceneAdapter.bind:
         return False, "an adapter whose responses are not those of a loaded Mitsuba scene"
     if adapter.medium is not None or len(adapter.spots) or getattr(adapter, "dielectric", None) is not None:
         return False, "a medium, a dielectric domain or point lights"
+    if any(np.any(np.asarray(d.get("sigma_a", 0.)) > 0) for d in getattr(adapter, "dielectrics", None) or ()):
+        return False, "a glass object that absorbs light inside"
     if torch.device(carrier.device).type != "cuda":
         return False, "a carrier that is not on the GPU"
     scene_kernel.renew(adapter)
@@ -209,7 +212,8 @@ class FirstHitRenderer:
             raise ValueError("sky must be 'auto', None, 'points' or a dict of settings")
         self._sky = sky
         self._take_sky()
-        self._packets = source == "traced" or medium is not None       # .. are drawn through Mitsuba's scene
+        drawn = any(getattr(d, "interface", "rays") != "state" for d in (medium if isinstance(medium, (list, tuple)) else (medium,)) if d is not None)     # (one that was compiled asks for no rays)
+        self._packets = source == "traced" or drawn                    # .. are drawn through Mitsuba's scene
         self.factors = KeptFactors(generator, self.states, factors) if factors and self.states is not None and generator is not None and keeps_factors(generator) else generator
         self._couple, self._clusters, self.unclustered = None, clusters, ""
         if coupling is None:
@@ -241,7 +245,7 @@ class FirstHitRenderer:
         else:
             self.unclustered = "the caller gave a coupling"
         self.coupling = coupling
-        if (medium is not None or source == "traced") and (launches is None or packets is None):
+        if self._packets and (launches is None or packets is None):
             raise ValueError("a traced source and domain operators need launches and packets")
         self.launches, self.packets, self.seed = launches or 1, packets or 1, seed
         self.state, self.seconds = None, None

@@ -40,7 +40,7 @@ enum { S_FIRST, S_FLAGS, S_MATERIAL, S_LIGHT, S_SURFACE, S_COLUMNS };       // o
 enum { SMOOTH = 1, MAPPED = 2, TWO_SIDED = 4, FLIPPED = 8, QUAD = 16 };     // .. flags: has vertex normals, has texture coordinates, is a carrier surface with two sides, normals turned over
                                                                             //    (flip_normals), is Mitsuba's rectangle (two triangles here; its hits name the triangle 0, as Mitsuba's do)
 enum { M_KIND, M_FLAGS, M_DIFFUSE, M_SPECULAR, M_COLUMNS };                 // of a material: kind, flags, the textures of its two reflectances or -1
-enum { DIFFUSE, PLASTIC, CONDUCTOR };                                       // .. kinds: Mitsuba's diffuse, roughplastic, roughconductor
+enum { DIFFUSE, PLASTIC, CONDUCTOR, GLASS };                                // .. kinds: Mitsuba's diffuse, roughplastic, roughconductor, roughdielectric (F_DIFFUSE: its specular transmittance)
 enum { BOTH_SIDES = 1, GGX = 2, NONLINEAR = 4 };                            // .. flags: twosided; ggx in place of beckmann; roughplastic's nonlinear
 enum { F_DIFFUSE = 0, F_SPECULAR = 3, F_ALPHA = 6, F_ETA, F_INV_ETA_2, F_INSIDE, F_WEIGHT, F_N, F_K = 14, F_THROUGH = 17, THROUGH = 64, F_COLUMNS = F_THROUGH + THROUGH };
 enum { T_FIRST, T_WIDTH, T_HEIGHT, T_COLUMNS };                             // of a texture: its first texel, its size
@@ -221,8 +221,29 @@ FN real glossy_share(const float *matter, real mu) {
 }
 
 FN bool glossy(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] != DIFFUSE; }       // has a part that is not diffuse
+FN bool clear(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_KIND] == GLASS; }           // light goes through: directions on both sides
 FN bool two_sided(const Scene &scene, int material) { return scene.material[size_t(material) * M_COLUMNS + M_FLAGS] & BOTH_SIDES; }
 FN real roughness(const Scene &scene, int material) { return scene.matter[size_t(material) * F_COLUMNS + F_ALPHA]; }                 // of the glossy part
+
+// roughdielectric: f(wi, wo) |cos(wo)| for radiance (what goes through is divided by the square of the index, as Mitsuba has it for paths from the camera), without the two colours; the density of wo
+FN real glass(bool ggx, real alpha, real index, vec wi, vec wo, real &value) {
+    value = 0;
+    if (wi.z == 0 || wo.z == 0) return 0;
+    const bool reflected = wi.z * wo.z > 0;
+    const real eta = wi.z > 0 ? index : 1 / index;
+    vec m = unit(wi + (reflected ? 1_r : eta) * wo);
+    if (m.z < 0) m = -1 * m;
+    const real a = dot(wi, m), b = dot(wo, m), D = facets(ggx, alpha, m), seen = smith(ggx, alpha, wi, m), F = fresnel(a, index);
+    if (!(a * wi.z > 0) || !(b * wo.z > 0)) return 0;
+    const real G = seen * smith(ggx, alpha, wo, m), visible = D * seen * fabs(a) / fabs(wi.z);
+    if (reflected) {
+        value = F * D * G / (4 * fabs(wi.z));
+        return visible * F / (4 * fabs(b));
+    }
+    const real square = sqr(a + eta * b);
+    value = fabs((1 - F) * D * G * a * b / (wi.z * square));
+    return visible * (1 - F) * eta * eta * fabs(b) / square;
+}
 
 // f(wi, wo) cos(wo) of a material at the texture coordinates (u, v), all its components together (Mitsuba's bsdf.eval), into value [3]. Returns the
 // density per solid angle that ``sample`` draws wo with, given wi.
@@ -230,6 +251,14 @@ FN real eval_pdf(const Scene &scene, int material, real u, real v, vec wi, vec w
     value[0] = value[1] = value[2] = 0;
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
+    if (row[M_KIND] == GLASS) {
+        real f;
+        const real density = glass(row[M_FLAGS] & GGX, matter[F_ALPHA], matter[F_ETA], wi, wo, f);
+        const bool reflected = wi.z * wo.z > 0;
+        if (f > 0) colour(scene, matter + (reflected ? F_SPECULAR : F_DIFFUSE), row[reflected ? M_SPECULAR : M_DIFFUSE], u, v, value);
+        for (int c = 0; c < 3; ++c) value[c] = float(value[c] * f);
+        return density;
+    }
     if (wi.z < 0) {
         if (!(row[M_FLAGS] & BOTH_SIDES)) return 0;
         wi.z = -wi.z, wo.z = -wo.z;
@@ -262,7 +291,7 @@ FN real eval_pdf(const Scene &scene, int material, real u, real v, vec wi, vec w
     return lobe * share + (1 - share) * matte;
 }
 
-// The diffuse part of that alone: f(wi, wo) cos(wo) for a direction wo with the cosine mu, on the side of wi; it depends on nothing else of wo. 0 for a conductor
+// The diffuse part of that alone: f(wi, wo) cos(wo) for a direction wo with the cosine mu, on the side of wi; it depends on nothing else of wo. 0 for a conductor and for glass
 FN void matte(const Scene &scene, int material, real u, real v, vec wi, real mu, float *value) {
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
@@ -271,7 +300,7 @@ FN void matte(const Scene &scene, int material, real u, real v, vec wi, real mu,
         if (!(row[M_FLAGS] & BOTH_SIDES)) return;
         wi.z = -wi.z;
     }
-    if (row[M_KIND] == CONDUCTOR || !(wi.z > 0 && mu > 0)) return;
+    if (row[M_KIND] >= CONDUCTOR || !(wi.z > 0 && mu > 0)) return;
     float body[3];
     colour(scene, matter + F_DIFFUSE, row[M_DIFFUSE], u, v, body);
     const real under = row[M_KIND] == DIFFUSE ? INV_PI * mu : INV_PI * matter[F_INV_ETA_2] * mu * through(matter, wi.z) * through(matter, mu);
@@ -287,7 +316,7 @@ FN real pdf(const Scene &scene, int material, real u, real v, vec wi, vec wo) { 
 // Mitsuba's eval_diffuse_reflectance: the reflectance of the diffuse part where a material has one, else pi f(wi, n) (which depends on wi)
 FN void diffuse_reflectance(const Scene &scene, int material, real u, real v, vec wi, float *rgb) {
     const int *row = scene.material + size_t(material) * M_COLUMNS;
-    if (row[M_KIND] != CONDUCTOR) return colour(scene, scene.matter + size_t(material) * F_COLUMNS + F_DIFFUSE, row[M_DIFFUSE], u, v, rgb);
+    if (row[M_KIND] < CONDUCTOR) return colour(scene, scene.matter + size_t(material) * F_COLUMNS + F_DIFFUSE, row[M_DIFFUSE], u, v, rgb);
     if (row[M_FLAGS] & BOTH_SIDES) wi.z = fabs(wi.z);
     eval_pdf(scene, material, u, v, wi, vec{0, 0, 1}, rgb);
     for (int c = 0; c < 3; ++c) rgb[c] *= float(PI);
@@ -350,11 +379,24 @@ struct Scattered {
 
 // A direction drawn from a material for light or sight from wi. pick, r1, r2: three numbers in [0, 1). The parts are chosen as Mitsuba's
 // plugins choose them (roughplastic: by its specular sampling weight and the share that goes through the boundary); pdf is the density of all
-// parts together, the one that eval_pdf returns.
-FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, real pick, real r1, real r2) {
+// parts together, the one that eval_pdf returns. Of glass wo can lie on the other side; light: a path that carries flux from a source, which
+// a boundary between two indices does not divide by the square of the index.
+FN Scattered sample(const Scene &scene, int material, real u, real v, vec wi, real pick, real r1, real r2, bool light = false) {
     Scattered out = {vec{0, 0, 1}, 0, {0, 0, 0}, false};
     const int *row = scene.material + size_t(material) * M_COLUMNS;
     const float *matter = scene.matter + size_t(material) * F_COLUMNS;
+    if (row[M_KIND] == GLASS) {
+        if (wi.z == 0) return out;
+        const vec m = visible_normal(row[M_FLAGS] & GGX, matter[F_ALPHA], wi.z < 0 ? -1 * wi : wi, r1, r2);
+        const real index = matter[F_ETA], c = dot(wi, m), over = c >= 0 ? 1 / index : index, square = 1 - (1 - c * c) * over * over;     // (over: the index here over that beyond)
+        const bool through = pick >= fresnel(c, index) && square > 0;
+        out.wo = through ? unit((c * over + (c >= 0 ? -sqrt(most(square, 0_r)) : sqrt(most(square, 0_r)))) * m - over * wi) : 2 * c * m - wi;
+        float value[3];
+        out.glossy = true, out.pdf = eval_pdf(scene, material, u, v, wi, out.wo, value);
+        if (!(out.pdf > 0) || (out.wo.z * wi.z > 0) == through) { out.pdf = 0; return out; }
+        for (int k = 0; k < 3; ++k) out.weight[k] = float(value[k] / out.pdf * (light && through ? 1 / (over * over) : 1_r));
+        return out;
+    }
     const bool behind = wi.z < 0;
     if (behind && !(row[M_FLAGS] & BOTH_SIDES)) return out;
     if (behind) wi.z = -wi.z;
