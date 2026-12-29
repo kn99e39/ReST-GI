@@ -159,7 +159,7 @@ class FirstHitRenderer:
         rotation and material, and a generator that starts from s); False: dense states.
         price: how many directions the states hold (split states): a patch holds those that are worth it to its own area and material (coflo.transport.split_states.worth), and not one that puts right less than this
         share of the light that falls on a nominal patch. The links of a surface whose patches all hold their flux alone are no finer than those of a diffuse one. The camera and the chains go on as the responses
-        themselves say. None: every direction that the responses tell apart, for a comparison: in the Dining Room four times the time.
+        themselves say. None: every direction that the responses tell apart, for a comparison: a frame of the Dining Room then takes 120 ms in place of 46.
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).

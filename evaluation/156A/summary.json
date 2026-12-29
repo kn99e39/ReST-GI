@@ -1,0 +1,107 @@
+{
+ "worklog": "docs/worklogs/156A_WORKLOG_THE_RULE_BY_DEFAULT.md",
+ "commit": "532bb2f2",
+ "date": "2026-12-29",
+ "scene": "Dining Room (Su et al. 2024)",
+ "machine": "local RTX 5080",
+ "decision": "owner, 2026-12-29: small goes, the rule is the default",
+ "frame_ms": {
+  "former": {
+   "as_it_is, 1": 118.35394999798154,
+   "by_default, 1": 119.01795000449056,
+   "as_it_is, 2": 118.74004999845056,
+   "by_default, 2": 119.11245000374038,
+   "as_it_is, 4": 119.20320000353968,
+   "by_default, 4": 119.60299999918789
+  },
+  "default": {
+   "as_it_is, 1": 44.29544998856727,
+   "by_default, 1": 44.85784999997122,
+   "as_it_is, 2": 44.74950000440003,
+   "by_default, 2": 45.287649998499546,
+   "as_it_is, 4": 45.29789999651257,
+   "by_default, 4": 45.933749999676365
+  },
+  "clusters": {
+   "as_it_is, 1": 20.438899999135174,
+   "by_default, 1": 21.04640000470681,
+   "as_it_is, 4": 21.402900005341507,
+   "by_default, 4": 22.01144999708049
+  },
+  "sky": {
+   "as_it_is, 1": 39.81245000613853,
+   "by_default, 1": 40.360100007092115,
+   "as_it_is, 4": 41.16515000350773,
+   "by_default, 4": 41.80824999639299
+  },
+  "both": {
+   "as_it_is, 1": 15.569300005154219,
+   "by_default, 1": 16.09854999696836,
+   "as_it_is, 2": 16.06480000191368,
+   "by_default, 2": 16.6557999982615,
+   "as_it_is, 4": 16.885550001461525,
+   "by_default, 4": 17.499000001407694
+  }
+ },
+ "psnr": {
+  "full": {
+   "as_it_is, 1": 17.598260316308668,
+   "as_it_is, 2": 21.341163905685622,
+   "as_it_is, 4": 23.80256829381253,
+   "by_default, 1": 33.392120732307895,
+   "by_default, 2": 35.56039217060933,
+   "by_default, 4": 36.98220640829051
+  },
+  "default": {
+   "as_it_is, 1": 17.595602769182758,
+   "as_it_is, 2": 21.338769711564748,
+   "as_it_is, 4": 23.801493055231713,
+   "by_default, 1": 33.38835949340765,
+   "by_default, 2": 35.55477129677254,
+   "by_default, 4": 36.98080182901095
+  },
+  "clusters": {
+   "as_it_is, 1": 17.589699826048918,
+   "as_it_is, 2": 21.343846359250993,
+   "as_it_is, 4": 23.811431395238728,
+   "by_default, 1": 33.42412896728529,
+   "by_default, 2": 35.64867946706894,
+   "by_default, 4": 37.10667976079743
+  },
+  "sky": {
+   "as_it_is, 1": 25.69235515006132,
+   "as_it_is, 2": 28.98762702277206,
+   "as_it_is, 4": 31.486658017802338,
+   "by_default, 1": 36.137586341092515,
+   "by_default, 2": 37.9227808390038,
+   "by_default, 4": 38.98547108058052
+  },
+  "both": {
+   "as_it_is, 1": 25.71193423344695,
+   "as_it_is, 2": 29.019083976487114,
+   "as_it_is, 4": 31.53775116831621,
+   "by_default, 1": 36.220004312656584,
+   "by_default, 2": 38.03502298129264,
+   "by_default, 4": 39.1344393476592
+  }
+ },
+ "memory_gb": {
+  "former": 11.205251072,
+  "default": 5.13574144
+ },
+ "lr3": {
+  "full": {
+   "blocks": 0.07544634781038467,
+   "blocks_walls": 0.04446344019532357,
+   "light": 1.0086241571700816,
+   "update_ms": 58.11330000142334
+  },
+  "default": {
+   "blocks": 0.07605394054236343,
+   "blocks_walls": 0.04445800656702299,
+   "light": 1.008582730275904,
+   "update_ms": 49.30150000291178
+  }
+ },
+ "tests": "64 of 64 test files pass on 532bb2f2 (exported copy, four processes side by side, 2026-12-29 18:20). The later commit of this record changes one sentence of a description in the package and no code."
+}

@@ -12,7 +12,10 @@ import time
 
 import coflo                                                            # noqa: F401  (first: the code to be measured)
 import coflo.rendering.first_hit as first_hit
+import coflo.transport.split_states as split_states
 
+if not hasattr(split_states, "smallest_patches"):                       # gone with the setting ``small`` (worklog 156A); fast.py names it at its import and calls it for that setting alone
+    split_states.smallest_patches = None
 sys.path.insert(0, os.environ["COFLO154A_SCENE"])
 from fast import Scene, mi, np, torch                                   # noqa: E402
 
