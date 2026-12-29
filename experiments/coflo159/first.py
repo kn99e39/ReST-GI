@@ -3,7 +3,7 @@ import faulthandler, sys; faulthandler.dump_traceback_later(35, repeat=True)
 from lego import *                                                      # noqa: F401,F403
 from coflo.rendering.first_hit import kernels_trace
 s = Lego().compile(); print("kernels:", kernels_trace(s.adapter, s.carrier), flush=True); parts = [s.medium(), *s.glass()]; s.place(path_of(0), mitsuba=True); say("placed")
-r = s.renderer(None, parts, chains=dict(count=1 << 20)); say("renderer; clusters:", r.unclustered or "yes", "| tracer:", r.untraced or "kernels", "| chains", r.chains is not None)
+r = s.renderer(None, parts, chains=dict(count=1 << 20)); torch.cuda.empty_cache(); say("renderer; clusters:", r.unclustered or "yes", "| tracer:", r.untraced or "kernels", "| chains", r.chains is not None)
 torch.cuda.synchronize(); t = time.perf_counter(); sec = r.update(); torch.cuda.synchronize(); say(f"first update {time.perf_counter() - t:.1f} s", {k: round(1e3 * v, 1) for k, v in sec.items()})
 x, p = r.image(1, 1); say("image of one sample", {k: float(p[k].mean()) for k in ("EMIT", "L1", "H")}, "finite", bool(torch.isfinite(x).all()))
 for spp in [int(v) for v in sys.argv[1:]] or [1]:

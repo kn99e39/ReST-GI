@@ -167,7 +167,13 @@ class Lego:
         self.adapter.place(self.carrier, self.pose(v), mitsuba=mitsuba)
 
     def renderer(self, model=None, medium=(), **settings):
-        return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, None, medium=list(medium), **settings)
+        """The scene for kernels and the camera's tables first: making those takes room that is gone later (three million triangles)."""
+        from coflo.geometry.hit_address import hit_address
+        from coflo.physical.scene_kernel import KernelScene, supported
+        ok, why = supported(self.adapter)
+        if not ok: raise SystemExit(why)
+        kernels = KernelScene(self.adapter, self.carrier); hit_address(kernels, self.carrier); torch.cuda.empty_cache()
+        return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (None, None), medium=list(medium), **dict(dict(tracer=kernels), **settings))
 
 
 def references():
