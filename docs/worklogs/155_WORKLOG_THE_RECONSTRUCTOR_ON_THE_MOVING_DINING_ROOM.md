@@ -109,3 +109,21 @@ How many factors no longer hold is now asked at the start of the composition, ha
 ## Addendum, 2026-12-29
 
 The work ended at 02:20, not at 02:30 as the head of this record says.
+
+## Addendum, 2026-12-29: the OptiX denoiser with the reference's pixel filter
+
+The columns of the OptiX AI denoiser in section 1 are not a comparison of like with like. It was given images with the camera's pixel filter, a box, and a denoiser keeps the filter of what it is given, while the reference has a tent, which the Reconstructor was trained to give. Our own image without any noise has 35.6 dB with the box and 40.8 with the tent, so the denoiser could not have come above about 35.6 dB there. Measured again at `bb943f56` (that is with worklog 154A; the Reconstructor was not trained again), also with images whose samples lie as the tent weighs them:
+
+| PSNR, sRGB, white at 1, dB | 1 sample | 2 samples | 4 samples |
+| --- | --- | --- | --- |
+| as it is, box (the camera's) | 25.71 | 29.02 | 31.54 |
+| as it is, tent | 24.90 | 28.58 | 31.90 |
+| OptiX AI denoiser, box | 33.54 | 34.63 | 35.23 |
+| OptiX AI denoiser, tent | 32.90 | 34.70 | 36.10 |
+| Reconstructor, full | 35.86 | 37.95 | 39.13 |
+
+One image a frame, mean of frames 0, 16 and 32. Against the better of its two columns the Reconstructor stays ahead by 2.3, 3.3 and 3.0 dB; section 1 had 3.8 at 4 samples. The difference lies at edges: at 4 samples, where the reference steps by more than .05 from a pixel to its neighbour (15.5 % of the pixels), it is 33.2 against 29.0 dB, elsewhere 42.5 against 42.2. The box made in the same way as the tent gives what the camera's own images give (31.59 for 31.54 dB at 4 samples, 35.33 for 35.23 by the denoiser), so the way in which the images are made takes nothing from it.
+
+As before: the Reconstructor was trained on this scene and the denoiser was not; the denoiser had guides of 256 samples a pixel, whose making is not in its time (1.31 ms by itself here); both work on single frames, and the denoiser's temporal mode was not tried.
+
+Script: `experiments/coflo155/same_filter.py`; images and numbers in `results/coflo155/same/` (not tracked). The package `evaluation/155/` is left as it was and shows the columns of section 1.
