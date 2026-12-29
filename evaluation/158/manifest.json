@@ -1,0 +1,28 @@
+{
+ "worklog": "docs/worklogs/158_WORKLOG_THE_SPACESHIP_IN_MOTION.md",
+ "files": {
+  "01_the_spaceship_in_motion_beside_the_reference_point.png": "44433c2f110c249a98c835039fbb2c6f511e552bc8765a40ff82833e839289b2",
+  "02_details_cabin_engine_floor.png": "d5dcb146d2dc3b4aa9c90619471329e8441419e474e3a1693356a3d92dff628e",
+  "03_error_without_noise_before.png": "78ad504c3f60f69d43008648a5bf6b3f57ab9f5163bfc131a2147df4fc8e915b",
+  "04_error_without_noise_now.png": "57c912de2a756db5213224957124349d0d0868508f715fa2c5adf5fa51943169",
+  "05_patch_partition_4096_a_sheet.png": "5b977394292daa60043f4c81ebd5d2bbe9f63443f8d43e48af1d4266517621da",
+  "06_patch_partition_256_a_sheet.png": "2bd39df3c1e8e44935767402dec16bde3fdd7f20a01c6317571d3921d21989d0",
+  "07_error_maps_at_4_samples.png": "0a765c67599c953b2559d4362283cd2047d9c9a9d99ceec1266f230cfacf3dac",
+  "08_error_maps_at_4_samples_frame_16_large.png": "d91551c95cfe6789900f68a27a17c750267f2deb43faed82ca8227fdbe26e9c5",
+  "index.html": "616fb42ce662e128f74cd4ab4f5fc10e1026d7d8260d4c25652a9e6de5528ec2",
+  "index.pdf": "63578eab63ee827a2ceb5b7f647c6248f673a2e59ab2c1ca1f49633bb85b7abf",
+  "summary.json": "7969b5498cf5865ec5d684322ed814e22666d2a8033776de6d6d89acde59be15"
+ },
+ "made_from": {
+  "results/spaceship/against_256b.json": "1861dca132779d101eb6f79ee2f1c97d8c6c99ed0017d6fc8f7e7bfd30e56096",
+  "results/spaceship/against_4096.json": "8fe4a8210e70b4ffc5cbe591c9629e1ab0587cca6cfd49136fda2dc6bf7edf9d",
+  "results/spaceship/against_256b.npz": "039a3745081ed4338aad5330aca1de4f3213ec9ee6d55407ad99537393e1601b",
+  "results/spaceship/against_4096.npz": "9d6240396d7713b84b26d4afc1c605f6472839e189ae8c2ca3f0fa76a3e2f17d",
+  "results/spaceship/reconstructor_full.pt": "00d03796d3f275d95ccc15a7fe990145c0693b3b12ebe0933c8c469c5424a38b",
+  "results/spaceship/dining_quality_b.json": "2e428001f8372189b1583af5e1b7f2e89da24175924277c1251a477573e87402",
+  "results/spaceship/dining_time_b.json": "3c7a8f826001d5be07e16d3067af834f7d7d54b1259085468a8e50cbdd947434",
+  "C:/Projects/NRC_Scenes/Scenes/runs/baseline.json": "0ed04fa65cbb997454cbe09e7ad26404f3f372517bf58c998b19d2fe7abaabc5",
+  "C:/Projects/NRC_Scenes/Scenes/runs/denoised_Spaceship.npz": "f8a6c58e0c256169cd562f6ef977091dd016b4b98c4e68d477fb62a08f2fa7a4",
+  "C:/Projects/NRC_Scenes/Scenes/runs/reference_spaceship.npz": "4133622be7e1024aab78b90802fa78d51a50697349241a517cc80ff486c7ef2d"
+ }
+}
