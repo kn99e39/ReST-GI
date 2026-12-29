@@ -9,6 +9,7 @@ not changed.
 Moving parts (animation.json, "translate"): two ceramic pieces on the table along z and along x, the painting along y, each of the two lamps with its cord and
 socket along y. The release also turns the environment map and changes the walls' colour: neither is a motion of an object, both are left as the scene has them."""
 
+import functools
 import json
 import os
 import sys
@@ -38,8 +39,9 @@ KEPT = Path(os.environ.get("COFLO150_RESPONSES", Path(__file__).resolve().parent
 REST = (.5, .4, .6, .7, .2)                                             # the placement of the release's config.json (its first two numbers but one are the walls' colour)
 
 
+@functools.lru_cache(maxsize=1)
 def moves():
-    """[(shapes, translation at 0, translation at 1)] of the animation."""
+    """[(shapes, translation at 0, translation at 1)] of the animation. Kept: until worklog 156 the file was read at every frame, within the time of the frame."""
     d = json.loads((FOLDER / "animation.json").read_text(encoding="utf8"))
     return [(m["shape_names"], np.array(m["start"], np.float64), np.array(m["end"], np.float64)) for m in d["translate"]]
 

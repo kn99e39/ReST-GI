@@ -15,6 +15,17 @@ KERNEL lit_bins(unsigned n, const float *moments, int NB, unsigned *bits) {
     bits[lane] = lit;
 }
 
+// The coefficients of the node modes from the latent of every patch: out [rows, each, 3, R] = a [rows, each, 3, R, K] z [patches, 3, K]; patch: of a row. A lane takes one of them: the products of small matrices, one by
+// one, took four times as long
+KERNEL given_out(unsigned n, const float *a, const float *z, const long long *patch, int each, int R, int K, float *out) {
+    LANE(n);
+    const int row = lane / (each * 3 * R), c = lane / R % 3;
+    const float *x = a + size_t(lane) * K, *y = z + (size_t(patch[row]) * 3 + c) * K;
+    float sum = 0;
+    for (int k = 0; k < K; ++k) sum += x[k] * y[k];
+    out[lane] = sum;
+}
+
 // The light of the source state in the latent of every patch: u [P, 3, K] = the sum over the bins of c [P, NB, 3, K, 5] x moments [P, NB, 5, 3]. Bins without light are not looked at: of a source state most have
 // none, and what the lanes of a patch ask of one with light lies together
 KERNEL taken_in(unsigned n, const float *factors, const float *moments, const unsigned *bits, int K, int NB, float *u) {

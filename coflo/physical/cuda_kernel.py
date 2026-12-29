@@ -242,9 +242,28 @@ class _Member:
             raise ValueError(f"{name}: the type {kind!r} is not one that can be passed ({', '.join(C)}, real or a structure of the source)")
         self.ctype = ctypes.c_void_p if pointer else self.struct.layout if self.struct is not None else C[kind][0]
         self.elements = C[kind][1] if pointer and self.struct is None else None
+        self.value = self._pointer if pointer else self._structure if self.struct is not None else self._number
+        self.range = {"int": (-1 << 31, 1 << 31), "unsigned": (0, 1 << 32), "unsigned char": (0, 256), "unsigned short": (0, 1 << 16), "bool": (0, 2)}.get(kind, (-1 << 63, 1 << 63))
 
-    def value(self, x):
-        """x as the C value."""
+    # value(x): x as the C value. (A frame asks this some 1,700 times: what is as it should be is let through first, and only else is it asked what is wrong)
+    def _pointer(self, x):
+        if x is None:
+            return None
+        if type(x) is torch.Tensor and x.is_cuda and x.is_contiguous() and (self.elements is None or x.dtype in self.elements):
+            return x.data_ptr()
+        return self._any(x)
+
+    def _structure(self, x):
+        if type(x) is Struct and x._declared is self.struct and x._whole:
+            return x._data
+        return self._any(x)
+
+    def _number(self, x):
+        if type(x) is int and self.kind not in ("float", "double") and self.range[0] <= x < self.range[1]:
+            return x
+        return self._any(x)
+
+    def _any(self, x):
         if self.pointer:
             if x is None:
                 return None
@@ -263,7 +282,7 @@ class _Member:
         if self.kind in ("float", "double"):
             return float(x)
         x = int(x)
-        low, high = {"int": (-1 << 31, 1 << 31), "unsigned": (0, 1 << 32), "unsigned char": (0, 256), "unsigned short": (0, 1 << 16), "bool": (0, 2)}.get(self.kind, (-1 << 63, 1 << 63))
+        low, high = self.range
         if not low <= x < high:
             raise ValueError(f"{self.name}: {x} is not a number of the type {self.kind}")
         return x
@@ -298,7 +317,8 @@ class Struct:
     set is an error at the launch."""
 
     def __init__(self, declared, /, **values):
-        self.__dict__.update(_declared=declared, _data=declared.layout(), _given={})
+        data = declared.layout()
+        self.__dict__.update(_declared=declared, _data=data, _given={}, _whole=False, _at=ctypes.addressof(data))       # _at: where it lies, for a launch
         self.set(**values)
 
     def set(self, **values):
@@ -308,6 +328,8 @@ class Struct:
                 raise TypeError(f"{name} has no member {k}")
             setattr(self._data, k, members[k].value(x))
             self._given[k] = x
+        if not self._whole and len(self._given) == len(members):
+            self.__dict__["_whole"] = True
         return self
 
     def missing(self):
@@ -323,6 +345,7 @@ class Kernel:
         self.values = [m.ctype() for m in members]                                      # written at every launch, copied by it
         self.pointers = (ctypes.c_void_p * len(members))(*(ctypes.addressof(v) for v in self.values))
         self.launch = LIB.driver.cuLaunchKernel
+        self.whole = [m.struct is not None and not m.pointer for m in members]          # a structure is read where it lies
 
     def __call__(self, lanes, *args):
         if len(args) != len(self.members) - 1:
@@ -331,11 +354,11 @@ class Kernel:
         if not lanes:
             return
         with _lock:
-            for m, v, x in zip(self.members, self.values, given):
-                if m.struct is not None and not m.pointer:
-                    ctypes.memmove(ctypes.addressof(v), ctypes.addressof(x), ctypes.sizeof(x))
+            for k, x in enumerate(given):
+                if self.whole[k]:
+                    self.pointers[k] = args[k - 1]._at
                 else:
-                    v.value = x
+                    self.values[k].value = x
             if not getattr(_thread, "ready", False):                                    # the device's context, in a thread that has not used it yet
                 torch.cuda.synchronize()
                 _thread.ready = True

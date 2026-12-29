@@ -37,6 +37,8 @@ of all (compose.coflo_total), and when it comes to the generator, half a frame l
 
 from pathlib import Path
 
+import contextlib
+
 import torch
 import torch.nn.functional as Fn
 
@@ -52,6 +54,17 @@ def keeps_factors(model):
     of more than the token and the directions of the bins: with ``sight``, what a patch sees in each bin changes also where its own token does not."""
     g = getattr(model, "_g", model)
     return isinstance(g, GlobalGenerator) and not getattr(g, "sight", 0)
+
+
+@contextlib.contextmanager
+def _by_tensor_cores():
+    """Matrix products by the tensor cores of the device, whose factors have ten bits of mantissa: for the tokens, a neural network's, a third of whose time is three products with the form factors of all pairs of patches.
+    They then differ by 3e-4 of themselves; whether kept factors hold is asked with a tolerance of a tenth."""
+    before, torch.backends.cuda.matmul.allow_tf32 = torch.backends.cuda.matmul.allow_tf32, True
+    try:
+        yield
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = before
 
 
 class KeptFactors:
@@ -88,7 +101,8 @@ class KeptFactors:
         """Asks the device which factors hold at this geometry, for a follow() that comes later. Nothing of the factors changes here."""
         if geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry):
             return self
-        token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
+        with _by_tensor_cores():
+            token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
         asked = self._asked = dict(geometry=geometry, token=token, axes=axes)
         if self.geometry is not None:
             change = torch.linalg.vector_norm(token - self.token, dim=1) / torch.linalg.vector_norm(self.token, dim=1)
@@ -165,6 +179,14 @@ class KeptFactors:
         g = torch.matmul(self.Q, u).sum(0, keepdim=True)                                            # [1, 3, RHO, 1]
         z = torch.matmul(self.receive, g * torch.exp(self.model.log_scale))                         # [P, 3, K, 1]
         E, add = SplitField.unset(self.split, INCIDENT) if into is None else into, into is not None
-        self.modes.flat(E, slice(None), torch.matmul(self.flat, z[self.split.flat_patches])[..., 0], add)
-        self.modes.directed(E, torch.matmul(self.full, z[self.directed][:, None])[..., 0], add=add) # [n, NB, 3, R]
+        self.modes.flat(E, slice(None), self._given_out(self.flat, z, self.split.flat_patches), add)
+        self.modes.directed(E, self._given_out(self.full, z, self.directed), add=add)               # [n, NB, 3, R]
         return E
+
+    def _given_out(self, a, z, patches):
+        """a [patches, .., 3, R, K] times the latent z [P, 3, K, 1] of these patches: [patches, .., 3, R]."""
+        if not a.is_cuda:
+            return torch.matmul(a, z[patches].view(len(patches), *[1] * (a.dim() - 4), 3, self.K, 1))[..., 0]
+        out = torch.empty(a.shape[:-1], dtype=torch.float32, device=a.device)
+        self.program.given_out(out.numel(), a, z.contiguous(), patches.contiguous(), out[0].numel() // (3 * self.R) if len(out) else 1, self.R, self.K, out)
+        return out
