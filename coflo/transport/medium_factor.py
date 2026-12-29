@@ -464,13 +464,10 @@ def across(medium, adapter, point, travel):
 
 def compiled_medium(operator, adapter, **options):
     """A medium asset's operator with its scattered response made once (CompiledMedium; of a node kernel medium_nodes.CompiledNodes), or the operator itself where the
-    form does not hold: a kernel that is not in product form, a medium too thick for the lattice, a node kernel's medium that lets light across."""
+    form does not hold: a kernel that is not in product form, a medium too thick for the lattice."""
     if type(operator).__name__ == "NodeMediumOperator":
         from .medium_nodes import CompiledNodes
-        try:
-            return CompiledNodes(operator, adapter, **options)
-        except NotImplementedError:
-            return operator
+        return CompiledNodes(operator, adapter, **options)
     if not getattr(operator, "address_product", False):
         return operator
     try:

@@ -113,12 +113,13 @@ class MediumFirstHitTest(unittest.TestCase):
             self.assertLess(float((x.mean(0) - y.mean(0)).norm() / y.mean(0).norm()), .03 + 2 * float(noise.norm() / y.mean(0).norm()), q)
 
     def test_the_compiled_response_is_that_of_the_kernel(self):
-        """A medium too thick to be seen through: the product of matrices on the numbers of split states sends what the operator sends by direction nodes; of a thin one there is no such form."""
+        """The product of matrices on the numbers of split states sends what the operator sends by direction nodes, and a camera looks through both."""
         a, car, ops, spatial, medium = self.made(.5, mesh=dict(partition="atlas"))
         kept = compiled_medium(medium, a)
         self.assertIsInstance(kept, CompiledNodes)
-        self.assertEqual(kept.continued, ())
-        self.assertLess(kept.crossing, 2e-3)
+        self.assertEqual(kept.continued, ("ballistic",))
+        a_ = 2 * .4 * np.array(SIGMA)                                                                      # of an even light the share 2 (1 - (1 + a) exp(-a)) / a^2 crosses a ball, a = 2 sigma radius
+        self.assertLess(abs(kept.crossing / (2 * (1 - (1 + a_) * np.exp(-a_)) / a_ ** 2).mean() - 1), .1)
         got = {}
         for name, m in (("numbers", kept), ("nodes", medium)):
             r = FirstHitRenderer(a, car, ops, spatial, None, None, medium=m, launches=1, packets=1 << 16, links=LINKS)
@@ -129,8 +130,6 @@ class MediumFirstHitTest(unittest.TestCase):
         print("numbers", kept.form.numbers, kept.form.leaving, "entries", kept.entries, "crossing", kept.crossing, "light", float(x.mean() / y.mean()), "blocks", float((x - y).norm() / y.norm()), f"{kept.nbytes() / 1e6:.0f} MB")
         self.assertLess(abs(float(x.mean() / y.mean()) - 1), .005)
         self.assertLess(float((x - y).norm() / y.norm()), .03)
-        a, car, ops, spatial, medium = self.made(.5, (2., 3., 5.), mesh=dict(partition="atlas"))
-        self.assertIs(compiled_medium(medium, a), medium)
 
     def test_a_scene_without_the_operator_of_its_medium_is_refused(self):
         a, car, ops, spatial, _ = self.made(.5)

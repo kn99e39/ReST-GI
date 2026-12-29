@@ -11,10 +11,11 @@ KERNEL taken(unsigned n, const float *light, const float *tell, int R, int S, fl
     ((float4 *)x)[lane] = float4{sum[0], sum[1], sum[2], 0};
 }
 
-// y [nodes, 4]: of every node that light leaves from, the sum over its entries first[l] .. first[l + 1] - 1 of value [.., 4] times x at their source
-KERNEL moved(unsigned n, const int *first, const int *source, const float *value, const float *x, float *y) {
+// y [nodes, 4]: of every node that light leaves from, the sum over its entries first[l] .. first[l + 1] - 1 of value [.., 4] times x at their source; add: onto what is there
+KERNEL moved(unsigned n, const int *first, const int *source, const float *value, const float *x, int add, float *y) {
     LANE(n);
     float4 sum = {0, 0, 0, 0};
+    if (add) sum = ((const float4 *)y)[lane];
     for (int k = first[lane], last = first[lane + 1]; k < last; ++k) {
         const float4 a = ((const float4 *)x)[source[k]], v = ((const float4 *)value)[k];
         sum.x += a.x * v.x, sum.y += a.y * v.y, sum.z += a.z * v.z;

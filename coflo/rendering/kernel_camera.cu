@@ -191,17 +191,22 @@ FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, con
     else if (!reaches(scene, x, d, FAR, MOVING) && reaches(scene, x, d, FAR, STANDING)) gain(sum, beta, -weight / pdf, E);
 }
 
-// Straight on through the body of a medium that begins at x: beta times what of the light is not taken on the way, o: the point behind it. false: the way does not end at the medium's own boundary
-FN bool crossed(const Scene &scene, const Surface &x, vec way, float *beta, vec &o) {
+// Straight on through the body of a medium that begins at x: beta times what of the light is not taken on the way, o: the point behind it. false: the way does not end at the medium's own boundary. Where less than a
+// twentieth is left some go on for all, by the number pick
+FN bool crossed(const Scene &scene, const Surface &x, vec way, real pick, float *beta, vec &o) {
     const float *matter = scene.matter + size_t(x.material) * F_COLUMNS;
     const real step = matter[F_ALPHA];
     const Hit there = nearest(scene.world, x.p + step * way, way, 0, FAR);
     if (there.prim < 0) return false;
     const Surface y = surface(scene, there);
     if (y.shape != x.shape) return false;
-    for (int c = 0; c < 3; ++c) beta[c] *= float(exp(-matter[F_N + c] * (there.t + step)));
+    float left[3];
+    for (int c = 0; c < 3; ++c) left[c] = float(exp(-matter[F_N + c] * (there.t + step)));
+    const float go = least(20 * most(most(left[0], left[1]), left[2]), 1.f);
+    if (!(pick < go)) return false;
+    for (int c = 0; c < 3; ++c) beta[c] *= left[c] / go;
     o = y.p + step * way;
-    return beta[0] + beta[1] + beta[2] > 1e-6f;
+    return true;
 }
 
 FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
@@ -341,7 +346,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 open += 1;
                 break;
             }
-            if (!crossed(scene, x, way, beta, o)) break;
+            if (!crossed(scene, x, way, uniform(id, dimension + 3, seed), beta, o)) break;
             own = true, part = ending = false;              // (nobody else brings what an emitter behind it sends this way: to a ray towards it the medium is a wall)
             continue;
         }
