@@ -85,7 +85,7 @@ LAUNCH = 1 << 21                # samples of one launch, at most (a launch must 
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 NO_SKY = dict(dict.fromkeys(("chance", "sun", "sun_share", "marked", "node", "cell", "row", "mass", "turn")), suns=0, across=0, down=0, tall=0, width=0, height=0, sun_total=1., level=0.)        # (a kernel without SKY)
-NO_MAP = dict(dict.fromkeys(("node", "block", "cosine", "parted", "apart", "view")), side=0, fields=0)
+NO_MAP = dict(dict.fromkeys(("node", "block", "cosine", "parted", "apart", "view", "taken")), side=0, fields=0)
 DT = torch.float64
 _more_rays = [2.]               # room for the light samples of a camera sample beyond those of its read point (kernel_camera.cu, Waiting); it grows where that does not do
 

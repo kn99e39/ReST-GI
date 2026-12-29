@@ -6,8 +6,8 @@ part of the sky that a wall hides. Of 6.1 million in the Dining Room 1.26 millio
 among the directions. A build then
 
   asks which segments meet a box of a moving shape (rays_near), and whether the shape itself stops them (rays_stopped: the rays ask the moving shapes alone);
-  puts what these rays brought onto the state with the opposite sign, one by one (deposit): the flux of the patch, the nodes of a flat one, the bin moments, the sums of the sky's map; the few on lobed
-  patches go to their numbers directly (coflo.transport.single_rays);
+  puts what these rays brought onto the state with the opposite sign, one by one (deposit): the flux of the patch, the nodes of a flat one, the bin moments; the few on lobed patches go to their numbers directly
+  (coflo.transport.single_rays); the map of the sky stays there that of the light that stands, and is marked (SkyMap.taken);
   asks the light on the patches of the moving shapes themselves anew, and puts the rays that found any down in the same way (tens of thousands on their lobed patches: ``crowd``);
   asks on the patches that stand the light of the emitters that move, if there are any: what is kept is the light of the others;
   makes the maps of the sky of the patches that got any of it (settled), each by one block of lanes.
@@ -163,11 +163,12 @@ class KeptRays:
                            full=None if incident.full is None else incident.full.values, apart=None, moments=incident.moments)
         box, which, singles, crowd, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
         if self.count:
-            run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, box, which, 1, singles.given_to(run))
+            run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, None, which, 1, singles.given_to(run))
         for k, x in enumerate(self.fresh):
             run.deposit(x.room, x.rays, None, x.tally, 0, 1., asked, parts, state, incident.received, self.skies, box, which, x.mark, crowd.given_to(run))
             tally[2 + k:3 + k] = x.tally
-        run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
+        sky.taken = which                                                                                       # (1: the map stays that past the shapes that stand, and the camera asks what the others take)
+        run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, self._which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
         if incident.stood is not None:
             incident.stood.marks = which
         self._told = Told(tally, self._told)

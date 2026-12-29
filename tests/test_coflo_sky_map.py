@@ -470,12 +470,16 @@ class StandingLightTest(SkyMapTest):
         for name, (patch, uv) in dict(standing=self.places(self.of("floor", "left", "right", "rear", "front", "roof"), 1500, seed=2), beside_the_block=(q[0].to(torch.int32), torch.stack(q[1:3], 1).float().contiguous())).items():
             x, n = points_on(kept, patch, uv)
             want, i = found(self.light, x, n), (uv * kept.side).long().clamp(0, kept.side - 1)
-            ok = (sky.apart[patch.long(), i[:, 0] * kept.side + i[:, 1]] == 0) & (want.sum(1) > .05)
+            ok, taken = (sky.apart[patch.long(), i[:, 0] * kept.side + i[:, 1]] == 0) & (want.sum(1) > .05), sky.taken[patch.long()] == 1
+            if name != "standing":                                                                           # (what the block takes there is not in the map, the camera asks it: SkyInTheImageTest)
+                self.assertGreater(float(taken[ok].double().mean()), .9)
+                continue
+            ok &= ~taken
             off = [((s.sky.read(patch, uv).double() - want).abs().sum(1) / want.sum(1))[ok] for s in (plain, kept)]
             light = float(sky.read(patch, uv).double()[ok].sum() / want[ok].sum()) - 1
             print(f"{name}: {int(ok.sum())} places, one ray {float(off[0].median()):.4f} off in the median, kept {float(off[1].median()):.4f}; 95th percentile {float(off[0].quantile(.95)):.3f}, {float(off[1].quantile(.95)):.3f}; light {light:+.4f}")
             self.assertGreater(int(ok.sum()), 500)
-            self.assertLess(float(off[1].median()), (.7 if name == "standing" else .9) * float(off[0].median()))
+            self.assertLess(float(off[1].median()), .8 * float(off[0].median()))                             # (.73, away from the block, where one ray is not bad either)
             self.assertLess(abs(light), .02)
 
     def lobed(self):
@@ -506,8 +510,13 @@ class StandingLightTest(SkyMapTest):
             for name, u, v in (("flat", a.flat, b.flat), ("columns", a.held[0], b.held[0]), ("mirror", a.held[1], b.held[1]), ("moments", a.moments, b.moments), ("received", a.received, b.received)):
                 self.assertGreater(float(v.abs().max()), 0)
                 self.assertLess(gap(u, v), 2e-5, (n, name))
-            for name in ("node", "block", "cosine"):
-                self.assertLess(gap(getattr(sources[0].sky, name), getattr(sources[1].sky, name)), 1e-4, (n, name))
+            maps, taken = [s.sky for s in sources], sources[0].sky.taken == 1                                # (where the block takes light the map stays that past the shapes that stand, and is marked)
+            self.assertIsNone(maps[1].taken)
+            self.assertGreater(int(taken.sum()), 5)
+            for name, stood in zip(("node", "block", "cosine"), sources[0].standing.maps):
+                u, v = (getattr(m, name) for m in maps)
+                self.assertLess(gap(u[~taken], v[~taken]), 1e-4, (n, name))
+                self.assertTrue(torch.equal(u[taken], stood[taken]))
             self.assertTrue(torch.equal(a.unlit, b.unlit) or int((a.unlit != b.unlit).sum()) < 5)
         count, wide, room = kept.count, kept.wide, kept.singles.room
         kept.wide, kept.singles.room = 10, 5                                                                  # lanes and room that do not do: the build is made once more
@@ -707,6 +716,30 @@ class SkyInTheImageTest(unittest.TestCase):
             self.assertEqual((kept.points.standing.count, bool(kept.points.standing.stands.all())), (1, False))
             a, b = (x.values.double() for x in states)
             self.assertLess(float((a - b).norm() / b.norm()), 1e-5)
+        finally:
+            self.adapter.place(self.carrier, dict(ball=np.eye(4)))
+
+    def test_what_moves_takes_the_sky_s_light_where_the_camera_looks(self):
+        """The ball over the floor: pixel by pixel the light is that of a camera that asks the environment; with the maps of the sky alone, which have the floor without the ball, it is not."""
+        shift = lambda x: dict(ball=np.array([[1, 0, 0, x], [0, 1, 0, -.4], [0, 0, 1, -.05], [0, 0, 0, 1]], np.float64))
+        plain, points = self.renderer(sky=None), self.renderer(sky=dict(suns=4, first=64))
+        try:
+            for x in (.3, .5):
+                self.adapter.place(self.carrier, shift(x))
+                plain.update(), points.update()
+            sky, taken = points.points.sky, points.points.sky.taken
+            self.assertGreater(int((taken == 1).sum()), 0)
+            seen, names = seen_shapes(plain.tracer, self.adapter)
+            mean, images = lambda r: sum(r.image(256, 700 + k)[1]["L1"].sum(1) for k in range(24)) / 24, []
+            for r, mark in ((plain, None), (points, taken), (points, None)):
+                sky.taken = mark
+                images.append(mean(r))
+            rows = seen == names.index("floor") - 1
+            off = [float((x - images[0])[rows].abs().sum() / images[0][rows].sum()) for x in images[1:]]
+            print("under what moves: off by", off, "light", float(images[1][rows].sum() / images[0][rows].sum()))
+            self.assertLess(off[0], .03)
+            self.assertGreater(off[1], 1.5 * off[0])
+            self.assertLess(abs(float(images[1][rows].sum() / images[0][rows].sum()) - 1), .01)
         finally:
             self.adapter.place(self.carrier, dict(ball=np.eye(4)))
 

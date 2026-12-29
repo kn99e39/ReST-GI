@@ -66,7 +66,7 @@ struct Shots {                      // what the rays of the image meet first, fo
 };
 
 struct Waiting {                    // light on its way to a pixel, if nothing is in the way
-    float *from, *along;            // [room, 4]: where its ray starts, and how far it goes; its direction, and the pixel (the bits of an int)
+    float *from, *along;            // [room, 4]: where its ray starts, and how far it goes; its direction, and the pixel (the bits of an int); -1 - pixel: light (below zero) that counts where the moving shapes alone are in the way
     float *light;                   // [room, 3]
     int *count;                     // [1]: how many there are; those beyond ``room`` are lost, and the caller asks once more with room for them
     int room;
@@ -138,11 +138,28 @@ FN void glint(const Scene &scene, const Glints &G, const Surface &x, vec wi, lon
     gain(sum, beta, weight / arrival.z, E);                 // (the irradiance holds the arrival's cosine, and so does f)
 }
 
+// The light beta w L from the direction d and the distance ``distance`` at x, for the pixel (tracer::reaches, which ``unhidden`` asks)
+FN void wait(const Waiting &W, const Surface &x, vec d, real distance, int pixel, const float *beta, real w, const float *L) {
+    const float light[3] = {float(beta[0] * w * L[0]), float(beta[1] * w * L[1]), float(beta[2] * w * L[2])};
+    if (!(isfinite(light[0]) && isfinite(light[1]) && isfinite(light[2]))) return;
+    const int k = atomicAdd(W.count, 1);
+    if (k >= W.room) return;
+    const vec o = leave(x, d);
+    real far = FAR;
+    if (distance < FAR) {
+        const vec way = x.p + distance * d - o;
+        const real length = norm(way);
+        d = (1 / length) * way, far = length * (1 - SHADOW);
+    }
+    ((float4 *)W.from)[k] = float4{float(o.x), float(o.y), float(o.z), float(far)}, ((float4 *)W.along)[k] = float4{float(d.x), float(d.y), float(d.z), __int_as_float(pixel)};
+    for (int c = 0; c < 3; ++c) W.light[3 * size_t(k) + c] = light[c];
+}
+
 // The sky's light that arrives at the point x of a patch and leaves along wi by the diffuse part of the response: the irradiance of the patch's map at (u, v) times that part
 // for its mean cosine of arrival. At a place for which the map does not speak (sky_map.cuh, holds) the sky is asked by ``rays`` directions, drawn by what the patch sees of it.
-// lane: of the random numbers
+// What moving shapes take of the light that the map has (SkyMap.taken) is asked by one such direction: a patch can be large beside the shadow of what moves over it. lane: of the random numbers
 FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, const Surface &x, vec wi, long long patch, float u, float v, int rays, unsigned lane, unsigned seed, const float *beta,
-                 real weight, float *sum) {
+                 real weight, float *sum, const Waiting *waiting, int pixel) {
     const real mu = map.cosine[patch];
     float f[3], E[3];
     if (!holds(map, patch, u, v)) {
@@ -160,23 +177,14 @@ FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, con
     sky_on(map, patch, u, v, E);
     for (int c = 0; c < 3; ++c) E[c] *= f[c];
     gain(sum, beta, weight / mu, E);
-}
-
-// The light beta w L from the direction d and the distance ``distance`` at x, for the pixel (tracer::reaches, which ``unhidden`` asks)
-FN void wait(const Waiting &W, const Surface &x, vec d, real distance, unsigned pixel, const float *beta, real w, const float *L) {
-    const float light[3] = {float(beta[0] * w * L[0]), float(beta[1] * w * L[1]), float(beta[2] * w * L[2])};
-    if (!(isfinite(light[0]) && isfinite(light[1]) && isfinite(light[2]))) return;
-    const int k = atomicAdd(W.count, 1);
-    if (k >= W.room) return;
-    const vec o = leave(x, d);
-    real far = FAR;
-    if (distance < FAR) {
-        const vec way = x.p + distance * d - o;
-        const real length = norm(way);
-        d = (1 / length) * way, far = length * (1 - SHADOW);
-    }
-    ((float4 *)W.from)[k] = float4{float(o.x), float(o.y), float(o.z), float(far)}, ((float4 *)W.along)[k] = float4{float(d.x), float(d.y), float(d.z), __int_as_float(int(pixel))};
-    for (int c = 0; c < 3; ++c) W.light[3 * size_t(k) + c] = light[c];
+    if (!map.taken || map.taken[patch] != 1) return;
+    vec d;
+    const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, uniform(lane, 2046, seed), uniform(lane, 2047, seed), d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
+    if (!(c > real(1e-7)) || !(E[0] + E[1] + E[2] > 0)) return;
+    matte(scene, x.material, x.u, x.v, wi, c, f);
+    for (int a = 0; a < 3; ++a) E[a] *= f[a];
+    if (waiting) wait(*waiting, x, d, FAR, -1 - pixel, beta, -weight / pdf, E);
+    else if (!reaches(scene, x, d, FAR, MOVING) && reaches(scene, x, d, FAR, STANDING)) gain(sum, beta, -weight / pdf, E);
 }
 
 FN void put(float *to, vec a) { to[0] = float(a.x), to[1] = float(a.y), to[2] = float(a.z); }
@@ -265,7 +273,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 float f[3];
                 const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
                 for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
-                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, pixel, beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
+                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, int(pixel), beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
             }
         }
         // the read point: its record, and the light that the chains bring there
@@ -301,7 +309,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
                 if (glints.has) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
-                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct);
+                if (SKY) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(pixel));
             } else
                 sums.left[0] = 1;
         }
@@ -339,7 +347,10 @@ KERNEL unhidden(unsigned n, Scene scene, Waiting waiting, Sums sums) {
     LANE(n);
     if (int(lane) >= waiting.count[0] || int(lane) >= waiting.room) return;
     const float4 a = ((const float4 *)waiting.from)[lane], b = ((const float4 *)waiting.along)[lane];
-    if (passes(scene.world, vec{a.x, a.y, a.z}, vec{b.x, b.y, b.z}, 0, a.w)) add(sums.direct + 3 * size_t(__float_as_int(b.w)), waiting.light + 3 * size_t(lane));
+    const vec o = {a.x, a.y, a.z}, d = {b.x, b.y, b.z};
+    const int pixel = __float_as_int(b.w);
+    const bool taken = pixel < 0, open = passes(scene.world, o, d, 0, a.w, taken ? unsigned(MOVING) : unsigned(ALL));
+    if (taken ? !open && passes(scene.world, o, d, 0, a.w, STANDING) : open) add(sums.direct + 3 * size_t(taken ? -1 - pixel : pixel), waiting.light + 3 * size_t(lane));
 }
 
 // The chains' light, and that of the sky's maps, at read points whose address the carrier gave after the pass (rows of the records, which hold the addresses now): the ray from just above
@@ -356,6 +367,6 @@ KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, SkyLight s
     if (x.surface != records.surface[row] || !(wi.z > real(1e-6))) return;
     float sum[3] = {0, 0, 0};
     if (glints.has) glint(scene, glints, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
-    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum);
+    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum, nullptr, 0);
     for (int c = 0; c < 3; ++c) atomicAdd(sums.direct + 3 * size_t(records.pixel[row]) + c, double(sum[c]));
 }

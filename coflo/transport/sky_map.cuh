@@ -11,6 +11,7 @@ struct SkyMap {
     const unsigned char *parted, *apart;        // [patches]: whether something stands on the patch and cuts it into parts; [patches, side^2]: the cells that are not of the chosen one,
                                                 // for which the map does not speak
     const float *view;                          // [patches, fields]: the shares of the sky's fields in the light of a patch (sky_light.cuh, from_sky)
+    const unsigned char *taken;                 // [patches]: 1 where the map is that past the shapes that stand and moving ones take some of that light: whoever reads it asks by a ray how much (null: nowhere)
     int side, fields;
 };
 

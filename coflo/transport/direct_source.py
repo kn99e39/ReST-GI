@@ -300,6 +300,8 @@ class DirectSource:
                     incident.add(k // self.cells, bins[k].long(), q.to(DT), flux[k])
             return incident
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
+        if self.sky is not None:
+            self.sky.taken = None                                                                       # (the maps are whole)
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
         if stands is False:

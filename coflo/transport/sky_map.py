@@ -32,6 +32,10 @@ sends past the shapes that stand is gathered over many builds, for the patches o
 
 Then ``divide`` has said which patches these are: they are looked at past the standing shapes alone, for the shares of the fields and for the part that has a map.
 
+What the moving shapes take is a shadow, and it can be small beside a patch: under a ship that hovers over a floor of 5 m patches, or of 1.3 m, the map had it 15 % too bright, with the borders of the patches to be seen (WL158). So
+where the rays of a build are kept one by one (coflo.transport.kept_rays) the map of a patch that stands stays the one past the shapes that stand, and ``taken`` marks those from which moving shapes take some: at a read point there the
+camera draws one direction of the sky and takes away what it would have brought, if a moving shape alone is in its way. The mean is then right at every point, whatever the size of the patch; the noise lies in that shadow alone.
+
 What the map does not hold. It has the irradiance and the mean cosine of the arrival, which is all that a diffuse response asks (that of a rough plastic's body
 goes through its boundary at that cosine). The mirror-like part of a response takes the sky from the direction that the camera draws from the material.
 
@@ -54,7 +58,7 @@ LOOKS = 1 << 23                                             # rays of a launch o
 
 
 class SkyMap:
-    def __init__(self, points, light, rays=1, fine=4, look=64, again=4, open=.02, suns=None):
+    def __init__(self, points, light, rays=1, fine=4, look=64, again=1, open=.02, suns=None):
         """points: a coflo.transport.direct_source.DirectSource with a kernel scene; light: the SkyLight of that scene. rays, fine: how many rays to the sky a point has on the patches that hold
         their flux alone (or whose light nobody reads by direction), and on the others. look, again: rays from a patch into a field of the sky, at first and after a move of its surface.
         open: see the module text. suns: how many directions towards the sun (and the emitters that are no environment) the camera draws at a read point (they cost a shadow ray each, no other camera ray); None: 4 where the
@@ -70,7 +74,7 @@ class SkyMap:
         car, new = points.car, lambda *shape: torch.zeros(shape, dtype=torch.float32, device=points.car.device)
         self.P = P = int(car.NP)
         self.view, self.node, self.block, self.cosine = None, new(P, NODES ** 2, 3), new(P, BLOCKS ** 2, 3), new(P)
-        self._taken = None
+        self._taken, self.taken = None, None                                        # (less); taken: [P] uint8 or None, see the module text
         self.apart, self.parted = (torch.zeros(shape, dtype=torch.uint8, device=car.device) for shape in ((P, points.cells), P))
         surface = car.patch_surface.cpu().numpy()
         self._on = [np.flatnonzero(surface == i) for i in range(len(car.specs))]    # the patches of every surface: as a range where they are one, which is read without a copy
@@ -240,9 +244,9 @@ class SkyMap:
     def given(self, program):
         """The kernels' ``SkyMap`` for a program whose source includes sky_map.cuh."""
         if program not in self._given:
-            self._given[program] = program.struct("SkyMap", node=self.node, block=self.block, cosine=self.cosine, parted=self.parted, apart=self.apart, view=self.view,
+            self._given[program] = program.struct("SkyMap", taken=None, node=self.node, block=self.block, cosine=self.cosine, parted=self.parted, apart=self.apart, view=self.view,
                                                   side=self.points.side, fields=self.light.fields)
-        return self._given[program]
+        return self._given[program].set(taken=self.taken)
 
     def read(self, patch, uv):
         """The irradiance [n, 3] of the maps at the places uv [n, 2] (float32) of the patches (int32)."""
