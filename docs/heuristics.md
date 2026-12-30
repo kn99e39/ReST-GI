@@ -2,7 +2,7 @@
 
 Which numbers in the present code were set by a person, what each one does, whether a paper can defend it, and with what literature.
 
-- **State of the code:** `Canonical_CoFLO` at `dc43c291` (2026-12-30), `coflo/` and [Architecture.md](Architecture.md). Collected by reading the module constants, the default arguments and the module texts, not by a tool that proves completeness: a value written into the middle of a function may be missing.
+- **State of the code:** `Canonical_CoFLO` at `dc43c291` (2026-12-30), `coflo/` and [Architecture.md](Architecture.md). Collected by reading the module constants, the default arguments and the module texts, not by a tool that proves completeness: a value written into the middle of a function may be missing. Entries 3.14 and 3.15 and the ray for unseen patches in section 4 are from `f2fd2e95` (worklog 158E).
 - **This file decides nothing.** It changes no value, and nothing in it is a plan. Gradings ("exposed", "can be defended") are my reading, not a verdict of a reviewer or of an experiment.
 - **Living document.** When a value goes or its reason changes, its entry goes or changes with it.
 
@@ -41,6 +41,8 @@ A plain engineering threshold is accepted as well when it is stated: ReSTIR reje
 | 3.11 | training: loss weights, shares, schedule, range of placements | bias | medium | ordinary; the range of placements matters most |
 | 3.12 | length of paths: 16 or 8 orders, 8 delta events, 64 internal hits | bias | low | ordinary truncation, must be equal for the reference |
 | 3.13 | Reconstructor: filter size, passes, per scene, up to 64 samples | bias | medium | ordinary; "trained per scene" is the point to defend |
+| 3.14 | links to chain surfaces: 4 times the solid angle (`COARSE`) | bias | **high** | a bare number, chosen by eye on one scene that has little of the light it concerns |
+| 3.15 | chain surfaces and glass hold their flux alone | bias | medium | no number in it, but no bound either; not tested where it matters most |
 | 4 | numbers of rays, points and passes | noise / time | low | the mean does not depend on them |
 
 ## 3. Values that change the picture
@@ -175,6 +177,26 @@ Set by the scene's protocol: 0.25 in LR3, BMW27 and the Spaceship, 0.2 in Lego, 
 - **Cite.** SVGF [2] for a filter of growing distance over few passes.
 - **Missing.** A comparison with a network that was not trained on the scene shown.
 
+### 3.14 Links to chain surfaces: `COARSE` = 4
+
+`coflo/transport/cluster_relation.py` (`COARSE`, `ClusterRelation(unseen=, coarse=)`), `coflo/transport/cluster_relation.cu` (`Rule.times`)
+
+- **Role.** One link stands for all light between two things as long as neither fills more than one direction bin of the other (section 5). Where the receiver is a chain surface (polished metal, glass), whose state no camera reads, it may be four bins. Fewer links are made again after an edit.
+- **How it was chosen.** Worklog 158E, on the Spaceship: 1, 4 and 16 were measured. With 4 the image without noise differs from that with 1 by 95 dB, at 22.6 in place of 23.9 ms a frame; with 16 by 62 dB, and .1 % of the light is lost, at 22.2 ms.
+- **Can it be defended?** The direction, yes: such a patch holds no direction (3.15), so the bin, which gives the limit elsewhere, says nothing about it. The value, no: four does not follow from anything, and it takes away what makes the rule of section 5 strong, that its angle is not set by hand. In the Spaceship 1.4 % of the light is scattered twice and more, and this is the light that the links carry, so the image could hardly show an error.
+- **Cite.** Barnes and Hut [12] for an opening angle as a parameter that trades error for time.
+- **Missing.** A limit that follows from what a patch with its flux alone can tell apart, or the value 1. The same measurement in a scene with much light scattered twice (the Spaceship among pillars, 12 and 18 %).
+
+### 3.15 Chain surfaces and glass hold their flux alone
+
+`coflo/transport/split_states.py` (`SplitResponse(unseen=)`), `coflo/transport/state_matrix.py` (`StateMatrix.by_flux`), `coflo/transport/domain_factor.py`
+
+- **Role.** On chain surfaces the camera goes on and never reads the state. Their patches hold the sum of the light and not its directions, whatever `price` (3.1) would say, and answer like a diffuse surface of the same albedo; the compiled response of a glass object answers flux with flux. The light of the sources that they mirror or let through sharply is not concerned: the ray records carry it.
+- **How it was chosen.** Worklog 158E, on the Spaceship, where 3,161 of 4,551 patches are of this kind: 34.8 -> 30.0 ms for the metal and 29.5 -> 25.6 for the canopy; the image without noise differs by 75 dB and more, and by 66 and more. The Dining Room is as good against path tracing as before (39.67 dB), but has few such surfaces.
+- **Can it be defended?** In part. That no camera reads these states is a fact, no number is set by hand, and the flux is kept. That light sent in a wrong direction does not show, since it is spread over what it lights, is an argument and not a bound. It also steps over the rule of 3.1, which weighs for every other patch whether a direction is worth its price.
+- **Cite.** I have looked for no precedent.
+- **Missing.** The error in a scene where these surfaces get much light that was scattered before (the Spaceship among pillars). A form of 3.1 that counts how a wrong direction shows on a patch that is never read, in place of an exception: with ten times the price on these patches the frame took 30.4 ms, with the exception 30.0.
+
 ## 4. Values that change noise and time, not the mean
 
 These need to be stated, not defended: more of them costs time and takes away noise. The reason for each is a measurement of time, mostly on the Dining Room or the Spaceship.
@@ -183,7 +205,7 @@ These need to be stated, not defended: more of them costs time and takes away no
 | --- | --- | --- |
 | 2^21 points a build, dealt out by area; 36 x 36 cells a patch, of which one in 1, 4 or 9 is asked; 16 rays on glossy patches | `direct_source.py`, `kept_rays.py` (`STEPS`) | how many rays ask for the light straight from the sources (worklog 158: 2^20 to 2^22 give the same error without noise) |
 | 64 passes, 8 at the start | `standing_light.py` | how long the light on what stands is gathered |
-| 64 and 4 rays into each of 32 x 16 fields; 2 % of a field's light always asked | `sky_map.py` (`look`, `again`, `open`), `sky_light.py` | where rays to the sky go; the 2 % keep the estimate free of bias |
+| 64 and 4 rays into each of 32 x 16 fields, 1 on moving patches of chain surfaces, whose light the generator alone asks for; 2 % of a field's light always asked | `sky_map.py` (`look`, `again`, `dull`, `open`), `sky_light.py` | where rays to the sky go; the 2 % keep the estimate free of bias |
 | 4 directions to the sun, 2 without one | `sky_map.py` (`suns`) | noise of shadows (worklogs 152, 158A) |
 | 2^22 start points, 4 directions a cell | `delta_chains.py` | noise of caustics |
 | non-diffuse from 2 % of the reflected flux, looked for within 22.5° | `transport_camera.py` (`COAT`), `response_sampling.py` (`CONE`) | when the camera estimates direct light in two ways |
@@ -194,7 +216,7 @@ Two are not quite free of bias and should be named when they matter: the 16 segm
 
 They look like heuristics and are not. In a paper they are strengths.
 
-- **One link where neither end fills more than one direction bin of the other** (`ClusterRelation(eps=1., eps_r=1.)`, worklog 154B). The state cannot tell directions within a bin apart, so more links would carry nothing that it could hold. This is an opening-angle rule like that of Barnes and Hut [12], with the angle given by the resolution in 3.5 and not by hand.
+- **One link where neither end fills more than one direction bin of the other** (`ClusterRelation(eps=1., eps_r=1.)`, worklog 154B). The state cannot tell directions within a bin apart, so more links would carry nothing that it could hold. This is an opening-angle rule like that of Barnes and Hut [12], with the angle given by the resolution in 3.5 and not by hand. The exception for chain surfaces that receive is set by hand: 3.14.
 - **The camera continues a path at a lobe narrower than one direction bin** (`min_lobe="bin"`): the same reason.
 - **One spatial scale of the sampling grids** (36 cells as a multiple of the 6 intervals of a state, 12 blocks of the sky maps): divisibility.
 
@@ -205,7 +227,7 @@ Numerical guards and sizes of launches (`EPS`, `WELD`, `LIFT`, `LANES`, `CHUNK`,
 Facts, in no order of priority:
 
 - Two values differ between scenes: the patch size (3.2) and one constant of the partition in Lego (3.3).
-- Of the values with bias I found a measured sweep for two: the tolerance of the kept factors (3.4), on small rooms, and `price` (3.1), on the Dining Room. None covers all scenes.
+- Of the values with bias I found a measured sweep for three: the tolerance of the kept factors (3.4), on small rooms, `price` (3.1), on the Dining Room, and `COARSE` (3.14), three values on the Spaceship. None covers all scenes.
 - The error of the whole picture does not find local defects. The armrest of 3.1 changes from 15 % to under 1 % while that number moves by 0.06 points. A sweep that reports the mean alone would not have shown it.
 - Several values share one unit, the patch size or the direction bin. Stating that turns a dozen numbers into two choices and what follows from them.
 
