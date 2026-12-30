@@ -1,6 +1,6 @@
 # 140D — LR3 and BMW27 trained on the merged partition
 
-Follow-up of [140B](140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md), on the partition of [141B](141B_WORKLOG_PATCH_BORDERS_THAT_DO_NOT_FOLLOW_MESH_EDGES.md) (`40b54bcc`). Begun 2026-12-30, 20:44. Ended 2026-12-31, 00:10. Status: weights of both scenes made; those of section 4 count from the merge of WL158F on.
+Follow-up of [140B](140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md), on the partition of [141B](141B_WORKLOG_PATCH_BORDERS_THAT_DO_NOT_FOLLOW_MESH_EDGES.md) (`40b54bcc`). Begun 2026-12-30, 20:44. Ended 2026-12-31, 00:10. Status: weights of both scenes made; WL158F was merged on 2026-12-31 (`27b14141`), and on that code the held placements give the numbers of section 4 again: LR3 2.12 and 2.10 %, BMW27 7.07 %.
 
 - **Authority.** The owner, about 20:55: "그렇게 해보렴", to making the weights of LR3 and BMW27 again on the new partition while the Spaceship's carriers were waited for.
 - **What is made:** the present kind of generator (canonical), nothing new about it: weights that belong to the carriers of the present code. The Dining Room's were made in worklog 141B.
