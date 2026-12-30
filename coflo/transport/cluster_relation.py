@@ -369,7 +369,7 @@ class ClusterRelation:
         ends = torch.cumsum(counts, 0, dtype=torch.int32)
         if not hasattr(self, "data"):
             self.data, self.fans = (torch.empty((self._entry_room, k), dtype=torch.int32, device=dev) for k in (WIDTH, 4))
-        run.tell(bins, C, self.rule, self.rays, self.hits, self._open, ends, len(self.data), self.data, self.fans)
+        run.tell(bins, C, self.rule, self.rays, self.hits, self._open, self.bare, ends, len(self.data), self.data, self.fans)
         tally[ENTRIES] = ends[-1]
         self.wide, self.wide_links = len(self.data) if self._told is None else min(len(self.data), self._told[ENTRIES] + self._told[ENTRIES] // 8 + 1024), stood + made
         run.close(self.wide, tally[ENTRIES:ENTRIES + 1], WIDTH, 0, -1, self.data)               # (nothing arrives by such an entry, and nothing comes by such a link)

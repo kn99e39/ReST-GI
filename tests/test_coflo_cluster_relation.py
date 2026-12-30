@@ -381,6 +381,42 @@ class ThingsOnSurfacesTest(unittest.TestCase):
         self.assertLess(under["block"], 1e-6)                                   # (its back alone has .6 m^2)
         self.assertAlmostEqual(under["room"], .36, delta=.02)                   # the floor under the low block
 
+    def test_the_foot_of_a_thing_in_a_slab_is_covered_and_the_rest_gets_its_light(self):
+        """A pillar whose foot reaches 4 cm into the slab of a floor 12 m wide: along its normals the way out of the slab is long. The strip in the slab is covered, and what is left of these patches gets all the light that comes from
+        around it: of the directions of a patch as much is filled, for its bare part, as of a pillar that stands on the slab. A slab with a side missing covers nothing that way."""
+        depth, filled = .04, {}
+        for name, z, open_ in (("sunk", -depth, False), ("on", 0., False), ("open", -depth, True)):
+            with tempfile.TemporaryDirectory() as folder:
+                V, F, N, T = box((6., 6., .03), (0, 0, -.03))
+                meshes = dict(slab=(V, F[2:] if open_ else F, None, None), roof=box((6., 6., .05), (0, 0, 3.05)), pillar=box((.4, .2, 1.), (0, 0, 1. + z)))
+                for k, mesh in meshes.items():
+                    write_obj(Path(folder) / f"{k}.obj", *mesh)
+                grey = dict(type="diffuse", reflectance=dict(type="rgb", value=.5))
+                scene = mi.load_dict(dict(type="scene", sensor=dict(type="perspective"), **{k: dict(type="obj", id=k, filename=str(Path(folder) / f"{k}.obj"), face_normals=True, bsdf=grey) for k in meshes}))
+            adapter = MeshSceneAdapter(scene, 1., sizes=dict(pillar=.2), mesh=dict(partition="atlas"))
+            car = SurfaceCarrier(adapter.specs, device="cuda")
+            kernels = KernelScene(adapter, car)
+            self.assertEqual(kernels.closed.tolist(), [k != "slab" or not open_ for k in kernels.shape_ids])
+            ex = scene_exposure(adapter, car, scene=kernels)
+            under = float(((1 - ex.exposed) * car.patch_area)[car.patch_surface == car.index["pillar"]].sum())
+            on_floor = .8 * .4                                                  # (its base lies in the slab, or on it)
+            if open_:
+                continue
+            self.assertAlmostEqual(under, on_floor + (2.4 * depth if name == "sunk" else 0.), delta=.01, msg=name)
+            split = StateSplit(car, torch.ones(car.NP, dtype=torch.bool, device="cuda"), [])
+            out, S = SplitField(split, *OUTGOING), 7
+            flux = 1 / flat_radiance(car, split.flat_patches, out.nodes[0])
+            flux[ex.partial] *= ex.pushed(S, out.nodes[0])
+            flux[ex.hidden] = 0
+            out.flat[:] = flux[:, :, None].float()                              # (every surface sends the same)
+            got = LinkCoupling(ClusterRelation(kernels, car, exposure=ex), exposure=ex).apply(out).flat[:, :, 0].sum(1)
+            c = car.rays(torch.arange(car.NP, device="cuda"), torch.zeros(car.NP, dtype=torch.long, device="cuda"), torch.full((car.NP, 4), .5, dtype=torch.float64, device="cuda"))[0]
+            foot = (car.patch_surface == car.index["pillar"]) & (c[:, 2] < .15) & (c[:, 2] > -.035) & (ex.exposed > .3)
+            self.assertGreater(int(foot.sum()), 8)
+            foot = foot[split.flat_patches]
+            filled[name] = float((got / (math.pi * car.patch_area * ex.exposed)[split.flat_patches])[foot].mean())
+        self.assertAlmostEqual(filled["sunk"] / filled["on"], 1., delta=.03)    # (1.005; it was .75)
+
     def test_the_light_lies_where_nothing_near_shades_it(self):
         """Every surface but the things on the floor and on the wall sends the same light: how much of it comes to the places of a patch is the share of their directions in which something bright is met first. What comes from far
         away used to lie on all of a patch, on its covered part and in the shade of a thing too."""

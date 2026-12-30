@@ -37,7 +37,8 @@ KERNEL ask(unsigned n, Charts C, Shapes B, Moves m, bool *out) {
 }
 
 // What the shapes are whose meshes a ray asks: which one a triangle belongs to, from which side a ray out of it meets it (KernelScene.sides), and which of Shapes it is, or -1. Null: not known
-struct Bodies { const int *owner; const unsigned char *side; const int *place; };
+// closed: whether its triangles close it (KernelScene.closed)
+struct Bodies { const int *owner; const unsigned char *side; const int *place; const bool *closed; };
 FN bool from_within(const Bodies &w, const Hit &hit) {
     if (hit.prim < 0) return false;
     const int side = w.side[w.owner[hit.prim]];
@@ -61,12 +62,35 @@ FN bool stands_in(const real *inner, const real *outer) {              // whethe
         if (!in_box(outer, middle + real(k & 1 ? 1 : -1) * u + real(k & 2 ? 1 : -1) * v + real(k & 4 ? 1 : -1) * w)) return false;
     return true;
 }
-FN bool enclosed(const Bodies &w, const Shapes &B, int surface, vec from, vec up, real size, const Hit &first) {
+FN bool can_hold(const Shapes &B, int surface, int place, vec from) { return in_box(B.into + 12 * place, from) && !stands_in(B.into + 12 * surface, B.into + 12 * place); }
+FN void beside(vec up, vec &x, vec &y) {                                // two directions at right angles to a third one and to each other
     const real s = copysign(1_r, up.z), a = -1 / (s + up.z), b = up.x * up.y * a;
-    const vec x = {1 + s * up.x * up.x * a, s * b, -s * up.x}, y = {b, s + up.y * up.y * a, -up.y};
+    x = {1 + s * up.x * up.x * a, s * b, -s * up.x}, y = {b, s + up.y * up.y * a, -up.y};
+}
+// Whether a point lies in a slab, though the ray along its normal goes a long way through it: the foot of a pillar that reaches into the floor's slab. A closed mesh that a ray meets first from within holds the ray's begin, whichever way the ray
+// goes. That it is met so on both sides, each before the way is AROUND times the size of the patch long, tells the slab from the shell of a room
+FN bool sunk(const Bodies &w, const Shapes &B, int surface, vec from, vec up, real size) {
+    bool can = false;
+    for (int b = 0; b < B.count && !can; ++b) can = B.kind[b] == MESH && B.surface[b] != surface && in_box(B.into + 12 * b, from);
+    if (!can) return false;                                             // (nearly every point: no ray is asked for it)
+    vec d[2];
+    beside(up, d[0], d[1]);
+    for (int k = 0; k < 2; ++k) {
+        const Hit hit = nearest(B.meshes, from, d[k], 0, AROUND * size);
+        if (!from_within(w, hit)) continue;
+        const int thing = w.owner[hit.prim], place = w.place[thing];
+        if (!w.closed[thing] || place < 0 || place == surface || !can_hold(B, surface, place, from)) continue;
+        const Hit other = nearest(B.meshes, from, real(-1) * d[k], 0, AROUND * size);
+        if (from_within(w, other) && w.owner[other.prim] == thing) return true;
+    }
+    return false;
+}
+FN bool enclosed(const Bodies &w, const Shapes &B, int surface, vec from, vec up, real size, const Hit &first) {
+    vec x, y;
+    beside(up, x, y);
     const long long meshes = B.meshes;
     const int thing = w.owner[first.prim], place = w.place[thing];
-    if (place >= 0 && place != surface && (!in_box(B.into + 12 * place, from) || stands_in(B.into + 12 * surface, B.into + 12 * place))) return false;
+    if (place >= 0 && place != surface && !can_hold(B, surface, place, from)) return false;
     for (int k = 0; k < 16; ++k) {
         const real tilt = k < 8 ? .6108652_r : 1.0471976_r, turn = PI / 4 * (k % 8 + (k < 8 ? 0 : .5_r));         // 35 and 60 degrees from the normal
         const vec d = real(cos(tilt)) * up + real(sin(tilt)) * (real(cos(turn)) * x + real(sin(turn)) * y);
@@ -110,6 +134,7 @@ KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool 
     if (!hit && B.meshes) {
         const Hit first = nearest(B.meshes, from, way, 0, bodies.side ? most(AROUND / C.reach, 1_r) : 1_r);
         hit = first.prim >= 0 && (first.t < 1 || (from_within(bodies, first) && enclosed(bodies, B, s, from, (1 / C.size[p]) * up, C.size[p], first)));
+        if (!hit && bodies.closed) hit = sunk(bodies, B, s, from, (1 / C.size[p]) * up, C.size[p]);
     }
     found[lane] = hit;
     if (hit) atomicAdd(count + k, 1);

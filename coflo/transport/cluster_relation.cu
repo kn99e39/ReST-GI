@@ -424,18 +424,37 @@ KERNEL count(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int 
 
 // .. as entries (links_kernels.COLUMNS): the share of the bin, by the area of the cells that see the patch; on the sender the mean place that they see, and the direction of the ray that ends closest to it. ends: how many entries there are up to and with
 // each bin. fans: which cells see it
-KERNEL tell(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *open, const int *ends, int room, int *entries, int *fans) {
+// Light lands on the bare part of a cell. A cell that is covered more than half sends no ray (its middle can lie under what covers it): those beside it that do stand for its bare part, in equal shares.
+struct Bare {
+    float own[CELLS], given[CELLS];                                         // what of its own cell a segment counts for, and what it counts for of each cell beside it that sends none (in cells)
+    unsigned open;
+    bool whole;
+    FN Bare(const float *bare, unsigned open_) : open(open_), whole(!bare || open_ == 0xffff) {
+        for (int k = 0; k < CELLS; ++k) {
+            own[k] = bare ? bare[k] : 1.f, given[k] = 0;
+            if (open >> k & 1) continue;
+            const int beside = __popc(near(k) & open);
+            own[k] = 0, given[k] = beside ? bare[k] / beside : 0.f;
+        }
+    }
+    FN static unsigned near(int k) { return (k & 3 ? 1u << (k - 1) : 0u) | ((k & 3) < 3 ? 1u << (k + 1) : 0u) | (k > 3 ? 1u << (k - 4) : 0u) | (k < 12 ? 1u << (k + 4) : 0u); }
+    FN float takes(int k, unsigned cells) const { return open >> k & 1 ? (cells >> k & 1 ? own[k] : 0.f) : given[k] * __popc(near(k) & cells); }      // the part of cell k that these segments light
+};
+KERNEL tell(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *open, const float *bare, const int *ends, int room, int *entries, int *fans) {
     LANE(n);
     const int NB = q.nz * q.nphi, p = lane / NB, bin = lane % NB;
     const int *mine = hits + size_t(lane) * SEGMENTS * 2;
     Found g[SEGMENTS];
     const int many = found(c, u, mine, p, open[p], g), first = ends[lane] - many;
+    if (!many) return;
+    const Bare part(bare ? bare + size_t(p) * CELLS : nullptr, unsigned(open[p]) & 0xffff);
     for (int j = 0; j < many && first + j < room; ++j) {                     // (the host sees that the room is too little)
         float w = 0, a = 0, b = 0;
         int zl = 3, zh = 0, pl = 3, ph = 0;
         for (int k = 0; k < SEGMENTS; ++k) {
             if (!(g[j].cells >> k & 1)) continue;
-            const float s = c.share[p * CELLS + k];
+            float s = c.share[p * CELLS + k] * part.own[k];
+            if (!part.whole) for (unsigned left = Bare::near(k) & ~part.open & 0xffff; left; left &= left - 1) { const int o = __ffs(int(left)) - 1; s += c.share[p * CELLS + o] * part.given[o]; }
             const int place = place_in_bin(bin, k);
             w += s, a += s * (unsigned(mine[2 * k]) >> 8 & 255), b += s * (mine[2 * k] & 255);
             zl = least(zl, place / 4), zh = most(zh, place / 4), pl = least(pl, place % 4), ph = most(ph, place % 4);
@@ -453,8 +472,9 @@ KERNEL tell(unsigned n, Clusters c, Rule u, Rays q, const int *hits, const int *
         e[5] = __float_as_int(w), e[6] = __float_as_int((zl + zh + 1) / 8.f), e[7] = __float_as_int((zh - zl + 1) / 8.f), e[8] = __float_as_int((pl + ph + 1) / 8.f), e[9] = __float_as_int((ph - pl + 1) / 8.f);
         e[10] = __float_as_int(((way >> 8 & 255) + .5f) / 256), e[11] = __float_as_int(((way & 255) + .5f) / 256);
         for (int k = 0; k < 4; ++k) {
-            const unsigned row = g[j].cells >> 4 * k & 15;
-            f[k] = int((row & 1) * 0xffu | (row >> 1 & 1) * 0xff00u | (row >> 2 & 1) * 0xff0000u | (row >> 3 & 1) * 0xff000000u);
+            unsigned row = 0;
+            for (int i = 0; i < 4; ++i) row |= unsigned(255 * least(part.takes(4 * k + i, g[j].cells), 1.f) + .5f) << 8 * i;
+            f[k] = int(row);
         }
     }
 }
