@@ -365,7 +365,7 @@ class SplitTriangles(unittest.TestCase):
         value = g[node2]
         crossing = (value.min(1) < -0.08 * np.abs(value).max(1) - 1e-12) & (value.max(1) > 0.08 * np.abs(value).max(1) + 1e-12)
         self.assertLess(float(area(mesh["X"], mesh["F"])[crossing].sum()), 0.02)
-        same, _, one, none = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f, longest=1e-3)
+        same, _, one, none = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f, np.zeros(len(F), bool))
         self.assertIsNone(none)
         np.testing.assert_array_equal(same["F"], F)
 
@@ -431,13 +431,13 @@ class SplitTriangles(unittest.TestCase):
         got = car.locate(torch.zeros(len(x), dtype=torch.long), x, prim=prim)[0]
         self.assertGreater(float((got == patch).double().mean()), 0.999)
 
-    def test_pieces_below_a_patch_are_not_split(self):
+    def test_pieces_below_a_patch_are_split_like_all_others(self):
         mesh = rounded_box((0.6, 0.35, 0.4), 0.08, 24)
         X, F = mesh[0], mesh[1]
         surface = 0.5 * np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum()
-        for size, split in ((math.sqrt(surface * 1.01), False), (math.sqrt(surface * 0.2), True)):
+        for size in (math.sqrt(surface * 4.0), math.sqrt(surface * 1.01), math.sqrt(surface * 0.2)):
             at = build_atlas(*mesh[:3], patch_size=size)
-            self.assertEqual(at["report"]["triangles_split"] > len(F), split)
+            self.assertGreater(at["report"]["triangles_split"], len(F))
             self.assertAlmostEqual(float(at["p_area"].sum()) / surface, 1.0, places=10)      # no triangle is edge-on to its chart
 
     def test_lines_of_the_wrinkled_bowl_are_short(self):
@@ -450,11 +450,11 @@ class SplitTriangles(unittest.TestCase):
         self.assertLess(split, 0.9 * edges)
         self.assertEqual(rep["charts"], 2)
 
-    def test_a_mesh_that_does_not_resolve_the_lines_is_not_split(self):
-        V, F, N = rounded_box((3.0, 3.0, 3.0), 2.9, 4)[:3]
-        a, b = (build_atlas(V, F, N, None, 0.25, AtlasOptions(line_smooth=s)) for s in (0.0, 0.05))
-        self.assertEqual(b["report"]["triangles_split"], len(F))
-        np.testing.assert_array_equal(a["p_area"], b["p_area"])
+    def test_triangles_larger_than_a_patch_are_split_too(self):
+        V, F, N = lat_long_sphere(2.0, 6, 9)[:3]                                      # edges up to six patches long
+        (edges, _), (split, rep) = ClassLine.seam((V, F, N), line_smooth=0.0), ClassLine.seam((V, F, N))
+        self.assertGreater(rep["triangles_split"], len(F))
+        self.assertLess(split, 0.75 * edges)
 
 
 class Addressing(unittest.TestCase):

@@ -131,6 +131,7 @@ if __name__ == "__main__":
 class TestResponseOperator(unittest.TestCase):
     def test_lambert_operator_is_passive_and_projected_uniform(self):
         from coflo.transport.operator import AngularCompiler
+        torch.manual_seed(1)                                                    # (without it one run in ten or twenty passes the limit of 3 % by chance)
 
         def lambert(wi):
             n = len(wi)
