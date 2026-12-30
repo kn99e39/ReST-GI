@@ -1,0 +1,368 @@
+{
+ "lr3": {
+  "groups": {
+   "table": {
+    "shapes": [
+     "WhitePaint_0005",
+     "Legs_0002",
+     "Vase_0003"
+    ]
+   },
+   "sofa": {
+    "shapes": [
+     "Sofa_0001",
+     "Sofa_0002",
+     "Sofa_0003",
+     "Cushions_0001",
+     "Cushions_0002",
+     "Cushions_0003",
+     "Legs_0001"
+    ]
+   },
+   "vase": {
+    "shapes": [
+     "Vase_0001"
+    ]
+   },
+   "picture": {
+    "shapes": [
+     "Picture"
+    ]
+   },
+   "plant": {
+    "shapes": [
+     "Vase_0004",
+     "Twigs",
+     "Fruits"
+    ]
+   }
+  },
+  "tests": [
+   {
+    "name": "table 5 cm",
+    "group": "table",
+    "shift": [
+     0.05,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "table 50 cm",
+    "group": "table",
+    "shift": [
+     0.5,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "sofa 5 cm",
+    "group": "sofa",
+    "shift": [
+     0,
+     0,
+     -0.05
+    ]
+   },
+   {
+    "name": "sofa 40 cm",
+    "group": "sofa",
+    "shift": [
+     0,
+     0,
+     -0.4
+    ]
+   },
+   {
+    "name": "table turned 30 degrees",
+    "group": "table",
+    "turn": 30.0
+   },
+   {
+    "name": "vase 30 cm",
+    "group": "vase",
+    "shift": [
+     0.3,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "picture 10 cm",
+    "group": "picture",
+    "shift": [
+     0,
+     0.1,
+     0
+    ]
+   },
+   {
+    "name": "plant 30 cm",
+    "group": "plant",
+    "shift": [
+     0,
+     0,
+     -0.3
+    ]
+   },
+   {
+    "name": "table 2 cm",
+    "group": "table",
+    "shift": [
+     0.02,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "sofa 6 cm",
+    "group": "sofa",
+    "shift": [
+     0,
+     0,
+     -0.06
+    ]
+   },
+   {
+    "name": "sofa 7 cm",
+    "group": "sofa",
+    "shift": [
+     0,
+     0,
+     -0.07
+    ]
+   },
+   {
+    "name": "table 90 cm, outside",
+    "group": "table",
+    "shift": [
+     -0.9,
+     0,
+     0
+    ],
+    "outside": true
+   },
+   {
+    "name": "sofa 90 cm, outside",
+    "group": "sofa",
+    "shift": [
+     0,
+     0,
+     -0.9
+    ]
+   },
+   {
+    "name": "sofa turned 30 degrees, outside",
+    "group": "sofa",
+    "turn": 30.0
+   },
+   {
+    "name": "table turned 90 degrees, outside",
+    "group": "table",
+    "turn": 90.0
+   },
+   {
+    "name": "plant 80 cm, outside",
+    "group": "plant",
+    "shift": [
+     0,
+     0,
+     -0.8
+    ]
+   }
+  ],
+  "ranges": {
+   "table": {
+    "x": [
+     -0.6,
+     0.6
+    ],
+    "z": [
+     -0.5,
+     0.0
+    ],
+    "turn": [
+     -45,
+     45
+    ]
+   },
+   "sofa": {
+    "z": [
+     -0.45,
+     0.1
+    ]
+   },
+   "vase": {
+    "x": [
+     -1.2,
+     0.35
+    ]
+   },
+   "picture": {
+    "x": [
+     -0.3,
+     0.3
+    ],
+    "y": [
+     -0.2,
+     0.2
+    ]
+   },
+   "plant": {
+    "x": [
+     -0.25,
+     0.25
+    ],
+    "z": [
+     -0.35,
+     0.0
+    ]
+   }
+  }
+ },
+ "bmw27": {
+  "groups": {
+   "car": {
+    "shapes": [
+     "Cube__00__Material",
+     "Cube__01__Material",
+     "Cube__02__Material",
+     "Cube__03__Material",
+     "Interior__00__Interior",
+     "LowerIntake__00__MatteBlack",
+     "MStreak__00__Chrome",
+     "Platform__00__Interior",
+     "RoundelBack__00__BMWBlack",
+     "RoundelBack__00__BMWBlue",
+     "RoundelBack__00__BMWSilver",
+     "RoundelBack__00__BMWWhite",
+     "RoundelFront__00__BMWBlack",
+     "RoundelFront__00__BMWBlue",
+     "RoundelFront__00__BMWSilver",
+     "RoundelFront__00__BMWWhite",
+     "SideMirror__00__Chrome",
+     "TireBolts__00__ChromeMatte",
+     "TireBolts__01__ChromeMatte",
+     "TireBolts__02__ChromeMatte",
+     "TireBolts__03__ChromeMatte",
+     "TireRim__00__ChromeMatte",
+     "TireRim__01__ChromeMatte",
+     "TireRim__02__ChromeMatte",
+     "TireRim__03__ChromeMatte",
+     "TireRoundel__00__BMWBlack",
+     "TireRoundel__00__BMWBlue",
+     "TireRoundel__00__BMWSilver",
+     "TireRoundel__00__BMWWhite",
+     "TireRoundel__01__BMWBlack",
+     "TireRoundel__01__BMWBlue",
+     "TireRoundel__01__BMWSilver",
+     "TireRoundel__01__BMWWhite",
+     "TireRoundel__02__BMWBlack",
+     "TireRoundel__02__BMWBlue",
+     "TireRoundel__02__BMWSilver",
+     "TireRoundel__02__BMWWhite",
+     "TireRoundel__03__BMWBlack",
+     "TireRoundel__03__BMWBlue",
+     "TireRoundel__03__BMWSilver",
+     "TireRoundel__03__BMWWhite",
+     "TireRubber__00__TireRubber",
+     "TireRubber__01__TireRubber",
+     "TireRubber__02__TireRubber",
+     "TireRubber__03__TireRubber",
+     "brakeAssembly__00__Brake",
+     "brakeAssembly__01__Brake",
+     "brakeAssembly__02__Brake",
+     "brakeAssembly__03__Brake",
+     "carShell_001__00__MatteBlack",
+     "carShell__00__CarShellNew",
+     "exhaust__00__Chrome",
+     "kidneyBars__00__BlackPlastic",
+     "kidneyChrome__00__Chrome",
+     "lightsAngelEyes__00__HeadLightAngelEye",
+     "lightsBulb__00__HeadLightGlass",
+     "lightsInterior__00__HeadlightChrome",
+     "lightsOutline__00__HeadlightChrome",
+     "lightsReflector__00__HeadlightChrome",
+     "lightsSeparator__00__ChromeMatte",
+     "lowerIntake__00__MatteBlack",
+     "plate__00__MatteBlack",
+     "plate__00__Plate",
+     "rearDiffuser__00__BlackPlastic",
+     "taillight__00__Tailight",
+     "trimming__00__BlackPlastic"
+    ]
+   }
+  },
+  "tests": [
+   {
+    "name": "one car 1 % of its length",
+    "group": "car",
+    "shift": [
+     0.06,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "one car 10 % of its length",
+    "group": "car",
+    "shift": [
+     0.6,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "one car turned 15 degrees",
+    "group": "car",
+    "turn": 15.0
+   },
+   {
+    "name": "one car 25 % of its length, outside",
+    "group": "car",
+    "shift": [
+     1.5,
+     0,
+     0
+    ],
+    "outside": true
+   },
+   {
+    "name": "one car 50 % of its length, outside",
+    "group": "car",
+    "shift": [
+     3.0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "one car turned 60 degrees, outside",
+    "group": "car",
+    "turn": 60.0
+   },
+   {
+    "name": "one car turned 180 degrees, outside",
+    "group": "car",
+    "turn": 180.0
+   }
+  ],
+  "ranges": {
+   "car": {
+    "x": [
+     -1.0,
+     1.0
+    ],
+    "z": [
+     -0.6,
+     0.6
+    ],
+    "turn": [
+     -25,
+     25
+    ]
+   }
+  }
+ }
+}
