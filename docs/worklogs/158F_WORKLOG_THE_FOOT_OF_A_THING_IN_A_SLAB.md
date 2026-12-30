@@ -82,3 +82,10 @@ Floors of 2.5 m in place of 5 m, on the repaired code (frame 0, every order; ms:
 | original | 39.73 dB, 1.29 %, 16.8 ms | 39.80 dB, 1.26 %, 19.7 ms |
 | pillars | 38.90 dB, 1.28 %, 23.9 ms | 39.12 dB, 0.96 %, 28.0 ms |
 | pillars, floor of 0.5 | 37.70 dB, 2.73 %, 24.0 ms | 38.63 dB, 1.80 %, 28.1 ms |
+
+## Added on 2026-12-31, 00:00: LR3 and BMW27, measured by the other session
+
+On `1cccfc34`, no Reconstructor, 2 x 64 samples, error in blocks of 8 x 8 free of noise (standard error .1 %), before -> now:
+
+- LR3 with the weights that it had (made on `f090410f`): at rest 3.56 -> 3.39 %, sofa moved by 40 cm 3.51 -> 3.38 %, on the sofa 4.86 -> 4.54 %; light per patch at held placements 2.12 % (2.09 on the former inputs). These weights still serve, which section 5 left open.
+- BMW27 with weights trained on the repaired inputs: at rest 3.27 %, car moved by 10 % of its length 3.44 % (3.26 and 3.47 % on the former partition). With `price` 4e-4 and factors made anew: by default its first build does not fit into 12 GB.
