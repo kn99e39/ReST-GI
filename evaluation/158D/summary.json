@@ -1,0 +1,27 @@
+{
+ "worklog": "docs/worklogs/158D_WORKLOG_WHAT_FLICKERS_IN_MOTION.md",
+ "date": "2026-12-30",
+ "machine": "local RTX 5080",
+ "dining": {
+  "ms": 18.28,
+  "psnr": 39.56,
+  "error": 0.00568,
+  "ssim": 0.982
+ },
+ "spaceship": {
+  "ms": 37.4,
+  "psnr": 39.84,
+  "error": 0.00308,
+  "ssim": 0.9909
+ },
+ "moving_patches": {
+  "before": {
+   "rms": 0.095,
+   "off_by_a_quarter": 0.01304
+  },
+  "now": {
+   "rms": 0.033,
+   "off_by_a_quarter": 0.00109
+  }
+ }
+}
