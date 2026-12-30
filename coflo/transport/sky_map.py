@@ -87,6 +87,7 @@ class SkyMap:
         self._found, self._looks = None, 0                                          # [P, fields]: the light of every field as the builds have found it, a running mean; how often it was asked again
         self._any = (torch.arange(light.fields, dtype=torch.float64, device=car.device) + 1) / light.fields
         self._cut = torch.zeros((P, points.cells, 3), dtype=torch.uint8, device=car.device)     # what stood between the points of the patches when their parts were found last
+        self.dull = None                                                            # [NP] bool, on the host, or None: patches whose light the generator alone asks for: one ray into a field is enough for their shares
         self.blind = None                                                           # [NP] bool, on the host, or None: patches to which no ray to the sky is sent and whose map nobody reads (coflo.transport.kept_rays)
         self.stands, self.within = None, None                                       # divide: the patches that stand ([NP] bool, on the host), and their parts (apart, parted) among the shapes that stand
 
@@ -118,11 +119,14 @@ class SkyMap:
             moved = tuple(i for i, (a, b) in enumerate(zip(self._worlds, worlds)) if a is not b and not torch.equal(a, b))
             if not moved:
                 return
-            key = moved, id(self.blind)
-            if key not in self._of:                                             # (the list is kept: to find it waits for the device)
+            key = moved, id(self.blind), id(self.dull)
+            if key not in self._of:                                             # (the lists are kept: to find them waits for the device)
                 some = np.sort(np.concatenate([self._rows[self._on[i]] for i in moved]))
-                self._of[key] = upload(some if self.blind is None else some[~self.blind[some]], torch.int32)
-            self._look(self._of[key], self.again, once_more=True)
+                some = some if self.blind is None else some[~self.blind[some]]
+                dull = np.zeros(len(some), bool) if self.dull is None else self.dull[some]
+                self._of[key] = upload(some[~dull], torch.int32), upload(some[dull], torch.int32)
+            for some, per in zip(self._of[key], (self.again, 1)):
+                self._look(some, per, once_more=True)
             near = self._near(moved, worlds)
             if len(near):
                 self._part(upload(near, torch.int32), ALL, self.within)

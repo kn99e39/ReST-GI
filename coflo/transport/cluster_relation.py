@@ -51,6 +51,7 @@ LINKS = 1 << 18                                 # links of a launch with rays (s
 LOOKS = 1 << 12                                 # patches of a launch with rays (a thousand each)
 OUTLOOKS = 1 << 17                              # lanes of a launch of ``looks_out`` (some hundred rays each, at most)
 MOVED = 1 << 17                                 # room for the links of the moving shapes, and for the pairs of a round, before one knows how many there are
+COARSE = 4.                                     # how many times the solid angle of a direction bin a link may fill where nobody ever looks at the state of its receiver (Spaceship: a third of all links less, the image the same to 95 dB)
 SAMPLES, PLACES = 32, 1 << 23                   # of the patches of the scene's triangles: along the edge of a patch; at most in all
 
 
@@ -63,8 +64,11 @@ def unclustered(carrier):
     return "no surface is a mesh in atlas charts" if address is None else f"more than {1 << 15} patches" if carrier.NP > 1 << 15 else ""
 
 
+
+
 class ClusterRelation:
     """The relation of a carrier's surfaces in a KernelScene (see the module text). eps, eps_r, lobe_s: as LinkRelation's. exposure: the Exposure of the carrier, for the covered parts of patches.
+    unseen: of every surface whether nobody ever looks at its state: where its patches receive, what stands as one link may fill ``coarse`` times the solid angle.
 
     data [count, 12], fans [count, 4]: the near part, entries as KernelLinkRelation holds them. links [held, 8]: the far one (cluster_relation.cu): the first ``stood`` between things that stand.
     version counts the states of both. wide, wide_links: rows of the two that a launch goes through: at least as many as there are, and those behind them hold nothing."""
@@ -73,7 +77,7 @@ class ClusterRelation:
     by_size = True                                                              # the coefficient of an entry counts the cells that see its sender by their size
     r0 = max_r = vis_level = cover_level = 0                                    # an entry lands on the whole patch, where its fan says
 
-    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16):
+    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16, unseen=None, coarse=COARSE):
         car, self.scene, self.exposure, address = carrier, scene, exposure, mesh_address(carrier)
         if why := unclustered(car):
             raise ValueError(f"links between clusters: {why}")
@@ -83,7 +87,8 @@ class ClusterRelation:
         obin, tree = 2 * math.pi / self.NB, self.clusters.tree
         lobes = torch.ones(len(car.specs), dtype=DT) if lobe_s is None else torch.as_tensor(lobe_s, dtype=DT).cpu().clamp(1e-6, 1.)
         self._fine, self._wide = lobes.numpy() * eps * obin, eps_r * obin
-        self.rule = self.program.struct("Rule", fine=upload(self._fine, torch.float32), wide=self._wide)
+        times = None if unseen is None else torch.where(torch.as_tensor(unseen, device=dev).bool(), float(coarse), 1.).to(torch.float32)
+        self.rule = self.program.struct("Rule", fine=upload(self._fine, torch.float32), wide=self._wide, times=times)
         self.rays, self._kind = self.program.struct("Rays", P=self.P, nz=car.nz, nphi=car.nphi), None
         self.tab = SimpleNamespace(L=2, profile=None if getattr(car, "uniform_measure", True) else torch.cat(Elements._profiles(car, 2), 1))
         self.bends = torch.ones(self.P, dtype=torch.bool, device=dev)

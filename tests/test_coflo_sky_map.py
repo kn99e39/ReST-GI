@@ -415,6 +415,33 @@ class SkyMapTest(unittest.TestCase):
             self.adapter.place(self.carrier, dict(block=np.eye(4)))
             self.kernels.follow()
 
+    def test_a_patch_that_a_generator_alone_asks_for_is_looked_at_with_one_ray_a_field(self):
+        """SkyMap.dull: its shares are still shares, and every field that the patch faces keeps one."""
+        try:
+            self.adapter.place(self.carrier, dict(block=np.eye(4)))
+            _, sky = self.asked()
+            block, asked, look = self.of("block"), [], sky._look
+            sky.points.scene.follow(), sky.aim()
+            sky.dull = np.zeros(sky.P, bool)
+            sky.dull[block.cpu().numpy()[::2]] = True
+            sky._look = lambda some, per, *a, **k: (asked.append((sorted(some.tolist()), per)), look(some, per, *a, **k))[1]
+            before = sky.view[block].clone()
+            for k in range(1, 9):
+                self.adapter.place(self.carrier, dict(block=np.array([[1, 0, 0, .02 * k], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64)))
+                self.kernels.follow(), sky.aim()
+            every = sorted(block.tolist())
+            self.assertEqual(asked[:2], [([p for p in every if not sky.dull[p]], sky.again), ([p for p in every if sky.dull[p]], 1)])
+            self.assertEqual(len(asked), 16)
+            view = sky.view[block].double()
+            self.assertGreaterEqual(float(torch.diff(view, dim=1).min()), 0.)
+            torch.testing.assert_close(view[:, -1], torch.ones_like(view[:, -1]))
+            far = (sky.view[block] - before).abs().amax(1)
+            print(f"largest change of a share up to a field after eight small steps: {float(far[1::2].mean()):.3f} by {sky.again} rays, {float(far[::2].mean()):.3f} by one")
+            self.assertLess(float(far[::2].mean()), .1)
+        finally:
+            self.adapter.place(self.carrier, dict(block=np.eye(4)))
+            self.kernels.follow()
+
     def test_a_long_thin_patch_is_cut_too(self):
         """A strip of 5 mm x 2 m that goes through a wide sheet, as the cord of a lamp through a ceiling: its cells are three hundred times as long as they are wide."""
         folder = tempfile.mkdtemp()

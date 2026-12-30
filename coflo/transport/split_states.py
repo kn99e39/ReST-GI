@@ -553,15 +553,24 @@ def worth(carrier, patches, albedo, strayed, numbers, price):
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
         ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction.
         price: every patch holds of a response that is not diffuse as many directions as are worth it to that patch (``worth``), from the flux alone to all of them, by its own area and its material. The flux of
-        the light is kept by every form; a patch that holds the flux alone answers like a diffuse one of the mean albedo of its response. None: all directions that the response tells apart."""
+        the light is kept by every form; a patch that holds the flux alone answers like a diffuse one of the mean albedo of its response. None: all directions that the response tells apart.
+        unseen: [NP] bool, or None: patches whose state is never looked at, whatever the view (the surfaces on which the paths of a camera go on: DeltaChains.unread). With a price they hold the flux alone. What they send in
+        a wrong direction shows only in what it lights, spread over all that lies there; and the light of the sources, which they mirror sharply, the chains carry. So does the boundary of a domain that is unseen and
+        whose operator can say what it does with flux alone (``by_flux``: coflo.transport.domain_factor.CompiledDomain)."""
         car = self.carrier = carrier
         self.domains = [d for d in domains if getattr(d, "forms", ())]
+        thin = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
+        self._by_flux = []                                                      # (domain, its patches, its matrix on the flux at their nodes [1 or 3, outgoing nodes, incident nodes])
+        for d in domains:
+            if price is not None and unseen is not None and hasattr(d, "by_flux") and not getattr(d, "forms", ()) and bool(unseen[d.patches].all()):
+                self._by_flux.append((d, d.patches, d.by_flux()))
+                thin[d.patches] = True
         self.spatial, self.tolerance = spatial, float(tolerance)
         used = [g for g in spatial.groups if g >= 0]
         self.albedo, self.plain, rotation = {}, {}, {}                          # the diffuse groups; the patches of the others that hold the flux alone, (mean albedo, patches)
@@ -589,6 +598,9 @@ class SplitResponse:
             forms = [(op, strayed) for op, strayed in shorter(K) if op.numbers < whole.numbers] + [(whole, 0.)]
             patches, albedo = torch.nonzero(needs[g])[:, 0], mean_albedo(K)
             pick = worth(car, patches, albedo.mean(), [s for _, s in forms], [op.numbers for op, _ in forms], price)
+            few = next((k for k, (op, _) in enumerate(forms) if op.numbers == 1), None)
+            if unseen is not None and few is not None:
+                pick = torch.where(unseen[patches], few, pick)
             for k, (op, _) in enumerate(forms):
                 on = torch.zeros_like(needs[g])
                 on[patches[pick == k]] = True
@@ -607,7 +619,9 @@ class SplitResponse:
             parts.append((Columns.uniform(car.nz, car.nphi, OUTGOING[1], INCIDENT[1], car.device), listed(flux)))
         lists = len(parts)                                                      # (behind them those of the domains, to which no surface responds)
         parts += [(form, d.patches) for d in self.domains for form in d.forms]
-        self.split = split = StateSplit(car, (primary >= 0) & ~lobed, parts)
+        self.split = split = StateSplit(car, (primary >= 0) & ~lobed | thin, parts)
+        self._by_flux = [(d, run(on_host(split.row[patches])), M) for d, patches, M in self._by_flux]
+        self._thin = thin if self._by_flux else None
         self.part_of, surfaces = split.part_of[:len(self.forms)], len(set(split.part_of[:lists]))        # of every form: the part of the state that holds its numbers
         uniform = split.parts[split.part_of[lists - 1]] if bool(flux.any()) else None
         # flat patches, and the flux of lobed ones: spatial weights times albedo, summed over the groups of the patch: one matrix per patch and channel
@@ -651,6 +665,7 @@ class SplitResponse:
         self._whole, self._without, self._answer = self._steps(None), WeakTensorKeyDictionary(), None
         black = torch.zeros(car.NP, dtype=torch.bool, device=car.device)       # patches that send nothing, whatever arrives
         black[split.flat_patches] = self.matrix.abs().amax((1, 2, 3)) == 0
+        black &= ~thin
         split.black = black if bool(black.any()) and not self.domains and not len(split.full_patches) else None
 
     @property
@@ -659,8 +674,20 @@ class SplitResponse:
         return {g: op for g, op, _ in self.forms}
 
     def holds(self, domain):
-        """Whether the states hold the numbers of this domain operator, which then works on them (its ``respond``)."""
-        return any(d is domain for d in self.domains)
+        """Whether the states hold the numbers of this domain operator, or the flux alone at its boundary: it then works on them (``through``)."""
+        return any(d is domain for d in (*self.domains, *(d for d, *_ in self._by_flux)))
+
+    def through(self, domain, incident, out, **options):
+        """out += the response of a domain that the states hold to incident."""
+        for d, rows, M in self._by_flux:
+            if d is domain:
+                x, y = incident.flat[rows], out.flat[rows]
+                sent = (M[0] @ x.reshape(-1, 3) if len(M) == 1 else torch.einsum("coi,ic->oc", M, x.reshape(-1, 3))).view(y.shape)
+                out.flat[rows] = y + sent
+                if out.unlit is not None:                                       # (what is dark on one side can send what comes through from the other)
+                    out.unlit = out.unlit & ~self._thin
+                return out
+        return domain.respond(incident, out, **options)
 
     def _steps(self, hidden):
         """For every part of a state whose rows on the patches ``hidden`` ([NP] bool, or None) are left out: (its Weigh, the rows without a response), either None

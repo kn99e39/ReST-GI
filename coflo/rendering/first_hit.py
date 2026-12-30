@@ -166,7 +166,7 @@ class FirstHitRenderer:
         rotation and material, and a generator that starts from s); False: dense states.
         price: how many directions the states hold (split states): a patch holds those that are worth it to its own area and material (coflo.transport.split_states.worth), and not one that puts right less than this
         share of the light that falls on a nominal patch. The links of a surface whose patches all hold their flux alone are no finer than those of a diffuse one. The camera and the chains go on as the responses
-        themselves say. None: every direction that the responses tell apart, for a comparison: a frame of the Dining Room then takes 120 ms in place of 46.
+        themselves say. The chain surfaces hold the flux alone: no camera reads their state. None: every direction that the responses tell apart, for a comparison: a frame of the Dining Room then takes 120 ms in place of 46.
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
@@ -196,16 +196,16 @@ class FirstHitRenderer:
         if self._through is not None and (not able or split is False):
             raise ValueError("the boundary of a medium is read from split states: they need responses in rotation form, the read state and a generator that starts from s")
         self.operators = rotation_operators(operators, carrier) if rotation else operators
-        self.states = None
-        if able and split is not False:
-            self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
-                                        price=price)
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
             settings = dict(events=GLOBAL_CHAIN, scene=self.tracer) if generator is not None else dict(scene=self.tracer)
             self.chains = DeltaChains(adapter, carrier, **dict(settings, seed=seed, stand=True, **(chains if isinstance(chains, dict) else {})))
             if self.chains.empty:
                 self.chains = None
+        self.states = None
+        if able and split is not False:
+            self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
+                                        price=price, unseen=None if self.chains is None else self.chains.unread)
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if self.states is not None:                     # the camera continues its paths on the chain surfaces: no rows there
             self.read = self.states.readout(None if self.chains is None else self.chains.unread, borders=curved)
@@ -244,7 +244,8 @@ class FirstHitRenderer:
                         cover.sampler.take(self.tracer)
                     self._ask_by_kernels(cover)
                 if self._takes_clusters(source, local):
-                    return cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **(clusters if isinstance(clusters, dict) else {}))
+                    unseen = None if price is None or self.chains is None else self.chains.surfaces
+                    return cluster_coupling(self.tracer, carrier, lobes=lobes, exposure=cover, **dict(dict(unseen=unseen), **(clusters if isinstance(clusters, dict) else {})))
                 settings = dict(links or {})
                 settings.setdefault("fans", fans and settings.get("segments", 4) == 4)
                 return scene_coupling(adapter, carrier, source=source == "relation", ordered=not isinstance(local, tuple), lobes=lobes, exposure=cover, **settings)

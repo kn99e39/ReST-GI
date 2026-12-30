@@ -265,7 +265,7 @@ class DirectSource:
             state = self._added(adapter, incident, seed, unread)
             return lambda: state
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
-        self._leave_out(None if incident.moments is not None else unread)
+        self._leave_out(unread, incident.moments is not None)
         stands = self.standing.follow(incident, unread)
         self.sky.aim()
         if stands is None or not self.scene.loose:
@@ -281,17 +281,17 @@ class DirectSource:
             return incident
         return finish
 
-    def _leave_out(self, patches):
-        """The maps of the sky are not brought to the poses for these patches (indices; None: for all of them they are)."""
-        kept = self.__dict__.setdefault("_left_out", (None, None))
-        if kept[0] is not patches:
-            blind = None
+    def _leave_out(self, patches, asked):
+        """The maps of the sky are not brought to the poses for these patches (indices; None: for all of them they are); asked: a generator asks for their light, and they are looked at with fewer rays."""
+        kept = self.__dict__.setdefault("_left_out", (None, None, None))
+        if kept[0] is not patches or kept[2] != asked:
+            some = None
             if patches is not None and len(patches):
-                blind = np.zeros(int(self.car.NP), dtype=bool)
-                blind[on_host(patches)] = True
-            self._left_out = patches, blind
+                some = np.zeros(int(self.car.NP), dtype=bool)
+                some[on_host(patches)] = True
+            self._left_out = patches, some, asked
             self.sky.view = None                                                                        # (from now on others are looked at: all of them once)
-        self.sky.blind = self._left_out[1]
+        self.sky.blind, self.sky.dull = (None, self._left_out[1]) if asked else (self._left_out[1], None)
 
     def blank(self, make, split, moments):
         """An empty incident state for ``ahead(.., apart=True)``: a new one of make(), or the one that is kept for the differences from the light that stands."""
@@ -314,7 +314,7 @@ class DirectSource:
         incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
         if self.sky is not None:
             self.sky.taken = None                                                                       # (the maps are whole, and of all patches)
-            self._leave_out(None)
+            self._leave_out(None, False)
         own = self.on_kernels(adapter)
         sky, standing = (self.sky, self.standing) if own else (None, None)
         if stands is False:

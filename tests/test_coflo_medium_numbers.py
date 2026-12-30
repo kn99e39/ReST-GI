@@ -117,6 +117,30 @@ class MediumNumbersTest(unittest.TestCase):
         plain = SplitResponse(self.car, self.ops, self.spatial, domains=(self.operator, None))
         self.assertTrue(torch.equal(plain.split.full_patches, self.medium.patches))
 
+    def test_what_no_camera_reads_holds_the_flux_alone(self):
+        """SplitResponse(unseen=): the glossy patches among them answer as at any price, the others as at the price that is asked; the boundary of a domain that can answer flux with flux is flat, and what it sends is added to
+        the state, on patches also that the state knew as dark. Without a price nobody is concerned."""
+        car, ball, x = self.car, torch.nonzero(self.car.patch_surface == self.car.index["ball"])[:, 0], self.state()
+        M = torch.rand((1, len(ball) * 25, len(ball) * 49), generator=torch.Generator(device="cuda").manual_seed(4), device="cuda")
+        domain = SimpleNamespace(patches=ball, interface="state", by_flux=lambda: M)
+        make = lambda unseen, price=0.: SplitResponse(car, self.ops, self.spatial, reduce=1e-9, domains=(domain,), price=price, unseen=unseen)
+        glossy_ones = make(None).split.lobed_patches
+        unseen = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        unseen[ball], unseen[glossy_ones[::2]] = True, True
+        some, whole, dear = make(unseen), make(None), make(None, 1e3)
+        self.assertTrue(torch.equal(some.split.lobed_patches.sort().values, glossy_ones[1::2].sort().values))
+        self.assertTrue(some.holds(domain) and not whole.holds(domain) and len(some.split.full_patches) == 0 and torch.equal(whole.split.full_patches, ball))
+        self.assertFalse(make(unseen, None).holds(domain))
+        out = some.respond(self.split_state(x, some))
+        surfaces = lambda r, y: r.split.row[(few := unseen & (car.patch_surface != car.index["ball"])).nonzero()[:, 0]]
+        torch.testing.assert_close(out.flat[surfaces(some, out)], dear.respond(self.split_state(x, dear)).flat[surfaces(dear, None)])
+        rows, light = some.split.row[ball], x.values.view(car.NP, car.NB, 49, 49, 3)[ball].sum((1, 3))
+        self.assertEqual(float(out.flat[rows].abs().max()), 0.)                     # (no surface answers there)
+        out.unlit = torch.ones(car.NP, dtype=torch.bool, device="cuda")
+        some.through(domain, self.split_state(x, some), out)
+        torch.testing.assert_close(out.flat[rows].reshape(-1, 3), M[0] @ light.reshape(-1, 3).float(), rtol=1e-4, atol=0)
+        self.assertTrue(torch.equal(out.unlit, car.patch_surface != car.index["ball"]))
+
     def test_wide_hats_take_the_light_of_the_narrow_ones(self):
         car, (patch, bins, q) = self.car, reading_points(self.car, 20000)
         flux = torch.rand((len(patch), 3), dtype=DT, device="cuda")

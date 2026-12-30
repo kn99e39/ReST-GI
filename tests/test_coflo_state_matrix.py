@@ -19,6 +19,7 @@ if HAVE_CUDA:
     from coflo.transport.domain import DielectricOperator
     from coflo.transport.domain_factor import CompiledDomain
     from coflo.transport.field import FunctionalField
+    from coflo.transport.lobes import node_shares
     from coflo.transport.medium import AtomMediumOperator, AtomScatterKernel
     from coflo.transport.medium_factor import CompiledMedium, compiled_medium
     from coflo.transport.split_states import SplitField, StateSplit
@@ -146,6 +147,19 @@ class TestGlass(unittest.TestCase):
         double = FunctionalField(self.car, 5, 11, dtype=DT)                         # a state of another type takes the sum as well
         kept(self.incident, double)
         torch.testing.assert_close(double.values.float(), want.values, rtol=0, atol=1e-6)
+
+    def test_for_who_holds_the_flux_alone(self):
+        """by_flux: what comes out at every node of light that arrives evenly from all directions, another amount at every node of the boundary, is that of the whole matrix summed over the directions."""
+        kept, P = CompiledDomain(self.operator(self.car, roulette=.1), each=.5), len(self.ball)
+        amount = torch.rand((P * 49, 3), generator=torch.Generator(device="cuda").manual_seed(2), device="cuda")
+        share = node_shares(self.car.nz, self.car.nphi, 7).view(self.car.nz, 1, 1, 49).expand(-1, self.car.nphi, 49, -1).reshape(self.car.NB, 49, 49)
+        x = FunctionalField(self.car, 7, 7)
+        x.values.view(self.car.NP, self.car.NB, 49, 49, 3)[self.ball] = (amount.view(P, 1, 49, 1, 3) * share[None, ..., None]).to(x.values.dtype)
+        want = kept(x, FunctionalField(self.car, 5, 11)).values.view(self.car.NP, self.car.NB, 25, 121, 3)[self.ball].sum((1, 3)).view(-1, 3).float()
+        M = kept.by_flux()
+        self.assertEqual(M.shape, (3, P * 25, P * 49))                              # (this glass takes of every channel another share)
+        got = torch.einsum("coi,ic->oc", M, amount)
+        torch.testing.assert_close(got, want, rtol=0, atol=2e-5 * float(want.max()))
 
     def test_the_end_of_the_propagation_and_the_atoms_of_the_exits(self):
         n, start = 100000, atoms(100000, 5)

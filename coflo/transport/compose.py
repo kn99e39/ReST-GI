@@ -230,7 +230,7 @@ def _respond(incident, operators, spatial, medium, adapter, launches, packets, s
         options = getattr(dom, "response_options", None)
         options = {} if options is None else options(seen=seen, part=part)
         if states is not None and states.holds(dom):
-            dom.respond(incident, out, **options)
+            states.through(dom, incident, out, **options)
         else:
             dom(_directed(incident), _directed(out) if read is None else out.base, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k, **options)
     return out
@@ -248,7 +248,7 @@ def _continued(incident, out, medium, adapter, launches, packets, seed, states=N
         if getattr(dom, "continued", ()) and hasattr(dom, "response_options"):
             options = dom.response_options(part="continued")
             if states is not None and states.holds(dom):
-                dom.respond(incident, out, **options)
+                states.through(dom, incident, out, **options)
             else:
                 dom(_directed(incident), _directed(out), adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k, **options)
     return out

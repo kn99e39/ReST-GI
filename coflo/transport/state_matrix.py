@@ -112,6 +112,27 @@ class StateMatrix:
         return sum(v.numel() * v.element_size() for v in (self.row, self.first, self.column, self.share))
 
     @torch.no_grad()
+    def by_flux(self, incident=INCIDENT, outgoing=OUTGOING, chunk=1 << 22):
+        """The map for who holds the flux at the spatial nodes alone, [1 or 3 colours, outgoing nodes, incident nodes] over the nodes of all the patches: what comes out at a node of light that arrives at one evenly from all
+        directions. Of a matrix whose nodes are those of the functional states."""
+        from .lobes import node_shares
+        car, P, dev = self.car, len(self.patches), self.row.device
+        (S, A), (So, Ao) = incident, outgoing
+        share = node_shares(car.nz, car.nphi, A, dev).view(car.nz, A * A)
+        out = torch.zeros((self.share.shape[1], P * So * So * P * S * S), dtype=DT, device=dev)
+        count = (self.first[1:] - self.first[:-1]).long()
+        for a in range(0, len(self.row), chunk):
+            of, k0, k1 = count[a:a + chunk], int(self.first[a]), int(self.first[min(a + chunk, len(self.row))])
+            row, column = torch.repeat_interleave(self.row[a:a + chunk].long(), of), self.column[k0:k1].long()
+            cell, spot, angle = torch.div(column, S * S * A * A, rounding_mode="floor"), torch.div(column, A * A, rounding_mode="floor") % (S * S), column % (A * A)
+            to = torch.div(row, So * So * Ao * Ao * car.NB, rounding_mode="floor") * So * So + torch.div(row, Ao * Ao, rounding_mode="floor") % (So * So)
+            at = to * (P * S * S) + torch.div(cell, car.NB, rounding_mode="floor") * S * S + spot
+            weight = share[torch.div(cell % car.NB, car.nphi, rounding_mode="floor"), angle]
+            for c in range(len(out)):
+                out[c].index_add_(0, at, self.share[k0:k1, c].to(DT) * weight)
+        return out.view(len(out), P * So * So, P * S * S).float()
+
+    @torch.no_grad()
     def add(self, x, y):
         """y += the map of x, on the nodes of the patches in their order: x [incident nodes, 3], y [outgoing nodes, 3], single precision."""
         self.run.gather(len(self.row), self.row, self.first, self.column, self.share, self.share.shape[1], x, y)
