@@ -367,7 +367,8 @@ class LinkCoupling:
         if rel.tab.profile is not None:
             p, prof = torch.div(rel.row[entries[k]], car.NB, rounding_mode="floor").long(), rel.tab.profile.float()
             size = prof[p[:, None], (4 << level)[:, None] - 1 + 4 * i[:, None] + sub] / prof[p, (1 << level) - 1 + i][:, None].clamp_min(1e-20)
-        share = light / light.mean((1, 2), keepdim=True) * size[:, :, None] * .25                                # of the entry's light, on 4 x 4 cells of its element
+        share = light * size[:, :, None] * .25                                                                   # of the entry's light, on 4 x 4 cells of its element
+        share = share / (share.sum((1, 2), keepdim=True) if rel.by_size else light.mean((1, 2), keepdim=True))
         cell = (2 << 16) | (((4 * i[:, None] + sub) >> level[:, None])[:, :, None] << 8) | ((4 * j[:, None] + sub) >> level[:, None])[:, None]
         rest = torch.nonzero(~has)[:, 0]
         return (torch.cat((L[rest], (L[k][:, None, None] * share[..., None]).reshape(-1, 3))), torch.cat((entries[rest], entries[k].repeat_interleave(16))),

@@ -296,7 +296,9 @@ class ClusterRelationTest(unittest.TestCase):
             unread[split.lobed_patches[::2]] = True
             given = SplitField(split, *INCIDENT)
             given.values.fill_(.5)
+            given.unlit = torch.ones(car.NP, dtype=torch.bool, device="cuda")                      # (.. as a source's state, that nothing reached: true no more)
             C.apply(out, given, unread=unread, over=True)
+            self.assertIsNone(given.unlit)
             want.values.view(car.NP, -1, 3)[unread] = 0
             self.close(given, want, 1e-4)
             dark = out.dense()
@@ -310,6 +312,8 @@ class ClusterRelationTest(unittest.TestCase):
             want = C.apply(out.dense(), seen=True).values.view(car.NP, car.NB, 49, 49, 3).sum((1, 3))
             got = C.apply(out, seen=True)
             near = lambda a, b: torch.testing.assert_close(a, b, rtol=0, atol=1e-4 * float(b.max()))
+            # .. and it is as much as if it lay evenly, on every patch: an entry counts the cells that see its sender by their size
+            near(want.sum(1), C.apply(out.dense()).values.view(car.NP, -1, 3).sum(1))
             near(got.flat, want[split.flat_patches])
             for part, z in zip(split.parts, got.held):
                 if isinstance(part.op, Mirror) or part.op.numbers == 1:

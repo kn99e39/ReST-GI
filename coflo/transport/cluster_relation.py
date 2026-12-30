@@ -70,6 +70,7 @@ class ClusterRelation:
     version counts the states of both. wide, wide_links: rows of the two that a launch goes through: at least as many as there are, and those behind them hold nothing."""
 
     angles, ordered, first = True, False, None
+    by_size = True                                                              # the coefficient of an entry counts the cells that see its sender by their size
     r0 = max_r = vis_level = cover_level = 0                                    # an entry lands on the whole patch, where its fan says
 
     def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16):
