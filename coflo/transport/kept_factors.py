@@ -58,8 +58,8 @@ def keeps_factors(model):
 
 @contextlib.contextmanager
 def _by_tensor_cores():
-    """Matrix products by the tensor cores of the device, whose factors have ten bits of mantissa: for the tokens, a neural network's, a third of whose time is three products with the form factors of all pairs of patches.
-    They then differ by 3e-4 of themselves; whether kept factors hold is asked with a tolerance of a tenth."""
+    """Matrix products by the tensor cores of the device, whose factors have ten bits of mantissa: for the neural networks that make the tokens (a third of their time is three products with the form factors of all pairs of
+    patches) and from them the factors. They then differ by 3e-4 of themselves; whether kept factors hold is asked with a tolerance of a tenth."""
     before, torch.backends.cuda.matmul.allow_tf32 = torch.backends.cuda.matmul.allow_tf32, True
     try:
         yield
@@ -132,7 +132,8 @@ class KeptFactors:
         else:
             order, many, self.change = asked["order"], asked["many"].numbers().tolist(), asked["change"]
         self.geometry, self.renewed = geometry, sum(many)
-        self._renew(asked, order, many)
+        with _by_tensor_cores():
+            self._renew(asked, order, many)
         return self
 
     def _renew(self, asked, order, many):

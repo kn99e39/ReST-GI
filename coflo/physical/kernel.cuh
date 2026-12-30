@@ -61,4 +61,5 @@ enum { FROM_FRONT = 16, FROM_BEHIND = 32 };                 // for a ray that as
 #else
 FN bool passes(unsigned long long, vec, vec, real, real, unsigned = 255) { return true; }
 FN Hit nearest(unsigned long long, vec, vec, real, real to, unsigned = 255, unsigned = 0) { return {to, -1, -1, 0, 0, false}; }
+FN void gather_by(unsigned, unsigned) {}   // lanes whose last ray (nearest) met alike things, and that give the same hint (its lowest bits), go on side by side
 #endif

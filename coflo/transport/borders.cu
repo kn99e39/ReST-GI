@@ -6,26 +6,41 @@
 #endif
 constexpr int HALF = NPHI / 2;
 
-// The flux that leaves nodes of lobed patches: of [n]: where in ``held`` [.., numbers, nodes, 3] the numbers of a node begin (in threes of floats); sends [numbers, 3]: what a unit of a number sends;
-// some [count]: the numbers that send any. A lane adds up TILE of them, onto zeros in ``flux``
-constexpr int TILE = 32;
-KERNEL leave(unsigned n, const long long *of, const float *held, const float *sends, const int *some, int count, int nodes, float *flux) {
+// One launch for all lobes: a launch of a few microseconds costs the device as much again before the next one. Lobes [count, 6]: of each its first lane, its first node, its lanes a node, where its list in ``some`` begins and how
+// long it is, where its numbers begin in ``sends``. A lane finds its lobe among the few that there are
+enum { FIRST_LANE, FIRST_NODE, LANES, LIST, LISTED, NUMBERS, LOBE };
+FN const int *lobe_of(const int *lobes, int count, unsigned lane) {
+    int k = 0;
+    while (k + 1 < count && unsigned(lobes[(k + 1) * LOBE + FIRST_LANE]) <= lane) ++k;
+    return lobes + k * LOBE;
+}
+// The light at the nodes of flat patches: at [n]: their places in ``flat`` [.., 3]; per [n]: the radiance of a unit of flux there
+KERNEL shine(unsigned n, const long long *at, const float *flat, const float *per, float *light) {
     LANE(n);
-    const int tiles = (count + TILE - 1) / TILE, node = lane / tiles, first = lane % tiles * TILE;
+    for (int c = 0; c < 3; ++c) light[size_t(lane) * 3 + c] = flat[size_t(at[lane]) * 3 + c] * per[lane];
+}
+// What leaves nodes of lobed patches: of [nodes]: where in ``held`` [.., numbers, nodes, 3] the numbers of a node begin (in threes of floats); sends [numbers, 3]: what a unit of a number sends;
+// some: the numbers that send any; per: null, or as in ``shine``. A lane adds up TILE of them, onto zeros in ``flux``
+constexpr int TILE = 32;
+KERNEL leave(unsigned n, const int *lobes, int count, const long long *of, const float *held, const float *sends, const int *some, const float *per, int nodes, float *flux) {
+    LANE(n);
+    const int *l = lobe_of(lobes, count, lane), at = lane - l[FIRST_LANE], node = l[FIRST_NODE] + at / l[LANES], first = at % l[LANES] * TILE;
     float sum[3] = {0, 0, 0};
-    for (int k = first; k < least(first + TILE, count); ++k) {
-        const float *x = held + (of[node] + size_t(some[k]) * nodes) * 3, *y = sends + some[k] * 3;
+    for (int k = first; k < least(first + TILE, l[LISTED]); ++k) {
+        const int number = some[l[LIST] + k];
+        const float *x = held + (of[node] + size_t(number) * nodes) * 3, *y = sends + size_t(l[NUMBERS] + number) * 3;
         for (int c = 0; c < 3; ++c) sum[c] += x[c] * y[c];
     }
-    give(flux + size_t(node) * 3, 1, sum);
+    give(flux + size_t(node) * 3, per ? per[node] : 1, sum);
 }
 
-// light [.., 3]: every node takes the mean of its entries, node [n], first [n + 1], of and share [entries]; the others stay
-KERNEL mean(unsigned n, const int *node, const int *first, const int *of, const float *share, const float *light, float *out) {
+// light [n, 3]: every node takes the mean of its entries, first [n + 1], of and share [entries]; one without any stays
+KERNEL mean(unsigned n, const int *first, const int *of, const float *share, const float *light, float *out) {
     LANE(n);
     float sum[3] = {0, 0, 0};
+    if (first[lane] == first[lane + 1]) take(sum, 1, light + size_t(lane) * 3);
     for (int k = first[lane]; k < first[lane + 1]; ++k) take(sum, share[k], light + size_t(of[k]) * 3);
-    for (int c = 0; c < 3; ++c) out[size_t(node[lane]) * 3 + c] = sum[c];
+    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = sum[c];
 }
 
 struct Meet {
@@ -86,10 +101,17 @@ KERNEL meet_nodes(unsigned n, Meet m) {
     for (int c = 0; c < 3; ++c) m.out[size_t(lane) * 3 + c] = sum[c];
 }
 
-// Puts numbers [targets, numbers, 3] into the state, each target's times its scale [targets, 3]: at [targets]: where in ``held`` they begin
-KERNEL put(unsigned n, const long long *at, const float *from, const float *scale, int numbers, int nodes, float *held) {
+// Puts the light back into flat patches (see shine)
+KERNEL put_flat(unsigned n, const long long *at, const float *light, const float *per, float *flat) {
     LANE(n);
-    const int target = lane / numbers;
-    float *to = held + (at[target] + size_t(lane % numbers) * nodes) * 3;
-    for (int c = 0; c < 3; ++c) to[c] = from[size_t(lane) * 3 + c] * scale[size_t(target) * 3 + c];
+    for (int c = 0; c < 3; ++c) flat[size_t(at[lane]) * 3 + c] = per[lane] > 0 ? light[size_t(lane) * 3 + c] / per[lane] : 0;
+}
+// Puts the numbers of the targets into the state, lobe after lobe (lobes, with LANES: the numbers of a target), each target's times what makes as much light of them as the common value says: at [targets]: where in ``held`` they
+// begin; place [targets]: the target in ``light``; sent [targets, 3]: what its numbers send
+KERNEL put(unsigned n, const int *lobes, int count, const long long *at, const int *place, const float *from, const float *sent, const float *light, const float *per, int nodes, float *held) {
+    LANE(n);
+    const int *l = lobe_of(lobes, count, lane), k = lane - l[FIRST_LANE], target = l[FIRST_NODE] + k / l[LANES];
+    const float a = per[place[target]], *y = sent + size_t(target) * 3, *x = light + size_t(place[target]) * 3;
+    float *to = held + (at[target] + size_t(k % l[LANES]) * nodes) * 3;
+    for (int c = 0; c < 3; ++c) to[c] = from[size_t(lane) * 3 + c] * (a > 0 && y[c] > 0 ? x[c] / a / most(y[c], 1e-30f) : 0);
 }

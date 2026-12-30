@@ -1,0 +1,191 @@
+{
+ "worklog": "docs/worklogs/158E_WORKLOG_THE_FIXED_COST_OF_THE_SPACESHIP.md",
+ "commit": "f2fd2e95",
+ "date": "2026-12-30",
+ "scene": "Spaceship",
+ "machine": "local RTX 5080",
+ "ways": {
+  "ours before (158C), generator, 1 sample": {
+   "ms": 33.27259999969101,
+   "psnr": 33.167699499976834,
+   "error": 0.006283631847145807,
+   "ssim": 0.9676618866699155
+  },
+  "ours before (158C), generator, 4 samples": {
+   "ms": 37.17834999952174,
+   "psnr": 39.844183652720666,
+   "error": 0.0030815409501606787,
+   "ssim": 0.9909478854310209
+  },
+  "ours before (158C), generator, 6 samples": {
+   "ms": 39.77134999968257,
+   "psnr": 40.70853906868247,
+   "error": 0.0028445124756892744,
+   "ssim": 0.991969146120525
+  },
+  "ours before (158C), generator, 8 samples": {
+   "ms": 41.86010000012175,
+   "psnr": 41.431880551595434,
+   "error": 0.002630703386706974,
+   "ssim": 0.9930057606159943
+  },
+  "ours before (158C), generator, 12 samples": {
+   "ms": 46.616350000476814,
+   "psnr": 42.225033704125075,
+   "error": 0.0024501498128139745,
+   "ssim": 0.9937380146517573
+  },
+  "ours before (158C), generator, 16 samples": {
+   "ms": 52.01204999957554,
+   "psnr": 42.71725473893971,
+   "error": 0.0023363434623222532,
+   "ssim": 0.9941842844214986
+  },
+  "ours, generator, 1 sample": {
+   "ms": 19.334700000399607,
+   "psnr": 33.16529446712937,
+   "error": 0.006300200092588926,
+   "ssim": 0.9676463764722897
+  },
+  "ours, generator, 4 samples": {
+   "ms": 21.399649998784298,
+   "psnr": 39.81519358755684,
+   "error": 0.00310115151581898,
+   "ssim": 0.9909060487644418
+  },
+  "ours, generator, 6 samples": {
+   "ms": 22.699650000504334,
+   "psnr": 40.675568542710586,
+   "error": 0.0028632097487309685,
+   "ssim": 0.9919418111730579
+  },
+  "ours, generator, 8 samples": {
+   "ms": 24.162650001017028,
+   "psnr": 41.40491872847941,
+   "error": 0.0026469608832394385,
+   "ssim": 0.9929870931924047
+  },
+  "ours, generator, 12 samples": {
+   "ms": 27.641799999400973,
+   "psnr": 42.19405903261722,
+   "error": 0.0024682909067389757,
+   "ssim": 0.9937215878838942
+  },
+  "ours, generator, 16 samples": {
+   "ms": 31.441350000022794,
+   "psnr": 42.6843810499199,
+   "error": 0.0023522525142024354,
+   "ssim": 0.9941672266165119
+  },
+  "ours, no generator, 1 sample": {
+   "ms": 14.351400001032744,
+   "psnr": 33.10000594738894,
+   "error": 0.006322320448629077,
+   "ssim": 0.9673707031758166
+  },
+  "ours, no generator, 4 samples": {
+   "ms": 16.22740000129852,
+   "psnr": 39.62793320563546,
+   "error": 0.0031320850094837902,
+   "ssim": 0.9907038128234875
+  },
+  "ours, no generator, 6 samples": {
+   "ms": 17.53314999950817,
+   "psnr": 40.466244923092084,
+   "error": 0.0028910397797415194,
+   "ssim": 0.9917626416737799
+  },
+  "ours, no generator, 8 samples": {
+   "ms": 19.056599998293677,
+   "psnr": 41.16922919204928,
+   "error": 0.0026755125312320142,
+   "ssim": 0.9928270673937111
+  },
+  "ours, no generator, 12 samples": {
+   "ms": 22.15960000103223,
+   "psnr": 41.916854213575284,
+   "error": 0.0025013793966820984,
+   "ssim": 0.9935556124756793
+  },
+  "ours, no generator, 16 samples": {
+   "ms": 26.27549999851908,
+   "psnr": 42.37919376143811,
+   "error": 0.002384068808001984,
+   "ssim": 0.9940065602018845
+  },
+  "NRC, OptiX, 4 samples": {
+   "ms": 3.567,
+   "psnr": 32.86997798971481,
+   "error": 0.007507192268612544,
+   "ssim": 0.9698292452562162
+  },
+  "NRC, OptiX, 16 samples": {
+   "ms": 6.62045,
+   "psnr": 35.71114715172883,
+   "error": 0.0053016431774507685,
+   "ssim": 0.9809493906112232
+  },
+  "NRC, OptiX, 64 samples": {
+   "ms": 18.5,
+   "psnr": 38.82425878951812,
+   "error": 0.003910086329102156,
+   "ssim": 0.9881331936759016
+  },
+  "path tracing, OptiX, 4 samples": {
+   "ms": 3.35635,
+   "psnr": 33.61205438191467,
+   "error": 0.006785093976849138,
+   "ssim": 0.9730402136594304
+  },
+  "path tracing, OptiX, 16 samples": {
+   "ms": 7.04445,
+   "psnr": 37.0628582402779,
+   "error": 0.00449447467946304,
+   "ssim": 0.9848110167706725
+  },
+  "path tracing, OptiX, 64 samples": {
+   "ms": 20.7,
+   "psnr": 40.770305098051175,
+   "error": 0.0030231940939401346,
+   "ssim": 0.992119663879989
+  }
+ },
+ "steps": [
+  [
+   "158C",
+   37.4
+  ],
+  [
+   "camera's rays sorted, factors on tensor cores",
+   34.8
+  ],
+  [
+   "chain surfaces hold the flux alone",
+   30.0
+  ],
+  [
+   "chains' rays sorted",
+   29.5
+  ],
+  [
+   "glass answers flux with flux",
+   25.6
+  ],
+  [
+   "one sky ray a field for them",
+   23.9
+  ],
+  [
+   "wider links to them",
+   22.6
+  ],
+  [
+   "addresses of arrivals from the hit",
+   22.2
+  ],
+  [
+   "host waits, joins",
+   21.4
+  ]
+ ]
+}

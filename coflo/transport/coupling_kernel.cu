@@ -53,6 +53,7 @@ struct Coupling {
     const int *fans;
     const float *profile;                   // null on uniform charts; else [patches, 2^(finest + 1) - 1]: the shares of a patch's area by level and column
     int finest;
+    int by_size;                            // whether the coefficient of an entry counts the cells of its fan by their size (ClusterRelation), or is the plain mean of its segments (KernelLinkRelation)
     float *amounts;                         // the light of all directions on the cells of the lobed patches, first as it lies, then as if it lay evenly [lobed patches, 2, many, 3]
 };
 
@@ -238,19 +239,21 @@ FN float lies(const Coupling &c, const int *fan, int rp, const Cell &r, int i, i
     if (!under) return 1;
     const float *share = c.profile ? c.profile + size_t(rp) * ((2 << c.finest) - 1) : nullptr;
     const float whole = share ? most(share[(1 << r.level) - 1 + r.i], 1e-20f) : 0;
-    int sum = 0;
+    const auto size = [&](int a) { return share ? 4 * share[(4 << r.level) - 1 + 4 * r.i + a] / whole : 1.f; };       // of the cells of the element's column a, 1 in the mean
+    float sum = 0;
     for (int k = 0; k < 4; ++k) {
         const unsigned two = (fan[k] & 0xff00ff) + (unsigned(fan[k]) >> 8 & 0xff00ff);
-        sum += (two & 0xffff) + (two >> 16);
+        sum += ((two & 0xffff) + (two >> 16)) * (c.by_size ? size(k) : 1.f);
     }
-    if (!sum) return share ? share[3 + i] / whole / (1 << under) : 1.f / (1 << 2 * under);
-    // what a segment says is light for a unit of area: its cell takes it by its size. The segments start in 4 x 4 cells of the element: one in each of these, or four
+    if (!(sum > 0)) return share ? share[3 + i] / whole / (1 << under) : 1.f / (1 << 2 * under);
+    // what a segment says is light for a unit of area: its cell takes it by its size. (Where the coefficient has counted the cells by their size already, their parts make up the whole.)
+    // The segments start in 4 x 4 cells of the element: one in each of these, or four
     const int side = 1 << r.level, a0 = (i & (4 >> r.level) - 1) * side, b0 = (j & (4 >> r.level) - 1) * side;
     float w = 0;
     for (int a = a0; a < a0 + side; ++a) {
         int row = 0;
         for (int b = b0; b < b0 + side; ++b) row += fan[a] >> 8 * b & 255;
-        w += row * (share ? 4 * share[(4 << r.level) - 1 + 4 * r.i + a] / whole : 1.f);
+        w += row * size(a);
     }
     return w / sum;
 }

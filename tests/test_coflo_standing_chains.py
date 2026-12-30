@@ -33,10 +33,12 @@ def walked(chains, seed):
         rec = {k: torch.empty(n, dtype=torch.int32 if k in KEYS[:3] else torch.float32, device="cuda") for k in KEYS}
         left = torch.zeros(1, dtype=torch.int32, device="cuda")
         ends = run.struct("Ends", NP=NP, left=left, at=None, **rec)
-        ray_kernel(run, "walk")(n, chains.scene.given(run), chains._placed(), chains._way(seed, first=first + at, area=weight, rows=rows, patches=len(first), offset=at), chains._blank("Ways"), ends)
-        some = torch.nonzero(rec["patch"] == -1)[:, 0]
-        run.settle(len(some), mesh_address(chains.carrier).given_to(run), some, ends)
+        ray_kernel(run, "walk")(n, chains.scene.given(run), chains._hits(), chains._placed(), chains._way(seed, first=first + at, area=weight, rows=rows, patches=len(first), offset=at), chains._blank("Ways"), ends)
+        waiting = torch.nonzero(rec["patch"] == -1)[:, 0]
+        if len(waiting):
+            run.settle(len(waiting), mesh_address(chains.carrier).given_to(run), waiting, ends)
         assert int(left) == 0
+        some = torch.nonzero(rec["patch"] < NP)[:, 0]
         out.append(dict({k: x[some] for k, x in rec.items()}, at=some + at))
     return {k: torch.cat([x[k] for x in out]) for k in out[0]}
 

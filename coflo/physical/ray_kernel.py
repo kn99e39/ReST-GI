@@ -22,6 +22,7 @@ installed package; the driver keeps to the version it was asked for).
 """
 
 import ctypes
+import os
 import re
 import sys
 from ctypes import POINTER, Structure, byref, c_char_p, c_int, c_size_t, c_uint, c_void_p, sizeof
@@ -65,11 +66,40 @@ class BuildInput(Structure):
     _fields_ = [("kind", c_int), ("of", Of)]
 
 
+ABI = 87                                                                           # of OptiX 8.0: the first one whose rays can be sorted before what follows them (kernel.cuh, ``gather_by``)
+TABLE = """
+    GetErrorName GetErrorString DeviceContextCreate DeviceContextDestroy DeviceContextGetProperty DeviceContextSetLogCallback DeviceContextSetCacheEnabled
+    DeviceContextSetCacheLocation DeviceContextSetCacheDatabaseSizes DeviceContextGetCacheEnabled DeviceContextGetCacheLocation DeviceContextGetCacheDatabaseSizes ModuleCreate
+    ModuleCreateWithTasks ModuleGetCompilationState ModuleDestroy BuiltinISModuleGet TaskExecute ProgramGroupCreate ProgramGroupDestroy ProgramGroupGetStackSize PipelineCreate
+    PipelineDestroy PipelineSetStackSize AccelComputeMemoryUsage AccelBuild AccelGetRelocationInfo CheckRelocationCompatibility AccelRelocate AccelCompact AccelEmitProperty
+    ConvertPointerToTraversableHandle OpacityMicromapArrayComputeMemoryUsage OpacityMicromapArrayBuild OpacityMicromapArrayGetRelocationInfo OpacityMicromapArrayRelocate
+    DisplacementMicromapArrayComputeMemoryUsage DisplacementMicromapArrayBuild SbtRecordPackHeader Launch DenoiserCreate DenoiserDestroy DenoiserComputeMemoryResources
+    DenoiserSetup DenoiserInvoke DenoiserComputeIntensity DenoiserComputeAverageColor DenoiserCreateWithUserModel
+""".split()                                                                        # its functions, in the order in which the driver hands them out (optix_function_table.h)
+
+
 class _Optix:
-    """The functions of OptiX by name, called with the device's context."""
+    """The functions of OptiX by name, called with the device's context. The driver gives them for the version ABI, with a context of this module's own on the same device; a driver that does not know that version:
+    those and the context of Dr.Jit (``sorts`` is False then, and no ray is sorted)."""
 
     def __init__(self):
-        self._core, self._functions = None, {}
+        self._core, self._functions, self.sorts = None, {}, False
+
+    def _own(self):
+        """The functions of the driver for ABI and a context, or nothing."""
+        if sys.platform == "win32":
+            system = ctypes.WinDLL("kernel32")
+            system.GetModuleHandleW.restype, system.GetModuleHandleW.argtypes = c_void_p, [ctypes.c_wchar_p]
+            at = system.GetModuleHandleW("nvoptix.dll")                                 # (Dr.Jit has loaded it, from where the driver lies)
+            library = None if not at else ctypes.CDLL("nvoptix.dll", handle=at)
+        else:
+            library = ctypes.CDLL("libnvoptix.so.1")
+        table, context = (c_void_p * len(TABLE))(), c_void_p()
+        if library is None or library.optixQueryFunctionTable(c_int(ABI), c_uint(0), None, None, table, c_size_t(sizeof(table))):
+            return
+        functions = {"optix" + n: ctypes.CFUNCTYPE(c_int)(f) for n, f in zip(TABLE, table)}
+        if not functions["optixDeviceContextCreate"](None, None, byref(context)):
+            self._functions, self._context, self.sorts = functions, context, True
 
     @property
     def context(self):
@@ -81,6 +111,8 @@ class _Optix:
             core.jit_optix_context.restype, core.jit_optix_context.argtypes = c_void_p, []
             core.jit_optix_lookup.restype, core.jit_optix_lookup.argtypes = c_void_p, [c_char_p]
             self._context, self._core = c_void_p(core.jit_optix_context()), core
+            if os.environ.get("COFLO_OPTIX8", "1") != "0":
+                self._own()
         return self._context
 
     def __call__(self, name, *args):
@@ -102,8 +134,9 @@ def _made(name, what, *args, count=None):
     """An object that a function of OptiX makes from ``args``: its last three arguments are the text it has to say, that text's length and the object
     (count: that many). """
     out, text = (c_void_p * (count or 1))(), ctypes.create_string_buffer(1 << 14)
+    context = OPTIX.context
     try:
-        OPTIX(name, OPTIX.context, *args, text, byref(c_size_t(len(text))), out)            # (the length comes back as that of the whole text)
+        OPTIX(name, context, *args, text, byref(c_size_t(len(text))), out)            # (the length comes back as that of the whole text)
     except RuntimeError as e:
         raise RuntimeError(f"{what}: {e}\n{text.value.decode(errors='replace')}") from None
     return c_void_p(out[0]) if count is None else out
@@ -200,7 +233,25 @@ FN bool passes(unsigned long long what, vec o, vec d, real from, real to, unsign
     return p[0] != 0;
 }}
 """
-    if hits:
+    if hits and OPTIX.sorts:
+        number = lambda what, name, kind="r": f'asm volatile("call (%0), _optix_hitobject_{name}, ();" : "={kind}"({what}) :);'
+        text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255, unsigned only = 0) {{       // the first triangle at o + s d, from < s < to; only: of those that are met from this
+    unsigned p[32] = {{}}, is, mesh, triangle, side, u, v;
+    const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
+    float t;
+    asm volatile("call ({many(0, 32)}), _optix_hitobject_traverse, ({many(32, 81)});" : {out}
+        : "r"(0), "l"(what), "f"(ox), "f"(oy), "f"(oz), "f"(dx), "f"(dy), "f"(dz), "f"(t0), "f"(t1), "f"(0.f), "r"(kinds), "r"({FIRST} | only), "r"(0), "r"(0), "r"(0), "r"(0), {into} :);
+    {number("is", "is_hit")}
+    if (!is) return {{to, -1, -1, 0, 0, false}};
+    {number("t", "get_ray_tmax", "f")} {number("mesh", "get_instance_id")} {number("triangle", "get_primitive_idx")} {number("side", "get_hitkind")}
+    asm volatile("call (%0), _optix_hitobject_get_attribute, (%1);" : "=r"(u) : "r"(0) :);
+    asm volatile("call (%0), _optix_hitobject_get_attribute, (%1);" : "=r"(v) : "r"(1) :);
+    return {{real(t), int(mesh), int(triangle), real(__uint_as_float(u)), real(__uint_as_float(v)), side == {BACK}u}};
+}}
+FN void gather_by(unsigned hint, unsigned bits) {{ asm volatile("call (), _optix_hitobject_reorder, (%0, %1);" : : "r"(hint), "r"(bits) :); }}
+"""
+    elif hits:
+        text += "FN void gather_by(unsigned, unsigned) {}\n"
         text += f"""FN Hit nearest(unsigned long long what, vec o, vec d, real from, real to, unsigned kinds = 255, unsigned only = 0) {{       // the first triangle at o + s d, from < s < to; only: of those that are met from this side (kernel.cuh)
     unsigned p[32] = {{}};
     const float ox = float(o.x), oy = float(o.y), oz = float(o.z), dx = float(d.x), dy = float(d.y), dz = float(d.z), t0 = float(from), t1 = float(to);
@@ -246,7 +297,7 @@ struct Arguments {{ {' '.join(p + ';' for p in parameters)} }};
 extern "C" {{ __constant__ Arguments arguments; }}
 extern "C" __global__ void __raygen__{name}() {{ {name}({', '.join('arguments.' + n for n in names)}); }}
 extern "C" __global__ void __miss__nothing() {{ asm volatile("call _optix_set_payload, (%0, %1);" : : "r"(0), "r"(1) :); }}
-{_reports() if hits else ''}"""
+{_reports() if hits and not OPTIX.sorts else ''}"""
 
 
 _kernels = {}
@@ -263,11 +314,13 @@ class RayKernel:
 
     def __init__(self, program, name):
         self.name, self.members, self.hits = name, program.members[name], wants_hits(program)
+        OPTIX.context                                                                   # (whether rays can be sorted is known from here on)
+        reported = self.hits and not OPTIX.sorts
         text = _compiled(_around(program, name, self.hits), program.path.name, [*program.options, "-DRAYS", "-rdc=true"], "-arch=compute_70")
         what = f"{program.path.name}, {name} with rays"
-        options = PipelineOptions(0, 1 | 2, REPORTED if self.hits else 1, 2, 0, b"arguments", 1 << 31)     # a ray asks a mesh or a group, one number comes back (or those of a hit), triangles
-        module = _made("optixModuleCreateFromPTX", what, byref(ModuleOptions(0, 0, 0x2350, None, 0, 0, None)), byref(options), text, c_size_t(len(text) - 1))
-        at_hit = GroupDescription(HIT, 0, module, b"__closesthit__nearest") if self.hits else GroupDescription(HIT)
+        options = PipelineOptions(0, 1 | 2, REPORTED if reported else 1, 2, 0, b"arguments", 1 << 31)     # a ray asks a mesh or a group, one number comes back (or those of a hit), triangles
+        module = _made("optixModuleCreate" if OPTIX.sorts else "optixModuleCreateFromPTX", what, byref(ModuleOptions(0, 0, 0x2350, None, 0, 0, None)), byref(options), text, c_size_t(len(text) - 1))
+        at_hit = GroupDescription(HIT, 0, module, b"__closesthit__nearest") if reported else GroupDescription(HIT)
         descriptions = (GroupDescription * 3)(GroupDescription(RAYGEN, 0, module, f"__raygen__{name}".encode()), GroupDescription(MISS, 0, module, b"__miss__nothing"), at_hit)
         groups = _made("optixProgramGroupCreate", what, descriptions, c_uint(3), byref(GroupOptions()), count=3)
         self.pipeline = _made("optixPipelineCreate", what, byref(options), byref(LinkOptions(1, 0x2350)), groups, c_uint(3))

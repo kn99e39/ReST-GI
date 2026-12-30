@@ -173,9 +173,9 @@ class StandingChains:
             self._widen(again + more + (again + more) // 4)
         pieces, walk, scene_, none = c._placed(), ray_kernel(run, "walk"), scene.given(run), c._blank("Ways")
         if again:
-            walk(again, scene_, pieces, self.course.set(listed=tally), none, self._ends)
+            walk(again, scene_, c._hits(), pieces, self.course.set(listed=tally), none, self._ends)
         if more:                                                               # their numbers go on behind those that stand
-            walk(more, scene_, pieces, c._way(seed, first=first + c.count, area=weight, rows=self.others, patches=len(first), offset=c.count), none,
+            walk(more, scene_, c._hits(), pieces, c._way(seed, first=first + c.count, area=weight, rows=self.others, patches=len(first), offset=c.count), none,
                  self._ends if not again else run.struct("Ends", NP=NP, left=self.left, **{k: x[again:] for k, x in self.tail.items()}))
         n = again + more
         number, touched = self.number.clone(), torch.zeros(NP, dtype=torch.bool, device=dev)

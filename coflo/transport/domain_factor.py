@@ -66,6 +66,10 @@ class CompiledDomain:
                                         rig.to_world_d(way[out]), prim[out] if getattr(dom, "triangles", False) else None)
         return out, (patch, bins, q), flux[out] * total[out, None]
 
+    def by_flux(self):
+        """The response for who holds the flux at the boundary alone (StateMatrix.by_flux)."""
+        return self.entries.by_flux()
+
     def nbytes(self):
         return self.entries.nbytes()
 

@@ -619,7 +619,7 @@ class SplitStatesTest(unittest.TestCase):
             torch.testing.assert_close(got, want, rtol=1e-3, atol=2e-5 * float(want.max()))
         self.assertLess(split.nbytes(), .6 * dense.nbytes())
         # a covered part acts on the numbers of a lobe as on the nodes that they send, and the nodes are there without an assembly
-        cover = SimpleNamespace(normalise=lambda v, s_in, s_out, patches=None, keep=None: v.mul_(1 + torch.arange(25, device="cuda").view(-1, 1, 1) / 25) if len(v) else v)
+        cover = SimpleNamespace(normalise_all=lambda parts, s_in, s_out: [v.mul_(1 + torch.arange(25, device="cuda").view(-1, 1, 1) / 25) for v, _ in parts if len(v)])
         for short in (r, self.short):
             state, late = short.readout().respond(self.split_state(short, x)).expose(cover), short.readout().respond(self.split_state(short, x))
             self.assertIsNotNone(late.numbers)

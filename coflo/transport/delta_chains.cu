@@ -10,7 +10,7 @@
 #include "../physical/scene_kernel.cuh"
 #include "../physical/movers.cuh"
 #include "single_rays.cuh"
-#include "../geometry/mesh_address.cuh"
+#include "../geometry/hit_address.cuh"
 
 constexpr int COARSEST = 2, FINEST = 7;                 // delta_chains.COARSEST, FINEST
 constexpr long long NOBODY = 0x7fffffffffffffff;        // a cell without an arrival (delta_chains.NOBODY)
@@ -394,13 +394,19 @@ FN bool begun(const Scene &scene, const Pieces &pieces, const Walk &w, unsigned 
     return true;
 }
 
-// The record of a lane's arrival, before it has its address: the patch is -1, and the places of the address hold what an address is made from: ``bin`` the surface,
-// ``pp`` the bits of its triangle's number, (u, v, zz) the point. The address is not asked here. It is arithmetic in double precision, a few arrivals among the lanes of
-// a walk would each hold up the lanes beside them; a launch over the arrivals alone (``settle``) takes 1.4 ms for the 975,000 of 4.2 million lanes in the Dining Room.
-FN void arrive(const Ends &out, unsigned lane, const tracer::Surface &y, vec toward, int events, const float *flux) {
+// The record of a lane's arrival. Its address comes from the weights of the hit in its triangle (hit_address.cuh), as that of a camera's read point. Where these tables do not answer it waits for one: the patch is -1, and the
+// places of the address hold what an address is made from: ``bin`` the surface, ``pp`` the bits of its triangle's number, (u, v, zz) the point. That is arithmetic in double precision, which would hold up the lanes beside
+// it: the few that wait are answered in a launch of their own (``settle``, ``place_new``).
+FN void arrive(const Ends &out, unsigned lane, const Scene &scene, const HitCharts &hits, const Hit &hit, const tracer::Surface &y, vec toward, int events, const float *flux) {
     out.events[lane] = events;
     out.wx[lane] = float(toward.x), out.wy[lane] = float(toward.y), out.wz[lane] = float(toward.z);
     out.red[lane] = flux[0], out.green[lane] = flux[1], out.blue[lane] = flux[2];
+    atlas::Spot a;
+    if (hits.split && atlas::met(hits, scene.pose + 12 * size_t(y.shape), hit.prim, float(hit.u), float(hit.v), toward, a)) {
+        out.bin[lane] = a.bin, out.u[lane] = a.q[0], out.v[lane] = a.q[1], out.zz[lane] = a.q[2], out.pp[lane] = a.q[3];
+        out.patch[lane] = a.patch;
+        return;
+    }
     out.bin[lane] = y.surface, out.pp[lane] = __int_as_float(y.prim);
     out.u[lane] = float(y.p.x), out.v[lane] = float(y.p.y), out.zz[lane] = float(y.p.z);
     out.patch[lane] = -1;
@@ -409,7 +415,7 @@ FN void arrive(const Ends &out, unsigned lane, const tracer::Surface &y, vec tow
 // Every start point of a launch: its light, the chain of events, the arrival. A lane that arrives nowhere keeps the patch NP. The numbers of an event after the first
 // are tracer::uniform of (start point, event), so that a pass in several launches is the pass in one, and one that is walked again takes the same way. ways: where the
 // ways of the light are left.
-KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out) {
+KERNEL walk(unsigned n, Scene scene, HitCharts hits, Pieces pieces, Walk w, Ways ways, Ends out) {
     LANE(n);
     using namespace tracer;
     out.patch[lane] = out.NP;
@@ -427,14 +433,17 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
     vec toward;
     real far;
     if (!begun(scene, pieces, w, lane, at - unsigned(w.first[one]), w.rows ? w.rows[one] : one, x, y, toward, far, flux)) return;
+    gather_by(0, 0);                                                    // (those that have light side by side, and at every hit those that met alike things: 1.84 -> 1.05 ms, Spaceship)
     note(ways, y.p, toward, far, at);
     for (int c = 0; c < 3; ++c) flux[c] *= w.area[one];
     vec o = y.p, d = toward;
+    Hit hit = {};
     int events = 0;
     for (int step = 0; step <= w.events; ++step) {
         real gone = 0;
         if (step) {
-            const Hit hit = nearest(scene.world, o, d, 0, FAR, w.kinds);
+            hit = nearest(scene.world, o, d, 0, FAR, w.kinds);
+            gather_by(0, 0);
             gone = hit.t;
             note(ways, o, d, hit.prim < 0 ? FAR : hit.t, at);
             if (hit.prim < 0) return;
@@ -448,7 +457,7 @@ KERNEL walk(unsigned n, Scene scene, Pieces pieces, Walk w, Ways ways, Ends out)
         if (!((through ? fabs(wi.z) : wi.z) > real(1e-6)) || y.surface < 0) return;
         if (through && step) dimmed(scene, y.material, wi, gone, flux);
         if (!w.chain[y.surface]) {                                      // the first surface off the chain
-            if (step) arrive(out, lane, y, toward, events, flux);
+            if (step) arrive(out, lane, scene, hits, hit, y, toward, events, flux);
             return;
         }
         if (events >= w.events) return;
@@ -507,16 +516,16 @@ struct Stood {                              // the arrivals past the shapes that
     int points, now;                        // start points that stand (those of a larger number are on shapes that move); this build
 };
 
-// What start points bring that were walked again (rows ``first`` and on of the arrivals, ``out``: from there on; they have no address yet) beside what they brought past the
-// shapes that stand: the same (then the row is left empty), something else, or nothing. The former arrival is taken away unless it is the same, a new one waits for its address (list [n], tally [1] of them, by
+// What start points bring that were walked again (rows ``first`` and on of the arrivals, ``out``: from there on; some have no address yet) beside what they brought past the
+// shapes that stand: the same (then the row is left empty), something else, or nothing. The former arrival is taken away unless it is the same, a new one without an address waits for it (list [n], tally [1] of them, by
 // ``place_new``); the patches that lose or gain are marked (touched), and the numbers of their arrivals follow. What no address is found for is left out and counted (out.left).
 KERNEL renew(unsigned n, Arrivals a, Stood s, int first, Ends out, int *number, bool *touched, int *list, int *tally) {
     LANE(n);
     const int k = first + int(lane), at = a.at[k], j = at < 0 || at >= s.points ? -1 : s.place[at];     // (at < 0: a lane without a start point)
-    const bool arrives = out.patch[lane] == -1;
+    const bool arrives = out.patch[lane] != a.NP, placed = arrives && out.patch[lane] >= 0;
     if (j >= 0) {
-        // (an arrival of the past lies on a shape that stands: of the same way, and on that surface, it is the same one)
-        if (arrives && s.surface[a.patch[j]] == out.bin[lane] && a.events[j] == out.events[lane] && a.wx[j] == out.wx[lane] && a.wy[j] == out.wy[lane] && a.wz[j] == out.wz[lane]
+        // (an arrival of the past lies on a shape that stands: of the same way, and on that patch or surface, it is the same one)
+        if (arrives && (placed ? a.patch[j] == out.patch[lane] : s.surface[a.patch[j]] == out.bin[lane]) && a.events[j] == out.events[lane] && a.wx[j] == out.wx[lane] && a.wy[j] == out.wy[lane] && a.wz[j] == out.wz[lane]
             && a.red[j] == out.red[lane] && a.green[j] == out.green[lane] && a.blue[j] == out.blue[lane]) {
             out.patch[lane] = a.NP;
             return;
@@ -525,7 +534,8 @@ KERNEL renew(unsigned n, Arrivals a, Stood s, int first, Ends out, int *number, 
         touched[a.patch[j]] = true;
         atomicAdd(number + a.patch[j], -1);
     }
-    if (arrives) list[atomicAdd(tally, 1)] = lane;
+    if (placed) touched[out.patch[lane]] = true, atomicAdd(number + out.patch[lane], 1);
+    else if (arrives) list[atomicAdd(tally, 1)] = lane;
 }
 // (Side by side: an address is much arithmetic, and one arrival in five start points held up the lanes beside it, 2.6 ms for a million of them where this takes a quarter)
 KERNEL place_new(unsigned n, MeshCharts charts, const int *list, const int *tally, Ends out, int *number, bool *touched) {
