@@ -142,6 +142,8 @@ class Grids:
 
 
 class KernelLinkRelation(LinkRelation):
+    by_size = False                             # the coefficient of an entry is the plain mean of its segments, whatever the size of the cells they start in
+
     def __init__(self, car, *args, double=False, probe=0, within=False, fans=False, **settings):
         """As LinkRelation (``tables``: Grids; the footprints, ``ang``, are always kept). double: arithmetic of the
         kernels in double precision. probe: 0, or how many of a link's segments are traced first (see the module text): the

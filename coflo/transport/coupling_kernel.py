@@ -213,7 +213,7 @@ class SplitCoupling:
         self.lobe_run, self._levels = lobe_program(car.nphi), 0
         self._others, self.layouts = np.concatenate((on_host(full), on_host(lobed))), 0              # layouts: how often the places of the entries were laid out
         self._directed = upload(self._others, torch.int32)
-        self.data.set(bends=None, black=None, arrives=None, arriving=None, brings=None, fans=None, profile=None, finest=0, amounts=None)
+        self.data.set(bends=None, black=None, arrives=None, arriving=None, brings=None, fans=None, profile=None, finest=0, by_size=0, amounts=None)
         self._bends = None                                                                           # of the relation at hand: (it, the numbers of the patches that bend and are looked at, how many, the shares of the charts' cells)
         self._overlooked = None                                                                      # .. those that nobody looks at (``unread``), as the last coupling with fans was told
 
@@ -449,8 +449,9 @@ class SplitCoupling:
         C, split, NB, dev = self.coupling, self.split, self.coupling.car.NB, self.coupling.car.device
         rel, ex = C.rel, C._exposed()
         rows, far = entry_rows(rel), getattr(rel, "clusters", None)
+        incident.unlit = None                                                   # (what the state knew of the light it held before says nothing about what comes now)
         if over:
-            incident.later = None
+            incident.later = incident.stood = None
         if not len(rows) and far is None:
             if over:
                 incident.values.zero_()
@@ -485,7 +486,7 @@ class SplitCoupling:
         if order is not None and senders is not None:
             self.data.set(order=order, listed=listed)
         if fans:
-            self.data.set(arrives=arrives, arriving=arriving, brings=new(len(rows), 3), fans=rel.fans, profile=self._bends[3], finest=rel.tab.L, amounts=amounts)
+            self.data.set(arrives=arrives, arriving=arriving, brings=new(len(rows), 3), fans=rel.fans, profile=self._bends[3], finest=rel.tab.L, by_size=int(rel.by_size), amounts=amounts)
         self.program.apply(len(rows), self.data, self.nobody if senders is None else senders)
         if order is not None and senders is not None:
             self.program.apply_listed(len(rows), self.data, senders)
