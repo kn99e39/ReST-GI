@@ -340,3 +340,10 @@ Set against the manuscript (d03b7e2) for the owner: the learned part of the high
 is left to be renewed, which saves 0 to 2 ms a frame; new is that the light holds outside of the trained placements. How much the learned parts give on the repaired cover test has not been measured (without any learning BMW27 was 53 % off on the old one).
 
 **Addendum, 2026-12-30, 15:15.** The control of section 3 that composes the Global state order by order (error 11.2 at rest, 9 % of the light missing) was wrong: it wrote over a source state of which the renderer keeps parts. With the package's `explicit_total` LR3 is 6.4 % off at rest and has 98 % of the light (141B, sections 3 and 4).
+
+**Correction, 2026-12-30, 17:40: the Dining Room's trainings of this worklog had wrong answers.** `teach.taught` (`experiments/coflo150/teach.py`) composes the orders over one incident state. Since the package marks the patches that the sources leave without light (`unlit`, after worklog 150), the mark of the source state stayed on that state, and from the third order on these patches sent nothing. Frame 16, light of the orders 3 to 6: 14.9, 3.7, 1.0, 0.3 in place of 19.9, 6.8, 2.5, 1.0; the answers S E* held 19.9 to 21.3 where 30.1 is right.
+
+- **Concerned:** every training of the Dining Room here (sections 5.6, 5.7, 5.17: the present kind and those without position alike). Seen in the renderer: the learned light of `ruleplain_1` is a third too low, all light 3.2 % (that of worklog 150's weights 0.0 %).
+- **Not concerned:** LR3, BMW27 and the Spaceship, whose light is traced; frame times; the composed controls (`explicit_total` takes a new state for every order).
+- **What is left of the comparison in the Dining Room** (39.51 against 39.53 dB; light per patch 6.6 against 7.7 %): both kinds learned the same wrong answers, so it says that they learn equally well, not how good either is there. Not trained again for the kind without position.
+- Mended for the trainings that follow by clearing the mark after every coupling; the answer then equals the sum of separately composed orders to 0.00 % a patch. Found while the partition of worklog 141B was judged.

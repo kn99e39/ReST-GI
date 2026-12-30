@@ -42,3 +42,5 @@ Owner, about 13:32, after Lego (WL159, section 5): are the exceptions that I put
 (3,778 of them on RoughSteel_0004, the rings of the nozzles: saw-toothed lines now, even ones without the exception); on the surfaces that it reads 251 of 431,444 (.06 %). Fan-shaped pieces as on Lego's studs are on the plates before the engines. What it is worth in a picture has not been measured.
 
 A change of the rule changes the patches: the traced light, the canopy's compiled response and the weights would have to be made again (Spaceship: about an hour).
+
+**Note, 2026-12-30, 17:40.** The numbers of teaching by composition in the Spaceship (first point of the list above: 102 % off, 1.6 times the traced light) were taken with the defect that the correction at the end of worklog 160 describes, which takes light away. That way was left for the traced light, so no weights of this worklog are concerned.
