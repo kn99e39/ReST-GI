@@ -288,28 +288,32 @@ class MeshSceneAdapter:
         catch_up() or an edit with mitsuba=True. For passes that run on the scene for kernels, which follows the carrier (FirstHitRenderer.on_kernels says
         whether all of a renderer's do): moving the vertices, making the ray tracing structures of Mitsuba and its emitters' bounds anew took 8 ms of a frame of the Dining Room
         (WL150B). A Mitsuba scene that the caller holds himself (to path trace it) is not guarded: ask ``behind``."""
-        poses = {name: np.array(pose, np.float64).reshape(4, 4) for name, pose in poses.items()}
+        if not poses:
+            return self.catch_up() if mitsuba else None
+        names, matrices = list(poses), np.stack([np.asarray(pose, np.float64).reshape(4, 4) for pose in poses.values()])
+        poses = dict(zip(names, matrices))
         if "_meshes_beside" not in self.__dict__:
             self._meshes_beside = {s.id() for s in self.mitsuba_scene.shapes() if s.is_mesh() and s.is_emitter()} - set(carrier.index)
-        for name in poses:
-            if name not in self._meshes_beside and (name not in carrier.index or carrier.specs[carrier.index[name]].kind != "mesh"):
-                raise KeyError(f"{name}: no mesh among the carrier's surfaces, and no emitter")
+        kept = self.__dict__.get("_placing")                                    # (nearly always the same shapes as at the last edit)
+        if kept is None or kept[0] is not carrier or kept[1] is not carrier.specs or kept[2] != names:
+            for name in names:
+                if name not in self._meshes_beside and (name not in carrier.index or carrier.specs[carrier.index[name]].kind != "mesh"):
+                    raise KeyError(f"{name}: no mesh among the carrier's surfaces, and no emitter")
+            rows = [k for k, name in enumerate(names) if name in carrier.index]
+            on = [carrier.index[names[k]] for k in rows]
+            frames = np.array([np.asarray(carrier.specs[i].to_world, np.float64).reshape(4, 4) for i in on]).reshape(-1, 4, 4)     # (a surface can be described in a frame of its own)
+            kept = self._placing = carrier, carrier.specs, names, np.array(rows, dtype=np.int64), np.array(on, dtype=np.int64), frames
         self._stands.behind.update(poses)
         if mitsuba:
             self.catch_up()
-        carrier.set_poses({name: pose @ self._frame_of(carrier.specs[carrier.index[name]]) for name, pose in poses.items() if name in carrier.index})     # (a surface can be described in a frame of its own)
+        rows, on, frames = kept[3:]
+        if len(rows):
+            carrier.move(on, matrices[rows] @ frames)
         beside = carrier.__dict__.setdefault("beside", {})
         for name in poses.keys() & self._meshes_beside:
             if not np.array_equal(beside.get(name, IDENTITY), poses[name]):
                 beside[name] = poses[name]
                 carrier.pose_revision += 1
-
-    def _frame_of(self, spec):
-        """[4, 4] (numpy): the ``to_world`` of a surface, kept as an array."""
-        frames = self.__dict__.setdefault("_frames", {})
-        if frames.get(spec.shape_id, (None, None))[0] is not spec:
-            frames[spec.shape_id] = spec, np.array(spec.to_world, np.float64).reshape(4, 4)
-        return frames[spec.shape_id][1]
 
     def _called(self, name):
         """What a mesh is called among the parameters of Mitsuba's scene: its id, or, where the file gave it none, something else, found by its vertices."""

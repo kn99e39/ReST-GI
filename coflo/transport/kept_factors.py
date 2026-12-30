@@ -33,6 +33,8 @@ a lobed one make of them.
 
 Which factors no longer hold is known on the device; how many there are, the host has to know before it can send off their making. ``ahead`` asks it as soon as the geometry is there: a composition does so first
 of all (compose.coflo_total), and when it comes to the generator, half a frame later, the answer has arrived. So exactly the factors that do not hold are made again.
+All that the factors are made of and make, up to the numbers of the modes, goes to a stream of its own: the first response and the first coupling of the build do not need it, nor it these, and both are small launches, which one after
+the other leave much of the device idle.
 """
 
 from pathlib import Path
@@ -90,6 +92,7 @@ class KeptFactors:
         self.modes = Modes(self.split, model)
         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
         self.geometry, self._asked, self._answer, self.renewed = None, None, None, 0                 # renewed: how many patches had c and a made again by the last follow()
+        self._aside, self._source = None, None                  # the stream of the factors; the source state that it knows to be there
         self.program = Program(Path(__file__).with_suffix(".cu"))
         self._sets = torch.zeros(self.P, dtype=torch.uint8, device=car.device)                      # of every patch in the order of ``_all``: 0: a flat one, 2: another
         self._all = torch.cat((self.split.flat_patches, self.directed))
@@ -97,10 +100,35 @@ class KeptFactors:
 
     # ------------------------------------------------------------------------------------------------ the factors
     @torch.no_grad()
-    def ahead(self, geometry):
-        """Asks the device which factors hold at this geometry, for a follow() that comes later. Nothing of the factors changes here."""
-        if geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry):
+    def ahead(self, geometry, source=None):
+        """Asks the device which factors hold at this geometry, for a follow() that comes later. Nothing of the factors changes here. source: the source state that incident() will be asked with, when its launches are sent off (and no
+        later ones: what comes after them is not waited for)."""
+        known = geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry)
+        if known and source is None:
             return self
+        with self._apart():
+            if not known:
+                self._ask(geometry)
+        self._source = source
+        return self
+
+    beside = True                                               # whether the factors have their own stream
+
+    @contextlib.contextmanager
+    def _apart(self, wait=True):
+        """The stream of the factors. wait: after all that the present one was told so far (what the factors read is on its way there, and who read what they free)."""
+        if not self.token.is_cuda or not self.beside:
+            yield
+            return
+        if self._aside is None:
+            self._aside = torch.cuda.Stream(priority=-1)
+        line = torch.cuda.current_stream()
+        if wait:
+            self._aside.wait_stream(line)
+        with torch.cuda.stream(self._aside):
+            yield
+
+    def _ask(self, geometry):
         with _by_tensor_cores():
             token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
         asked = self._asked = dict(geometry=geometry, token=token, axes=axes)
@@ -122,6 +150,8 @@ class KeptFactors:
             self.renewed = 0
             return self
         self.ahead(geometry)
+        if self._aside is not None:
+            torch.cuda.current_stream().wait_stream(self._aside)
         asked, self._asked = self._asked, None
         m, token = self.model, asked["token"]
         self.Q = Fn.softplus(m.head_Q(token)).view(self.P, 3, m.RHO, self.K)
@@ -169,6 +199,18 @@ class KeptFactors:
     @torch.no_grad()
     def incident(self, geometry, source, into=None):
         """The learned incident Global state E at this geometry for a split source state with moments. into: an incident state to add it to, in place of a new one."""
+        with self._apart(wait=self._source is not source):
+            flat, full = self._numbers(geometry, source)
+        self._source = None
+        if self._aside is not None:
+            torch.cuda.current_stream().wait_stream(self._aside)
+        E, add = SplitField.unset(self.split, INCIDENT) if into is None else into, into is not None
+        self.modes.flat(E, slice(None), flat, add)
+        self.modes.directed(E, full, add=add)
+        return E
+
+    def _numbers(self, geometry, source):
+        """What the modes count for: ([flat patches, 3, R], summed over the bins; [the others, NB, 3, R])."""
         self.follow(geometry)
         moments = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).contiguous()
         if moments.is_cuda:
@@ -179,10 +221,7 @@ class KeptFactors:
             u = torch.einsum("pbckr,pbrc->pck", self.c, moments)[..., None]                         # [P, 3, K, 1]
         g = torch.matmul(self.Q, u).sum(0, keepdim=True)                                            # [1, 3, RHO, 1]
         z = torch.matmul(self.receive, g * torch.exp(self.model.log_scale))                         # [P, 3, K, 1]
-        E, add = SplitField.unset(self.split, INCIDENT) if into is None else into, into is not None
-        self.modes.flat(E, slice(None), self._given_out(self.flat, z, self.split.flat_patches), add)
-        self.modes.directed(E, self._given_out(self.full, z, self.directed), add=add)               # [n, NB, 3, R]
-        return E
+        return self._given_out(self.flat, z, self.split.flat_patches), self._given_out(self.full, z, self.directed)
 
     def _given_out(self, a, z, patches):
         """a [patches, .., 3, R, K] times the latent z [P, 3, K, 1] of these patches: [patches, .., 3, R]."""

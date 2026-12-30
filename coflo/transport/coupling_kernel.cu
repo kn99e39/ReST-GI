@@ -285,11 +285,12 @@ KERNEL lie(unsigned n, Coupling c) {
 }
 
 // ------------------------------------------------------------------------------------------------- links between clusters (cluster_relation.py)
-// What is far crosses in four steps: what every patch sends in the directions of the map of its surface (radiate), what every cluster shows of it (rise), the links (cross), what arrives at every patch onto its cells or its directions (fall)
+// What is far crosses in four steps: what the patches that keep directions send in those of the map of their surface (radiate), what every cluster shows of this and of what the others send, which is the same in every direction (rise), the
+// links (cross), what arrives at every patch onto its cells or its directions (fall)
 struct Links {
     const int *links;                       // [.., 8] (cluster_relation.cu)
     const bool *used;                       // [2, nodes]: whether a link arrives at a node (a patch, always); whether one leaves it
-    float *sent, *shown, *arrives;          // [patches, T T, 3]: radiance; [nodes, T T, 3]: radiance x area; [patches, T T, 3]: radiance x solid angle, that is the light on a square that faces it
+    float *sent, *shown, *arrives;          // [patches that keep directions, T T, 3]: radiance; [nodes, T T, 3]: radiance x area; [patches, T T, 3]: radiance x solid angle, that is the light on a square that faces it
     const float *light;                     // .. as arrives, for reading
     // which cells of a patch the light from far away reaches, by the direction bin it comes from [patches, NB], and those on which nothing lies [patches]; the share of each cell on which nothing lies [patches, CELLS],
     // null: all of all; [patches, T T]: what the light of a patch's links counts for in these cells, below 0: in those on which nothing lies (ClusterRelation, cluster_relation.cu: lay_out)
@@ -322,25 +323,28 @@ FN float shows_clear(const Clusters &k, const Links &f, int p, int texel, size_t
 }
 enum { L_TO, L_FROM, L_WAY_TO, L_WAY_FROM, L_COEF = 6, L_ALL = 8 };
 
-KERNEL radiate(unsigned n, Coupling c, Senders l, Clusters k, Links f) {
+KERNEL radiate(unsigned n, Coupling c, Senders l, Clusters k, Links f, const int *directed) {       // directed: which these patches are, in the order of ``sends``
     LANE(n);
-    const int p = lane / (k.T * k.T), way = k.bins[lane], from = p < c.NP ? c.sends[p] : NOBODY;
+    const int D = k.T * k.T, p = directed[lane / D], way = k.bins[size_t(p) * D + lane % D], from = c.sends[p];
     float L[3] = {0, 0, 0}, *to = f.sent + 3 * size_t(lane);
     if (way != -1 && from != NOBODY && !(c.unlit && c.unlit[p]))
         leaving(c, l, p, from, unsigned(way) >> 24, Cell(0), ((way >> 12 & 4095) + .5f) / 4096, ((way & 4095) + .5f) / 4096, L);
     to[0] = L[0], to[1] = L[1], to[2] = L[2];
 }
 
-KERNEL rise(unsigned n, Clusters k, Links f) {
+KERNEL rise(unsigned n, Coupling c, Clusters k, Links f) {
     LANE(n);
     const int D = k.T * k.T, node = lane / D, texel = lane % D;
     if (!f.used[k.N + node]) return;
     float sum[3] = {0, 0, 0}, *to = f.shown + 3 * size_t(lane);
-    const size_t first = row_at(k, node, texel, 0);
+    const size_t first = row_at(k, node, texel, 0), cells = c.S * c.S;
     for (int r = 0; r < k.size[node]; ++r) {
-        const int p = k.patch[k.begin[node] + r];
         const float a = k.seen[first + r];
-        if (a > 0) take(sum, a, f.sent + 3 * (size_t(p) * D + texel));
+        if (!(a > 0)) continue;
+        const int p = k.patch[k.begin[node] + r], from = p < c.NP ? c.sends[p] : NOBODY;
+        if (from == NOBODY || (c.unlit && c.unlit[p])) continue;
+        if (from < 0) take(sum, a, f.sent + 3 * (size_t(-1 - from) * D + texel));
+        else if (k.bins[size_t(p) * D + texel] != -1) take(sum, a, c.flat + (from * (cells + c.wide_cells) + cells) * 3);      // the mean of the whole patch: its cell of level 0
     }
     to[0] = sum[0], to[1] = sum[1], to[2] = sum[2];
 }

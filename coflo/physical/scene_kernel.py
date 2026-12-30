@@ -697,6 +697,7 @@ class KernelScene:
         if parts.members["glow"] is not None:
             self._glow, self._lamps = (parts.members[k].cpu().numpy().astype(np.float64) for k in ("glow", "light"))
             self.lamp = torch.empty((len(self._glow), 8), dtype=torch.float32, device="cuda")
+        self._pairs, self._taken = np.array(self._on_carrier, dtype=np.int64).reshape(-1, 2).T, -1           # (shapes, their surfaces); the last of the carrier's edits that is in the poses (SurfaceCarrier.standing)
         self._seen, self._revision, self._given, self._kernels = {}, None, {}, {}
         unknown = [name for name in loose if name not in self.shape_ids]
         if unknown:
@@ -715,15 +716,17 @@ class KernelScene:
     def _read_poses(self):
         """Takes the carrier's present poses. Returns the shapes whose pose is another one than before."""
         car, moved = self.carrier, []
-        new = [(k, car.world[i][0]) for k, i in self._on_carrier if self._seen.get(k) is not car.world[i][0]]
-        if new:
-            some = [k for k, _ in new]
-            self._seen.update(new)
-            world = np.stack([m.numpy() for _, m in new])
+        to_world, stamp = car.standing()
+        shapes, surfaces = self._pairs
+        new = stamp[surfaces] > self._taken
+        self._taken = stamp.max(initial=0)
+        if new.any():
+            some = shapes[new]
+            world = to_world[surfaces[new]]
             pose = (world @ self._undone[some])[:, :3]
             pose[(world == self._stood[some]).all((1, 2))] = np.eye(4)[:3]                                            # (where it was loaded: no motion, to the bit)
             other = (pose != self._poses[some]).any((1, 2))
-            moved = np.array(some)[other].tolist()
+            moved = some[other].tolist()
             self._poses[moved] = pose[other]
         for name, pose in getattr(car, "beside", {}).items():
             k = self._numbers_of[name]

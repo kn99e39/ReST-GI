@@ -496,6 +496,8 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         t.lap("generator")
     s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, generator is not None, source, chain.rows)
     lap("source")
+    if states is not None and hasattr(generator, "ahead"):      # (from here on the generator's light is made beside the first flight)
+        generator.ahead(geometry, s)
     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)
     C = lambda x, k, into=None, **kw: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, into=into, states=states, **kw)
     incident, after = None, generator is not None and not late and states is not None

@@ -185,9 +185,9 @@ class ShapeCover:
         self._kept[G][1] = torch.cat((points, self._on_meshes(G, at)[1]))
         return row, self._kept[G][1]
 
-    def sample(self, patches, G, known=None):
+    def sample(self, patches, G, known=None, meanwhile=None):
         """The covered points of a G x G grid of cell midpoints (u index first) on each of these patches: ([n, G * G] bool on the device, their numbers, and
-        whether they are others than in ``known``, an exposure's (code, e))."""
+        whether they are others than in ``known``, an exposure's (code, e)). meanwhile: a function to call when all is sent off, before the host waits for the answer."""
         patches = np.asarray(patches, np.int64)
         n, step, dev = len(patches), max(1, LANES // (G * G)), self.car.device
         found = torch.empty((n, G * G), dtype=torch.bool, device=dev)
@@ -200,6 +200,8 @@ class ShapeCover:
             self.cover(len(some) * G * G, self.charts.set(row=row, points=points), self.shapes.given, some, G, found[k:], told[0, k:], code, exposed, told[1, k:], self.bodies)
         self.charts.set(row=None, points=None)
         self._told = Told(told, self._told)
+        if meanwhile is not None:
+            meanwhile()
         count, other = self._told.numbers()
         return found, count.copy(), other > 0
 
@@ -290,32 +292,45 @@ class Exposure:
         self.sampler.place(k, pose)
         self.revision = None
 
-    def update(self):
-        """Bring the exposure to the carrier's current poses. Returns whether the covered points of any patch are others than before.
+    def update(self, meanwhile=None):
+        """Bring the exposure to the carrier's current poses. Returns whether the covered points of any patch are others than before. meanwhile: a function that sends off work that needs nothing of this; it is called once, when all rays
+        of this update are on their way and the host would wait for what they find.
 
         The host has to know which patches are covered, and waits for the device twice. That is asked by a stream of its own, so that the answers do not wait for all that the device was told before: it
         goes on with that in the meantime."""
+        waiting = [] if meanwhile is None else [meanwhile]
         if self.revision == self.car.pose_revision:
+            for f in waiting:
+                f()
             return False
         scene = getattr(self.sampler, "scene", None)
         if scene is not None:
             scene.follow()
         if torch.device(self.car.device).type != "cuda" or not isinstance(self.sampler, ShapeCover):
-            return self._update()
+            changed = self._update()
+            for f in waiting:
+                f()
+            return changed
         main = torch.cuda.current_stream()
+
+        def others():
+            if waiting:
+                with torch.cuda.stream(main):
+                    waiting.pop()()
         if self._aside is None:
-            self._aside = torch.cuda.Stream()
+            self._aside = torch.cuda.Stream(priority=-1)                        # (the host waits for it: no line goes before)
             main.synchronize()                                                  # (all that this object was made of is there)
         if scene is not None:
             scene.placed.wait(self._aside)
         with torch.cuda.stream(self._aside):
-            changed = self._update()
+            changed = self._update(meanwhile=others)
+        others()
         main.wait_stream(self._aside)
         for x in (self.row, self.code, self.stamp, self._covered, self.partial, self._source, self._fresh, self._partial32, self.e):
             x.record_stream(main)                                               # (their memory is not given to anybody of the other stream while this one may still read it)
         return changed
 
-    def _update(self):
+    def _update(self, **settings):
         G, first = self.grid, not self.version
         self.revision = self.car.pose_revision
         asked = self.sampler.asked()
@@ -327,7 +342,7 @@ class Exposure:
             some = self.sampler.sample(asked, self.scout)[1]
             count[asked[some == self.scout ** 2]] = G * G
             patches = asked[(some > 0) & (some < self.scout ** 2)]
-        found, covered, other = self.sampler.sample(patches, G, None if first else (self.code, self.e))
+        found, covered, other = self.sampler.sample(patches, G, None if first else (self.code, self.e), **settings)
         count[patches] = covered
         changed = count != self._count
         changed[patches] |= other
@@ -485,7 +500,9 @@ class Exposure:
             if not len(at):
                 continue
             if values.dtype == torch.float32 and values.is_contiguous() and values.shape[3] == 1:
-                self.program.normalised(len(at) * values.shape[1], mine, M, values.shape[1], N, values)
+                out = torch.empty((len(at), values.shape[1], N, 3), dtype=torch.float32, device=values.device)
+                self.program.normalised(out.numel() // 3, mine, M, values.shape[1], N, values, out)
+                self.program.put_back(out.numel(), mine, values.shape[1] * N * 3, out, values)
             else:
                 self._normalise(values, r, at, M)
         return [values for values, _ in parts]

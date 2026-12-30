@@ -97,6 +97,11 @@ _more_rays = [2.]               # room for the light samples of a camera sample 
 _more_records = [0]            # read points of a sample behind those it is sure to have room for: a path that crosses a medium leaves one at every crossing; it grows where that does not do
 
 
+def _held(struct):
+    """The tensors that a structure for kernels points to now, as long as somebody has this list."""
+    return [_held(x) if hasattr(x, "_given") else x for x in struct._given.values()]
+
+
 def pixel_count(resolution):
     """Pixels of a film: resolution is the edge of a square film or (width, height)."""
     if isinstance(resolution, (tuple, list)):
@@ -292,7 +297,7 @@ class KernelCamera:
     def start(self, max_delta=8, min_lobe="bin", reads=None, points=True, before=None):
         """Sends off the rays of trace_first (or of ``whole``), which ask no state: a caller that knows its view before the state is there gives the device this work while it prepares the state, and hands the
         answer over later (``passed``). It is (sums, the records' tensors, reads, how many records there are and how many of them have no address, [1] each on the device, late: see _gather).
-        points: whether the records say which points of the scene they are; whole() asks their addresses alone. before: a function to call when all is ready, before the first launch."""
+        points: whether the records say which points of the scene they are; whole() asks their addresses alone. before: a function to call when all is ready, which is given the one that sends the launches off, and has to call it."""
         car, n, program = self.car, self.pixels, self.program
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         chains, sky = self.chains, self.sky
@@ -328,22 +333,25 @@ class KernelCamera:
                           place=torch.empty((many, 2), dtype=torch.float32, device="cuda") if self.apart else None) if self._wants_shots or self.apart else None
         shots = program.struct("Shots", **(self.shots or dict(key=None, shade=None, place=None)))
         given, hits, charts, run = self.scene.given(program), hit_address(self.scene, car).given_to(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
-        ask, done = ray_kernel(program, "unhidden"), 0
-        if before is not None:
-            before()
-        while done < self.spp:
-            per = min(self.batch, self.spp - done)
-            view.set(first=done, per=per)
-            step = max(1, LAUNCH // per)                                        # pixels of a launch
-            for offset in range(0, n, step):
-                view.set(offset=offset)
-                lanes = min(step, n - offset) * per
-                room = math.ceil(lanes * (suns + _more_rays[0]))
-                waiting = program.struct("Waiting", **{k: torch.empty(room * m, dtype=torch.float32, device="cuda") for k, m in (("from", 4), ("along", 4), ("light", 3))}, count=torch.zeros(1, dtype=torch.int32, device="cuda"), room=room)
-                run(lanes, given, hits, charts, view, glints, light, map_, sums, records, shots, waiting)
-                ask(room, given, waiting, sums)
-                waits.append((waiting._given["count"], lanes, room))
-            done += per
+        ask = ray_kernel(program, "unhidden")
+
+        def send(done=0):
+            self._holds = [_held(x) for x in (given, hits, charts, view, glints, light, map_, sums, records, shots)], getattr(getattr(self.scene, "_group", None), "memory", None)       # (whoever launched this can be beside others, who go on)
+            while done < self.spp:
+                per = min(self.batch, self.spp - done)
+                view.set(first=done, per=per)
+                step = max(1, LAUNCH // per)                                    # pixels of a launch
+                for offset in range(0, n, step):
+                    view.set(offset=offset)
+                    lanes = min(step, n - offset) * per
+                    room = math.ceil(lanes * (suns + _more_rays[0]))
+                    waiting = program.struct("Waiting", **{k: torch.empty(room * m, dtype=torch.float32, device="cuda") for k, m in (("from", 4), ("along", 4), ("light", 3))}, count=torch.zeros(1, dtype=torch.int32, device="cuda"),
+                                             room=room)
+                    run(lanes, given, hits, charts, view, glints, light, map_, sums, records, shots, waiting)
+                    ask(room, given, waiting, sums)
+                    waits.append((waiting._given["count"], lanes, room))
+                done += per
+        send() if before is None else before(send)
         self._waits = waits
         return out, rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, light, map_, sums, records, rows) if tables or sky is not None else None
 

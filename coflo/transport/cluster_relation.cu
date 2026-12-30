@@ -10,7 +10,7 @@ constexpr int SEGMENTS = 16;            // of a link, and the rays of a directio
 constexpr float NEAR_PI = 3.14159265358979f;
 enum { TO, FROM, WAY_TO, WAY_FROM, REACH, BITS, COEF, SPARE };      // of a link: the node that receives, the one that sends; where the direction lies on the map of each (packed); 1 / squared distance, and what the map makes too little of it (shortened); the
                                                                     // segments that count (bits 16 .. 31) and those of them that pass the shapes that stand (0 .. 15); the visible share over the squared distance
-enum { MADE, OPEN, ASKED, LOOKED, ENTRIES, QUEUE };                 // what an update counts (cluster_relation.py): links made; links whose way meets a box, and those of them of which a segment does; rays; entries; then the pairs of
+enum { MADE, OPEN, ASKED, LOOKED, ENTRIES, NEAR, QUEUE };                 // what an update counts (cluster_relation.py): links made; links whose way meets a box, and those of them of which a segment does; rays; entries; then the pairs of
                                                                     // every round
 
 struct Rule {                           // what is far (cluster_relation.py)
@@ -156,12 +156,20 @@ KERNEL aim(unsigned n, Clusters c, const int *links, int first, const int *tally
     int *to = spots + size_t(lane) * 2 * SEGMENTS;
     aimed(c, l[TO], l[WAY_TO], to), aimed(c, l[FROM], l[WAY_FROM], to + SEGMENTS);
 }
-// .. of the links ``list``; those of which a segment that passes what stands meets the box of a moving shape are asked again: some [..]: their places in the list, with the segments that do in SPARE
-KERNEL aim_again(unsigned n, Clusters c, const int *kind, int *links, const int *list, Bodies m, int *tally, int *spots, int *some) {
+// The same for links that stand, all of them, once: it is a matter of the two nodes at rest
+KERNEL aim_stood(unsigned n, Clusters c, const int *links, int first, int *spots) {
+    LANE(n);
+    const size_t k = size_t(first) + lane;
+    const int *l = links + k * LINK;
+    int *to = spots + k * 2 * SEGMENTS;
+    aimed(c, l[TO], l[WAY_TO], to), aimed(c, l[FROM], l[WAY_FROM], to + SEGMENTS);
+}
+// Of the links ``list`` those of which a segment that passes what stands meets the box of a moving shape are asked again: some [..]: their numbers, with the segments that do in SPARE. spots: of every link that stands
+KERNEL aim_again(unsigned n, Clusters c, const int *kind, int *links, const int *list, Bodies m, int *tally, const int *spots, int *some) {
     LANE(n);
     if (int(lane) >= tally[OPEN]) return;
-    int *l = links + size_t(list[lane]) * LINK, *to = spots + size_t(lane) * 2 * SEGMENTS;
-    aimed(c, l[TO], l[WAY_TO], to), aimed(c, l[FROM], l[WAY_FROM], to + SEGMENTS);
+    int *l = links + size_t(list[lane]) * LINK;
+    const int *to = spots + size_t(list[lane]) * 2 * SEGMENTS;
     unsigned ask = 0;
     for (int k = 0; k < SEGMENTS; ++k) {
         if (!(l[BITS] >> k & 1)) continue;
@@ -170,7 +178,7 @@ KERNEL aim_again(unsigned n, Clusters c, const int *kind, int *links, const int 
         if (on_its_way(m, kind[l[TO]], from, 1 / most(far, 1e-12f) * way, far)) ask |= 1u << k;
     }
     l[SPARE] = int(ask);
-    if (ask) some[atomicAdd(tally + ASKED, 1)] = lane;
+    if (ask) some[atomicAdd(tally + ASKED, 1)] = list[lane];
 }
 
 // Whom a ray asks that starts on a patch: everything; the body that the patch belongs to; everything but this body. kind [patches]: the bit of that body, 0 where nothing is kept for it (KernelScene.kinds)
@@ -214,10 +222,10 @@ KERNEL looks_out(unsigned n, Scene scene, Clusters c, const int *kind, const int
     }
 }
 // Links of which it is known what stands in their way: what the moving shapes take of them comes on top of it for now, and is not kept
-KERNEL see_again(unsigned n, Scene scene, Clusters c, const int *kind, int *links, const int *list, const int *some, const int *tally, const int *spots, float lift) {
+KERNEL see_again(unsigned n, Scene scene, Clusters c, const int *kind, int *links, const int *some, const int *tally, const int *spots, float lift) {
     LANE(n);
     if (int(lane) >= tally[ASKED]) return;
-    int *l = links + size_t(list[some[lane]]) * LINK;
+    int *l = links + size_t(some[lane]) * LINK;
     const int *at = spots + size_t(some[lane]) * 2 * SEGMENTS, kinds = kinds_of(OTHERS, kind[l[TO]]);
     const unsigned counts = unsigned(l[BITS]) >> 16, ask = l[SPARE];
     unsigned pass = l[BITS] & 0xffff;
@@ -291,8 +299,8 @@ FN vec ray(const Rays &q, const float *cell, int bin, int place) {
 }
 FN int eighth(double x) { return between(int(x * 256), 0, 255); }
 
-// The patches with a moving shape in their reach (near: now, or at the update before): around [patches, boxes]: how far from the middle of a patch the shape in each of the boxes matters (below zero: never)
-KERNEL reached(unsigned n, Clusters c, const float *around, Bodies m, unsigned char *now, unsigned char *near) {
+// The patches with a moving shape in their reach, now or at the update before (near [patches], many [1] of them): around [patches, boxes]: how far from the middle of a patch the shape in each of the boxes matters (below zero: never)
+KERNEL reached(unsigned n, Clusters c, const float *around, Bodies m, unsigned char *now, int *near, int *many) {
     LANE(n);
     const float *a = c.ball + 4 * size_t(lane), *reach = around + size_t(lane) * m.count;
     const bool before = now[lane];
@@ -303,13 +311,15 @@ KERNEL reached(unsigned n, Clusters c, const float *around, Bodies m, unsigned c
         for (int j = 0; j < 3; ++j) { const float d = fmaxf(fmaxf(m.boxes[6 * k + j] - a[j], a[j] - m.boxes[6 * k + 3 + j]), 0.f); gap += d * d; }
         is = sqrtf(gap) <= reach[k];
     }
-    now[lane] = is, near[lane] = is || before;
+    now[lane] = is;
+    if (is || before) near[atomicAdd(many, 1)] = lane;
 }
 // The rays of the patches ``near``, which stand: those whose way meets the box of a moving shape before it ends, or gets as far from the patch as anything near can be (reach), are listed. The others end as they end without these shapes
-KERNEL pick(unsigned n, Clusters c, Rays q, const unsigned char *near, const float *reach, Bodies m, const int *stands, const float *before, int *hits, int *list, int *tally) {
+KERNEL pick(unsigned n, Clusters c, Rays q, const int *near, const float *reach, Bodies m, const int *stands, const float *before, int *hits, int *list, int *tally) {
     LANE(n);
-    const int all = q.nz * q.nphi * SEGMENTS, p = lane / all, k = lane % all, bin = k / SEGMENTS, cell = k % SEGMENTS;
-    if (!near[p]) return;
+    const int all = q.nz * q.nphi * SEGMENTS, k = lane % all, bin = k / SEGMENTS, cell = k % SEGMENTS;
+    if (int(lane / all) >= tally[NEAR]) return;
+    const int p = near[lane / all];
     const size_t at = size_t(p) * all + k;
     const float *x = c.cell + (size_t(p) * CELLS + cell) * 9;
     if (on_its_way(m, q.kind[p], read(x), ray(q, x, bin, place_in_bin(bin, cell)), least(before[at], reach[p]))) list[atomicAdd(tally + LOOKED, 1)] = int(at);

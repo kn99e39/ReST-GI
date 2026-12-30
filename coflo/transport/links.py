@@ -149,13 +149,13 @@ def rest_poses(car):
     if "unstretch" not in kept:
         kept["unstretch"] = torch.stack([car._charts[i][1].cpu() if i in car._charts else torch.linalg.inv(_stretch(sp.to_world)) for i, sp in enumerate(car.specs)])
     if kept.get("revision") != car.pose_revision:
+        to_world, stamp = car.standing()
         if "host" not in kept:
-            kept["host"], kept["of"] = torch.empty((len(car.world), 4, 4), dtype=DT), [None] * len(car.world)
-        moved = [i for i, pair in enumerate(car.world) if kept["of"][i] is not pair]
-        for i in moved:
-            kept["of"][i] = car.world[i]
-        if moved:
-            kept["host"][moved] = torch.stack([car.world[i][0] for i in moved]) @ kept["unstretch"][moved]
+            kept["host"], kept["taken"] = torch.empty((len(car.world), 4, 4), dtype=DT), -1
+        moved = np.flatnonzero(stamp > kept["taken"])
+        kept["taken"] = stamp.max(initial=0)
+        if len(moved):
+            kept["host"].numpy()[moved] = to_world[moved] @ kept["unstretch"].numpy()[moved]
         kept["poses"] = kept["host"].to(car.device, non_blocking=True)
         kept["revision"] = car.pose_revision
     return kept["poses"]

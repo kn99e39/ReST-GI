@@ -410,8 +410,25 @@ class FirstHitRenderer:
         """Bring the relation (and the scene for kernels) to the carrier's current poses (when they changed) and rebuild the state. Returns the
         seconds per kind of step: update (relation), geometry (the generator's inputs), source, response, coupling, generator, chains, assemble. The device
         may still be at work then; reading the times waits for it (coflo.physical.stages.Stages).
-        view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state, and are sent off while the host prepares the relation, for which
-        the device would wait."""
+        view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state. They are then traced beside the build, which goes before them in a line (stream) of its own: it
+        is made of many small launches, some of which wait for the host, and leaves much of the device to them (``beside``: False puts all in one line)."""
+        if view is None or not self.beside or not self._by_kernels(view.get("adapter") or self.adapter, self._material()):
+            return self._update(view)
+        if self._line is None:
+            self._line = torch.cuda.Stream(priority=-1)
+        main = torch.cuda.current_stream()
+        self._line.wait_stream(main)                    # (what was launched before, the last image among it, reads what this build frees and writes)
+        self._caller = main
+        try:
+            with torch.cuda.stream(self._line):
+                return self._update(view)
+        finally:
+            self._caller = None
+            main.wait_stream(self._line)
+
+    beside, _line, _caller = True, None, None
+
+    def _update(self, view):
         stages, self._drawn = Stages(), None
         ahead = getattr(self.coupling, "ahead", None) if self._relation_revision != self.carrier.pose_revision else None
         if ahead is not None:                           # the rays of the relation ask nothing but the poses, of the lights not even whether they are the same: the device has work while the host prepares the rest
@@ -438,15 +455,19 @@ class FirstHitRenderer:
             stages.lap("source")
             if view is not None and self.points.sky.revision == self.carrier.pose_revision and (self.chains is None or self.chains.revision == self.carrier.pose_revision):
                 view, cover = self._view(**view), getattr(self.coupling, "exposure", None)
-                def covered():                          # (the host waits for the covered points: their small launches go before the long one of the camera, which is ready to be sent off by then)
+
+                def covered(send=lambda: None):         # (the host waits for the covered points: their small launches go before the long one of the camera, which is sent off when the last of them is)
                     stages.lap("trace")
-                    if cover is not None:
-                        cover.update()
+
+                    def meanwhile():
+                        stages.lap("update")
+                        self._beside(send)
+                        stages.lap("trace")
+                    meanwhile() if cover is None else cover.update(meanwhile)
                     stages.lap("update")
                 if self._by_kernels(view["adapter"], self._material()):
                     camera = self._camera(view, self.chains)
                     self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"], points=False, before=covered)
-                    stages.lap("trace")
                 else:
                     covered()
         if self._relation_revision != self.carrier.pose_revision:
@@ -464,6 +485,19 @@ class FirstHitRenderer:
         self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
         self.seconds = stages
         return stages
+
+    def _beside(self, send):
+        """Sends the camera's launches off, by the line of the caller of update(): the build goes on in its own beside them."""
+        main, line = self._caller, torch.cuda.current_stream()
+        if main is None:
+            return send()
+        main.wait_stream(line)                          # (what the camera reads is on its way there)
+        with torch.cuda.stream(main):
+            send()
+        reader = main.record_event()
+        for part in (self.chains, self.points):         # .. and is not written to again before it has done so (which happens only where a launch had too few lanes)
+            if part is not None:
+                part.reader = reader
 
     def _composed(self, points, stages):
         """The state at the present poses. points: the source state for coflo_total (its ``source``)."""
