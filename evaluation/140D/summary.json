@@ -1,0 +1,54 @@
+{
+ "held": [
+  [
+   "LR3, weights of f090410f's inputs, on those inputs",
+   "2.09",
+   "4.8"
+  ],
+  [
+   "LR3, the same weights on the repaired inputs",
+   "2.12",
+   "4.9"
+  ],
+  [
+   "LR3, trained on the repaired inputs",
+   "2.10",
+   "4.7"
+  ],
+  [
+   "BMW27, trained on the repaired inputs",
+   "7.1",
+   "7.0"
+  ]
+ ],
+ "pictures": [
+  [
+   "LR3 before the repair",
+   "3.56",
+   "3.51"
+  ],
+  [
+   "LR3 repaired, the same weights",
+   "3.39",
+   "3.38"
+  ],
+  [
+   "LR3 repaired, new weights",
+   "3.37",
+   "3.35"
+  ],
+  [
+   "BMW27, price 4e-4",
+   "3.27",
+   "3.44"
+  ],
+  [
+   "BMW27, default states (RTX 3090)",
+   "1.68",
+   "-"
+  ]
+ ],
+ "worklog": "docs/worklogs/140D_WORKLOG_LR3_AND_BMW27_ON_THE_MERGED_PARTITION.md",
+ "commit": "f090410f (140E, LR3 before) and 1cccfc34 (repaired)",
+ "date": "2026-12-31"
+}

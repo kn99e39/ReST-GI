@@ -1,0 +1,6 @@
+#!/bin/bash
+# pictures.sh SCENE NAME "VIEW;VIEW" [--spp N] LABEL=FILE ..: worklog 140D: pictures of a mesh scene with the new weights against path tracing (experiments/coflo140c/bench.py) on the main checkout (or the copy of the code CODE=folder), through the GPU lock of the owner's PC
+W=C:/Projects/ReST-GI; D=$W/results/coflo140d; s=$1; n=$2; v=$3; shift 3; mkdir -p /c/Projects/ReST-GI/results/coflo140d/pictures; cd /c/Projects/ReST-GI
+export PYTHONUTF8=1 MI_DEFAULT_VARIANT=cuda_ad_rgb COFLO140C_DEVICE=.75 COFLO140C_KEPT=$D/kept COFLO140C_REFS=C:/Projects/ReST-GI_wt144/results/position_free/data/refs C=${CODE:-$W} PYTHONPATH="${CODE:-$W};${CODE:-$W}/experiments/coflo140c;${CODE:-$W}/experiments/coflo140"
+export COFLO140_LR3=$W/results/coflo140a/from69/scene_lr3_local/scene_local.xml COFLO140_BMW27=$W/results/coflo140a/from69/scenes_bmw27/scene_bmw27_noglass.xml
+bash results/coflo150a/gpu.sh -t 170 external/8dna26/.venv-cu128/Scripts/python.exe results/coflo150a/capped.py 30 $C/experiments/coflo140c/bench.py $s $D/pictures/$n.json --pictures "$v" "$@" > results/coflo140d/pictures/$n.log 2>&1 < /dev/null; echo "exit $?"; grep "error\|Error" results/coflo140d/pictures/$n.log | cut -c1-260 | tail -8

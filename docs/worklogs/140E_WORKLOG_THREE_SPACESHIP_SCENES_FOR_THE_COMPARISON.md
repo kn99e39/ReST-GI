@@ -34,4 +34,14 @@ Weights (sha256): original b53ddcd4.., pillars 1edd7699.., floor b4eba520.. (`re
 ## 2. What the second stage waits for
 
 - **The form factors change** with the repair of WL158F (things that lie in one another: the pillars reach 3.6 cm into the floor): by 6.6 to 7 % in these three scenes, by the measurement of its session. Weights made before it do not belong to the renderer after it; the traced light stays valid, as it depends on the carriers alone. The first stage is made again after that merge.
-- **The size of the floor's patches** (5 m now). Every order composed, floor scene, by the same session: 5 m 37.46 dB, 2.90 % in blocks, 23.5 ms a frame; 2.5 m 38.28 dB, 2.13 %, 27.6 ms; 1.25 m does not fit the 12 GB that a program may take on the owner's PC. Another size means other carriers, and with them new light. To be decided by the owner.
+- **The size of the floor's patches** (5 m now). Measured by the same session on the repaired code: frame 0, every order composed, 256 samples, no Reconstructor; the time is that of a frame in motion at four samples without generator and Reconstructor.
+
+| | patches | image | error in blocks | time |
+| --- | --- | --- | --- | --- |
+| original, 5 m / 2.5 m | 4,516 / 6,886 | 39.73 / 39.80 dB | 1.29 / 1.26 % | 16.8 / 19.7 ms |
+| pillars, 5 m / 2.5 m | 8,228 / 10,598 | 38.90 / 39.12 dB | 1.28 / .96 % | 23.9 / 28.0 ms |
+| floor, 5 m / 2.5 m | 8,228 / 10,598 | 37.70 / 38.63 dB | 2.73 / 1.80 % | 24.0 / 28.1 ms |
+
+  1.25 m does not fit the 12 GB that a program may take on the owner's PC; 2.5 m needs 11.6 of them with every order composed. Another size means other carriers (at hand: `results/spaceship/three/*_fine2`), and with them new light. To be decided by the owner. (The error in blocks of the original scene, 1.29 % here and .93 % in section 1, differs by the script that measures it, not by the code.)
+
+Reviewer package of the first stage: `evaluation/140E` (`experiments/coflo140d/report140.py`).
