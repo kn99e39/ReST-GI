@@ -723,3 +723,5 @@ In the holes (36 pixels), red / green: 0.136 / 0.015 at its own size, 0.516 / 0.
 
 The errors grow: too little red in the picture and too little green in the reference had cancelled in the sum. Green and blue are now right, and 3 % of the red are missing in the production composition, 7 % in the control; 3.5 and 3.7 place that in the states from
 the third event on. The control is above the tolerance of 5 % against the new reference, and was below it against the old one.
+
+**Raw data removed on 2026-12-30** (as in worklog 140A, last note). On LabServer69 `~/rest_coflo144`: the carriers and the records of `dev_e2`. On vislab70 `/ssd/nd/rest_coflo144`: the carriers and `dev/records`, so the links `dev_a/records` and `dev_b/records` lead nowhere. The records of `dev_e2` (train 0 to 3, validation) are left on vislab70 alone. Lists of the files: `results/cleanup_20261230/*.tsv` on the owner's PC (untracked).

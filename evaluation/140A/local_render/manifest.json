@@ -1,0 +1,302 @@
+{
+ "difference_scale": 0.07,
+ "scenes": [
+  {
+   "scene": "lr3",
+   "arm": "final",
+   "halves": 2,
+   "exposure": {
+    "total": 1.1909929639967587,
+    "n3p": 1.999033091945459,
+    "global": 3.4550774604517134
+   },
+   "rows": [
+    {
+     "band": "전체 이미지",
+     "arm": "학습된 generator",
+     "eps": 0.015577005888658457,
+     "se": 0.0004835084902710055,
+     "n_eff": 2249.2536773717475,
+     "light": 0.9891244413116191
+    },
+    {
+     "band": "전체 이미지",
+     "arm": "Global 부분 없이",
+     "eps": 0.3652077487342395,
+     "se": 0.0018821965431515552,
+     "n_eff": 2249.2536773717475,
+     "light": 0.633188986802375
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "학습된 generator",
+     "eps": 0.02485035069672503,
+     "se": 0.0007310211797859779,
+     "n_eff": 2552.701724401785,
+     "light": 0.9829941193598125
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "Global 부분 없이",
+     "eps": 0.5832316502394196,
+     "se": 0.001360379646987441,
+     "n_eff": 2552.701724401785,
+     "light": 0.4245204521386668
+    },
+    {
+     "band": "Global 부분만",
+     "arm": "학습된 generator",
+     "eps": 0.013954809895874923,
+     "se": 0.0003486536300166676,
+     "n_eff": 2496.3136957694305,
+     "light": 0.9915403803915059
+    }
+   ],
+   "inputs": {
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\lr3_view_h0.npz": "e1f19e70ecb529b684f2dcff6b7f43cf7e05c4f8fbc5494dda1f6f80008b6f04",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\lr3_view_h1.npz": "f4b97fb4bfbc74c2cf1019a44b70baa3e005e1c8f1e118efbb48aeef617cc954",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\lr3\\lr3_R0.npz": "ade209a85b7d6b81f5bfce3b47e952a5a6e7e19a8766a9cad0cc3e917e2a8a7b",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\lr3\\lr3_family_h0.npz": "f1021d8fb95902ddc3e4f10c34f54b2317b7743a6515c8e3af641960b57ca837",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\lr3\\lr3_family_h1.npz": "f8c904cc6bd3943af118da5e8cfd66268a062afbca430c4cbbec1d2facef66d3"
+   }
+  },
+  {
+   "scene": "bmw27",
+   "arm": "final",
+   "halves": 2,
+   "exposure": {
+    "total": 0.6662644627969827,
+    "n3p": 64.69497481154245,
+    "global": 333.6478942677628
+   },
+   "rows": [
+    {
+     "band": "전체 이미지",
+     "arm": "학습된 generator",
+     "eps": 0.010003763875435194,
+     "se": 0.0023813515877698223,
+     "n_eff": 237.90218952602882,
+     "light": 0.9986710121291338
+    },
+    {
+     "band": "전체 이미지",
+     "arm": "Global 부분 없이",
+     "eps": 0.012356702980882928,
+     "se": 0.0028202173248606027,
+     "n_eff": 237.90218952602882,
+     "light": 0.9971228861050008
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "학습된 generator",
+     "eps": 0.3574053696273545,
+     "se": 0.0660919184686002,
+     "n_eff": 12.63117431391111,
+     "light": 0.8941981283740285
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "Global 부분 없이",
+     "eps": 0.4396405397118407,
+     "se": 0.07249621281381345,
+     "n_eff": 12.63117431391111,
+     "light": 0.7679331946826168
+    },
+    {
+     "band": "Global 부분만",
+     "arm": "학습된 generator",
+     "eps": 0.25510822087458057,
+     "se": 0.024291912748289776,
+     "n_eff": 11.253579084037588,
+     "light": 0.8993202975900364
+    }
+   ],
+   "inputs": {
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\bmw27_view_h0.npz": "692f7a230ad9142483110581edac46aef2cc0dc4b3429a174933504e27137bd1",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\bmw27_view_h1.npz": "6fdfc930a51c7cf5daad1d63dd072911e1db9ed21223ffc26ef56594a713ab00",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\bmw27\\bmw27_R0.npz": "397c503bb4c2c1d158b97acfb28a3c079dc1aca24449711fb03a19791df668db",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\bmw27\\bmw27_family_h0.npz": "f5692a4a8baaf57266c294d575a9de84596084f50cbdb2703f4edbfd11da213b",
+    "C:\\Projects\\ReST-GI\\results\\coflo140\\scenes\\bmw27\\bmw27_family_h1.npz": "9e3dab38416bd772a82926f47bcf2a038684116986cff66ef78613d7a705a78c"
+   }
+  },
+  {
+   "scene": "spaceship",
+   "arm": "final",
+   "halves": 2,
+   "exposure": {
+    "total": 2.623651710737223,
+    "n3p": 158.90527918770474,
+    "global": 2968.887928516637
+   },
+   "rows": [
+    {
+     "band": "전체 이미지",
+     "arm": "학습된 generator",
+     "eps": 0.0013889090007338169,
+     "se": 0.0013235790923640006,
+     "n_eff": 121.02241168603234,
+     "light": 0.9993235245168035
+    },
+    {
+     "band": "전체 이미지",
+     "arm": "Global 부분 없이",
+     "eps": 0.0017849446194873522,
+     "se": 0.0013358952310161137,
+     "n_eff": 121.02241168603234,
+     "light": 0.9989670961651959
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "학습된 generator",
+     "eps": 0.2598573699319416,
+     "se": 0.020504420232386755,
+     "n_eff": 123.04274169832294,
+     "light": 0.9249448026060832
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "Global 부분 없이",
+     "eps": 0.2759355583243054,
+     "se": 0.01875046125734146,
+     "n_eff": 123.04274169832294,
+     "light": 0.875224552144942
+    },
+    {
+     "band": "Global 부분만",
+     "arm": "학습된 generator",
+     "eps": 0.3235718971629358,
+     "se": 0.021571053955416534,
+     "n_eff": 59.56785664018183,
+     "light": 0.8953730023005153
+    }
+   ],
+   "inputs": {
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\spaceship_view_h0.npz": "bc290ad2dc19a3a5b436300d601bcf3afd553925e4a12473677bd055b6f0349f",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\spaceship_view_h1.npz": "c8db15acfba47eba5c3d272f76b6db532aedee76cce6ea5af353c7e8254d6690",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view\\reference\\spaceship_R0.npz": "b5a15b80e072339f54c295856d3d82c626fe8db3c7fbd455c2aa640dcd0ad281"
+   }
+  },
+  {
+   "scene": "lego",
+   "arm": "final",
+   "halves": 2,
+   "exposure": {
+    "total": 2.056358000501811,
+    "n3p": 10.07154848779388,
+    "global": 33.08250897788276
+   },
+   "rows": [
+    {
+     "band": "전체 이미지",
+     "arm": "학습된 generator",
+     "eps": 0.043269101624155,
+     "se": 0.003063780752772336,
+     "n_eff": 205.1787493056445,
+     "light": 0.991249041130921
+    },
+    {
+     "band": "전체 이미지",
+     "arm": "Global 부분 없이",
+     "eps": 0.10352492744813266,
+     "se": 0.004107447929706696,
+     "n_eff": 205.1787493056445,
+     "light": 0.9416612375230883
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "학습된 generator",
+     "eps": 0.1565519989550743,
+     "se": 0.009629310766603887,
+     "n_eff": 160.82512970295986,
+     "light": 0.9286855061649227
+    },
+    {
+     "band": "세 번 이상 반사된 빛",
+     "arm": "Global 부분 없이",
+     "eps": 0.3993128435364191,
+     "se": 0.009671567137543611,
+     "n_eff": 160.82512970295986,
+     "light": 0.6448380732498789
+    },
+    {
+     "band": "Global 부분만",
+     "arm": "학습된 generator",
+     "eps": 0.18869806788313315,
+     "se": 0.010359537065057135,
+     "n_eff": 154.81906675150958,
+     "light": 0.9128680165321077
+    }
+   ],
+   "inputs": {
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\lego_view_h0.npz": "712734afc3a36825a4a504462aabb00816a60880be8f62d6e2299a4e8db11715",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view_final\\lego_view_h1.npz": "119ff014d8447a7e6dc6aa6bbc9d4c7f5c135289465611cb3b7e7e19766af7c4",
+    "C:\\Projects\\ReST-GI_wt144\\results\\coflo140a\\view\\reference\\lego_R0.npz": "915de268ef434d6e11e4fda2779bd81bc1d6ff3e6f8037e6314ecde3684c6a61"
+   }
+  }
+ ],
+ "files": {
+  "bmw27/bmw27_global_difference.png": "29cab94cb6e6f37cc18fb428abf67209ff343c804f4bcfbcb0bcb9fd6e4ab1e2",
+  "bmw27/bmw27_global_reference.png": "e3afe5f4ea2063a3be49581c9271a00d5f00bd8ddc87cd6254f6b7ca87fb0e5d",
+  "bmw27/bmw27_global_trained.png": "d020a6289b323eff4dbb6a518ed9b4190675c46ef650161bb0c8663de20911af",
+  "bmw27/bmw27_n3p_difference.png": "b777c2cf47af498b5b98d1af5c5530e807d3d138c4d7f3cd7e6390bc8b4e309c",
+  "bmw27/bmw27_n3p_difference_without.png": "9816bbbdfa5dd6006259ac0ffdc5790fc305fa1782e37c40748a389cb93e40d8",
+  "bmw27/bmw27_n3p_reference.png": "0c0f9713b15270b66747dbc9f6e5d6889bd6ae9db930c4268c4180ce3361a156",
+  "bmw27/bmw27_n3p_trained.png": "a379236e736515b9b08e30f9c8c4bd45d6a595683d19f4b462831b92220c2c50",
+  "bmw27/bmw27_n3p_without.png": "ecd42b7c3ebe9b15862ff98aa347d4fa7b6ae42b15956ddf2b7e85b70e305db6",
+  "bmw27/bmw27_total_difference.png": "56386fc1053d70affb4ff2225497f9defbb9c717676b3ce8a4a213d91f2a2dfe",
+  "bmw27/bmw27_total_difference_without.png": "07958563529f57125472d263ea48d3bbf2727c082d00f80770482ade7a2c6785",
+  "bmw27/bmw27_total_first.png": "cd65baf7c66b4eaead7e838ef629d15d934f91b9f76e177bbc01c07b31d5bc11",
+  "bmw27/bmw27_total_reference.png": "6d8d0d0d05f431e6370248c7f30577fc49f6cb3482f9d27872bc3bcdb61d5e4e",
+  "bmw27/bmw27_total_trained.png": "beeff37f72efeb96fbb27cd4859affc29af81240fb1bfad585e64205f2e2e593",
+  "bmw27/bmw27_total_without.png": "f27698013840685d04a42f633509c94c5624041eebce9a90ad7d0011ebbc26ef",
+  "bmw27/bonnet_before_now_reference.png": "bff4eb4bbe13b3af06f2fcc28c002764fa92198787bba9000806670f09d066b3",
+  "bmw27_overview.png": "d59295d37cce977142213ea79ee098a9b725231d914ca6cd00656b0cb8279be4",
+  "lego/lego_global_difference.png": "0681c8a38ef79146a1be0ca229e01b13394e9c82a4c6f152bcd7bd3327f2c34a",
+  "lego/lego_global_reference.png": "68edb9e50970d6531315c04f79a42ebeb9dd844ca711ad91b3fd640732bd17da",
+  "lego/lego_global_trained.png": "0447e8c1864b36c98310314765816b3680f31b06316afeed5236259b1d88fb83",
+  "lego/lego_n3p_difference.png": "be51af590f39b858b8122f315b129cfdb4bc4ff33935b6c7be85eaa20e104ce5",
+  "lego/lego_n3p_difference_without.png": "1ace629d9f5d7a237368f39c7f1741215c7f361e87afeb5cf8d4e5c792596942",
+  "lego/lego_n3p_reference.png": "079daf8a39f933384b799cef224eda79539834ce0e8581ce621a95b5aaabe494",
+  "lego/lego_n3p_trained.png": "264c0e92df8932f5b7c95f6bef2c9dd174d0746f0980c69d81ccd4941c5f0d89",
+  "lego/lego_n3p_without.png": "732270ed5db07a67f9767463635657929797fc9445366b154a30b7b36cfe574e",
+  "lego/lego_total_difference.png": "2775a29fc4a73c2eb4110e27797657fc51cd4add521140b0eb4738dae663e920",
+  "lego/lego_total_difference_without.png": "868c584505f9958c118b54827903b14c261a77ab971e52c30cdb005961aa0b7f",
+  "lego/lego_total_reference.png": "385c0b6d2561d9b538e8c06120c00d4c023a354ceb765ee36cb72e49266c73ef",
+  "lego/lego_total_trained.png": "14c4487f4deb2267d3582ff6532f8424cdb331659b6977315a1672cc8e1aa837",
+  "lego/lego_total_without.png": "a5e829605eef8bffea8b405be62a2ffaed98160f7b62dd8b4a0f7d36a74ab917",
+  "lego/tractor_body_without_with_reference.png": "a7e7b4d323ba827d36153516fbc640729ec002402eb053b2bbd77283172833c6",
+  "lego_overview.png": "73b0d195db18867eb89cd3984e27b31c852f82c156727b9d7eeb86afb32da89b",
+  "lr3/lr3_global_difference.png": "a6611ccc9977c0b72dd5bfea7e8ce4c96b0acefdca8cfc568980bb6806b13e05",
+  "lr3/lr3_global_reference.png": "9b1ab5725d68fc16c3c9cec6fdf9ca683263a15763f4b938412f42a257475a49",
+  "lr3/lr3_global_trained.png": "74f56410526af387d383910df23095a86a25746a7bf046b33cbe6e8febe36df2",
+  "lr3/lr3_n3p_difference.png": "e47196b756f32899c420a0cc6984d8e6c6c572d04b290637187b9bece40eba3b",
+  "lr3/lr3_n3p_difference_without.png": "b46c709689428f42fbe5f7cec6fbc77077371a9a3194de8d6d9ee6c41e26fe76",
+  "lr3/lr3_n3p_reference.png": "9a22f7bd19884ee00b5696ce4f3f4cf67bac6fb4cf6b229b1447c3f6bdce852f",
+  "lr3/lr3_n3p_trained.png": "1f792fa8d44ed0ca9dec7878475161aa070eccf06afe3cced114b146a4e417f4",
+  "lr3/lr3_n3p_without.png": "d04203e6d5284569c0028426445e94c95613b7428c66b2628a14278edf134d9b",
+  "lr3/lr3_total_difference.png": "0f1563d5393a55078adf9887c7ddfe5682109ac45437069b0ec381049035e722",
+  "lr3/lr3_total_difference_without.png": "fcdc54692e6541b9393efec392e8965750d69b57731bca766c421db9b7106fbf",
+  "lr3/lr3_total_first.png": "9ef644434d5145747f43264987922cf7070e8893db4acc98ce6bad38a2bef05a",
+  "lr3/lr3_total_reference.png": "36177c4ae2fd093a478be8997bcfaa5deefde618357fa301ec6442eba4a2fff0",
+  "lr3/lr3_total_trained.png": "71dd67c0afc7f0118ff88cdc6172697d31d9b27515e2ef57ab523bef6fb45d4e",
+  "lr3/lr3_total_without.png": "3f3c6d64f8cc3399bfc0c54127cf59fac6846f61e6889d2f1df5d194cde6f41a",
+  "lr3_overview.png": "f11ee8cb1ffdf09567a5f171b948df875a81f55c3debd7486abfb5fb2475db16",
+  "spaceship/cockpit_before_now_reference.png": "aad3ed5632ebebe7458b3203322ec80a8a851ce2229c6e119ba7815bde8806f5",
+  "spaceship/spaceship_global_difference.png": "71466268e2fcebd313d8b1034378d51945a1c8b985caec9d59fa2fc9a91a3448",
+  "spaceship/spaceship_global_reference.png": "85d5e7e95c7ceccf46896fa64ef9dfe07c0260a61908e58ed44142403c001e60",
+  "spaceship/spaceship_global_trained.png": "9573fb9e0edeb880393002bbae42c7965908e40a45bc5bbff6ab732e26a7b999",
+  "spaceship/spaceship_n3p_difference.png": "be3d8f892a3e488b14def3c6477334237adfd14f00dab9df823c53e0e3904ffe",
+  "spaceship/spaceship_n3p_difference_without.png": "faee3efdc05863c305b145987782b1c2a5de62d6296a3c42ded3a32382137bbe",
+  "spaceship/spaceship_n3p_reference.png": "886ade869c607c7617e77fa3651523f0f6d4eb0fe90fb2a18b64eba9c9604c02",
+  "spaceship/spaceship_n3p_trained.png": "7f9f666695b38211455a717fd11445a65224eef0dce203d5c465eea520bc8d96",
+  "spaceship/spaceship_n3p_without.png": "4135892555817f2e20228f56203194344687e03583b629f54f8cfb0294bc1f89",
+  "spaceship/spaceship_total_before.png": "5b4eaaae4e83377751f435f25f6568683a0ebdaf262a6e8ab82500a3b4d93241",
+  "spaceship/spaceship_total_difference.png": "ef02278de0b29b3eb0016aba2b8e98339bebe9e00dcefaaf7458f9245b86b352",
+  "spaceship/spaceship_total_difference_without.png": "99c586c2e322d6a18f64a4cc3e419b504fa6583a63dcf75ac8d24abde92393fb",
+  "spaceship/spaceship_total_first.png": "f1ad5bdca3725b007614224ba79b37ea9f30ec353548a4319e0394f1a6b5f174",
+  "spaceship/spaceship_total_reference.png": "883b1eb3752d6f4276ba2f648f00abf630bd256c3a81d720a75802df31f795e8",
+  "spaceship/spaceship_total_trained.png": "507abf3f491923c52673a54d7f3e48ec0da17457c4923bbabf6a8fb53852f4cd",
+  "spaceship/spaceship_total_without.png": "0ac919a68a3bffc46aa4c677fb2aebd2bd3c96dde4af122173c21c648ae3d118",
+  "spaceship_overview.png": "32a0254842f373fb48d85ee8439dd57cdfbc726d97369b212e9764d6a39c6253"
+ }
+}

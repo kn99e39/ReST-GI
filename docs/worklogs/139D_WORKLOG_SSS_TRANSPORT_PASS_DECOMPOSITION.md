@@ -639,3 +639,5 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
   - Fix: AtomMediumOperator.__call__ calls release_device_memory() before it returns. Results: 5 of 5 sss draft builds
     pass (6.9–8.2 s, same torch peak); the image mean stays within run-to-run noise (3.807–3.809); glass draft passes;
     tests readout + scene_state pass (9).
+
+**Raw data removed on 2026-12-30** (as in worklog 140A, last note). On vislab70: `/ssd/nd/rest_coflo139d/smoke` and `smoke64`, and the clean clone `~/ReST-GI`; three scripts that only the clone had are in `results/coflo139d/from_70_clone` on the owner's PC. Kept: `main` with the physical fields. Lists of the files: `results/cleanup_20261230/*.tsv` on the owner's PC (untracked).
