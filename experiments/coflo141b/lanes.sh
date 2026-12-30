@@ -1,0 +1,8 @@
+#!/bin/bash
+# lanes.sh LANE VARIANT..: 141B: pictures with every order of the light by repeated coupling on the partitions, on LabServer69; lane a: LR3 and the Spaceship, lane b: the Dining Room and BMW27
+L=$1; shift; B=$HOME/rest_coflo140/dev/b141; F=$HOME/rest_coflo140/dev/free; Q=$HOME/rest_coflo140/dev/ship; . $F/env.sh; cd $B; S=$B/status_$L; X=$B/tree; E=$X/experiments; O=$B/orders; mkdir -p $O kept; say() { echo "$* $(date +%T)" >> $S; }
+export COFLO140C_REFS=$B/refs COFLO150_SCENE=$F/dining/scene COFLO150_RESPONSES=$F/dining/responses COFLO150_DEVICE=.4 COFLO153_REFERENCE=$B/refs/mitsuba_8192.npz COFLO158_DEVICE=.42 COFLO158_PARTS=$Q/parts COFLO158_BUDGET=256
+mesh() { s=$1; v=$2; k=$B/kept/${s}_$v; mkdir -p $k/$s; ln -sfn $F/kept/$s/responses $k/$s/responses; COFLO140C_DEVICE=$3 COFLO140C_KEPT=$k PYTHONPATH=$X:$E/coflo140c:$E/coflo140 timeout 900 $PY -u -B with_carrier.py carriers/${s}_$v.pt $B/orders.py $s $O/${s}_$v.json "$4" $5 > $O/${s}_$v.log 2>&1; say "$s $v exit $?"; }
+dining() { v=$1; PYTHONPATH=$E/coflo140c:$F/dining:$E/coflo152:$E/coflo150a:$E/coflo154:$E/coflo153:$E/coflo150b:$E/coflo151:$E/coflo150:$E/coflo140:$X timeout 900 $PY -u -B with_carrier.py carriers/dining_$v.pt $B/dining_exact.py $O/dining_$v > $O/dining_$v.log 2>&1; say "dining $v exit $?"; }
+ship() { v=$1; k=$B/kept/ship_$v; mkdir -p $k; ln -sf $Q/kept/glass_*.pt $k/; COFLO158_KEPT=$k PYTHONPATH=$Q/work_final:$X:$E/coflo140 timeout 1500 $PY -u -B with_carrier.py carriers/ship_$v.pt $B/ship_plain.py $O/ship_$v.npz > $O/ship_$v.log 2>&1; say "ship $v exit $?"; }
+for v in "$@"; do if [ $L = a ]; then mesh lr3 $v .42 "rest;sofa 40 cm;table 50 cm;table turned 30 degrees"; ship $v; else dining $v; mesh bmw27 $v .55 "rest" 4e-4; fi; done; say "ALL DONE lane $L $*"

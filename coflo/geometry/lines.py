@@ -80,19 +80,19 @@ def carry(value, new):
     return np.concatenate((value, (1 - t)[:, None] * value[a] + t[:, None] * value[b]))
 
 
-def split_triangles(mesh, node, f, want=None, keep=None, longest=math.inf, snap=0.08):
+def split_triangles(mesh, node, f, want=None, keep=None, snap=0.08):
     """Splits triangles along the zero line of the function with node values ``f``.
 
     mesh: dict of vertex attributes ``X`` and optionally ``N``, ``UV`` (or None), and faces ``F``. An edge is cut where f
     changes sign on it, if it borders a triangle of ``want`` [T], ``keep(a, b, t)`` holds at the crossing (nodes a, b,
-    fraction t) and it is not longer than ``longest``; both of its triangles are split, so no gap opens. A line that
+    fraction t); both of its triangles are split, so no gap opens. A line that
     passes an edge within ``snap`` of a vertex goes through the vertex. Returns (mesh, node, parent, new): the parent of
     every triangle, and for ``carry`` the nodes and fraction of every added node (None: nothing was split)."""
     F = mesh["F"]
     T, n, nv = len(F), int(node.max()) + 1, len(mesh["X"])
     P = mesh["X"][F]
     a, b = node, node[:, _NEXT]
-    allowed = np.linalg.norm(P - P[:, _NEXT], axis=2) <= longest
+    allowed = np.ones((T, 3), bool)
     if want is not None:
         _, edge = np.unique(np.minimum(a, b) * n + np.maximum(a, b), return_inverse=True)
         edge = np.asarray(edge).reshape(T, 3)
