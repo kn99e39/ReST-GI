@@ -70,3 +70,15 @@ The change sits on the patches with a covered part. The generators of the three 
 ## Tests
 
 66 of 66 test files OK (`5ffea39f`, on an exported copy, 22:54). New: the foot of a pillar in a slab is covered, by as much as lies in it, and the light on its bare part is that of a pillar that stands on the slab (1.005; without the repair .75); a slab with a side missing is not closed.
+
+## Added at 23:27: a launch that never ended
+
+The other session found that the set-up of BMW27 stands still in the kernel `see` on LabServer69 (RTX 3090, driver 550.54.15): a link of whose 16 segments one is shorter than a ray can be. The source let such a segment pass without a trace; a launch that traces in an earlier turn of the loop and not in that one never came back there, even with one lane. The logic is right, so it is taken for the driver's compilation of the branch. Its patch, taken over here: such a segment sends a ray that asks nothing. The other session's check: BMW27's set-up goes through, 196,608 links as before to the bit. Here, on the 5080: the 1.55 million links of the Spaceship among pillars are the same to the bit at three poses (`links.py`).
+
+Floors of 2.5 m in place of 5 m, on the repaired code (frame 0, every order; ms: a frame at 4 samples, no generator, no Reconstructor):
+
+| | 5 m | 2.5 m |
+| --- | --- | --- |
+| original | 39.73 dB, 1.29 %, 16.8 ms | 39.80 dB, 1.26 %, 19.7 ms |
+| pillars | 38.90 dB, 1.28 %, 23.9 ms | 39.12 dB, 0.96 %, 28.0 ms |
+| pillars, floor of 0.5 | 37.70 dB, 2.73 %, 24.0 ms | 38.63 dB, 1.80 %, 28.1 ms |
