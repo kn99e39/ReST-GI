@@ -193,7 +193,8 @@ KERNEL see(unsigned n, Scene scene, Clusters c, const int *kind, int *links, int
         const vec d = 1 / most(far, 1e-12f) * way;
         if (!(dot(d, read(x + 3)) > 1e-6f) || !(-dot(d, read(y + 3)) > 1e-6f)) continue;
         counts |= 1u << k;
-        if (far <= 2 * lift || passes(scene.world, from, d, lift, far - lift, kinds)) pass |= 1u << k;
+        const bool close = far <= 2 * lift;                                 // (nothing can be between: a ray that asks nothing. Without a ray there, after segments with one, the launch never came back: RTX 3090, driver 550.54, a link of BMW27)
+        if (passes(scene.world, from, d, lift, close ? 2 * lift : far - lift, close ? 0 : kinds)) pass |= 1u << k;
     }
     l[BITS] = int(counts << 16 | pass);
     l[COEF] = __float_as_int(counts ? __int_as_float(l[REACH]) * __popc(pass) / __popc(counts) : 0.f);
@@ -225,7 +226,8 @@ KERNEL see_again(unsigned n, Scene scene, Clusters c, const int *kind, int *link
         if (!(ask >> k & 1)) continue;
         const vec from = read(c.cell + size_t(at[k]) * 9), way = read(c.cell + size_t(at[partner(k)]) * 9) - from;
         const float far = norm(way);
-        if (far > 2 * lift && !passes(scene.world, from, 1 / far * way, lift, far - lift, kinds)) pass &= ~(1u << k);
+        const bool close = far <= 2 * lift;                                 // (as in ``see``)
+        if (!passes(scene.world, from, 1 / most(far, 1e-12f) * way, lift, close ? 2 * lift : far - lift, close ? 0 : kinds)) pass &= ~(1u << k);
     }
     l[COEF] = __float_as_int(__int_as_float(l[REACH]) * __popc(pass) / most(__popc(counts), 1));
 }
