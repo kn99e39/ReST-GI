@@ -487,6 +487,8 @@ class CompiledMedium:
 
     interface = "state"
 
+    on_kernels = True                                           # a response asks nothing of Dr.Jit, whose launches stand in order with torch's default stream alone (FirstHitRenderer.update)
+
     def __init__(self, operator, adapter, *, faint=.02, paths=2., nodes=(4, 6), seed=1, **options):
         """operator: the AtomMediumOperator of the asset in the pose the adapter's scene has now (the paths through the
         medium are ray queries). paths: for a node of the light that arrives; nodes: the direction nodes along an axis of a bin for the light that crosses, coming in

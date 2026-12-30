@@ -27,6 +27,8 @@ DT = torch.float64
 class CompiledDomain:
     interface = "state"
 
+    on_kernels = True                                           # a response asks nothing of Dr.Jit, whose launches stand in order with torch's default stream alone (FirstHitRenderer.update)
+
     def __init__(self, operator, **options):
         """operator: the DielectricOperator of the object, at any pose. options: of StateMatrix."""
         self.operator, self.car, self.spec, self.patches = operator, operator.car, operator.spec, operator.patches

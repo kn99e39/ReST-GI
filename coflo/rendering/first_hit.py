@@ -456,9 +456,12 @@ class FirstHitRenderer:
         """Bring the relation (and the scene for kernels) to the carrier's current poses (when they changed) and rebuild the state. Returns the
         seconds per kind of step: update (relation), geometry (the generator's inputs), source, response, coupling, generator, chains, assemble. The device
         may still be at work then; reading the times waits for it (coflo.physical.stages.Stages).
-        view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state. They are then traced beside the build, whose steps go beside each other as far as they do
-        not need each other, each in a line (stream) of its own (``beside``: False puts all in one line): a build is made of many small launches, some of which wait for the host, and one after the other they leave much of the device idle."""
-        if view is None or not self.beside or not self._by_kernels(view.get("adapter") or self.adapter, self._material()):
+        view: the arguments of the image() that comes next, as a dict (spp, seed, ..), where they are known: the camera's rays ask no state. Where all runs on the kernels they are then traced
+        beside the build, whose steps go beside each other as far as they do not need each other, each in a line (stream) of its own (``beside``: False puts all in one line): a build is made of many small launches, some of which wait for the
+        host, and leaves much of the device to a long one. (Without the camera the steps take as long beside each other as one after the other.)"""
+        domains, other = self.medium if isinstance(self.medium, (list, tuple)) else (self.medium,), None if view is None else view.get("adapter")
+        if (view is None or not self.beside or not self.on_kernels or not all(d is None or getattr(d, "on_kernels", False) for d in domains)
+                or not (other is None or other is self.adapter or self._by_kernels(other, self._material()))):
             return self._update(view)
         self._made_lines = self._lines = self._made_lines or _Lines()
         try:
