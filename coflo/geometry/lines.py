@@ -21,8 +21,8 @@ _NEXT = np.array([1, 2, 0])
 
 def surface_average(points, area, node, value, length, steps=4, tolerance=1e-9, most=5000):
     """Averages of per-triangle values over the surface: heat flow for the time that gives a Gaussian of standard
-    deviation ``length`` (one number, or one of every triangle [T]) in the plane (linear finite elements, implicit steps), so
-    the result follows the metric of the surface and not the shape of its triangles.
+    deviation ``length`` in the plane (linear finite elements, implicit steps), so the result follows the metric of the
+    surface and not the shape of its triangles.
 
     points [T, 3, 3], area [T] (0: the triangle does not count), node [T, 3], value [T, k]. Returns node values [n, k]."""
     n, on = int(node.max()) + 1, area > 0
@@ -39,7 +39,7 @@ def surface_average(points, area, node, value, length, steps=4, tolerance=1e-9, 
     mass = np.bincount(node.ravel(), corner, n)
     mass = np.maximum(mass, 1e-14 * mass.max())
     rows, cols = np.concatenate(rows + [np.arange(n)]), np.concatenate(cols + [np.arange(n)])
-    entries = np.concatenate([np.broadcast_to(np.square(length), area.shape) / (2 * steps) * e for e in entries] + [mass])
+    entries = np.concatenate([length ** 2 / (2 * steps) * e for e in entries] + [mass])
     key, inverse = np.unique(rows * n + cols, return_inverse=True)
     entries = np.bincount(np.asarray(inverse).reshape(-1), entries, len(key))
     start = np.concatenate(([0], np.cumsum(np.bincount(key // n, minlength=n))))

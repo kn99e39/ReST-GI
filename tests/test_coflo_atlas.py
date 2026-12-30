@@ -440,21 +440,6 @@ class SplitTriangles(unittest.TestCase):
             self.assertGreater(at["report"]["triangles_split"], len(F))
             self.assertAlmostEqual(float(at["p_area"].sum()) / surface, 1.0, places=10)      # no triangle is edge-on to its chart
 
-    def test_lines_on_a_part_much_thinner_than_a_patch(self):
-        """A ring of radius 0.02 and thickness 0.006 at patches of 0.25. The lines between its classes are shortest when the normals are averaged over a part of the thickness; over a tenth of a patch, which is more than the ring is
-        thick, the average says little about it, and along the edges of the triangles the lines have teeth."""
-        around, about, R, r = 90, 24, 0.02, 0.003
-        i, j = np.meshgrid(np.arange(around), np.arange(about), indexing="ij")
-        a = 2 * np.pi * i / around
-        b = 2 * np.pi * (j / about + 1.6 * np.sin(3 * a) / about) + 0.07              # (the rows of the mesh wind to and fro)
-        N = np.stack((np.cos(a) * np.cos(b), np.sin(a) * np.cos(b), np.sin(b)), -1).reshape(-1, 3)
-        V = r * N + R * np.stack((np.cos(a), np.sin(a), 0 * a), -1).reshape(-1, 3)
-        at = lambda i, j: (i % around) * about + j % about
-        F = np.array([t for i in range(around) for j in range(about) for t in ((at(i, j), at(i + 1, j), at(i + 1, j + 1)), (at(i, j), at(i + 1, j + 1), at(i, j + 1)))])
-        fitted, free, edges = (ClassLine.seam((V, F, N), **o)[0] for o in ({}, dict(line_fit=1e9), dict(line_smooth=0.0)))
-        self.assertLess(fitted, 0.85 * free)
-        self.assertLess(fitted, 0.8 * edges)
-
     def test_lines_of_the_wrinkled_bowl_are_short(self):
         k, a, w = 1.0, 0.0018, 90.0
         rough = (lambda x, y: k * x * x / 2 + a * np.sin(w * x) * np.sin(w * y),

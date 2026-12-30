@@ -22,10 +22,8 @@ Here the chart plane is a parameter plane of the surface itself. One pipeline bu
    and the triangles its level line passes through are split along it (coflo.geometry.lines). The new triangles lie in
    the plane of their parent with interpolated normals and UV, so the surface is that of the given mesh. No surface is
    left out of this, however small it is and however coarse its triangles are: a line that runs along the edges of the
-   mesh has teeth, and the light of a patch shows them (WL141B: stars around the studs of a Lego part). An average over
-   more than the thickness of a part says nothing about it, so its length is at most ``line_fit`` radii of the smooth
-   piece of surface it is taken on: the area of the piece over the integral of its normal's turn per length, for a round
-   rod the radius. The split triangles are internal to the chart. A renderer keeps the given mesh, and
+   mesh has teeth, and the light of a patch shows them (WL141B: stars around the studs of a Lego part). The split
+   triangles are internal to the chart. A renderer keeps the given mesh, and
    triangle indices that enter or leave the chart (``prim``, ``parent``) are those of the given mesh.
 2. Charts from the asset UV. Triangles joined across non-boundary edges with continuous UV, the same UV orientation
    and a non-degenerate UV triangle form an island. An island is normalised by the root of its mean metric (an affine
@@ -114,7 +112,6 @@ class AtlasOptions:
     class_smooth: float = 0.1          # normals are averaged over this length (in patch sizes) to choose the normal class; 0: not
     line_smooth: float = 0.05          # flat / curved is averaged over this length (in patch sizes) and triangles are split
     #                                    along the lines of zones and classes; 0: the lines follow triangle edges
-    line_fit: float = 0.25             # these averages, and those of the classes, are at most so many radii of a smooth piece of surface long
     fragment: float = 0.05             # with line_smooth: a part below this area that the tilt limit cut off joins a neighbour it fits
     turn_full_deg: float = 90.0        # a part whose normals spread this much has the support of a whole patch
     min_fraction: float = 0.25         # support below which a cell part or a chart is merged or packed
@@ -573,10 +570,6 @@ def _smooth_lines(top, options, patch_size):
     every triangle)."""
     bodies = _bodies(top, options)
     P = top["X"][top["F"]]
-    joined = ~top["e_physical"]
-    piece = components(top["T"], top["e_t1"][joined], top["e_t2"][joined])      # smooth pieces of surface, their area over the turn on them
-    size, turn = (np.bincount(piece, np.where(top["good"], w, 0.0), top["T"]) for w in (top["area"], top["area"] * top["rate"]))
-    most = options.line_fit * (size / np.maximum(turn, 1e-300))[piece]
     source = np.arange(top["T"])
     mesh = {k: top[k] for k in ("X", "N", "UV", "F")}
 
@@ -588,7 +581,7 @@ def _smooth_lines(top, options, patch_size):
     if curved.any() and not curved[top["good"]].all():
         node = _nodes(top)
         u = surface_average(P, np.where(top["good"], top["area"], 0.0), node, curved[:, None].astype(np.float64),
-                            np.minimum(options.line_smooth * patch_size, most)) - 0.5
+                            options.line_smooth * patch_size) - 0.5
         mesh, node, source, new = split_triangles(mesh, node, u[:, 0])
         if new is not None:
             u = carry(u, new)
@@ -602,7 +595,7 @@ def _smooth_lines(top, options, patch_size):
     if want.any():
         node = _nodes(top)
         g = surface_average(top["X"][top["F"]], np.where(top["good"], top["area"], 0.0), node,
-                            np.einsum("tij,tj->ti", bodies[1][body], top["geo"]), np.minimum(max(options.class_smooth, options.line_smooth) * patch_size, most[source]))
+                            np.einsum("tij,tj->ti", bodies[1][body], top["geo"]), max(options.class_smooth, options.line_smooth) * patch_size)
         split = False
         for i, j, k in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
             for sign in (1.0, -1.0):
