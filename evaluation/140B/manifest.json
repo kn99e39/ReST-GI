@@ -1,0 +1,69 @@
+{
+ "batch": "WL140B (provisional number): moved objects in the pipeline of WL146 to 154, and training on many placements",
+ "worklog": "docs/worklogs/140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md",
+ "date": "2026-12-29",
+ "machine": "LabServer69, RTX 3090",
+ "code": "canonical a124b8bb with the uncommitted files of worklog 140A on top; experiments/coflo140b",
+ "sources": "LabServer69 ~/rest_coflo140/dev/at154 (not tracked)",
+ "error_scales": {
+  "*_rendered_picture_*": "+-10 % of the picture's mean brightness, 8 x 8 pixels (box: 4 x 4)"
+ },
+ "files": {
+  "car_10_percent_before_and_after_rendering_and_patch_partition.png": {
+   "sha256": "48775cba4bda825248e55ae51716595d48deceee061249139ad55c640c1c4670",
+   "bytes": 3244472
+  },
+  "car_10_percent_front_before_and_after_rendering_and_patch_partition.png": {
+   "sha256": "6eb75f1e2e5dc7bc8edaaa02c72cadfc04224171d2990a03c20a2c0a1b9dd47d",
+   "bytes": 3657692
+  },
+  "car_10_percent_headlight_light_sent_by_patches_traced_vs_generators.png": {
+   "sha256": "e1bc4627c30b7d571f0c52da3b34f1044a9fd4fb62719b17789abf88cc55e90b",
+   "bytes": 512881
+  },
+  "car_10_percent_rendered_picture_one_arrangement_vs_1500_placements.png": {
+   "sha256": "4113392ffe52b7b95dcfe254d4d7da19461abe7e0ec248e9782c87e3d293a416",
+   "bytes": 1503523
+  },
+  "car_1_percent_headlight_light_sent_by_patches_traced_vs_generators.png": {
+   "sha256": "0934954b0195effb46e3a94642686fcf61f510944f1b21776145c82375401e80",
+   "bytes": 519758
+  },
+  "car_turned_15_degrees_before_and_after_rendering_and_patch_partition.png": {
+   "sha256": "0984d8d360eb159b16fc423a7c8077a58fe80a2f1a0114372e9212bd41cad5bf",
+   "bytes": 3178988
+  },
+  "index.html": {
+   "sha256": "037844fa98312f0879cdbe4eeebc96ee2d04f9a06b13f317131afc885d3d21aa",
+   "bytes": 9634
+  },
+  "index.pdf": {
+   "sha256": "04f68e3e5d438c6b93dc30296c38a4c1ab1d7a84e2d07ced9997a55a7a8265e5",
+   "bytes": 30693191
+  },
+  "living_room_sofa_40cm_before_and_after_rendering_and_patch_partition.png": {
+   "sha256": "6a9ab2de8cde0e6cb1c05e2bcad4a3895cbb047d669811bdb115f867b05d0201",
+   "bytes": 3488160
+  },
+  "living_room_sofa_40cm_light_sent_by_patches_traced_vs_generators.png": {
+   "sha256": "4365482c314fd3fdd28597b49e64a623aa1bef3da802ae6948e4084555b917ab",
+   "bytes": 267316
+  },
+  "living_room_sofa_40cm_rendered_picture_one_arrangement_vs_1500_placements.png": {
+   "sha256": "3488fdb314173d59b4bc5ca40f19823d850d9b3a3facc73fb197d0712a7d6d66",
+   "bytes": 2361755
+  },
+  "living_room_table_50cm_before_and_after_rendering_and_patch_partition.png": {
+   "sha256": "8c4d185067cccd1a89ff5ebd8fb90e4b1881137618186712c165cdc3e5d941f4",
+   "bytes": 3271433
+  },
+  "moved_object_light_error_one_arrangement_vs_1500_placements.png": {
+   "sha256": "0dfd769413e8a8437a72b0d2bf1a261caf5ad59038ff21ebf6fc5c0bc36a89be",
+   "bytes": 159162
+  },
+  "numbers.json": {
+   "sha256": "26e44ab80531d6151ef866bf4d8af526e5f61c6f8f73e167abc666d9b9ab602d",
+   "bytes": 165562
+  }
+ }
+}
