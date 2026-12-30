@@ -134,7 +134,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -180,11 +180,13 @@ class FirstHitRenderer:
         False: links between every two patches.
         curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
         link lies evenly on its element, and the read state joins what the dense one does.
+        paths: along how many directions a camera path goes on from the first narrow lobe that it meets, where the kernels trace (KernelCamera).
         reconstructor: what takes the noise out of the images (see the module text): "auto" (the network that was trained on this scene, coflo.rendering.reconstructor.of_scene, where there is one), a Reconstructor of
         this scene or the file of one (ValueError where Mitsuba traces), or None: the images as they are."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
         self._take_reconstructor(reconstructor)
+        self.paths = max(1, int(paths))
         self.generator, self.local, self.medium = generator, local, medium
         self._through = self._medium_operator()
         self._passes = "ballistic" in getattr(self._through, "continued", ())       # whether the camera looks through the medium
@@ -493,7 +495,7 @@ class FirstHitRenderer:
         for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
         self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
-    def _view(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
+    def _view(self, spp, seed=0, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
         """The arguments of image(), those that were not given filled in."""
         adapter = self.adapter if adapter is None else adapter
         if reconstructor is True:
@@ -505,15 +507,17 @@ class FirstHitRenderer:
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes)
+                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes, paths=self.paths)
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
         return (self.carrier.pose_revision, None if self.chains is None or self.chains.standing is None else self.chains.standing.now, None if self.points is None or self.points.sky is None else self.points.builds)
 
-    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
+    def image(self, spp, seed=0, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin", middle=False, reconstructor=True):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H as they were traced, whether the image is reconstructed or their sum, the mask open, the number of read records and the seconds of the camera pass and of the read).
+        seed: of the camera's random numbers. In a film they are the same at every frame (the default): what stands still then does not flicker (owner's decision of 2026-12-30). Another seed at every frame is for who takes the mean
+        of several images.
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene. One of the same
         Mitsuba scene object is traced as the renderer's own is; of another object, that scene must stand at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
         max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass. middle: the one sample of a pixel (spp=1) goes through its middle

@@ -1,8 +1,8 @@
 """against.py network.pt [out.json]: the Spaceship in motion with its Reconstructor beside the reference point (C:/Projects/NRC_Scenes, runs/baseline.json): the time of a frame from the edit to the idle device (medians over 48 frames, nothing
-awaited inside), and the images at frames 0, 16 and 32 against 32,768 path-traced samples, as they are and through the Reconstructor; for several numbers of samples. COFLO158_BUDGET as in ship.py."""
+awaited inside), and the images at frames 0, 16 and 32 against 32,768 path-traced samples, as they are and through the Reconstructor; for several numbers of samples. COFLO158_BUDGET and COFLO158_GENERATOR as in ship.py."""
 import sys, time
 from ship import *                                                      # noqa: F401,F403
-s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d, chains=dict(count=1 << 20), reconstructor=sys.argv[1]); r.update(); truth, rows = references(), []
+s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(s.learned(), medium=d, chains=dict(count=1 << 20), reconstructor=sys.argv[1]); r.update(); truth, rows = references(), []
 for k in range(70): s.place(path_of(k % 48)); r.update(view=dict(spp=4, seed=k)); r.image(4, k)
 images = {}
 for spp in (1, 4, 6, 8, 12, 16):

@@ -145,6 +145,25 @@ class KernelCameraTest(unittest.TestCase):
         self.assertEqual(float(ours["open"].abs().max()), 0.)
         self.assertEqual(float(ours["medium_first"].abs().max()), 0.)
 
+    def test_paths_that_go_on_along_several_directions_estimate_the_same_image_with_less_noise(self):
+        """Each path goes on along four directions of the first narrow lobe that it meets: the same means; behind the mirror and the plate less than half of the variance; and the other pixels are the same to the last bit,
+        for nothing is drawn otherwise there."""
+        (one, _, _), _ = self.both()
+        four, _, _ = passes(lambda spp, seed: self.kernel(spp, seed, paths=4), self.RUNS, self.SPP, self.renderer.state)
+        polished = torch.zeros_like(self.seen, dtype=torch.bool)
+        for name in ("mirror", "plate"):
+            polished |= self.seen == self.names.index(name) - 1
+        for part in ("L1", "H"):
+            a, b = four[part], one[part]
+            z, (rms, far) = float(apart(a[:, polished].mean(1), b[:, polished].mean(1))), by_pixel(a[:, polished], b[:, polished])
+            less = float(a[:, polished].var(0).sum() / b[:, polished].var(0).sum())
+            print(f"{part}: polished {int(polished.sum())} pixels, mean {float(a[:, polished].mean()):.6f} against {float(b[:, polished].mean()):.6f}, z {z:+.2f}; rms z {rms:.3f}, above 4: {far:.4f}; variance {less:.3f}")
+            self.assertLess(abs(z), 4., part)
+            self.assertLess(rms, 1.25, part)
+            self.assertLess(far, .01, part)
+            self.assertLess(less, .5, part)
+        self.assertTrue(torch.equal(four["EMIT"], one["EMIT"]))
+
     def test_the_read_records_are_those_of_the_camera_through_drjit(self):
         """In distribution: as many on every surface, with the same mean weight; none on the chain surfaces."""
         (_, count, weight), (_, count_d, weight_d) = self.both()
@@ -253,10 +272,25 @@ class KernelCameraTest(unittest.TestCase):
     def test_cameras_of_one_sequence_take_the_samples_of_one_camera(self):
         """sequence=(key, first): two cameras of four samples that share a key and follow each other see the emitters as one camera of eight does (the points
         of a pixel through which the rays go are the same eight)."""
-        whole = self.kernel(8, 3).trace_first(reads=1)[0]["EMIT"]
+        whole = self.kernel(8, 3, sequence=(3, 0)).trace_first(reads=1)[0]["EMIT"]
         halves = [self.kernel(4, 3, sequence=(3, first)).trace_first(reads=1)[0]["EMIT"] for first in (0, 4)]
         torch.testing.assert_close((halves[0] + halves[1]) / 2, whole, rtol=1e-9, atol=1e-12)
         self.assertGreater(float((halves[0] - halves[1]).abs().max()), 1e-3)
+
+    def test_the_noise_of_an_image_by_itself_cancels_between_neighbours(self):
+        """Without a sequence of the caller's the samples of all pixels are one set: the same means as with sequences of the pixels' own, as much noise in a pixel, and less in the mean of 4 x 4 pixels."""
+        runs, spp = 48, 4
+        whole, own = (passes(lambda n, seed: self.kernel(n, seed, **how(seed)), runs, spp)[0]["L1"] for how in (lambda seed: {}, lambda seed: dict(sequence=(seed, 0))))
+        W, H = self.adapter.resolution
+        blocks = lambda x: x.view(runs, H // 4, 4, W // 4, 4).mean((2, 4)).view(runs, -1)
+        z, (rms, far) = float(apart(whole.mean(1), own.mean(1))), by_pixel(whole, own)
+        pixel, block = (float(f(whole).var(0).sum() / f(own).var(0).sum()) for f in (lambda x: x, blocks))
+        print(f"z {z:+.2f}; rms z {rms:.3f}, above 4: {far:.4f}; variance of a pixel {pixel:.3f}, of a block {block:.3f} of that with sequences of the pixels' own")
+        self.assertLess(abs(z), 4.)
+        self.assertLess(rms, 1.1)
+        self.assertLess(far, .01)
+        self.assertLess(abs(pixel - 1), .1)
+        self.assertLess(block, .8)
 
     def test_a_pixel_settles_with_the_samples_of_one_key(self):
         """The scatter of a pixel between keys falls as one over the root of the samples of a key, for the direct light and for the read state on the chain surfaces, also where the
@@ -267,11 +301,11 @@ class KernelCameraTest(unittest.TestCase):
         def scatter(make, spp, part, rows=slice(None), **how):
             x = passes(make, keys, spp, self.renderer.state if part == "H" else None, **how)[0][part][:, rows]
             return float(x.var(0).mean().sqrt() / x.mean())
-        plain = lambda spp, seed: self.kernel(spp, seed, chains=None)
+        plain = lambda spp, seed: self.kernel(spp, seed, chains=None, sequence=(seed, 0))
         few, many = (scatter(plain, spp, "L1", reads=0) for spp in (256, 4096))
         print(f"L1: {few:.4f} of the mean at 256 samples of a key, {many:.4f} at 4096: {many / few:.3f}")
         self.assertLess(many, .35 * few)                                                                # .25 (independent samples: .25); .88 before the pairs had orders of their own
-        few, many = (scatter(self.kernel, spp, "H", chain) for spp in (32, 512))
+        few, many = (scatter(lambda spp, seed: self.kernel(spp, seed, sequence=(seed, 0)), spp, "H", chain) for spp in (32, 512))
         print(f"H on the chain surfaces: {few:.4f} at 32, {many:.4f} at 512: {many / few:.3f}")
         self.assertLess(many, .35 * few)
 

@@ -34,12 +34,15 @@ Which surfaces share their direct light with a drawn direction. TransportCamera 
 the mirror direction (scene_coats). Here it is every hit whose material has a part that is not diffuse (roughplastic, roughconductor): the weights of the two
 estimates sum to one for any choice, so the expectation is the same; no probe of the scene is needed, and a rough glossy surface costs one ray more.
 
-The samples of a pixel. Three pairs of numbers follow (0, 2)-sequences over the samples of a pixel, scrambled by pixel and key: the point of the pixel that the
-ray goes through (TransportCamera draws it at random), the point on the emitters at the first hit (its first number also chooses the emitter, as Mitsuba's
-sample_emitter_direction does), and the direction drawn from the material at the first hit. Each of the three takes the points of its sequence in an order of its
-own, or the three would go together sample by sample and a pixel would settle at a wrong value (kernel_camera.cu, ``shuffled``; the error of a pixel of one key
-falls as one over the root of the samples: tests/test_coflo_kernel_camera.py). ``sequence`` continues them over several cameras, as in
-TransportCamera. Every other number is tracer::uniform(pixel x spp + sample, the decision, seed).
+The samples of a pixel. All numbers of a path follow (0, 2)-sequences, at every hit those of its own: the point of the pixel that the ray goes through (TransportCamera draws it at random), the point on the emitters
+(its first number also chooses the emitter, as Mitsuba's sample_emitter_direction does), the direction drawn from the material, and which part of the material it is. Each takes the points of its sequence in an order
+of its own, or they would go together sample by sample and a pixel would settle at a wrong value (kernel_camera.cu, ``shuffled``; the error of a pixel of one key falls as one over the root of the samples:
+tests/test_coflo_kernel_camera.py). For an image by itself the samples of all pixels are the points of one such sequence, along a curve that fills square after square (View.index): in every square of pixels they
+are dealt out as evenly as in a pixel, so that the noise cancels between neighbours, which a filter such as the Reconstructor mixes. With ``sequence`` every pixel has its own, which goes on over several cameras,
+as in TransportCamera.
+
+What is followed more than once. A path that meets glass first goes both ways, at either wall of a pane, and from the first narrow lobe that it meets a path can go on along several directions (``paths``): lamps that
+are mirrored in polished things make most of the noise of an image that shows them, and few pixels do.
 
 One lane is one sample, the lanes of a pixel side by side; a launch takes LAUNCH samples at most. A lane adds what it found to the sums of its pixel atomically:
 float terms in double sums, so the order of the lanes shows in the last bits at most. (Not one lane a pixel that takes its samples in turn: the time of a launch
@@ -173,20 +176,22 @@ def supported(adapter, carrier, material=None, scene=None):
 class KernelCamera:
     """Buffers are [pixels, 3] float64 in the adapter's pixel order (row-major: pixel = y * width + x), as TransportCamera's."""
 
-    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None, sky=None, middle=False, shots=False, apart=False, through=False):
+    def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None, sky=None, middle=False, shots=False, apart=False, through=False, paths=1):
         """As TransportCamera(adapter, carrier, spp, seed, batch=, material=, chains=, sequence=), with the scene for kernels.
         scene: the KernelScene of this carrier (coflo.physical.scene_kernel), of this adapter or of another adapter of the same Mitsuba scene (another view).
         batch: samples a pixel in one launch, at most (default: all of them; a launch takes LAUNCH samples at most whatever it is).
         material: the group_scale function of the scene's spatial weights at a hit (MaterialGroups.at_hit); its tables are read, it is not called. None: the
         records hold no material and a read state finds it from the addresses.
         chains: the DeltaChains of the scene at its current poses; the states that are read must be composed with the same chains.
-        sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles.
+        sequence: (key, first), as in TransportCamera: this camera's samples are the points first, first + 1, .. of the sequences that ``key`` scrambles, of every pixel's own. None: an image by itself; the samples of all
+        its pixels are one set then (kernel_camera.cu, View.index), whose noise cancels between neighbours: less of it is left behind a filter.
         sky: None, or the coflo.transport.sky_map.SkyMap of this carrier at its current poses: the light of the sky at the read points is then read from it (see the module text).
         middle: the ray of an image of one sample goes through the middle of its pixel, not through a random point of it. Edges are then steps, and they stand still from image to image.
         shots: also keep what the rays of the image meet first (``shots`` after a pass: key [pixels x spp], shade [pixels x spp, 8]; kernel_camera.cu), for coflo.rendering.reconstructor.
         apart: whole() also leaves the light sample by sample (``samples``: EMIT, L1, H [pixels x spp, 3], and place [pixels x spp, 2], where in the pixel each ray goes through), for who puts them together otherwise than by
         pixels; of images of so few samples that this takes no more than APART rows (else ``samples`` is None).
-        through: rays go on through a medium without a collision, as with TransportCamera's medium_through; a path without it ends at the medium's boundary, where it has read the state."""
+        through: rays go on through a medium without a collision, as with TransportCamera's medium_through; a path without it ends at the medium's boundary, where it has read the state.
+        paths: along how many directions a path goes on from the first narrow lobe that it meets (kernel_camera.cu, WAYS); as many ask the emitters there. The other hits cost no more."""
         ok, why = supported(adapter, carrier, material, scene)
         if not ok:
             raise Unsupported(why)
@@ -197,6 +202,10 @@ class KernelCamera:
         self.chains = None if chains is None or chains.empty else chains
         self.sequence = (int(seed), 0) if sequence is None else (int(sequence[0]), int(sequence[1]))
         self.res = adapter.resolution
+        self.first = self.sequence[1]
+        side = 1 << max(int(v) - 1 for v in (adapter.resolution if isinstance(adapter.resolution, (tuple, list)) else (adapter.resolution,) * 2)).bit_length()
+        if sequence is None and side * side * self.spp <= 1 << 28:                             # (what the kernel counts with holds 16 times as many: paths that go on along several directions)
+            self.first = -1
         self.pixels = pixel_count(adapter.resolution)
         self.width, self.height = (int(adapter.resolution[0]), int(adapter.resolution[1])) if isinstance(adapter.resolution, (tuple, list)) else (int(adapter.resolution),) * 2
         self.batch = max(1, min(int(batch) if batch else self.spp, LAUNCH))
@@ -207,7 +216,7 @@ class KernelCamera:
         self.sky, self.middle, self.shots, self._wants_shots = sky, bool(middle), None, bool(shots)
         self.samples, self.apart = None, bool(apart) and self.pixels * self.spp <= APART
         self.slots = self.pixels * self.spp if self.apart else self.pixels      # rows of the sums
-        self.program = Program(SOURCE) if sky is None else Program(SOURCE, SKY=1)
+        self.program = Program(SOURCE, **({} if sky is None else dict(SKY=1)), **({} if int(paths) == 1 else dict(WAYS=max(1, int(paths)))))
         self.left = 0                                   # records of the last pass whose address the carrier gave
         self.through = bool(through) and getattr(adapter, "medium", None) is not None
         self.ways = (2 if getattr(adapter, "dielectrics", None) else 1) + (1 + _more_records[0] if self.through else 0)
@@ -310,7 +319,7 @@ class KernelCamera:
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
         view = program.struct("View", lens=self.lens, narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
-                              depths=int(max_delta) + (THROUGH if getattr(self.a, "dielectrics", None) else 0), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), through=int(self.through), share=self.spp / reads if reads else 0., apart=int(self.apart), points=int(points))
+                              depths=int(max_delta) + (THROUGH if getattr(self.a, "dielectrics", None) else 0), index=self.first, seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, suns=1 if sky is None else sky.suns, middle=int(self.middle), through=int(self.through), share=self.spp / reads if reads else 0., apart=int(self.apart), points=int(points))
         light, map_ = (program.struct("SkyLight", **NO_SKY), program.struct("SkyMap", **NO_MAP)) if sky is None else (sky.light.given(program), sky.given(program))
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
         records, self._room = program.struct("Records", count=count, room=rows, **rec), rows

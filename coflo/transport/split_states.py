@@ -709,8 +709,8 @@ class SplitResponse:
             before, out = out, SplitField.unset(self.split, OUTGOING)
         out = SplitField.unset(self.split, OUTGOING) if new else out
         self._flat_answers(incident.flat, hidden, None if new else out.flat if before is None else before.flat, out.flat)
-        if new and out.full is not None:                                        # (the operators of the domains write there)
-            out.full.values.zero_()
+        if out.full is not None and (new or before is not None):                # (the operators of the domains add to what is there)
+            out.full.values.zero_() if new else out.full.values.copy_(before.full.values)
         steps, dark = self._responses(hidden)
         for k, ((weigh, rest), x, y) in enumerate(zip(steps, incident.held, out.held)):
             if rest is not None and (new or before is not None):
@@ -738,9 +738,12 @@ class SplitResponse:
             kept = self._answer = dict(key=about.key, hidden=hidden, stood=answer, now=now, marks=torch.zeros_like(about.marks),
                                        jobs=[None if weigh is None else (upload(on_host(part.patches)[_listed(weigh.to, len(part))], torch.int32), *_places(weigh)) for part, (weigh, _) in zip(self.split.parts, steps)])
         out = kept["now"]
+        if out.full is not None:                                                # (what the operators of the domains added at the build before)
+            out.full.values.zero_()
         self._flat_answers(incident.flat, hidden, None, out.flat)
         for job, (weigh, _), part, x, stood, y in zip(kept["jobs"], steps, self.split.parts, incident.held, kept["stood"].held, out.held):
             if weigh is None:
+                y.zero_()                                                       # (a domain's numbers, or nothing)
                 continue
             patches, of, to = job
             if about.many is not None and 2 * int(about.many[on_host(part.patches)].sum()) > weigh.jobs:      # (most have a difference at every build: all of them by one product)

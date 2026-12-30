@@ -36,7 +36,7 @@ def camera(s, rng, own, middle):
 def main(out, first, last):
     out = Path(out); todo = [k for k in range(first, last) if not (out / f"{k:04d}/clean.npy").exists()]
     if not todo: return
-    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(None, medium=d, chains=dict(count=1 << 20)); teller, half = Reconstructor(Network("full", SAMPLED)), lambda x: x.clamp(max=6e4).half().cpu().numpy()
+    s = Ship(True).compile(); d = s.canopy(); s.place(path_of(0), mitsuba=True); r = s.renderer(s.learned(), medium=d, chains=dict(count=1 << 20)); teller, half = Reconstructor(Network("full", SAMPLED)), lambda x: x.clamp(max=6e4).half().cpu().numpy()
     for k in range(68): s.place(path_of(k % 48)), r.update()
     t0, (W, H) = time.time(), SIZE
     for k in todo:

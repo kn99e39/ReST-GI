@@ -3,7 +3,8 @@ all that is on it rises by 0.3 (group 0) and turns by 30 degrees about the uprig
 
 COFLO158_BUDGET: patches of a surface at most, by its area (coflo.physical.mesh_scene.budget_sizes); the protocol of worklog 140 has 4,096, which gives the two sheets of the backdrop, 80 m wide, 12,696 of the scene's 16,377 patches.
 The carrier of another budget is kept beside the responses.
-COFLO158_PARTS: the folder of worklog 140A with spaceship/ and spaceship_glass/ (carriers, the boundary network of the glass) and the generators. COFLO158_KEPT: where compiled responses are kept."""
+COFLO158_PARTS: the folder of worklog 140A with spaceship/ and spaceship_glass/ (carriers, the boundary network of the glass) and the generators. COFLO158_KEPT: where compiled responses are kept.
+COFLO158_GENERATOR: the Global generator that views.py and against.py render with (none: without one). COFLO158_PATHS: along how many directions a camera path goes on from its first narrow lobe."""
 import copy, json, math, os, sys, time
 from pathlib import Path
 import coflo                                                            # noqa: F401  (first)
@@ -151,8 +152,13 @@ class Ship:
         say("canopy:", [len(d.patches) for d in out], "patches")
         return out
 
+    def learned(self):
+        """The generator of COFLO158_GENERATOR (a file of coflo.training.global_training), for renderer(); None without it."""
+        file = os.environ.get("COFLO158_GENERATOR")
+        return GT.load(file)[0].requires_grad_(False) if file else None
+
     def renderer(self, model=None, **settings):
-        return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (self.features, self.frame), **settings)
+        return FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, model, (self.features, self.frame), **dict(dict(paths=int(os.environ.get("COFLO158_PATHS", 1))), **settings))
 
 
 FINE = 4

@@ -4,6 +4,7 @@ glass dome over a cube, against paths that find the lamp by chance."""
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
@@ -20,7 +21,9 @@ if HAVE_CUDA:
     from coflo.physical.interop import release_device_memory, rng, to_torch_rgb
     from coflo.physical.optical_scene import OpticalSceneAdapter
     from coflo.physical.response_sampling import point_response
+    from coflo.physical.scene_kernel import KernelScene
     from coflo.physical.tracing import among, dielectric_specs
+    from coflo.rendering.kernel_camera import KernelCamera
     from coflo.rendering.transport_camera import TransportCamera
     from coflo.transport.compose import coflo_response, explicit_orders
     from coflo.transport.domain import DielectricOperator
@@ -71,16 +74,13 @@ def by_surfaces(a, spp, seed, most, batch=1024):
 
 @unittest.skipUnless(HAVE_CUDA, "CUDA Mitsuba required")
 class TestGlassThrough(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        V, F = dome(.5, .47)
-        cls.folder = tempfile.mkdtemp()
-        path = os.path.join(cls.folder, "glass.ply")
-        isolated_scene(V + np.array([0, 0, -.995]), F).shapes()[0].write_ply(path)
+    @staticmethod
+    def room(path, albedo=ALBEDO):
+        """The box with the lamp, the cube and the dome of the mesh ``path``."""
         T = mi.ScalarTransform4f
-        grey = {"type": "diffuse", "reflectance": {"type": "rgb", "value": [ALBEDO] * 3}}
+        grey = {"type": "diffuse", "reflectance": {"type": "rgb", "value": [albedo] * 3}}
         black = {"type": "diffuse", "reflectance": {"type": "rgb", "value": [0.] * 3}}
-        scene = mi.load_dict({"type": "scene", "sensor": {"type": "perspective", "fov": 60, "film": {"type": "hdrfilm", "width": SIZE, "height": SIZE},
+        return mi.load_dict({"type": "scene", "sensor": {"type": "perspective", "fov": 60, "film": {"type": "hdrfilm", "width": SIZE, "height": SIZE},
                                                           "to_world": T.look_at([0, -.95, .2], [0, 0, -.75], [0, 0, 1])},
             **{f"wall{k}": {"type": "rectangle", "to_world": T.rotate(axis, angle).translate([0, 0, -1]), "bsdf": grey}
                for k, (axis, angle) in enumerate([([1, 0, 0], 0), ([1, 0, 0], 90), ([1, 0, 0], 180), ([1, 0, 0], 270),
@@ -89,6 +89,15 @@ class TestGlassThrough(unittest.TestCase):
                      "emitter": {"type": "area", "radiance": {"type": "rgb", "value": [5.] * 3}}, "bsdf": black},
             "cube": {"type": "cube", "to_world": T.translate([0, 0, -.84]).rotate([0, 0, 1], 30).scale(.15), "bsdf": grey},
             "glass": {"type": "ply", "filename": path, "face_normals": True, "bsdf": {"type": "roughdielectric", "alpha": .01, "int_ior": 1.5, "ext_ior": 1.}}})
+
+    @classmethod
+    def setUpClass(cls):
+        V, F = dome(.5, .47)
+        cls.folder = tempfile.mkdtemp()
+        path = os.path.join(cls.folder, "glass.ply")
+        isolated_scene(V + np.array([0, 0, -.995]), F).shapes()[0].write_ply(path)
+        scene = cls.room(path)
+        cls.path = path
         cls.a = a = OpticalSceneAdapter(scene, .35, dielectrics=dict(glass=dict(ior=1.5, alpha=.01, max_internal=128)))
         cls.car = car = SurfaceCarrier(a.specs, device="cuda")
         cls.glass = next(i for i, s in enumerate(a.specs) if s.shape_id == "glass")
@@ -125,6 +134,25 @@ class TestGlassThrough(unittest.TestCase):
         self.assertEqual(float(base["EMIT"][self.beside].abs().max()), 0.)
         self.assertLess(float(base["open"].mean()), 1e-3)
         self.assertFalse(bool((samples["surface"] == self.glass).any()))
+
+    def test_the_kernels_camera_sees_what_both_walls_mirror(self):
+        """Everything black but the glass: what is left is the lamp in the two walls of the dome. The camera in kernels goes both ways at either wall: its image is the path-traced one, and a sample of it is not one in
+        twenty-five that finds a lamp."""
+        a = OpticalSceneAdapter(self.room(self.path, 0.), .35, dielectrics=dict(glass=dict(ior=1.5, alpha=.01, max_internal=128)))
+        car = SurfaceCarrier(a.specs, device="cuda")
+        kernels = KernelScene(a, car)
+        glass = torch.tensor([x.shape_id == "glass" for x in a.specs], dtype=torch.int32, device="cuda")
+        with mock.patch.object(KernelCamera, "_narrow", lambda camera, min_lobe: glass):                    # (paths go on at the glass, as a renderer's chains say it)
+            seen = [KernelCamera(a, car, 256, seed=seed, scene=kernels, batch=64).trace_first(max_delta=62)[0] for seed in range(4, 12)]
+        images = torch.stack([base["EMIT"] + base["L1"] for base in seen])
+        halves = [by_surfaces(a, 2048, 100 * h, 1)[0] for h in (3, 4)]
+        truth, on = sum(halves) / 2, self.behind
+        light = float(images.mean(0)[on].mean() / truth[on].mean())
+        scatter = float((images[:, on].var(0).mean() * 256).sqrt() / truth[on].mean())                    # of one sample, in the mean
+        by_chance = float(((halves[0] - halves[1])[on].square().mean() / 2 * 2048).sqrt() / truth[on].mean())
+        print(f"the lamp in the dome: {light:.4f} of the traced light; a sample's standard deviation {scatter:.2f} of the mean, of a path that draws one way {by_chance:.2f}")
+        self.assertLess(abs(light - 1), .02)
+        self.assertLess(scatter, .5 * by_chance)
 
     def test_the_whole_image(self):
         """With the states read behind the glass the image is the path-traced one."""

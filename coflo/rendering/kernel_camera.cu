@@ -24,6 +24,9 @@
 #ifndef SKY
 #define SKY 0
 #endif
+#ifndef WAYS
+#define WAYS 1                      // along how many directions a path goes on from the first narrow lobe that it meets
+#endif
 
 using namespace tracer;
 
@@ -35,7 +38,9 @@ struct View {
     int first, per, spp, reads;     // a launch takes the samples first .. first + per - 1 of spp a pixel, one lane each, the lanes of a pixel side by side; the
                                     // samples below ``reads`` leave a record
     int depths;                     // hits at which a path may go on (DEPTHS - 1 at most count)
-    int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences
+    int index;                      // the sample 0 of a pixel is this point of its low-discrepancy sequences, which are its own; or -1: the samples of all pixels are the points of one, those of a pixel behind each other and
+                                    // the pixels along a curve that fills square after square. The samples of any such square are dealt out as evenly as those of a pixel, so that what is wrong in one is made up for by
+                                    // its neighbours, and little of it is left where an image is filtered (Ahmed and Wonka 2020, Screen-space blue-noise diffusion of Monte Carlo sampling error via hierarchical ordering of pixels)
     unsigned seed, key;             // of the random numbers, and of the sequences' scrambling
     int suns;                       // SKY: directions towards the sun at a read point
     int middle;                     // whether the one sample of a pixel goes through its middle
@@ -83,10 +88,9 @@ enum { BEHIND = 1 << 20 };          // Shots.key
 struct Pair { float x, y; };
 
 // ---------------------------------------------------------------------------------------------------- numbers
-// Point ``index`` of a (0, 2)-sequence in base 2, scrambled by a pixel and a key: the first 2^k points of a pixel lie one in each of its 2^k strips and boxes
-// (van der Corput and Sobol', Mitsuba's radical_inverse_2 and sobol_2). which: one sequence for each thing that is drawn. The sequences take their points in
-// orders of their own (``shuffled``): a scrambling by itself shifts the points of a pixel all alike, so that the place in the pixel would tell the point on the
-// emitters, and the mean over the samples of one key would be that over a surface in the space of the numbers, however many they are.
+// Point ``index`` of a (0, 2)-sequence in base 2 (van der Corput and Sobol'), scrambled by a key: of the points k 2^m .. (k + 1) 2^m - 1 one lies in each of the 2^m strips and boxes. which: one sequence for each thing
+// that is drawn. The sequences take their points in orders of their own (``shuffled``): else the place in the pixel would tell the point on the emitters, and the mean over the samples of one key would be that over a
+// surface in the space of the numbers, however many they are.
 FN unsigned reversed(unsigned x) {
     x = (x >> 16) | (x << 16);
     x = ((x & 0xff00ff00u) >> 8) | ((x & 0x00ff00ffu) << 8);
@@ -94,21 +98,27 @@ FN unsigned reversed(unsigned x) {
     x = ((x & 0xccccccccu) >> 2) | ((x & 0x33333333u) << 2);
     return ((x & 0xaaaaaaaau) >> 1) | ((x & 0x55555555u) << 1);
 }
-// The place of a sample in another order of the samples, which keeps the samples of every block k 2^m .. (k + 1) 2^m - 1 together in one such block: Owen's scrambling
-// of the digits by a hash (Laine and Karras 2011, with the constants of Burley 2020)
-FN unsigned shuffled(unsigned index, unsigned seed) {
-    unsigned x = reversed(index) + seed;
+// Owen's scrambling of the digits by a hash (Laine and Karras 2011, with the constants of Burley 2020), on numbers whose first digit is the lowest bit
+FN unsigned owen(unsigned x, unsigned seed) {
+    x += seed;
     x ^= x * 0x6c50b47cu, x ^= x * 0xb82f1e52u, x ^= x * 0xc7afe638u, x ^= x * 0x8d22f6e6u;
-    return reversed(x);
+    return x;
 }
-FN Pair point(unsigned index, unsigned pixel, unsigned key, unsigned which) {
-    const unsigned a = mixed(pixel ^ mixed(key * 0x9e3779b9u + which));
-    index = shuffled(index, mixed(a ^ 0x51ed27u));
-    const unsigned first = reversed(index) ^ a;
-    unsigned second = mixed(a ^ 0x85ebca6bu);
-    for (unsigned v = 1u << 31; index; index >>= 1, v ^= v >> 1)
-        if (index & 1) second ^= v;
+// The place of a sample in another order of the samples, which keeps the samples of every block k 2^m .. (k + 1) 2^m - 1 together in one such block
+FN unsigned shuffled(unsigned index, unsigned seed) { return reversed(owen(reversed(index), seed)); }
+FN Pair point(unsigned index, unsigned key, unsigned which) {
+    const unsigned a = mixed(key * 0x9e3779b9u + which);
+    unsigned x = shuffled(index, mixed(a ^ 0x51ed27u));
+    const unsigned first = reversed(owen(x, a));
+    x ^= (x >> 16) & 0x0000ffffu, x ^= (x >> 8) & 0x00ff00ffu, x ^= (x >> 4) & 0x0f0f0f0fu, x ^= (x >> 2) & 0x33333333u, x ^= (x >> 1) & 0x55555555u;       // (Sobol's second matrix, Pascal's triangle modulo 2)
+    const unsigned second = reversed(owen(x, mixed(a ^ 0x85ebca6bu)));
     return {(first >> 8) * 0x1p-24f, (second >> 8) * 0x1p-24f};
+}
+// The place of the pixel (x, y) on the curve that fills every square of 2^k x 2^k pixels one after the other
+FN unsigned along_the_curve(unsigned x, unsigned y) {
+    unsigned long long z = x | (unsigned long long)(y) << 32;
+    z = (z | z << 8) & 0x00ff00ff00ff00ffull, z = (z | z << 4) & 0x0f0f0f0f0f0f0f0full, z = (z | z << 2) & 0x3333333333333333ull, z = (z | z << 1) & 0x5555555555555555ull;
+    return unsigned(z) | unsigned(z >> 32) << 1;
 }
 
 // the power heuristic: the weight of a direction drawn with the density ``own`` that the other way draws with ``other``
@@ -161,15 +171,16 @@ FN void wait(const Waiting &W, const Surface &x, vec d, real distance, int pixel
 
 // The sky's light that arrives at the point x of a patch and leaves along wi by the diffuse part of the response: the irradiance of the patch's map at (u, v) times that part
 // for its mean cosine of arrival. At a place for which the map does not speak (sky_map.cuh, holds) the sky is asked by ``rays`` directions, drawn by what the patch sees of it.
-// What moving shapes take of the light that the map has (SkyMap.taken) is asked by one such direction: a patch can be large beside the shadow of what moves over it. lane: of the random numbers
-FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, const Surface &x, vec wi, long long patch, float u, float v, int rays, unsigned lane, unsigned seed, const float *beta,
+// What moving shapes take of the light that the map has (SkyMap.taken) is asked by one such direction: a patch can be large beside the shadow of what moves over it. index, key, which: of its numbers (point)
+FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, const Surface &x, vec wi, long long patch, float u, float v, int rays, unsigned index, unsigned key, unsigned which, const float *beta,
                  real weight, float *sum, const Waiting *waiting, int pixel) {
     const real mu = map.cosine[patch];
     float f[3], E[3];
     if (!holds(map, patch, u, v)) {
         for (int k = 0; k < rays && k < 4096; ++k) {
             vec d;
-            const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, uniform(lane, 2048 + 2 * k, seed), uniform(lane, 2049 + 2 * k, seed), d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
+            const Pair r = point(index * unsigned(rays) + unsigned(k), key, which + 4);
+            const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, r.x, r.y, d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
             if (!(c > real(1e-7)) || !(E[0] + E[1] + E[2] > 0) || !reaches(scene, x, d, FAR)) continue;
             matte(scene, x.material, x.u, x.v, wi, c, f);
             for (int a = 0; a < 3; ++a) E[a] *= f[a];
@@ -183,7 +194,8 @@ FN void from_map(const Scene &scene, const SkyLight &sky, const SkyMap &map, con
     gain(sum, beta, weight / mu, E);
     if (!map.taken || map.taken[patch] != 1) return;
     vec d;
-    const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, uniform(lane, 2046, seed), uniform(lane, 2047, seed), d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
+    const Pair r = point(index, key, which + 5);
+    const real pdf = from_sky(scene, sky, map.view + size_t(patch) * map.fields, r.x, r.y, d, E), c = pdf > 0 ? to_local(x, d).z : 0_r;
     if (!(c > real(1e-7)) || !(E[0] + E[1] + E[2] > 0)) return;
     matte(scene, x.material, x.u, x.v, wi, c, f);
     for (int a = 0; a < 3; ++a) E[a] *= f[a];
@@ -225,11 +237,13 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     const vec eye = read3(view.lens), ahead = read3(view.lens + 3), right = read3(view.lens + 6), up = read3(view.lens + 9);
     const real near = view.lens[12], far = view.lens[13];
     float emit[3] = {0, 0, 0}, direct[3] = {0, 0, 0}, open = 0;
-    const unsigned id = pixel * unsigned(view.spp) + unsigned(number), index = unsigned(view.index + number);
+    const unsigned id = pixel * unsigned(view.spp) + unsigned(number);
     const bool recorded = number < view.reads;
     const unsigned at = view.apart ? id : pixel;            // where its light goes
+    const bool whole = view.index < 0;
+    const unsigned key = whole ? view.key : mixed(pixel ^ mixed(view.key)), start = whole ? along_the_curve(pixel % unsigned(view.width), pixel / unsigned(view.width)) * unsigned(view.spp) + unsigned(number) : unsigned(view.index + number);
     // the ray through a point of the pixel (a box filter), from the near distance on
-    const Pair place = view.middle ? Pair{.5f, .5f} : point(index, pixel, view.key, 0);
+    const Pair place = view.middle ? Pair{.5f, .5f} : point(start, key, 0);
     const real fx = (real(pixel % unsigned(view.width)) + place.x) / view.width, fy = (real(pixel / unsigned(view.width)) + place.y) / view.height;
     vec way = unit(ahead + (2 * fx - 1) * right + (1 - 2 * fy) * up);
     const real cosine = dot(way, ahead);
@@ -238,22 +252,23 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     float beta[3] = {1, 1, 1};
     bool own = true, part = false, ending = false;      // own: no scattering yet, an emitter met is the camera's; part: the direction was drawn from a material and shares
     real part_pdf = 0;                                  // the emitters' light with the next-event estimate at its origin; ending: it is followed for that alone
+    int part_own = 1, part_asks = 1;                    // how many directions of either kind there were (the share of a path that is one of several is in beta)
     vec part_from = eye;
     float coat[3] = {0, 0, 0};                          // SKY: of a direction drawn at the read point, beta for the glossy part of the response alone
     const int depths = least(view.depths, DEPTHS - 1);
     if (shots.key) shots.key[id] = -1;
     if (shots.place) shots.place[2 * size_t(id)] = place.x, shots.place[2 * size_t(id) + 1] = place.y;
     // Where the path meets glass before anything else has happened to it, it goes both ways: what comes back at once, what goes through after that path has ended. (A lamp that is mirrored in a dome of glass is a
-    // hundred times as bright as what lies behind it: a coin that sends one path in twenty-five there made two thirds of the noise of the Spaceship.) Later events draw one way.
-    struct { bool held; int depth; float beta[3]; vec way, o, from; real pdf; } fork = {false, 0, {0, 0, 0}, way, o, eye, 0};
-    unsigned seed = view.seed;
-    bool told = !shots.key;
-    for (int branch = 0, first = 0; branch < 2; ++branch) {
-    if (branch) {
-        if (!fork.held) break;
-        first = fork.depth + 1, way = fork.way, o = fork.o, reach = FAR, part = true, part_pdf = fork.pdf, part_from = fork.from, ending = own = false, seed = mixed(view.seed ^ 0x9e3779b9u);
-        for (int c = 0; c < 3; ++c) beta[c] = fork.beta[c];
-    }
+    // hundred times as bright as what lies behind it: a coin that sends one path in twenty-five there made two thirds of the noise of the Spaceship.) So it does where the path that went through meets glass
+    // again, the other side of the pane (that wall mirrors the lamp as the first one does). Later glass draws one way.
+    // From the first narrow lobe that it meets (no glass) a path goes on along WAYS directions of that lobe, each with its share, and asks as many towards the emitters: what a lamp or a lit surface sends into a lobe of a polished thing is the
+    // larger part of the noise there, and most pixels of an image show none. Every one of these paths is as one of so many more samples of the pixel from there on (``index``).
+    struct Path { float beta[3]; vec way, o, from; real pdf; int depth, own, asks, walls; unsigned index; bool several; } line[WAYS + 1];
+    int held = 0, first = 0, walls = 0;                 // paths in line; the first hit of this one; walls of glass that it went through as one of two
+    unsigned index = start;                             // its number in the sequences
+    bool several = false, told = !shots.key;            // whether it is one of several already
+    for (;;) {
+    bool mirrored = false;                              // it has left the straight way, on which another one goes on
     for (int depth = first; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
         float L[3];
@@ -264,41 +279,42 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             if (part && SKY && ending) {
                 if (above(sky, L)) gain(direct, beta, share(part_pdf, view.suns * sun_density(scene, sky, way, part_from)), L);
                 else gain(direct, coat, 1, L);
-            } else if (part) gain(direct, beta, share(part_pdf, towards_density(scene, way, part_from)), L);
+            } else if (part) gain(direct, beta, share(part_own * part_pdf, part_asks * towards_density(scene, way, part_from)), L);
             break;
         }
         Surface x = surface(scene, hit);
         if (x.light >= 0) {
             emitted(scene, x, -1 * way, L);
             if (own) gain(emit, beta, 1, L);
-            if (part) gain(direct, beta, share(part_pdf, SKY && ending ? view.suns * sun_density(scene, sky, x, part_from) : towards_density(scene, x, part_from)), L);
+            if (part) gain(direct, beta, share(part_own * part_pdf, SKY && ending ? view.suns * sun_density(scene, sky, x, part_from) : part_asks * towards_density(scene, x, part_from)), L);
         }
         if (ending) break;
         face(x, way);
         const vec back = -1 * way, wi = to_local(x, back);
         const bool open_both = clear(scene, x.material);                         // (glass: light and path are on either side)
         if (open_both) dimmed(scene, x.material, wi, hit.t, beta);
-        if (!told && (branch ? !open_both : !depth)) {
+        if (!told && (walls ? !open_both && !mirrored : !depth)) {
             float s[8];
-            shots.key[id] = branch ? x.shape + BEHIND : x.shape, told = branch || !open_both;
+            shots.key[id] = walls ? x.shape + BEHIND : x.shape, told = walls || !open_both;
             put(s, x.n), s[3] = float(norm(x.p - eye)), s[7] = 0;
             diffuse_reflectance(scene, x.material, x.u, x.v, wi, s + 4);
             ((uint4 *)shots.shade)[id] = eight(s);
         }
         if (x.surface < 0 || x.light >= 0 || !((open_both ? fabs(wi.z) : wi.z) > real(1e-6))) break;
         const bool inner = body(scene, x.material), narrow = !inner && view.narrow && view.narrow[x.surface], coated = !narrow && depth < depths && glossy(scene, x.material), shared = narrow || coated;
-        const unsigned dimension = 8 * unsigned(depth);
+        const unsigned which = 8 * unsigned(4 * depth + walls);                 // (sequences of this hit's own: the samples of a pixel are dealt out evenly at every hit, and not at the first one alone)
         // the light that comes straight from the emitters
-        const bool apart = SKY && !narrow;
-        for (int k = 0, many = apart ? view.suns : 1; k < many && !inner; ++k) {                             // (what a medium sends is in the state, from the light that it scattered once on)
-            const Pair to_light = depth ? Pair{uniform(id, dimension + 32 * k, seed), uniform(id, dimension + 32 * k + 1, seed)} : point(index * many + k, pixel, view.key, 1);
+        const bool apart = SKY && !narrow, part_ways = WAYS > 1 && narrow && !open_both && !several;
+        const int asks = apart ? view.suns : part_ways ? WAYS : 1, ways = part_ways ? WAYS : 1;
+        for (int k = 0, many = asks; k < many && !inner; ++k) {                             // (what a medium sends is in the state, from the light that it scattered once on)
+            const Pair to_light = point(index * many + k, key, which + 1);
             const Lit lit = apart ? towards_sun(scene, sky, x.p, to_light.x, 0, to_light.y, true) : towards(scene, x.p, to_light.x, to_light.y);
             const vec to = to_local(x, lit.d);
             if (lit.pdf > 0 && (open_both ? fabs(to.z) : to.z) > real(1e-7)) {
                 float f[3];
                 const real other = eval_pdf(scene, x.material, x.u, x.v, wi, to, f);
                 for (int c = 0; c < 3; ++c) f[c] *= lit.L[c];
-                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, int(at), beta, (shared ? share(many * lit.pdf, other) : 1_r) / (many * lit.pdf), f);
+                if (f[0] + f[1] + f[2] > 0) wait(waiting, x, lit.d, lit.distance, int(at), beta, (shared ? share(many * lit.pdf, ways * other) : 1_r) / (many * lit.pdf), f);
             }
         }
         // the read point: its record, and the light that the chains bring there
@@ -334,8 +350,8 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             if (known) {
                 records.bin[slot] = a.bin;
                 for (int c = 0; c < 4; ++c) records.q[4 * slot + c] = a.q[c];
-                if (glints.has && !inner) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], uniform(id, dimension + 2, seed), beta, view.share, direct);
-                if (SKY && !inner) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, id, view.seed, beta, view.share, direct, &waiting, int(at));
+                if (glints.has && !inner) glint(scene, glints, x, wi, a.patch, a.q[0], a.q[1], point(index, key, which + 3).y, beta, view.share, direct);
+                if (SKY && !inner) from_map(scene, sky, map, x, wi, a.patch, a.q[0], a.q[1], view.suns, index, key, which, beta, view.share, direct, &waiting, int(at));
             } else
                 sums.left[0] = 1;
         }
@@ -346,7 +362,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
                 open += 1;
                 break;
             }
-            if (!crossed(scene, x, way, uniform(id, dimension + 3, seed), beta, o)) break;
+            if (!crossed(scene, x, way, point(index, key, which + 3).x, beta, o)) break;
             own = true, part = ending = false;              // (nobody else brings what an emitter behind it sends this way: to a ray towards it the medium is a wall)
             continue;
         }
@@ -355,14 +371,29 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
             open += 1;
             break;
         }
-        const Pair onward = depth ? Pair{uniform(id, dimension + 4, seed), uniform(id, dimension + 5, seed)} : point(index, pixel, view.key, 2);
-        const bool both = open_both && own && !branch;
+        const Pair onward = point(index * unsigned(ways), key, which + 2);
+        const auto wait_in_line = [&](const Scattered &to, unsigned number, int through) {
+            Path &a = line[held++];
+            for (int c = 0; c < 3; ++c) a.beta[c] = beta[c] * to.weight[c];
+            a.way = to_world(x, to.wo), a.o = leave(x, a.way), a.from = x.p, a.pdf = to.pdf, a.depth = depth, a.own = ways, a.asks = asks, a.walls = through, a.index = number, a.several = several || ways > 1;
+        };
+        const bool both = open_both && !several && (walls ? walls < 2 && depth == first : own);
         if (both) {
             const Scattered through = sample(scene, x.material, x.u, x.v, wi, 0, onward.x, onward.y, false, 2);
-            fork.held = through.pdf > 0, fork.depth = depth, fork.way = to_world(x, through.wo), fork.o = leave(x, fork.way), fork.from = x.p, fork.pdf = through.pdf;
-            for (int c = 0; c < 3; ++c) fork.beta[c] = beta[c] * through.weight[c];
+            mirrored = through.pdf > 0;
+            if (mirrored) wait_in_line(through, index, walls + 1);
         }
-        const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, uniform(id, dimension + 3, seed), onward.x, onward.y, false, both ? 1 : 0);
+        if (ways > 1) {
+            for (int c = 0; c < 3; ++c) beta[c] /= ways;
+            for (unsigned k = 1; k < unsigned(ways); ++k) {
+                const Pair two = point(index * ways + k, key, which + 2);
+                const Scattered to = sample(scene, x.material, x.u, x.v, wi, point(index * ways + k, key, which + 3).x, two.x, two.y, false, 0);
+                if (to.pdf > 0 && to.wo.z > real(1e-7)) wait_in_line(to, index * ways + k, walls);
+            }
+        }
+        index *= unsigned(ways);
+        const Scattered drawn = sample(scene, x.material, x.u, x.v, wi, point(index, key, which + 3).x, onward.x, onward.y, false, both ? 1 : 0);
+        several = several || ways > 1;
         if (!(drawn.pdf > 0) || !((open_both ? fabs(drawn.wo.z) : drawn.wo.z) > real(1e-7))) break;
         if (SKY && !narrow) {
             matte(scene, x.material, x.u, x.v, wi, drawn.wo.z, coat);
@@ -371,8 +402,12 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
         for (int c = 0; c < 3; ++c) beta[c] *= drawn.weight[c];
         if (!(isfinite(beta[0]) && isfinite(beta[1]) && isfinite(beta[2]))) break;
         way = to_world(x, drawn.wo), o = leave(x, way);
-        part = true, part_pdf = drawn.pdf, part_from = x.p, ending = coated, own = false;
+        part = true, part_pdf = drawn.pdf, part_from = x.p, part_own = ways, part_asks = asks, ending = coated, own = false;
     }
+    if (!held) break;
+    const Path &next = line[--held];
+    first = next.depth + 1, way = next.way, o = next.o, reach = FAR, part = true, part_pdf = next.pdf, part_from = next.from, part_own = next.own, part_asks = next.asks, walls = next.walls, index = next.index, several = next.several, ending = own = false;
+    for (int c = 0; c < 3; ++c) beta[c] = next.beta[c];
     }
     const float opened[3] = {open, open, open};
     add(sums.emit + 3 * size_t(at), emit), add(sums.direct + 3 * size_t(at), direct), add(sums.open + 3 * size_t(pixel), opened);
@@ -403,6 +438,6 @@ KERNEL late_glints(unsigned n, Scene scene, View view, Glints glints, SkyLight s
     if (x.surface != records.surface[row] || !(wi.z > real(1e-6))) return;
     float sum[3] = {0, 0, 0};
     if (glints.has) glint(scene, glints, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], uniform(unsigned(row), 2, view.seed + 0x51ed27u), records.weight + 3 * row, view.share, sum);
-    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], view.suns, unsigned(row), view.seed + 0x51ed27u, records.weight + 3 * row, view.share, sum, nullptr, 0);
+    if (SKY) from_map(scene, sky, map, x, wi, records.patch[row], records.q[4 * row], records.q[4 * row + 1], view.suns, unsigned(row), view.seed + 0x51ed27u, 0, records.weight + 3 * row, view.share, sum, nullptr, 0);
     for (int c = 0; c < 3; ++c) atomicAdd(sums.direct + 3 * size_t(records.pixel[row]) + c, double(sum[c]));
 }
