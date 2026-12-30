@@ -641,3 +641,5 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
     tests readout + scene_state pass (9).
 
 **Raw data removed on 2026-12-30** (as in worklog 140A, last note). On vislab70: `/ssd/nd/rest_coflo139d/smoke` and `smoke64`, and the clean clone `~/ReST-GI`; three scripts that only the clone had are in `results/coflo139d/from_70_clone` on the owner's PC. Kept: `main` with the physical fields. Lists of the files: `results/cleanup_20261230/*.tsv` on the owner's PC (untracked).
+
+**The physical fields are removed as well, on 2026-12-30, by the owner's decision as another session reports it, without a comparison with copies** (this replaces what the note above says of `main`): vislab70 `/ssd/nd/rest_coflo139d/main/fields`. Left there: the reads, maps and field summaries (`*.npz`) and logs. Lists: `results/cleanup_20261230/` on the owner's PC (untracked).
