@@ -225,17 +225,19 @@ KERNEL operators(unsigned n, Grid g, const int *some, const float *plain, int s_
 #endif
 }
 
-// Values at the nodes of patches by the matrices [.., S^2, S^2] of these: jobs [.., 2]: the row of the values, and that of the matrix; values [.., numbers, S^2, 3]; out [jobs, numbers, S^2, 3]. And the
-// way back into the values. A lane a job, number and node
-KERNEL normalised(unsigned n, const int *jobs, const float *matrix, int numbers, int N, const float *values, float *out) {
+// Values at the nodes of patches by the matrices [.., S^2, S^2] of these, in place: jobs [.., 2]: the row of the values, and that of the matrix; values [.., numbers, S^2, 3]. A lane a job and number: it alone reads and
+// writes the nodes of that number, and holds them meanwhile
+KERNEL normalised(unsigned n, const int *jobs, const float *matrix, int numbers, int N, float *values) {
     LANE(n);
-    const int job = lane / (numbers * N), number = lane / N % numbers, node = lane % N;
-    const float *m = matrix + (size_t(jobs[2 * job + 1]) * N + node) * N, *x = values + (size_t(jobs[2 * job]) * numbers + number) * N * 3;
-    float sum[3] = {0, 0, 0};
-    for (int k = 0; k < N; ++k) if (m[k] != 0) take(sum, m[k], x + 3 * k);
-    for (int c = 0; c < 3; ++c) out[size_t(lane) * 3 + c] = sum[c];
-}
-KERNEL put_back(unsigned n, const int *jobs, int size, const float *from, float *values) {
-    LANE(n);
-    values[size_t(jobs[2 * (lane / size)]) * size + lane % size] = from[lane];
+    constexpr int NODES = 121;                                              // (11 x 11; the states have 5 x 5)
+    const int job = lane / numbers;
+    const float *m = matrix + size_t(jobs[2 * job + 1]) * N * N;
+    float *x = values + (size_t(jobs[2 * job]) * numbers + lane % numbers) * N * 3, sum[NODES * 3];
+    if (N > NODES) return;
+    for (int node = 0; node < N; ++node) {
+        float *to = sum + 3 * node;
+        to[0] = to[1] = to[2] = 0;
+        for (int k = 0; k < N; ++k) if (m[node * N + k] != 0) take(to, m[node * N + k], x + 3 * k);
+    }
+    for (int k = 0; k < N * 3; ++k) x[k] = sum[k];
 }

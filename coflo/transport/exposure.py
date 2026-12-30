@@ -468,20 +468,29 @@ class Exposure:
         moment is divided by its pushed share; a node whose share is under ``floor`` takes the mean radiance of the
         nodes around it that have more, weighted by their exposed volumes. keep: a bool [NP] mask of the patches this
         applies to (default: all). Returns values."""
+        return self.normalise_all([(values, patches)], s_in, s_out, keep)[0]
+
+    def normalise_all(self, parts, s_in, s_out, keep=None):
+        """normalise() of several values, [(values, patches), ..], whose lists of patches go to the device together."""
         if not len(self.partial):
-            return values
-        r = self._row if keep is None else np.where(on_host(keep), self._row, -1)
-        r = r if patches is None else r[on_host(patches)]
-        at = np.flatnonzero(r >= 0)
-        if not len(at):
-            return values
-        M, N = self.operator(s_in, s_out), s_out ** 2
-        if values.dtype == torch.float32 and values.is_contiguous() and values.shape[3] == 1:
-            jobs, numbers = upload(np.stack((at, r[at]), 1), torch.int32), values.shape[1]
-            out = torch.empty((len(at), numbers, N, 3), dtype=torch.float32, device=values.device)
-            self.program.normalised(len(at) * numbers * N, jobs, M, numbers, N, values, out)
-            self.program.put_back(out.numel(), jobs, numbers * N * 3, out, values)
-            return values
+            return [values for values, _ in parts]
+        row = self._row if keep is None else np.where(on_host(keep), self._row, -1)
+        rows = [row if patches is None else row[on_host(patches)] for _, patches in parts]
+        ats = [np.flatnonzero(r >= 0) for r in rows]
+        if not any(len(at) for at in ats):
+            return [values for values, _ in parts]
+        jobs, M, N, first = upload(np.concatenate([np.stack((at, r[at]), 1) for at, r in zip(ats, rows)]), torch.int32), self.operator(s_in, s_out), s_out ** 2, 0
+        for (values, _), r, at in zip(parts, rows, ats):
+            mine, first = jobs[first:first + len(at)], first + len(at)
+            if not len(at):
+                continue
+            if values.dtype == torch.float32 and values.is_contiguous() and values.shape[3] == 1:
+                self.program.normalised(len(at) * values.shape[1], mine, M, values.shape[1], N, values)
+            else:
+                self._normalise(values, r, at, M)
+        return [values for values, _ in parts]
+
+    def _normalise(self, values, r, at, M):
         for k, row in zip(upload(at, torch.long).split(64), upload(r[at], torch.long).split(64)):
             values[k] = torch.einsum("pjk,pbkax->pbjax", M[row], values[k].to(M.dtype)).to(values.dtype)
         return values

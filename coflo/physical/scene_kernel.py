@@ -741,7 +741,9 @@ class KernelScene:
 
     def _alike(self, shapes):
         """These shapes in lists of those whose poses are the same."""
-        out = []
+        out, all_ = [], self._poses[shapes]
+        if len(shapes) > 1 and (np.abs(all_ - all_[0]).max((1, 2)) <= TOGETHER * np.maximum(1., np.abs(all_[:, :, 3]).max(1))).all():         # (as nearly always: a body that goes on as one)
+            return [list(shapes)]
         for k in shapes:
             near = TOGETHER * max(1., np.abs(self._poses[k][:, 3]).max())
             for group in out:

@@ -221,11 +221,15 @@ class FirstHitTracerTest(unittest.TestCase):
         print(f"   the edit moved {float((after['H'].mean(0) - before['H'].mean(0)).abs().sum() / before['H'].mean(0).sum()):.3f} of H")
 
     def test_a_patch_holds_the_directions_that_are_worth_it_by_default(self):
-        """The renderer's states are those of SplitResponse(price=PRICE); with price=None they hold every direction that the responses tell apart, and are larger."""
+        """The renderer's states are those of SplitResponse(price=PRICE), and the chain surfaces, whose state no camera reads, hold the flux alone; with price=None they hold every direction that the responses tell apart, and
+        are larger."""
         size = lambda s: sum(s.split.sizes(*INCIDENT))
         kinds = lambda s: [(g, op.numbers, int(on.sum())) for g, op, on in s.forms]
         ours, whole = self.ours.states, self.renderer(price=None).states
-        self.assertEqual(kinds(ours), kinds(SplitResponse(self.carrier, self.ours.operators, self.spatial, price=PRICE)))
+        unseen = self.ours.chains.unread
+        self.assertEqual(kinds(ours), kinds(SplitResponse(self.carrier, self.ours.operators, self.spatial, price=PRICE, unseen=unseen)))
+        self.assertGreater(len(SplitResponse(self.carrier, self.ours.operators, self.spatial, price=PRICE).split.lobed_patches), len(ours.split.lobed_patches))
+        self.assertTrue(bool(unseen.any()) and not bool(unseen[ours.split.lobed_patches].any()))
         self.assertEqual(kinds(whole), kinds(SplitResponse(self.carrier, self.ours.operators, self.spatial)))
         self.assertEqual(whole.plain, {})
         print(f"numbers of an incident state: {size(ours):,} by default, {size(whole):,} with every direction")

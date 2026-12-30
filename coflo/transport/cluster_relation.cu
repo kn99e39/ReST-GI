@@ -16,6 +16,7 @@ enum { MADE, OPEN, ASKED, LOOKED, ENTRIES, QUEUE };                 // what an u
 struct Rule {                           // what is far (cluster_relation.py)
     const float *fine;                  // of a surface: the solid angle up to which a part of it that sends is small enough
     float wide;                         // the same for a patch that receives
+    const float *times;                 // null, or of a surface: how many times as large both may be where a patch of it receives
 };
 
 // Which way out of its own body a patch sees, found once (``looks_out``): of what lies outside of the body it can see something in these directions alone, wherever the body goes
@@ -32,7 +33,8 @@ FN float squared(vec a) { return dot(a, a); }
 // whether two patches are far enough apart: one link stands for them, or for the patch that receives and a cluster that holds the other one
 FN bool far_apart(const Clusters &c, const Rule &u, int to, int from) {
     const float d2 = squared(read(c.middle + 3 * size_t(from)) - read(c.middle + 3 * size_t(to)));
-    return angle(c.section[from], d2) <= u.fine[c.surface[from]] && angle(c.section[to], d2) <= u.wide;
+    const float times = u.times ? u.times[c.surface[to]] : 1.f;
+    return angle(c.section[from], d2) <= times * u.fine[c.surface[from]] && angle(c.section[to], d2) <= times * u.wide;
 }
 
 // ------------------------------------------------------------------------------------------------- far: the links
@@ -73,13 +75,13 @@ KERNEL descend(unsigned n, Clusters c, Rule u, Outlook o, const int *queue, int 
         const vec way = read(bs) - read(br);
         const float d2 = squared(way), d = sqrtf(d2), reach = br[3] + bs[3];
         if (d > reach && (averted(ar, dot(read(ar), way) / d, reach / d) || averted(as, -dot(read(as), way) / d, reach / d))) continue;
-        const float fine = u.fine[c.surface[from]], size_s = angle(c.section[from], d2), size_r = angle(c.section[to], d2);
-        const bool too_s = size_s > fine, too_r = many_r || size_r > u.wide;
+        const float times = u.times ? u.times[c.surface[to]] : 1.f, fine = times * u.fine[c.surface[from]], wide = times * u.wide, size_s = angle(c.section[from], d2), size_r = angle(c.section[to], d2);
+        const bool too_s = size_s > fine, too_r = many_r || size_r > wide;
         bool far = !too_s && !too_r;
         if (pair) far = far_apart(c, u, to, from);
         else if (far) {                                                     // .. and so is every pair of their patches
             const float gap = most(d - c.spread[to] - c.spread[from], 1e-6f);
-            far = d > reach && angle(c.widest[from], gap * gap) <= fine && angle(c.widest[to], gap * gap) <= u.wide;
+            far = d > reach && angle(c.widest[from], gap * gap) <= fine && angle(c.widest[to], gap * gap) <= wide;
         }
         if (far) {
             const vec between_middles = read(c.middle + 3 * size_t(from)) - read(c.middle + 3 * size_t(to));
@@ -105,7 +107,7 @@ KERNEL descend(unsigned n, Clusters c, Rule u, Outlook o, const int *queue, int 
             continue;
         }
         if (pair) continue;
-        const bool by_s = too_s == too_r ? size_s * u.wide >= size_r * fine : too_s, split_s = many_s && (by_s || !many_r);
+        const bool by_s = too_s == too_r ? size_s * wide >= size_r * fine : too_s, split_s = many_s && (by_s || !many_r);
         const int *parts = c.child + 2 * size_t(split_s ? from : to);
         for (int k = 0; k < 2; ++k, ++end) line[end % ROOM][0] = split_s ? to : parts[k], line[end % ROOM][1] = split_s ? parts[k] : from;
     }

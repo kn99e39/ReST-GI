@@ -289,10 +289,10 @@ class KernelCamera:
             H = H.view(self.pixels, self.spp, 3).sum(1)
         return H if reads == 1 else H / reads
 
-    def start(self, max_delta=8, min_lobe="bin", reads=None, points=True):
+    def start(self, max_delta=8, min_lobe="bin", reads=None, points=True, before=None):
         """Sends off the rays of trace_first (or of ``whole``), which ask no state: a caller that knows its view before the state is there gives the device this work while it prepares the state, and hands the
         answer over later (``passed``). It is (sums, the records' tensors, reads, how many records there are and how many of them have no address, [1] each on the device, late: see _gather).
-        points: whether the records say which points of the scene they are; whole() asks their addresses alone."""
+        points: whether the records say which points of the scene they are; whole() asks their addresses alone. before: a function to call when all is ready, before the first launch."""
         car, n, program = self.car, self.pixels, self.program
         reads = self.spp if reads is None else max(0, min(int(reads), self.spp))
         chains, sky = self.chains, self.sky
@@ -329,6 +329,8 @@ class KernelCamera:
         shots = program.struct("Shots", **(self.shots or dict(key=None, shade=None, place=None)))
         given, hits, charts, run = self.scene.given(program), hit_address(self.scene, car).given_to(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
         ask, done = ray_kernel(program, "unhidden"), 0
+        if before is not None:
+            before()
         while done < self.spp:
             per = min(self.batch, self.spp - done)
             view.set(first=done, per=per)

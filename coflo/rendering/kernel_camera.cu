@@ -271,6 +271,7 @@ KERNEL first_hit(unsigned n, Scene scene, HitCharts hits, MeshCharts charts, Vie
     bool mirrored = false;                              // it has left the straight way, on which another one goes on
     for (int depth = first; depth <= depths; ++depth) {
         const Hit hit = nearest(scene.world, o, way, 0, reach);
+        gather_by(0, 0);                    // (what a ray met is put side by side: 6.5 -> 3.9 ms for the Spaceship's four samples; the material as a hint adds nothing to it)
         float L[3];
         reach = FAR;
         if (hit.prim < 0) {

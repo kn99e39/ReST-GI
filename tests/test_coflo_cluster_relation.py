@@ -200,6 +200,29 @@ class ClusterRelationTest(unittest.TestCase):
         rel.update()                                                                                # nothing has moved
         self.assertEqual(rel.version, version)
 
+    def test_a_surface_that_is_never_looked_at_receives_by_fewer_links(self):
+        """ClusterRelation(unseen=): where such a surface receives fewer links stand for more, and its patches still see as much of the others; all other surfaces have the links and entries that they had. An update leaves what a
+        new start finds."""
+        car = self.carrier
+        unseen = torch.zeros(len(car.specs), dtype=torch.bool, device="cuda")
+        unseen[car.index["ball"]] = True
+        self.put(ball=shift(.4, .2, 0))
+        plain, some = self.relation(["ball"]), self.relation(["ball"], unseen=unseen)
+        to_ball = lambda r: (unseen[car.patch_surface[r.links[:r.held, 0].long()]], unseen[car.patch_surface[torch.div(r.data[:r.count, 0].long(), car.NB, rounding_mode="floor")]])
+        (a, b), (c, d) = to_ball(plain), to_ball(some)
+        self.assertLess(int(c.sum()), .6 * int(a.sum()))
+        self.assertLessEqual(int(d.sum()), int(b.sum()))                                            # (what a link stands for the rays need not tell)
+        self.assertEqual((int((~a).sum()), int((~b).sum())), (int((~c).sum()), int((~d).sum())))
+        F, G = (r.shares(car.NP).double() for r in (plain, some))
+        ball = unseen[car.patch_surface[:car.NP]]
+        torch.testing.assert_close(G[~ball], F[~ball], rtol=0, atol=1e-6)
+        self.assertLess(float((G[ball].sum(1) - F[ball].sum(1)).abs().mean()), .02)
+        by_surface = lambda X: torch.zeros((car.NP, len(car.specs)), dtype=torch.float64, device="cuda").index_add_(1, car.patch_surface[:car.NP], X)[ball]
+        self.assertLess(float((by_surface(G) - by_surface(F)).abs().sum(1).mean()), .05)
+        self.put(ball=shift(.5, .3, .1))
+        some.update()
+        self.same(some, self.relation(["ball"], unseen=unseen))
+
     def test_what_moves_as_one_body_keeps_its_relation(self):
         """The room goes and turns as a whole, past the ball that stands, and then the ball does too: only what they have to do with each other is asked again, and it is what a new start finds."""
         rel, others = self.relation(), [s.shape_id for s in self.carrier.specs if s.shape_id != "ball"]
