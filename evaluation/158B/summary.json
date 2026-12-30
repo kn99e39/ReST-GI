@@ -1,0 +1,36 @@
+{
+ "covered": {
+  "before": {
+   "Sofa_0001": 48.0,
+   "Picture": 42.7,
+   "Vase_0002": 15.4,
+   "Walls": 1.6,
+   "blocks": 8.16,
+   "light": 96.06
+  },
+  "now": {
+   "Sofa_0001": 13.9,
+   "Picture": null,
+   "Vase_0002": 5.2,
+   "Walls": 1.1,
+   "blocks": 7.7,
+   "light": 96.71
+  }
+ },
+ "walls": {
+  "before": {
+   "wall_beside_the_arm": -14.920264482498169,
+   "wall_over_the_right_back": -6.736427545547485,
+   "wall_over_the_left_back": -4.827868938446045
+  },
+  "now": {
+   "wall_beside_the_arm": 0.1079559326171875,
+   "wall_over_the_right_back": -3.196519613265991,
+   "wall_over_the_left_back": -3.0417263507843018
+  }
+ },
+ "worklog": "docs/worklogs/158B_WORKLOG_WHAT_COVERS_A_THING.md",
+ "commit": "f03698fa",
+ "date": "2026-12-30",
+ "machine": "local RTX 5080"
+}
