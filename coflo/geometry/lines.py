@@ -21,8 +21,8 @@ _NEXT = np.array([1, 2, 0])
 
 def surface_average(points, area, node, value, length, steps=4, tolerance=1e-9, most=5000):
     """Averages of per-triangle values over the surface: heat flow for the time that gives a Gaussian of standard
-    deviation ``length`` in the plane (linear finite elements, implicit steps), so the result follows the metric of the
-    surface and not the shape of its triangles.
+    deviation ``length`` (one number, or one of every triangle [T]) in the plane (linear finite elements, implicit steps), so
+    the result follows the metric of the surface and not the shape of its triangles.
 
     points [T, 3, 3], area [T] (0: the triangle does not count), node [T, 3], value [T, k]. Returns node values [n, k]."""
     n, on = int(node.max()) + 1, area > 0
@@ -39,7 +39,7 @@ def surface_average(points, area, node, value, length, steps=4, tolerance=1e-9, 
     mass = np.bincount(node.ravel(), corner, n)
     mass = np.maximum(mass, 1e-14 * mass.max())
     rows, cols = np.concatenate(rows + [np.arange(n)]), np.concatenate(cols + [np.arange(n)])
-    entries = np.concatenate([length ** 2 / (2 * steps) * e for e in entries] + [mass])
+    entries = np.concatenate([np.broadcast_to(np.square(length), area.shape) / (2 * steps) * e for e in entries] + [mass])
     key, inverse = np.unique(rows * n + cols, return_inverse=True)
     entries = np.bincount(np.asarray(inverse).reshape(-1), entries, len(key))
     start = np.concatenate(([0], np.cumsum(np.bincount(key // n, minlength=n))))
@@ -80,19 +80,19 @@ def carry(value, new):
     return np.concatenate((value, (1 - t)[:, None] * value[a] + t[:, None] * value[b]))
 
 
-def split_triangles(mesh, node, f, want=None, keep=None, longest=math.inf, snap=0.08):
+def split_triangles(mesh, node, f, want=None, keep=None, snap=0.08):
     """Splits triangles along the zero line of the function with node values ``f``.
 
     mesh: dict of vertex attributes ``X`` and optionally ``N``, ``UV`` (or None), and faces ``F``. An edge is cut where f
     changes sign on it, if it borders a triangle of ``want`` [T], ``keep(a, b, t)`` holds at the crossing (nodes a, b,
-    fraction t) and it is not longer than ``longest``; both of its triangles are split, so no gap opens. A line that
+    fraction t); both of its triangles are split, so no gap opens. A line that
     passes an edge within ``snap`` of a vertex goes through the vertex. Returns (mesh, node, parent, new): the parent of
     every triangle, and for ``carry`` the nodes and fraction of every added node (None: nothing was split)."""
     F = mesh["F"]
     T, n, nv = len(F), int(node.max()) + 1, len(mesh["X"])
     P = mesh["X"][F]
     a, b = node, node[:, _NEXT]
-    allowed = np.linalg.norm(P - P[:, _NEXT], axis=2) <= longest
+    allowed = np.ones((T, 3), bool)
     if want is not None:
         _, edge = np.unique(np.minimum(a, b) * n + np.maximum(a, b), return_inverse=True)
         edge = np.asarray(edge).reshape(T, 3)

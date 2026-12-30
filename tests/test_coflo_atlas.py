@@ -365,7 +365,7 @@ class SplitTriangles(unittest.TestCase):
         value = g[node2]
         crossing = (value.min(1) < -0.08 * np.abs(value).max(1) - 1e-12) & (value.max(1) > 0.08 * np.abs(value).max(1) + 1e-12)
         self.assertLess(float(area(mesh["X"], mesh["F"])[crossing].sum()), 0.02)
-        same, _, one, none = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f, longest=1e-3)
+        same, _, one, none = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f, np.zeros(len(F), bool))
         self.assertIsNone(none)
         np.testing.assert_array_equal(same["F"], F)
 
@@ -431,14 +431,29 @@ class SplitTriangles(unittest.TestCase):
         got = car.locate(torch.zeros(len(x), dtype=torch.long), x, prim=prim)[0]
         self.assertGreater(float((got == patch).double().mean()), 0.999)
 
-    def test_pieces_below_a_patch_are_not_split(self):
+    def test_pieces_below_a_patch_are_split_like_all_others(self):
         mesh = rounded_box((0.6, 0.35, 0.4), 0.08, 24)
         X, F = mesh[0], mesh[1]
         surface = 0.5 * np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum()
-        for size, split in ((math.sqrt(surface * 1.01), False), (math.sqrt(surface * 0.2), True)):
+        for size in (math.sqrt(surface * 4.0), math.sqrt(surface * 1.01), math.sqrt(surface * 0.2)):
             at = build_atlas(*mesh[:3], patch_size=size)
-            self.assertEqual(at["report"]["triangles_split"] > len(F), split)
+            self.assertGreater(at["report"]["triangles_split"], len(F))
             self.assertAlmostEqual(float(at["p_area"].sum()) / surface, 1.0, places=10)      # no triangle is edge-on to its chart
+
+    def test_lines_on_a_part_much_thinner_than_a_patch(self):
+        """A ring of radius 0.02 and thickness 0.006 at patches of 0.25. The lines between its classes are shortest when the normals are averaged over a part of the thickness; over a tenth of a patch, which is more than the ring is
+        thick, the average says little about it, and along the edges of the triangles the lines have teeth."""
+        around, about, R, r = 90, 24, 0.02, 0.003
+        i, j = np.meshgrid(np.arange(around), np.arange(about), indexing="ij")
+        a = 2 * np.pi * i / around
+        b = 2 * np.pi * (j / about + 1.6 * np.sin(3 * a) / about) + 0.07              # (the rows of the mesh wind to and fro)
+        N = np.stack((np.cos(a) * np.cos(b), np.sin(a) * np.cos(b), np.sin(b)), -1).reshape(-1, 3)
+        V = r * N + R * np.stack((np.cos(a), np.sin(a), 0 * a), -1).reshape(-1, 3)
+        at = lambda i, j: (i % around) * about + j % about
+        F = np.array([t for i in range(around) for j in range(about) for t in ((at(i, j), at(i + 1, j), at(i + 1, j + 1)), (at(i, j), at(i + 1, j + 1), at(i, j + 1)))])
+        fitted, free, edges = (ClassLine.seam((V, F, N), **o)[0] for o in ({}, dict(line_fit=1e9), dict(line_smooth=0.0)))
+        self.assertLess(fitted, 0.85 * free)
+        self.assertLess(fitted, 0.8 * edges)
 
     def test_lines_of_the_wrinkled_bowl_are_short(self):
         k, a, w = 1.0, 0.0018, 90.0
@@ -450,11 +465,11 @@ class SplitTriangles(unittest.TestCase):
         self.assertLess(split, 0.9 * edges)
         self.assertEqual(rep["charts"], 2)
 
-    def test_a_mesh_that_does_not_resolve_the_lines_is_not_split(self):
-        V, F, N = rounded_box((3.0, 3.0, 3.0), 2.9, 4)[:3]
-        a, b = (build_atlas(V, F, N, None, 0.25, AtlasOptions(line_smooth=s)) for s in (0.0, 0.05))
-        self.assertEqual(b["report"]["triangles_split"], len(F))
-        np.testing.assert_array_equal(a["p_area"], b["p_area"])
+    def test_triangles_larger_than_a_patch_are_split_too(self):
+        V, F, N = lat_long_sphere(2.0, 6, 9)[:3]                                      # edges up to six patches long
+        (edges, _), (split, rep) = ClassLine.seam((V, F, N), line_smooth=0.0), ClassLine.seam((V, F, N))
+        self.assertGreater(rep["triangles_split"], len(F))
+        self.assertLess(split, 0.75 * edges)
 
 
 class Addressing(unittest.TestCase):

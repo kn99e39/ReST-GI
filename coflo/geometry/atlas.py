@@ -20,9 +20,12 @@ Here the chart plane is a parameter plane of the surface itself. One pipeline bu
    Lines. The line between zones, and between the normal classes of step 3, does not follow the triangle edges. The
    decision is averaged over the surface (``line_smooth`` patch sizes) into a function that is linear on every triangle,
    and the triangles its level line passes through are split along it (coflo.geometry.lines). The new triangles lie in
-   the plane of their parent with interpolated normals and UV, so the surface is that of the given mesh. Edges longer
-   than ``line_edge`` patch sizes and smooth pieces of surface below ``line_piece`` patch areas are not split: there the
-   lines follow the triangle edges. The split triangles are internal to the chart. A renderer keeps the given mesh, and
+   the plane of their parent with interpolated normals and UV, so the surface is that of the given mesh. No surface is
+   left out of this, however small it is and however coarse its triangles are: a line that runs along the edges of the
+   mesh has teeth, and the light of a patch shows them (WL141B: stars around the studs of a Lego part). An average over
+   more than the thickness of a part says nothing about it, so its length is at most ``line_fit`` radii of the smooth
+   piece of surface it is taken on: the area of the piece over the integral of its normal's turn per length, for a round
+   rod the radius. The split triangles are internal to the chart. A renderer keeps the given mesh, and
    triangle indices that enter or leave the chart (``prim``, ``parent``) are those of the given mesh.
 2. Charts from the asset UV. Triangles joined across non-boundary edges with continuous UV, the same UV orientation
    and a non-degenerate UV triangle form an island. An island is normalised by the root of its mean metric (an affine
@@ -111,8 +114,7 @@ class AtlasOptions:
     class_smooth: float = 0.1          # normals are averaged over this length (in patch sizes) to choose the normal class; 0: not
     line_smooth: float = 0.05          # flat / curved is averaged over this length (in patch sizes) and triangles are split
     #                                    along the lines of zones and classes; 0: the lines follow triangle edges
-    line_edge: float = 1.0             # an edge longer than this (in patch sizes) is not split: the mesh does not resolve the line
-    line_piece: float = 1.0            # smooth pieces of surface below this many patch areas are not cut
+    line_fit: float = 0.25             # these averages, and those of the classes, are at most so many radii of a smooth piece of surface long
     fragment: float = 0.05             # with line_smooth: a part below this area that the tilt limit cut off joins a neighbour it fits
     turn_full_deg: float = 90.0        # a part whose normals spread this much has the support of a whole patch
     min_fraction: float = 0.25         # support below which a cell part or a chart is merged or packed
@@ -569,16 +571,12 @@ def _smooth_lines(top, options, patch_size):
     """The mesh with its triangles split along smooth lines between flat and curved zones and between normal classes.
     ``top``: topology with zones of the given mesh. Returns (topology with zones, bodies and classes; source triangle of
     every triangle)."""
-    longest = options.line_edge * patch_size
     bodies = _bodies(top, options)
-    raw = _normal_class(_average_over_surface(top, np.einsum("tij,tj->ti", bodies[1][bodies[0]], top["geo"]), ~top["e_cut"],
-                                              options.class_smooth * patch_size))
     P = top["X"][top["F"]]
-    coarse = np.linalg.norm(P - np.roll(P, 1, 1), axis=2).max(1) > longest       # these keep the decision per triangle
     joined = ~top["e_physical"]
-    piece = components(top["T"], top["e_t1"][joined], top["e_t2"][joined])      # smooth pieces of surface below the size of a
-    whole = np.bincount(piece, np.where(top["good"], top["area"], 0.0), top["T"])[piece] < options.line_piece * patch_size ** 2
-    coarse |= whole                                                              # patch are not cut either
+    piece = components(top["T"], top["e_t1"][joined], top["e_t2"][joined])      # smooth pieces of surface, their area over the turn on them
+    size, turn = (np.bincount(piece, np.where(top["good"], w, 0.0), top["T"]) for w in (top["area"], top["area"] * top["rate"]))
+    most = options.line_fit * (size / np.maximum(turn, 1e-300))[piece]
     source = np.arange(top["T"])
     mesh = {k: top[k] for k in ("X", "N", "UV", "F")}
 
@@ -590,32 +588,32 @@ def _smooth_lines(top, options, patch_size):
     if curved.any() and not curved[top["good"]].all():
         node = _nodes(top)
         u = surface_average(P, np.where(top["good"], top["area"], 0.0), node, curved[:, None].astype(np.float64),
-                            options.line_smooth * patch_size) - 0.5
-        mesh, node, source, new = split_triangles(mesh, node, u[:, 0], ~whole, longest=longest)
+                            np.minimum(options.line_smooth * patch_size, most)) - 0.5
+        mesh, node, source, new = split_triangles(mesh, node, u[:, 0])
         if new is not None:
             u = carry(u, new)
-            top = again(mesh, np.where(coarse[source], curved[source], u[node, 0].mean(1) > 0))
+            top = again(mesh, u[node, 0].mean(1) > 0)
     # class lines, on the curved sheets that get automatic charts
     left = top["good"] & (_uv_charts(top, options, patch_size)[0] < 0)
     _, sheet, planar = _sheets(top, left, options)
-    want = left & ~planar[sheet] & ~whole[source]
+    want = left & ~planar[sheet]
     body, curved = bodies[0][source], top["curved"]
-    cls = raw[source]
+    cls = np.zeros(len(source), np.int64)                    # (asked for on the curved sheets alone)
     if want.any():
         node = _nodes(top)
         g = surface_average(top["X"][top["F"]], np.where(top["good"], top["area"], 0.0), node,
-                            np.einsum("tij,tj->ti", bodies[1][body], top["geo"]), max(options.class_smooth, options.line_smooth) * patch_size)
+                            np.einsum("tij,tj->ti", bodies[1][body], top["geo"]), np.minimum(max(options.class_smooth, options.line_smooth) * patch_size, most[source]))
         split = False
         for i, j, k in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
             for sign in (1.0, -1.0):
                 def keep(a, b, t):                         # the two components are the largest at the crossing
                     x = (1 - t)[..., None] * g[a] + t[..., None] * g[b]
                     return np.abs(x[..., i]) >= np.abs(x[..., k])
-                mesh, node, parent, new = split_triangles(mesh, node, g[:, i] - sign * g[:, j], want, keep, longest)
+                mesh, node, parent, new = split_triangles(mesh, node, g[:, i] - sign * g[:, j], want, keep)
                 if new is not None:
                     g, split = carry(g, new), True
                     source, want, curved = source[parent], want[parent], curved[parent]
-        cls = np.where(coarse[source], raw[source], _normal_class(g[node].mean(1)))
+        cls = _normal_class(g[node].mean(1))
         if split:
             top = again(mesh, curved)
     top["bodies"], top["class"] = (bodies[0][source], bodies[1]), cls
