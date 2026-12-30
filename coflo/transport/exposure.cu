@@ -36,8 +36,8 @@ KERNEL ask(unsigned n, Charts C, Shapes B, Moves m, bool *out) {
     out[lane] = near;
 }
 
-// What the shapes are whose meshes a ray asks: which one a triangle belongs to, and from which side a ray out of it meets it (KernelScene.sides). Null: not known
-struct Bodies { const int *owner; const unsigned char *side; };
+// What the shapes are whose meshes a ray asks: which one a triangle belongs to, from which side a ray out of it meets it (KernelScene.sides), and which of Shapes it is, or -1. Null: not known
+struct Bodies { const int *owner; const unsigned char *side; const int *place; };
 FN bool from_within(const Bodies &w, const Hit &hit) {
     if (hit.prim < 0) return false;
     const int side = w.side[w.owner[hit.prim]];
@@ -46,11 +46,27 @@ FN bool from_within(const Bodies &w, const Hit &hit) {
 // Whether a point lies in a thing, of which the ray along its normal has met a side from within (first): in sixteen directions around the normal, too, a side is met from within before the way is AROUND times the size of
 // the patch long. (The way is up to a thing's far side: a skirting board, a shelf, a hollow picture frame on a wall. In a room some of these ways are longer.) A thing can reach into the floor or the wall that it stands
 // on: what is met from outside is passed if the thing itself, and nothing before it, is then met from within
+// A thing covers only what lies in its box. And what stands in it altogether is not covered by it but in a room: the walls behind a sofa's back are nearer than AROUND times the size of its patches (WL158B).
+// surface: the one that the point is on
 constexpr real AROUND = 2;
-FN bool enclosed(const Bodies &w, long long meshes, vec from, vec up, real size, const Hit &first) {
+FN bool in_box(const real *into, vec p) {
+    const vec y = carry(into, p);
+    return most(most(real(fabs(y.x)), real(fabs(y.y))), real(fabs(y.z))) <= 1;
+}
+FN bool stands_in(const real *inner, const real *outer) {              // whether the box of the one lies in that of the other
+    const vec a = at(inner), b = at(inner + 4), c = at(inner + 8);      // (the rows: at right angles, each as long as one half extent goes into one)
+    const vec u = (1 / dot(a, a)) * a, v = (1 / dot(b, b)) * b, w = (1 / dot(c, c)) * c;
+    const vec middle = real(-1) * (inner[3] * u + inner[7] * v + inner[11] * w);
+    for (int k = 0; k < 8; ++k)
+        if (!in_box(outer, middle + real(k & 1 ? 1 : -1) * u + real(k & 2 ? 1 : -1) * v + real(k & 4 ? 1 : -1) * w)) return false;
+    return true;
+}
+FN bool enclosed(const Bodies &w, const Shapes &B, int surface, vec from, vec up, real size, const Hit &first) {
     const real s = copysign(1_r, up.z), a = -1 / (s + up.z), b = up.x * up.y * a;
     const vec x = {1 + s * up.x * up.x * a, s * b, -s * up.x}, y = {b, s + up.y * up.y * a, -up.y};
-    const int thing = w.owner[first.prim];
+    const long long meshes = B.meshes;
+    const int thing = w.owner[first.prim], place = w.place[thing];
+    if (place >= 0 && place != surface && (!in_box(B.into + 12 * place, from) || stands_in(B.into + 12 * surface, B.into + 12 * place))) return false;
     for (int k = 0; k < 16; ++k) {
         const real tilt = k < 8 ? .6108652_r : 1.0471976_r, turn = PI / 4 * (k % 8 + (k < 8 ? 0 : .5_r));         // 35 and 60 degrees from the normal
         const vec d = real(cos(tilt)) * up + real(sin(tilt)) * (real(cos(turn)) * x + real(sin(turn)) * y);
@@ -93,7 +109,7 @@ KERNEL cover(unsigned n, Charts C, Shapes B, const int *patches, int grid, bool 
             hit = meets(B.kind[b], carry(B.into + 12 * b, from), turn(B.into + 12 * b, way), 0, 1);
     if (!hit && B.meshes) {
         const Hit first = nearest(B.meshes, from, way, 0, bodies.side ? most(AROUND / C.reach, 1_r) : 1_r);
-        hit = first.prim >= 0 && (first.t < 1 || (from_within(bodies, first) && enclosed(bodies, B.meshes, from, (1 / C.size[p]) * up, C.size[p], first)));
+        hit = first.prim >= 0 && (first.t < 1 || (from_within(bodies, first) && enclosed(bodies, B, s, from, (1 / C.size[p]) * up, C.size[p], first)));
     }
     found[lane] = hit;
     if (hit) atomicAdd(count + k, 1);

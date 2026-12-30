@@ -15,7 +15,8 @@ the normal, from LIFT to LIFT + ``reach`` times the square root of the patch are
   is dark where the cover is flat (a box 1 cm over a floor: 7 % at 1.7 cm under its edge) and small where it is steep; or
 - an object that stands on the surface without a gap: a sphere or a box that holds the point; a mesh, where a scene for kernels (coflo.physical.scene_kernel) answers the rays: everything that is met
   along the normal and in sixteen directions around it, within twice the square root of the patch area, is met from within (exposure.cu, enclosed). Skirting boards, shelves and picture frames on a wall
-  are such things: closed or nearly so, with their front further away than the reach. A room is one as well, but its walls are further away than that.
+  are such things: closed or nearly so, with their front further away than the reach. A room is one as well, and the wall behind a sofa is near: so a thing covers only what lies in its box, and nothing of a
+  surface that stands in its box altogether.
 
 It is sampled on a regular grid of every patch at the carrier's current poses. With it the covered part is left out
 of the patch:
@@ -120,14 +121,18 @@ class ShapeCover:
                                           ball=real(torch.cat((centre, radius[:, None]), 1)), size=real(size), lift=LIFT, reach=reach)
         self.unmoved = self.program.struct("Moves", body=None, by=None, before=None)
         self.scene = None                       # a coflo.physical.scene_kernel.KernelScene of this carrier, which has the meshes at their places already (take), or None
-        self.bodies = self.program.struct("Bodies", owner=None, side=None)
+        self.bodies = self.program.struct("Bodies", owner=None, side=None, place=None)
         self._on_mesh = np.array([k == "mesh" for k in kinds])[on_host(car.patch_surface)]     # of every patch, on the host
         self._kept, self._near, self._told = {}, None, None
 
     def take(self, scene):
         """From now on the rays ask this KernelScene (None: structures of this cover's own, which it places after every edit). Its shapes are those that this cover knows (scene_exposure)."""
         self.scene, self.shapes.others = scene, None if scene is None else (lambda: scene.handle)
-        self.bodies = self.program.struct("Bodies", owner=None, side=None) if scene is None else self.program.struct("Bodies", owner=scene.parts.members["owner"], side=scene.sides)
+        if scene is None:
+            self.bodies = self.program.struct("Bodies", owner=None, side=None, place=None)
+            return
+        surfaces = {s.shape_id: i for i, s in enumerate(self.car.specs)}                # (the first of ``shapes`` are the carrier's surfaces, in their order)
+        self.bodies = self.program.struct("Bodies", owner=scene.parts.members["owner"], side=scene.sides, place=upload([surfaces.get(name, -1) for name in scene.shape_ids], torch.int32))
 
     @staticmethod
     def _inverse(pose):
