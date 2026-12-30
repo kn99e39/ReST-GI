@@ -67,10 +67,10 @@ Set by the scene's protocol: 0.25 in LR3, BMW27 and the Spaceship, 0.2 in Lego, 
 
 ### 3.3 The rules of the partition
 
-`coflo/geometry/atlas.py`, `AtlasOptions`: crease from 30°, shading normals split at 2°, curved from 30° over a patch size, no triangle more than 75° off its chart, parts below 0.25 patch merged, merges up to 2 patches, UV charts within a stretch and scale of 3, smoothing lengths 0.1 and 0.05 of a patch, and others
+`coflo/geometry/atlas.py`, `AtlasOptions`: crease from 30°, shading normals split at 2°, curved from 30° over a patch size, no triangle more than 75° off its chart, parts below 0.25 patch merged, merges up to 2 patches, UV charts within a stretch and scale of 3, smoothing lengths 0.1 and 0.05 of a patch but at most a quarter of a part's radius, and others
 
 - **Role.** Where a surface is cut into patches: at creases, between flat and curved zones, along UV charts; and what is merged because it is too small.
-- **How it was chosen.** During worklogs 141 to 143, by looking at partitions and at the error on a few objects. Lego uses 0.02 in place of 0.25 for the merging of small parts.
+- **How it was chosen.** During worklogs 141 to 143, by looking at partitions and at the error on a few objects. The quarter of a radius: worklog 141B, by the length of jagged border in five scenes; between 0.1 and 0.5 it changes little. Lego uses 0.02 in place of 0.25 for the merging of small parts.
 - **Can it be defended?** The approach, yes, by precedent; the numbers only by a test. The full argument, the literature and a draft of the ablation are in [PATCH_PARTITION_PRIOR_WORK_AND_ABLATION.md](plans/PATCH_PARTITION_PRIOR_WORK_AND_ABLATION.md) and are not repeated here.
 - **Cite.** Face Cluster Radiosity, Hierarchical Face Clustering, Variational Shape Approximation, Multi-Chart Geometry Images (references there).
 - **Missing.** The ablation, and one set of constants for all scenes or a reason for Lego's.
