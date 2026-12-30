@@ -874,6 +874,22 @@ class KernelScene:
         return self.parts.sides
 
     @property
+    def closed(self):
+        """[shapes] bool: whether the triangles of a shape close it: along every edge as many go the one way as the other (corners at one place are one corner). What a ray meets first of such a shape from within has the ray's begin in it.
+        No pose is in it."""
+        if getattr(self.parts, "closed", None) is None:
+            x, face, owner = self.parts.positions + 0., self.parts.members["face"].view(-1, 3).long(), self.parts.members["owner"].view(-1).long()     # (+ 0.: there are two zeros)
+            corners = torch.cat((x[face].view(-1, 3).contiguous().view(torch.int32), owner[:, None].expand(-1, 3).reshape(-1, 1).to(torch.int32)), 1)
+            corner, n = torch.unique(corners, dim=0, return_inverse=True)[1].view(-1, 3), len(corners)
+            a, b = corner[:, [0, 1, 2]].reshape(-1), corner[:, [1, 2, 0]].reshape(-1)
+            edge, at = torch.unique(torch.minimum(a, b) * n + torch.maximum(a, b), return_inverse=True)
+            ways = torch.zeros(len(edge), dtype=torch.long, device=x.device).index_add_(0, at, (a < b).long() - (a > b).long())
+            open_ = torch.zeros(len(self.shape_ids), dtype=torch.bool, device=x.device)
+            open_[owner[:, None].expand(-1, 3).reshape(-1)[ways[at] != 0]] = True
+            self.parts.closed = (~open_).contiguous()
+        return self.parts.closed
+
+    @property
     def moving_surfaces(self):
         """The carrier's surfaces among the shapes that move (``loose``)."""
         moving = set(self.loose)
