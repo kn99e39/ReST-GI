@@ -127,6 +127,21 @@ class KeptFactorsTest(unittest.TestCase):
         self.assertEqual(kept.report(), dict(told, renewed=0))
 
     @torch.no_grad()
+    def test_what_is_asked_ahead_in_its_own_stream_is_the_same(self):
+        """Edits one after the other, asked ahead of the state or not, with a stream of its own or without: the same factors are made again, and the states are the same."""
+        ways = [KeptFactors(self.net, self.states, tolerance=.1) for _ in range(3)]
+        ways[0].beside = False
+        for k in range(6):
+            self.place((.5 - .06 * k, .4 - .04 * k, .9), .03 * k)
+            geometry = self.geometry()
+            ways[2].ahead(geometry).ahead(geometry, self.source)
+            want, *others = [w.incident(geometry, self.source) for w in ways]
+            for w, got in zip(ways[1:], others):
+                self.assertEqual(w.renewed, ways[0].renewed)
+                self.close(got, want, 1e-6)
+        self.assertGreater(ways[0].renewed, 0)
+
+    @torch.no_grad()
     def test_a_patch_that_has_turned_loses_the_factors_of_its_directions(self):
         net = self.with_tokens(self.net.tokens(self.geometry()))                # tokens that would not tell
         cube, angle = self.car.patch_surface == self.car.index["cube"], .2

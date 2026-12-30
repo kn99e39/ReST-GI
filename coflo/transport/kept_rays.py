@@ -138,6 +138,8 @@ class KeptRays:
 
         def finish():
             while not self._enough(incident):               # (again where more rays met a box than there were lanes for: as many as at the last build, and an eighth more)
+                if self.points.reader is not None:
+                    torch.cuda.current_stream().wait_event(self.points.reader)
                 self._put(incident, unread, seed)
             return incident
         return finish

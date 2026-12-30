@@ -261,6 +261,16 @@ class SurfaceCarrier:
     def _set_matrices(self, which, matrices):
         for i, *pair in zip(which, torch.from_numpy(np.array(matrices)), torch.from_numpy(inverse(matrices))):
             self.world[i] = tuple(pair)
+        if "_standing" in self.__dict__:
+            to_world, moved = self._standing
+            to_world[which], moved[which] = matrices, moved.max(initial=0) + 1
+
+    def standing(self):
+        """([surfaces, 4, 4] float64, [surfaces]) on the host, not to be written to: the first matrices of ``world`` in one piece, and of every surface a number that grows with every edit that moves it. Who keeps the largest number that
+        he saw knows by one comparison which surfaces were moved since (matrix by matrix the 85 shapes of a ship took 0.6 ms of the host at every frame)."""
+        if "_standing" not in self.__dict__:
+            self._standing = np.stack([_on_host(m) for m, _ in self.world]), np.zeros(len(self.world), dtype=np.int64)
+        return self._standing
 
     def _linear(self, i):
         return self._matrices[i][0][:3, :3]
@@ -271,9 +281,12 @@ class SurfaceCarrier:
 
     def set_poses(self, poses):
         """set_pose for several surfaces at once ({shape_id: to_world}): all of them or, where one is no rigid edit, none."""
-        which = [self.index[name] for name in poses]
-        new = np.stack([_on_host(m) for m in poses.values()]) if which else np.zeros((0, 4, 4))
-        pose = np.stack([self.world[i][0].numpy() for i in which]) if which else new
+        if poses:
+            self.move(np.array([self.index[name] for name in poses]), np.stack([_on_host(m) for m in poses.values()]))
+
+    def move(self, which, new):
+        """set_poses by the numbers of the surfaces: new [len(which), 4, 4] (float64, numpy)."""
+        pose = self.standing()[0][which]
         moved = np.flatnonzero((pose != new).any((1, 2)))
         if not len(moved):
             return
@@ -281,7 +294,7 @@ class SurfaceCarrier:
         old, turned = old.transpose(0, 2, 1) @ old, turned.transpose(0, 2, 1) @ turned
         if not (np.abs(old - turned) <= 1e-9 + 1e-7 * np.abs(turned)).all():
             raise ValueError("Only rigid pose edits preserve the patch carrier")
-        self._set_matrices([which[k] for k in moved], new[moved])
+        self._set_matrices(which[moved], new[moved])
         self.pose_revision += len(moved)
 
     def _to_object(self, surface, p):

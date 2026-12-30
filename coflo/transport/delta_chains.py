@@ -131,6 +131,7 @@ class DeltaChains:
         self.patches = torch.nonzero(self.unread)[:, 0]
         self.specs = tuple(torch.nonzero(self.surfaces)[:, 0].tolist())
         self.address = carrier_address(carrier)
+        self.reader = None                                      # an event, or None: when who reads the maps in another stream has done so
         self.revision, self._kept, self._maps, self._lands, self.tables = None, None, None, None, None       # tables: what a camera reads, of the last trace (None: it left nothing)
         self.standing = StandingChains(self) if stand else None
         self._shifts, self._masks, self._asked, self._steps = {}, {}, (None, True), {}

@@ -109,6 +109,7 @@ class DirectSource:
         self.along = numbers(torch.stack([torch.fmod(code.to(DT) * a, 1.) for a in GOLDEN], -1))
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         self.shift = numbers(torch.rand((P, 2), dtype=DT, device=dev, generator=gen))
+        self.reader = None                                                                      # an event, or None: when who reads the maps of the sky in another stream has done so
         self.sky, self.standing = None, None                                                    # a SkyMap and a StandingLight of these points, or None (see the module text)
         self._surface = car.patch_surface.to(torch.int32).contiguous()
         self.surface = mi.UInt32(mi.Int32(self._surface))

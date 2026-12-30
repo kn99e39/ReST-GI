@@ -85,6 +85,8 @@ class StandingChains:
             self.again = int(self._answer.numbers()[0])
             self.lanes = 2 * self.again + 4096                                  # (a lane without a start point costs next to nothing)
             if self.again > lanes:
+                if self.chains.reader is not None:
+                    torch.cuda.current_stream().wait_event(self.chains.reader)
                 self._move(seed)
 
     def _stand(self, seed):

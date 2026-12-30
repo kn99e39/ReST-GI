@@ -1,0 +1,228 @@
+diff --git a/coflo/transport/compose.py b/coflo/transport/compose.py
+index b0529e8a..ea668767 100644
+--- a/coflo/transport/compose.py
++++ b/coflo/transport/compose.py
+@@ -496,6 +496,9 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
+         t.lap("generator")
+     s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, generator is not None, source, chain.rows)
+     lap("source")
++    if states is not None and hasattr(generator, "ahead") and getattr(s, "moments", None) is not None:       # .. and which of them this light asks for
++        generator.ahead(geometry, s)
++        lap("generator")
+     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)
+     C = lambda x, k, into=None, **kw: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, into=into, states=states, **kw)
+     incident, after = None, generator is not None and not late and states is not None
+diff --git a/coflo/transport/kept_factors.cu b/coflo/transport/kept_factors.cu
+index 4750d4a9..36869791 100644
+--- a/coflo/transport/kept_factors.cu
++++ b/coflo/transport/kept_factors.cu
+@@ -28,6 +28,12 @@ KERNEL given_out(unsigned n, const float *a, const float *z, const long long *pa
+ 
+ // The light of the source state in the latent of every patch: u [P, 3, K] = the sum over the bins of c [P, NB, 3, K, 5] x moments [P, NB, 5, 3]. Bins without light are not looked at: of a source state most have
+ // none, and what the lanes of a patch ask of one with light lies together
++// Which factors c are wanted now and are not there: those of the bins with light (bits) that were not made (has), or that no longer hold (gone, of a patch; null: all hold)
++KERNEL wanted(unsigned n, const unsigned *bits, const bool *has, const bool *gone, int NB, int *list, int *count) {
++    LANE(n);
++    const int p = lane / NB, b = lane % NB;
++    if ((bits[size_t(p) * ((NB + 31) / 32) + b / 32] >> (b % 32) & 1) && (!has[lane] || (gone && gone[p]))) list[atomicAdd(count, 1)] = lane;
++}
+ KERNEL taken_in(unsigned n, const float *factors, const float *moments, const unsigned *bits, int K, int NB, float *u) {
+     LANE(n);
+     const int words = (NB + 31) / 32, p = lane / (3 * K), c = lane / K % 3;
+diff --git a/coflo/transport/kept_factors.py b/coflo/transport/kept_factors.py
+index 8ca0e38a..8fd971d1 100644
+--- a/coflo/transport/kept_factors.py
++++ b/coflo/transport/kept_factors.py
+@@ -15,6 +15,9 @@ and without a guess at who is concerned. Then
+   c, a   made for every direction bin, are the costly ones. They are made again on the patches whose token is further than ``tolerance`` from the one
+          they were made from (L2, relative), or that have turned by more than ``tolerance`` (radians), and kept elsewhere
+ 
++Of c only the direction bins count from which light arrives, and most have none (in the Dining Room and the Spaceship five in six of those of the patches in question). So c is made for a bin when it first has light, from the token and the
++directions that the patch's factors were made from: the same numbers as if it had been made with them.
++
+ A patch of the moved object is judged like any other. Its place is part of its token, so a small move leaves its factors as valid as the small change that
+ the same move causes on the patches around it; a turn shows in the token as well, and besides turns the directions of its bins.
+ 
+@@ -87,20 +90,50 @@ class KeptFactors:
+         self.flat = new(len(self.split.flat_patches), 3, self.R, self.K)                             # a, summed over the bins; both without the generator's output scale, which the latent takes (incident)
+         self.directed = torch.cat((self.split.full_patches, self.split.lobed_patches))
+         self.full = new(len(self.directed), self.NB, 3, self.R, self.K)                              # a on these
++        self.world, self.has = new(self.P, self.NB, 3), torch.zeros((self.P, self.NB), dtype=torch.bool, device=car.device)         # the directions of the bins that they were made for; the bins that have their c
+         self.modes = Modes(self.split, model)
+         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
+-        self.geometry, self._asked, self._answer, self.renewed = None, None, None, 0                 # renewed: how many patches had c and a made again by the last follow()
++        self.geometry, self._asked, self._answer, self.renewed = None, None, None, 0                 # renewed: how many patches had their factors made again by the last follow()
++        self._light, self._count, self._aside, self._event, self.taken = None, None, None, None, 0                                      # taken: how many bins had their c made by the last incident()
+         self.program = Program(Path(__file__).with_suffix(".cu"))
+         self._sets = torch.zeros(self.P, dtype=torch.uint8, device=car.device)                      # of every patch in the order of ``_all``: 0: a flat one, 2: another
+-        self._all = torch.cat((self.split.flat_patches, self.directed))
++        self._all, self._every = torch.cat((self.split.flat_patches, self.directed)), torch.ones(self.P, dtype=torch.bool, device=car.device)
+         self._sets[len(self.split.flat_patches):] = 2
+ 
+     # ------------------------------------------------------------------------------------------------ the factors
+     @torch.no_grad()
+-    def ahead(self, geometry):
+-        """Asks the device which factors hold at this geometry, for a follow() that comes later. Nothing of the factors changes here."""
++    def ahead(self, geometry, source=None):
++        """Asks the device which factors hold at this geometry, for a follow() that comes later. Nothing of the factors changes here. source: the split source state, as soon as it is there: which of them its light asks for, for incident()."""
++        if source is not None:
++            self.ahead(geometry)
++            self._light = self._apart(lambda: self._wanted(source, None if self._asked is None else self._asked.get("gone", self._every)))
++            return self
+         if geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry):
+             return self
++        self._apart(lambda: self._ask(geometry))
++        return self
++
++    beside = True                                                               # whether what is asked ahead goes to a stream beside the caller's
++
++    def _apart(self, work):
++        """work() in a stream of its own: the first responses and the first coupling of a build do not wait for the tokens, nor these for them. Both are small launches, which leave much of the device idle one after the other."""
++        if not self.token.is_cuda or not self.beside:
++            return work()
++        if self._aside is None:
++            self._aside = torch.cuda.Stream(priority=-1)
++        self._aside.wait_stream(torch.cuda.current_stream())
++        with torch.cuda.stream(self._aside):
++            out = work()
++            self._event = self._aside.record_event()
++        return out
++
++    def _there(self):
++        """The launches that follow in the present stream find what was made in the other one."""
++        if self._event is not None:
++            torch.cuda.current_stream().wait_event(self._event)
++            self._event = None
++
++    def _ask(self, geometry):
+         with _by_tensor_cores():
+             token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
+         asked = self._asked = dict(geometry=geometry, token=token, axes=axes)
+@@ -110,6 +143,7 @@ class KeptFactors:
+             change = torch.maximum(change, turn)
+             hold, flat = change <= self.tolerance, len(self.split.flat_patches)
+             asked["change"] = torch.where(hold, change, torch.zeros_like(change))
++            asked["gone"] = ~hold
+             gone = ~hold[self._all]
+             asked["order"] = torch.argsort(self._sets + (~gone).to(torch.uint8), stable=True)       # the flat ones without factors, the other flat ones, the others in the same way
+             asked["many"] = self._answer = Told(torch.stack((gone[:flat].sum(), gone[flat:].sum())).to(torch.int32), self._answer)
+@@ -122,6 +156,7 @@ class KeptFactors:
+             self.renewed = 0
+             return self
+         self.ahead(geometry)
++        self._there()
+         asked, self._asked = self._asked, None
+         m, token = self.model, asked["token"]
+         self.Q = Fn.softplus(m.head_Q(token)).view(self.P, 3, m.RHO, self.K)
+@@ -147,14 +182,36 @@ class KeptFactors:
+                 if zero is not None:
+                     a = a * (~zero[patches]).to(a.dtype).view(-1, 1, 1, 1, 1)
+                 of[at - begin] = a.sum(1) if of is self.flat else a
+-                self.token[patches], self.axes[patches] = token[patches], axes[patches]
++                self.token[patches], self.axes[patches], self.world[patches], self.has[patches] = token[patches], axes[patches], self.geometry.bin_world[patches], False
+ 
+     def _make(self, token, geometry, patches):
+-        """Makes c of these patches again and returns their a [n, NB, 3, R, K]."""
+-        m, n = self.model, len(patches)
+-        tb = m._tb(token, geometry, patches)
+-        self.c[patches] = Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5)
+-        return Fn.softplus(m.head_a(tb)).view(n, self.NB, 3, self.R, self.K)
++        """a [n, NB, 3, R, K] of these patches."""
++        return Fn.softplus(self.model.head_a(self.model._tb(token, geometry, patches))).view(len(patches), self.NB, 3, self.R, self.K)
++
++    def _wanted(self, source, gone=None):
++        """What the light of a source state asks for: dict(source, moments [P, NB, 5, 3], lit: the bits of the bins that have any, rows: of these the ones without c (place in [P, NB]), many: how many they are, on its way to the host). gone:
++        [P] the patches whose factors will be made again before."""
++        moments = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).contiguous()
++        new = lambda *shape: torch.empty(shape, dtype=torch.int32, device=moments.device)
++        if moments.is_cuda:
++            lit, rows, many = new(self.P, -(-self.NB // 32)), new(self.P * self.NB), torch.zeros(1, dtype=torch.int32, device=moments.device)
++            self.program.lit_bins(lit.numel(), moments, self.NB, lit)
++            self.program.wanted(self.P * self.NB, lit, self.has, gone, self.NB, rows, many)
++        else:
++            lit, has = (moments != 0).flatten(2).any(2), self.has if gone is None else self.has & ~gone[:, None]
++            rows = torch.nonzero((lit & ~has).view(-1))[:, 0]
++            many = torch.tensor([len(rows)], dtype=torch.int32)
++        self._count = Told(many, self._count)
++        return dict(source=source, moments=moments, lit=lit, rows=rows, many=self._count)
++
++    def _take(self, rows):
++        """Makes c for these bins, from what the other factors of their patches were made from."""
++        m = self.model
++        by_bin = torch.cat([self.geometry.bin_local, m.bin_emb], 1)                                  # (GlobalGenerator._tb)
++        for k in rows.long().split(self.chunk * self.NB) if len(rows) else ():
++            p, b = torch.div(k, self.NB, rounding_mode="floor"), k % self.NB
++            self.c.view(self.P * self.NB, -1)[k] = Fn.softplus(m.head_c(torch.cat([self.token[p], self.world[p, b], by_bin[b]], 1)))
++        self.has.view(-1)[rows.long()] = True
+ 
+     def report(self):
+         """What the last follow() did: patches, how many of them had c and a made again, and how far the patches are now from where those in use were
+@@ -163,17 +220,24 @@ class KeptFactors:
+         return dict(patches=self.P, renewed=self.renewed, largest_change=float(self.change.max()), mean_change=float(self.change.mean()))
+ 
+     def nbytes(self):
+-        return sum(x.numel() * x.element_size() for x in (self.token, self.axes, self.c, self.Q, self.receive, self.flat, self.full))
++        return sum(x.numel() * x.element_size() for x in (self.token, self.axes, self.world, self.has, self.c, self.Q, self.receive, self.flat, self.full))
+ 
+     # ------------------------------------------------------------------------------------------------ the state
+     @torch.no_grad()
+     def incident(self, geometry, source, into=None):
+         """The learned incident Global state E at this geometry for a split source state with moments. into: an incident state to add it to, in place of a new one."""
++        light, self._light = self._light, None
++        if light is None or light["source"] is not source or (geometry is not self.geometry) != (self._asked is not None and self._asked["geometry"] is geometry):
++            light = None                                                        # (asked for another source or geometry, or not at all)
+         self.follow(geometry)
+-        moments = source.moments.view(self.P, self.NB, 5, 3).to(torch.float32).contiguous()
++        self._there()
++        light = self._wanted(source) if light is None else light
++        self.taken = int(light["many"].numbers()[0])
++        with _by_tensor_cores():
++            self._take(light["rows"][:self.taken])
++        moments, lit = light["moments"], light["lit"]
+         if moments.is_cuda:
+-            u, lit = torch.empty((self.P, 3, self.K, 1), dtype=torch.float32, device=moments.device), torch.empty((self.P, -(-self.NB // 32)), dtype=torch.int32, device=moments.device)
+-            self.program.lit_bins(lit.numel(), moments, self.NB, lit)
++            u = torch.empty((self.P, 3, self.K, 1), dtype=torch.float32, device=moments.device)
+             self.program.taken_in(u.numel(), self.c, moments, lit, self.K, self.NB, u)
+         else:
+             u = torch.einsum("pbckr,pbrc->pck", self.c, moments)[..., None]                         # [P, 3, K, 1]
+diff --git a/tests/test_coflo_kept_factors.py b/tests/test_coflo_kept_factors.py
+index 9df7c470..18b52293 100644
+--- a/tests/test_coflo_kept_factors.py
++++ b/tests/test_coflo_kept_factors.py
+@@ -126,6 +126,35 @@ class KeptFactorsTest(unittest.TestCase):
+         kept.incident(self.geometry(), self.source)                             # the same pose again: the report still tells how stale the kept ones are
+         self.assertEqual(kept.report(), dict(told, renewed=0))
+ 
++    @torch.no_grad()
++    def test_bins_without_light_get_their_factors_when_light_comes(self):
++        """Of the factors c those of lit bins alone are made. What light on another bin brings later is what it would have brought at once, from the token and the directions of the making, asked ahead or not."""
++        dark, lit = self.states.incident(moments=True), (self.source.moments.view(self.car.NP, self.car.NB, 5, 3) != 0).flatten(2).any(2)
++        dark.values.copy_(self.source.values)
++        some = torch.rand(lit.shape, device="cuda", generator=torch.Generator(device="cuda").manual_seed(8)) < .3
++        dark.moments.copy_((self.source.moments.view(self.car.NP, self.car.NB, 5, 3) * some[:, :, None, None]).view_as(dark.moments))
++        for ask in (False, True):
++            self.place(BALL)
++            kept, whole = KeptFactors(self.net, self.states, tolerance=.3), KeptFactors(self.net, self.states, tolerance=.3)
++            whole.incident(self.geometry(), self.source)
++            geometry = self.geometry()
++            if ask:
++                kept.ahead(geometry).ahead(geometry, dark)
++            kept.incident(geometry, dark)
++            self.assertEqual(kept.taken, int((some & lit).sum()))
++            self.assertTrue(torch.equal(kept.has, some & lit))
++            self.place((.45, .4, .95), .02)                                     # nearly all factors hold
++            geometry = self.geometry()
++            if ask:
++                kept.ahead(geometry)
++                kept.ahead(geometry, self.source)
++            got, want = kept.incident(geometry, self.source), whole.incident(geometry, self.source)
++            self.assertLess(kept.renewed, self.car.NP)
++            self.assertTrue(torch.equal(kept.has, lit))
++            self.close(got, want)
++            kept.incident(geometry, self.source)
++            self.assertEqual(kept.taken, 0)
++
+     @torch.no_grad()
+     def test_a_patch_that_has_turned_loses_the_factors_of_its_directions(self):
+         net = self.with_tokens(self.net.tokens(self.geometry()))                # tokens that would not tell
