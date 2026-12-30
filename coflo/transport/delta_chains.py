@@ -51,6 +51,7 @@ import mitsuba as mi
 import numpy as np
 import torch
 
+from ..geometry.hit_address import hit_address
 from ..geometry.mesh_address import mesh_address
 from ..physical.carrier_address import carrier_address
 from ..physical.carrier_points import carrier_points
@@ -497,14 +498,18 @@ class DeltaChains:
         ray_kernel(run, "pilot")(n, scene.given(run), self._blank("Pieces") if pieces is None else pieces, course, PILOT, light)
         return light.view(-1, PILOT).mean(1)
 
+    def _hits(self):
+        """The addresses of hits for the kernels (coflo.geometry.hit_address), or nothing where the carrier has no charts with tables: the arrivals then wait for theirs."""
+        return self._blank("HitCharts") if mesh_address(self.carrier) is None else hit_address(self.scene, self.carrier).given_to(self.program)
+
     def _way(self, seed, **more):
         """The Walk of a trace with this seed."""
         return self._course(7, seed * 1000003 + 29, events=self.events + (THROUGH if self.diel else 0), seed=(seed * 15485863 + 7) & 0xffffffff, **more)
 
     def _walk(self, first, weight, size, seed, rows=None, kinds=ALL, ways=None):
         """The pass on the kernel scene (delta_chains.cu, ``walk``), ``size`` start points a launch: the arrivals of all start points as tensors by name, as
-        _pass returns those of a batch. The arrivals get their address in a launch of their own (``settle``), by the carrier's tables for kernels
-        (coflo.geometry.mesh_address: meshes with atlas charts, rectangles), those of one triangle side by side; what is left goes to the carrier (_settle).
+        _pass returns those of a batch. An arrival has its address from the hit (coflo.geometry.hit_address). Where these tables do not answer it gets it in a launch of its own (``settle``), by the carrier's tables for
+        kernels (coflo.geometry.mesh_address: meshes with atlas charts, rectangles), those of one triangle side by side; what is left goes to the carrier (_settle).
         rows (int32): the chain patches that first and weight speak of (None: all); kinds: the shapes that the rays ask; ways: a structure Ways, where the ways of the light are left."""
         car, run, dev, scene = self.carrier, self.program, self.carrier.device, self.scene
         scene.follow()
@@ -519,7 +524,7 @@ class DeltaChains:
                 k = mi.UInt32(array(mi.Int32, row[c0:c0 + n]))
                 index = dr.arange(mi.UInt32, n) + dr.opaque(mi.UInt32, c0) - dr.gather(mi.UInt32, mi.UInt32(array(mi.Int32, first)), k)
                 course.set(**self._given(k, index, 7, seed * 1000003 + 29))
-            walk(n, scene.given(run), self._blank("Pieces") if pieces is None else pieces, course.set(offset=c0), self._blank("Ways") if ways is None else ways,
+            walk(n, scene.given(run), self._hits(), self._blank("Pieces") if pieces is None else pieces, course.set(offset=c0), self._blank("Ways") if ways is None else ways,
                  run.struct("Ends", NP=car.NP, left=left, at=None, **{k: v[c0:c0 + n] for k, v in rec.items()}))
         rows = torch.nonzero(rec["patch"] == -1)[:, 0]                          # the arrivals (their number waits for the device)
         if fast is not None and len(rows):
