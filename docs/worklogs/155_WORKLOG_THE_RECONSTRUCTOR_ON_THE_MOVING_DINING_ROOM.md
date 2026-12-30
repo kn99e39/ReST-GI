@@ -127,3 +127,17 @@ One image a frame, mean of frames 0, 16 and 32. Against the better of its two co
 As before: the Reconstructor was trained on this scene and the denoiser was not; the denoiser had guides of 256 samples a pixel, whose making is not in its time (1.31 ms by itself here); both work on single frames, and the denoiser's temporal mode was not tried.
 
 Script: `experiments/coflo155/same_filter.py`; images and numbers in `results/coflo155/same/` (not tracked). The package `evaluation/155/` is left as it was and shows the columns of section 1.
+
+## Correction of 2026-12-30: the OptiX denoiser had wrong guides
+
+The albedo and normals that OptiX was given in the Dining Room were wrong: with Dr.Jit's `AtomicReduceLocal` on, float32 sums of a film are wrong on the RTX 5080 (normals up to 1.17 long). Found by two sessions on 2026-12-30; denoised again with right guides (`results/state_numbers/walls/out/denoised6_5080.npz`, not tracked), means of frames 0, 16 and 32, sRGB, white at 1:
+
+| | PSNR, dB | mean error | SSIM |
+| --- | --- | --- | --- |
+| NRC, 64 samples | 39.00 -> 39.14 | 0.00630 -> 0.00610 | 0.9807 -> 0.9836 |
+| NRC, 16 samples | 36.61 | 0.00781 | 0.9761 |
+| path tracing, 64 samples | 39.90 | 0.00505 | 0.9827 |
+| path tracing, 16 samples | 36.77 | 0.00706 | 0.9736 |
+| ours, 4 samples, tent filter, OptiX | 36.10 -> 36.14 | 0.00698 | 0.9765 |
+
+Numbers of OptiX above are to be read with that. The other settings with OptiX in this file were not denoised again.
