@@ -350,7 +350,8 @@ class SkyMapTest(unittest.TestCase):
         self.assertLess(abs(float(b.sum() / a.sum()) - 1), 2e-3)
         self.assertLess(float((db.square().sum() / da.square().sum()).sqrt()), .7)                             # .2
 
-    def test_the_way_to_a_pose_does_not_matter(self):
+    def test_the_way_to_a_pose_matters_to_nothing_but_the_choice_of_directions(self):
+        """The parts of the patches are the same to the bit, and so are the maps of what has not moved. The block's own patches draw their directions by what they have found before as well: other rays, the same light."""
         at = lambda x, y: dict(block=np.array([[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64))
         maps = []
         try:
@@ -362,14 +363,57 @@ class SkyMapTest(unittest.TestCase):
                     self.adapter.place(self.carrier, pose)
                     source.add(self.adapter, self.flat_state())
                 maps.append([x.clone() for x in (sky.node, sky.block, sky.apart, sky.parted, sky.view)])
+            moved = torch.isin(torch.arange(int(self.carrier.NP), device="cuda"), self.of("block"))
             for a, b in zip(*maps):
-                self.assertTrue(torch.equal(a, b))
+                self.assertTrue(torch.equal(a[~moved], b[~moved]))
+            for k in (2, 3):
+                self.assertTrue(torch.equal(maps[0][k], maps[1][k]))
+            self.assertLess(float((maps[0][0] - maps[1][0])[moved].norm() / maps[0][0][moved].norm()), .15)
             fresh, _ = self.asked()
             fresh.add(self.adapter, self.flat_state())                                                         # what is asked at the first build where the block stands now
             self.assertTrue(torch.equal(fresh.sky.apart, maps[0][2]))
         finally:
             self.adapter.place(self.carrier, at(0, 0))
 
+
+    def test_what_a_moving_patch_has_found_before_keeps_it_from_flashing(self):
+        """The block goes about in the shed, where the sky comes in by a slit under the roof. Few rays into every field miss it now and then. With directions drawn by the shares p the variance of a patch's light goes with the
+        sum of t^2 / p over the fields, t the shares that many rays find: by what the builds before have found it is far smaller, and after a leap from the open field to the shed at most twice what the present rays alone give."""
+        at = lambda x, y: dict(block=np.array([[1, 0, 0, x - 1.62], [0, 1, 0, y - 1.4], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64))
+        block = self.of("block")
+
+        def shares(sky):
+            v = sky.view[block].double()
+            return torch.diff(v, dim=1, prepend=torch.zeros_like(v[:, :1])).clamp_min(1e-12)
+
+        def spread(sky, truth):
+            lit = sky._found[block].sum(1) > 0
+            return ((truth.square() / shares(sky)).sum(1))[lit & (truth.sum(1) > .5)]
+        try:
+            self.adapter.place(self.carrier, at(0., 0.))
+            (_, kept), (_, few), (_, many) = self.asked(), self.asked(look=4), self.asked(look=2048, again=2048)                     # (few: no more than ``again`` at once, so nothing is remembered)
+            for sky in (kept, few, many):
+                sky.points.scene.follow(), sky.aim()
+            worst = []
+            for k in range(1, 41):
+                self.adapter.place(self.carrier, at(.3 * math.sin(.15 * k), .25 * math.sin(.1 * k)))
+                self.kernels.follow()
+                for sky in (kept, few) + ((many,) if k > 32 else ()):
+                    sky.aim()
+                if k > 32:
+                    worst.append([float(spread(sky, shares(many)).max()) for sky in (kept, few)])
+            with_, without = np.mean(worst, 0)
+            print(f"largest spread of a patch's light in the shed, mean of eight builds: {with_:.1f} by what was found before, {without:.1f} by four rays a field")
+            self.assertLess(with_, .5 * without)
+            for x, y in [(1.6 + .01 * k, 1.4) for k in range(30)] + [(.1, .1)]:                                 # out into the open for long, and back at once
+                self.adapter.place(self.carrier, at(x, y))
+                self.kernels.follow()
+                kept._looks = -1                                                                                # (so both ask the same rays)
+                kept.aim(), few.aim()
+            self.assertGreaterEqual(float((shares(kept) / shares(few).clamp_min(1e-9))[shares(few) > 1e-6].min()), .499)
+        finally:
+            self.adapter.place(self.carrier, dict(block=np.eye(4)))
+            self.kernels.follow()
 
     def test_a_long_thin_patch_is_cut_too(self):
         """A strip of 5 mm x 2 m that goes through a wide sheet, as the cord of a lamp through a ceiling: its cells are three hundred times as long as they are wide."""
@@ -797,7 +841,7 @@ class SkyInTheImageTest(unittest.TestCase):
         are as wide as the build before needed: one that needs more is composed once more, with the same result."""
         torch.manual_seed(0)
         local = torch.zeros((self.carrier.NP, 16), dtype=torch.float32, device="cuda"), ((0., 0., 1.5), 3.)
-        R = fh.FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, GlobalGenerator().to("cuda").eval(), local, links=LINKS, sky=dict(suns=4, first=64), clusters=True)
+        R = fh.FirstHitRenderer(self.adapter, self.carrier, self.operators, self.spatial, GlobalGenerator().to("cuda").eval(), local, links=LINKS, sky=dict(suns=4, first=64, look=4), clusters=True)       # (look=4: the ball's patches remember nothing, and an image is a matter of the pose alone)
         view, shift = dict(spp=1, seed=5), lambda x: dict(ball=np.array([[1, 0, 0, x], [0, 1, 0, -.4], [0, 0, 1, .2], [0, 0, 0, 1]], np.float64))
         try:
             for x in (.3, .32):

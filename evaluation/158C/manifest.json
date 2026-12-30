@@ -1,0 +1,26 @@
+{
+ "worklog": "docs/worklogs/158C_WORKLOG_THE_SPACESHIP_AT_FOUR_SAMPLES.md",
+ "files": {
+  "01_the_spaceship_at_4_samples_and_its_error.png": "75df6e6f69cd8845c091cbe7adba89b6a4dd4f089be094be7b588f1e8c3b854e",
+  "02_details_canopy_engine_foot.png": "50654d7fcecf00d7a4af5c6cdf9c170c2f78419e3261e1089888a76943984024",
+  "03_frame_32.png": "a217b32863831ea878b6251027f5156160f19674009f6d6ab9ea627bc257f56c",
+  "04_where_the_noise_came_from.png": "0267ea7902ab38515a3999e65f6e14fb84dfd2454037e704a50982edd99de7b6",
+  "index.html": "7941b127f97774bc6be2c0e29b19812dd1d5890a108bd383acc4461f54b257f3",
+  "index.pdf": "49b086c880cf958b12190035e19271f03914546e9888728cb208714ea991421b",
+  "summary.json": "683ec30a4f242490b9b6fba631ccd5167e70f5fb96e61757b3bb488d2a625ad4"
+ },
+ "made_from": {
+  "results/spaceship/against_256b.json": "1861dca132779d101eb6f79ee2f1c97d8c6c99ed0017d6fc8f7e7bfd30e56096",
+  "results/spaceship/against_256b.npz": "039a3745081ed4338aad5330aca1de4f3213ec9ee6d55407ad99537393e1601b",
+  "results/spaceship/c158/against_paths2.json": "572f8250c88171ac15b6380f0c77d0081d15488c1f8a277db296f544232a9098",
+  "results/spaceship/c158/against_paths2.npz": "a3727031898353b6b9d543dfe308ae7651646faa083a12276775f45f93641bfe",
+  "results/spaceship/c158/against_plain2.json": "0a3902d95ce9ed71ff0dc00c81ec0eea7d95a7a8b3690456173aa0d7c0ec82d4",
+  "results/spaceship/c158/against_plain2.npz": "83c6274f735a982b3d770c5474262175c1cb33356808021a5a07826634ccaff7",
+  "results/spaceship/c158/against_paths4.json": "96fa1c8ed0da2453d010fd4a70d6d5ef1151f687de308ae31203a4af585d6ccb",
+  "results/spaceship/c158/against_paths4.npz": "de9648a772ab106b6a77361416099c97a4690d9b4fb5d47050881e683d2683d5",
+  "C:/Projects/NRC_Scenes/Scenes/runs/reference_spaceship.npz": "4133622be7e1024aab78b90802fa78d51a50697349241a517cc80ff486c7ef2d",
+  "C:/Projects/NRC_Scenes/Scenes/runs/denoised_Spaceship.npz": "f8a6c58e0c256169cd562f6ef977091dd016b4b98c4e68d477fb62a08f2fa7a4",
+  "results/spaceship/c158/ways.json": "ddfa0b29f4e3d76791042340e4f8d977596018da1a1fa5b2af203503366269fb",
+  "results/spaceship/reconstructor_paths.pt": "2a0c168cdf26fa6f70ac4c4f57322b145fadf27d0c2e53e77047bd20e3784f3a"
+ }
+}

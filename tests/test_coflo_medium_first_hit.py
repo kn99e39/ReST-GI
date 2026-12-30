@@ -4,6 +4,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
@@ -24,6 +25,7 @@ from coflo.transport.medium import medium_operator                      # noqa: 
 from coflo.transport.medium_factor import compiled_medium               # noqa: E402
 from coflo.transport.medium_nodes import CompiledNodes                  # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
+from coflo.transport.split_states import SplitField, Stood              # noqa: E402
 from tests.test_coflo_mesh_domain import ball                           # noqa: E402
 
 SIGMA, ALBEDO, SIZE = (40., 25., 15.), (.95, .8, .4), 48              # thick enough for a kernel by positions (test_coflo_mesh_domain.test_node_kernel_follows_the_physical_medium)
@@ -130,6 +132,54 @@ class MediumFirstHitTest(unittest.TestCase):
         print("numbers", kept.form.numbers, kept.form.leaving, "entries", kept.entries, "crossing", kept.crossing, "light", float(x.mean() / y.mean()), "blocks", float((x - y).norm() / y.norm()), f"{kept.nbytes() / 1e6:.0f} MB")
         self.assertLess(abs(float(x.mean() / y.mean()) - 1), .005)
         self.assertLess(float((x - y).norm() / y.norm()), .03)
+
+    def test_an_answer_that_is_kept_holds_nothing_of_the_build_before(self):
+        """The answer to the light that stands is one state from build to build (Stood). What a domain's operator added to it at one build is gone at the next, and what is added to it later by a further response comes
+        on all rows, those of a boundary by direction nodes and those of a medium by numbers too: the same as with states that are made anew."""
+        a, car, ops, spatial, medium = self.made(.5, (2., 3., 5.), True, mesh=dict(partition="atlas"))
+        kept = compiled_medium(medium, a)
+        r = FirstHitRenderer(a, car, ops, spatial, None, None, medium=kept, launches=1, packets=1 << 16, links=LINKS)
+        states, gen, unset = r.states, torch.Generator("cuda").manual_seed(3), SplitField.unset
+        self.assertTrue(len(states.split.full_patches) and states.holds(kept))
+
+        def light(scale):
+            x = states.incident()
+            x.values.copy_(scale * torch.rand(x.values.shape, generator=gen, device="cuda"))
+            return x
+
+        def domains(incident, out):                                                                        # (what the operators of the domains do: one adds numbers, the other direction nodes)
+            kept.respond(incident, out)
+            out.full.values.add_(incident.full.values.mean())
+
+        def dirty(split, nodes):                                                                           # (memory that somebody used before)
+            x = unset(split, nodes)
+            x.values.fill_(1e6)
+            return x
+        stands, more = light(1.), light(.3)
+        for name, moved in (("stands", False), ("moves", True)):                                           # (a lobed patch with a difference or none)
+            with mock.patch.object(SplitField, "unset", dirty):
+                want = states.respond(stands)
+                domains(stands, want)
+                first = want.values.clone()
+                states.respond(more, want)
+                domains(more, want)
+                differs = light(0.)
+                differs.flat.copy_(stands.flat)
+                differs.full.values.copy_(stands.full.values)
+                for x, y, part in zip(differs.held, stands.held, states.split.parts):
+                    if len(part) == len(kept.patches) and bool((torch.as_tensor(part.patches).cpu() == kept.patches.cpu()).all()):
+                        x.copy_(y)                                                                         # (the medium's own numbers are no difference: it has no light that stands)
+                marks = torch.full((car.NP,), int(moved), dtype=torch.uint8, device="cuda")
+                differs.stood = Stood(first, lambda: stands, marks)
+                for build in range(3):
+                    q = states.respond(differs)
+                    domains(differs, q)
+                    self.assertTrue(q.stood)
+                    self.assertLess(float((q.values - first).abs().max()), 1e-3 * float(first.abs().max()), f"{name}, build {build}")
+                    whole = states.respond(more, q)
+                    domains(more, whole)
+                    self.assertIsNot(whole, q)
+                    self.assertLess(float((whole.values - want.values).abs().max()), 1e-3 * float(want.values.abs().max()), f"{name}, build {build}")
 
     def test_a_scene_without_the_operator_of_its_medium_is_refused(self):
         a, car, ops, spatial, _ = self.made(.5)

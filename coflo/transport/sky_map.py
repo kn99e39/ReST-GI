@@ -12,7 +12,10 @@ coflo.rendering.first_hit); it takes this part of it from more points than the p
 Where the rays go. Indoors a point sees a few hundredths of the sky, through a window. So the first build asks for every patch how much light each field of the
 environment sends it (``look``: some rays from random points of the patch into every field), and from then on the directions are drawn by these shares. A small part of what
 a field would send with nothing in the way (``open``) is added to its share, so that no direction is ever left out: what an object uncovers later is found, with
-more noise, and the mean is right whatever the shares are. The patches of a surface that has moved are asked again at every build.
+more noise, and the mean is right whatever the shares are. The patches of a surface that has moved are asked again at every build, by few rays (``again``). Few rays often miss a slit of a blind through which a field does send light:
+its directions are then drawn at the rate of ``open`` alone, and one that gets through counts fifty times, so that a patch flashes for a frame (the lampshades of the moving Dining Room). So half of the shares is what these patches
+have been found to see over the last builds, a running mean with the memory of about ``look`` rays, and half what the present rays find. Only the choice of directions remembers anything: the light is that of the present poses, at every
+build, and its mean does not hang on the memory. After a leap to elsewhere the variance is at most twice what the present rays alone would give.
 
 The smoothing. A patch has ``side`` x ``side`` points with one ray each or a few. What they say is put together from three layers, each taken only as far as it stands out
 of its own noise (the factor 1 - (far sigma)^2 / square, squares and variances averaged over the neighbours): a plane over the patch; what 7 x 7 nodes have beside the plane; and
@@ -81,6 +84,7 @@ class SkyMap:
         self._on = [slice(int(k[0]), int(k[-1]) + 1) if len(k) and k[-1] - k[0] == len(k) - 1 else k for k in self._on]
         self._rows = np.arange(P)
         self.revision, self._worlds, self._given, self._of = None, None, {}, {}
+        self._found, self._looks = None, 0                                          # [P, fields]: the light of every field as the builds have found it, a running mean; how often it was asked again
         self._any = (torch.arange(light.fields, dtype=torch.float64, device=car.device) + 1) / light.fields
         self._cut = torch.zeros((P, points.cells, 3), dtype=torch.uint8, device=car.device)     # what stood between the points of the patches when their parts were found last
         self.blind = None                                                           # [NP] bool, on the host, or None: patches to which no ray to the sky is sent and whose map nobody reads (coflo.transport.kept_rays)
@@ -96,7 +100,7 @@ class SkyMap:
         car = self.points.car
         worlds = [world for world, _ in car.world]
         if self.view is None:
-            self.view = torch.empty((self.P, self.light.fields), dtype=torch.float32, device=car.device)
+            self.view, self._found = (torch.empty((self.P, self.light.fields), dtype=torch.float32, device=car.device) for _ in range(2))
             self._rest = None
             self._of.clear()
             everything = torch.arange(self.P, dtype=torch.int32, device=car.device)
@@ -118,22 +122,29 @@ class SkyMap:
             if key not in self._of:                                             # (the list is kept: to find it waits for the device)
                 some = np.sort(np.concatenate([self._rows[self._on[i]] for i in moved]))
                 self._of[key] = upload(some if self.blind is None else some[~self.blind[some]], torch.int32)
-            self._look(self._of[key], self.again)
+            self._look(self._of[key], self.again, once_more=True)
             near = self._near(moved, worlds)
             if len(near):
                 self._part(upload(near, torch.int32), ALL, self.within)
         self._worlds = worlds
 
-    def _look(self, some, per, kinds=ALL):
-        """The shares of the fields for these patches, by ``per`` rays into every field, past the shapes of these kinds."""
+    def _look(self, some, per, kinds=ALL, once_more=False):
+        """The shares of the fields for these patches, by ``per`` rays into every field, past the shapes of these kinds. once_more: the patches were asked before; what was found then counts for half (see the module text)."""
+        new = min(1., per / self.look) if once_more else 1.                     # the part of this look in the running mean; 1: nothing is remembered, and the shares are a matter of the pose alone
+        self._looks += new < 1
         run, scene, fields = self.points.program, self.points.scene, self.light.fields
         for part in some.split(max(1, LOOKS // (fields * per))) if len(some) else ():
             part, weight = part.contiguous(), torch.empty((len(part), fields), dtype=torch.float32, device=some.device)
             points = self.points.asked(part, 1)
-            ray_kernel(run, "looking")(weight.numel(), scene.given(run), self.light.given(run), points, per, self.open, 20151, kinds, weight)
+            ray_kernel(run, "looking")(weight.numel(), scene.given(run), self.light.given(run), points, per, self.open, 20151 + (self._looks if new < 1 else 0), kinds, weight)
+            to = part.long()
+            found = weight if new == 1 else torch.lerp(self._found[to], weight, new)
+            self._found[to] = found
+            if new < 1:
+                weight = sum(.5 * w / w.sum(1, keepdim=True).clamp_min(1e-30) for w in (weight, found))
             sums = torch.cumsum(weight, 1, dtype=torch.float64)                 # the shares up to and with each field; a patch that looks at no light at all: any field will do
             total = sums[:, -1:]
-            self.view[part.long()] = torch.where(total > 0, sums / total.clamp_min(1e-300), self._any).float()
+            self.view[to] = torch.where(total > 0, sums / total.clamp_min(1e-300), self._any).float()
 
     def _part(self, some, kinds=ALL, within=None, out=None, anew=False):
         """Which cells of these patches do not belong to the part that the map is made of (out: (apart, parted); default: the map's own). within: (apart, parted), a division that is there already.
