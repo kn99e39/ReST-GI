@@ -103,7 +103,7 @@ class MeshAddress:
             self._tabled[self.untabled, BASES.index("HAS")] = 0
         self.given, self._given = self.program.struct("MeshCharts", pose=None, **self._members), {}
         self._rest = torch.stack([carrier._charts[i][1].cpu() for i in self.surfaces])                   # from the rest frames to the frames that the poses move
-        self._revision, self.answered = None, 0
+        self._revision, self._there, self.answered = None, None, 0
         self._poses, self._taken = torch.zeros((len(carrier.specs), 2, 3, 4), dtype=DT), -1                  # on the host: from the rest frames to the world, and back; the last of the carrier's edits in them (SurfaceCarrier.standing)
         self._surfaces = np.array(list(self.surfaces), dtype=np.int64)
 
@@ -111,10 +111,13 @@ class MeshAddress:
         """The charts at the carrier's present poses for a program that includes mesh_address.cuh: its MeshCharts. Ask again after an edit of the poses (the
         structure is the same one, brought up to date). Hits on the surfaces ``untabled`` are left to the carrier by it (see the module text)."""
         if program not in self._given:
-            self._given[program] = program.struct("MeshCharts", pose=None, **dict(self._members, base=self._tabled))
-            self._revision = None
+            self._given[program] = program.struct("MeshCharts", pose=self._there, **dict(self._members, base=self._tabled))
         self._pose()
         return self._given[program]
+
+    def follow(self):
+        """Brings the poses to the device, for every ``given_to``."""
+        self._pose()
 
     def _pose(self):
         car = self.car
@@ -129,6 +132,7 @@ class MeshAddress:
                 if new[i]:
                     pose[i, 0], pose[i, 1] = (m[:3].numpy() for m in car.world[i])
             pose = self._poses.to(car.device, non_blocking=True)
+            self._there = pose
             for given in (self.given, *self._given.values()):
                 given.set(pose=pose)
             self._revision = car.pose_revision
