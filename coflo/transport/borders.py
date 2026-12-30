@@ -276,18 +276,35 @@ class Borders:
         place[some] = torch.arange(len(some), device=dev)
         self.count, ends = len(some), [0, *torch.cumsum(torch.bincount(kind[patch(some)], minlength=len(ops) + 1), 0).tolist()]
         of_flux = flat_radiance(car, torch.arange(NP, device=dev), S).view(-1).to(DT)               # radiance at a node, for a unit of flux
-        self.radiance = real(of_flux[some])[:, None]
+        self.radiance = real(of_flux[some])
         self.at = begins[patch(some)] + some % per
-        self.flat = slice(0, ends[1])
-        self.leaving = []                                                       # of every lobe with nodes among these: (which, what its numbers send, those that send any)
-        for j, op in enumerate(ops):
-            sends = op.leaves()
-            self.leaving.append((slice(ends[j + 1], ends[j + 2]), sends.T.contiguous(), index(torch.nonzero(sends.abs().amax(0) > 1e-7 * sends.abs().max())[:, 0])))
+        self.flats = ends[1]
+        sends = [op.leaves() for op in ops]                                     # what the numbers of every lobe send, those that send any, and where both begin
+        sending = [torch.nonzero(x.abs().amax(0) > 1e-7 * x.abs().max())[:, 0] for x in sends]
+        lists, numbers = np.cumsum([0, *map(len, sending)]), np.cumsum([0, *(op.leaving for op in ops)])
+        self.sends, self.sending = (torch.cat([x.T for x in sends]).contiguous(), index(torch.cat(sending))) if ops else (None, None)
+
+        def launch(counts, first, wide):
+            """(lobes, how many, lanes) of a launch over so many nodes of every lobe (borders.cu, Lobes). first: the first node of each; wide: lanes a node."""
+            rows_, lanes = [], 0
+            for j, n in enumerate(counts):
+                if n:
+                    rows_.append((lanes, first[j], wide[j], lists[j], len(sending[j]), numbers[j]))
+                    lanes += int(n) * wide[j]
+            return (upload(np.array(rows_).reshape(-1), torch.int32) if rows_ else None), len(rows_), lanes
+        tiles = [-(-len(x) // TILE) for x in sending]
+        self.leaving = launch(np.diff(ends[1:]), ends[1:], tiles)               # (all nodes with a part in it that lie on lobed patches)
         node, first, part = rows(row, share)
-        self.mean = index(place[node]), first, index(place[of]), real(part)
+        order = torch.argsort(place[node])
+        counts, entries = torch.zeros(self.count, dtype=torch.long, device=dev), first.long()
+        counts[place[node]] = entries.diff()
+        each = entries.diff()[order]
+        k = torch.repeat_interleave(entries[:-1][order] - (torch.cumsum(each, 0) - each), each) + torch.arange(int(each.sum()), device=dev)
+        self.mean = index(torch.cat((counts.new_zeros(1), torch.cumsum(counts, 0)))), index(place[of][k]), real(part[k])
         # the numbers of the lobes: means of those of the neighbours, turned
         self.jobs = []
         target, source = kind[patch(row)], kind[patch(of)]
+        targets, floats, at, places, begin = np.zeros(len(ops), np.int64), 0, [], [], []
         for j, op in enumerate(ops, 1):
             k = torch.nonzero((target == j) & ((source == 0) | (source == j)) & (share > SMALL))[:, 0]
             if not len(k):
@@ -305,42 +322,39 @@ class Borders:
             data = self.program.struct("Meet", first=first, of=torch.where(even, -1 - place[of[k]], begins[patch(of[k])] + of[k] % per).contiguous(), share=real(part), turn=real(turned),
                                        waves=upload(np.stack((op.frequency, op.partner), 1).reshape(-1), torch.int32) if waves else None, even=op.even().T.contiguous(), numbers=op.leaving, nodes=per,
                                        A=0 if waves else axis)
-            _, sends, sending = self.leaving[j - 1]
-            self.jobs.append(dict(kernel=self.program.meet if waves else self.program.meet_nodes, count=len(node), numbers=op.leaving, data=data, at=(begins[patch(node)] + node % per).contiguous(),
-                                  place=place[node], sends=sends, sending=sending, begins=torch.arange(len(node), device=dev) * op.leaving))
+            self.jobs.append((self.program.meet if waves else self.program.meet_nodes, data, slice(floats, floats + len(node) * op.leaving)))
+            targets[j - 1] = len(node)
+            at.append(begins[patch(node)] + node % per), places.append(place[node]), begin.append(floats + torch.arange(len(node), device=dev) * op.leaving)
+            floats += len(node) * op.leaving
+        # .. those of all lobes behind each other: where they go, which node of the light each target is, where its numbers begin among them (in threes of floats)
+        self.numbers, self.targets = floats, int(targets.sum())
+        self.to, self.place, self.begins = (torch.cat(at).contiguous(), index(torch.cat(places)), torch.cat(begin).contiguous()) if at else (None, None, None)
+        first = np.cumsum([0, *targets])
+        self.sent, self.back = launch(targets, first, tiles), launch(targets, first, [op.leaving for op in ops])
 
     def common(self, field):
         """The common values, from the lumped ones of a state that is not joined yet: for ``put``."""
-        run, held, new = self.program, field._pool, lambda *size: torch.empty(size, dtype=torch.float32, device=field.flat.device)
-        light = torch.zeros((self.count, 3), dtype=torch.float32, device=field.flat.device)
-        light[self.flat] = field.flat.reshape(-1, 3)[self.at[self.flat]]
-        for some, sends, sending in self.leaving:
-            if some.stop > some.start:
-                run.leave((some.stop - some.start) * -(-len(sending) // TILE), self.at[some], held, sends, sending, len(sending), self.nodes, light[some])
-        light *= self.radiance
-        node, first, of, share = self.mean
-        numbers = []
-        for job in self.jobs:
-            z = new(job["count"] * job["numbers"], 3)
-            job["kernel"](len(z), job["data"].set(light=light, held=held, out=z))
-            job["data"].set(light=None, held=None, out=None)
-            numbers.append(z)
+        run, held, dev = self.program, field._pool, field.flat.device
+        new = lambda *size, make=torch.empty: make(size, dtype=torch.float32, device=dev)
+        light, other = new(self.count, 3, make=torch.zeros), new(self.count, 3)
+        run.shine(self.flats, self.at[:self.flats], field.flat.reshape(-1), self.radiance, light)
+        lobes, count, lanes = self.leaving
+        run.leave(lanes, lobes, count, self.at, held, self.sends, self.sending, self.radiance, self.nodes, light)
+        numbers, sent = new(self.numbers, 3), new(self.targets, 3, make=torch.zeros)
+        for kernel, data, mine in self.jobs:
+            kernel(mine.stop - mine.start, data.set(light=light, held=held, out=numbers[mine]))
+            data.set(light=None, held=None, out=None)
         for _ in range(ROUNDS):
-            before = light
-            light = before.clone()
-            run.mean(len(node), node, first, of, share, before, light)
-        flux = torch.where(self.radiance > 0, light / self.radiance.clamp_min(1e-30), 0.)
-        # as much light by direction as the common value says
-        for job, z in zip(self.jobs, numbers):
-            sent = torch.zeros_like(light[:job["count"]])
-            run.leave(len(sent) * -(-len(job["sending"]) // TILE), job["begins"], z, job["sends"], job["sending"], len(job["sending"]), 1, sent)
-            wanted = flux[job["place"]]
-            job["scale"] = torch.where(sent > 0, wanted / sent.clamp_min(1e-30), 0.)
-        return flux[self.flat], numbers
+            run.mean(self.count, *self.mean, light, other)
+            light, other = other, light
+        # (as much light by direction as the common value says: ``put`` asks what the numbers send)
+        lobes, count, lanes = self.sent
+        run.leave(lanes, lobes, count, self.begins, numbers, self.sends, self.sending, None, 1, sent)
+        return light, numbers, sent
 
     def put(self, field, values):
         """Writes the common values into the state, after its other joins."""
-        flat, numbers = values
-        field.flat.view(-1, 3)[self.at[self.flat]] = flat
-        for job, z in zip(self.jobs, numbers):
-            self.program.put(len(z), job["at"], z, job.pop("scale"), job["numbers"], self.nodes, field._pool)
+        (light, numbers, sent), run = values, self.program
+        run.put_flat(self.flats, self.at[:self.flats], light, self.radiance, field.flat.view(-1))
+        lobes, count, lanes = self.back
+        run.put(lanes, lobes, count, self.to, self.place, numbers, sent, light, self.radiance, self.nodes, field._pool)

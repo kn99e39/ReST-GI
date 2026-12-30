@@ -414,12 +414,11 @@ class FirstHitRenderer:
         the device would wait."""
         stages, self._drawn = Stages(), None
         ahead = getattr(self.coupling, "ahead", None) if self._relation_revision != self.carrier.pose_revision else None
-        if ahead is not None:
+        if ahead is not None:                           # the rays of the relation ask nothing but the poses, of the lights not even whether they are the same: the device has work while the host prepares the rest
             ahead(poses=False)
-        self._follow()
-        if ahead is not None:                           # the rays of the relation ask nothing but the poses: the device has work while the host prepares the rest
             ahead()
             stages.lap("update")
+        self._follow()
         if self.chains is not None:                     # an edit of a light, which the poses do not show, changes them too
             self.chains.revision = None
             if self.chains.standing is not None and self.chains.standing.follow(self.chains.seed):
@@ -439,13 +438,17 @@ class FirstHitRenderer:
             stages.lap("source")
             if view is not None and self.points.sky.revision == self.carrier.pose_revision and (self.chains is None or self.chains.revision == self.carrier.pose_revision):
                 view, cover = self._view(**view), getattr(self.coupling, "exposure", None)
-                if cover is not None:                   # (the host waits for the covered points: their small launches go before the long one of the camera)
-                    cover.update()
+                def covered():                          # (the host waits for the covered points: their small launches go before the long one of the camera, which is ready to be sent off by then)
+                    stages.lap("trace")
+                    if cover is not None:
+                        cover.update()
                     stages.lap("update")
                 if self._by_kernels(view["adapter"], self._material()):
                     camera = self._camera(view, self.chains)
-                    self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"], points=False)
+                    self._drawn = view, self._read_by_camera(), camera, camera.start(view["max_delta"], view["min_lobe"], view["reads"], points=False, before=covered)
                     stages.lap("trace")
+                else:
+                    covered()
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update(wait=False)
             self._relation_revision = self.carrier.pose_revision

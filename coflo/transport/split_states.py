@@ -1160,10 +1160,8 @@ class SplitReadField:
         """As MaterialField.expose."""
         r = self.readout
         self._nodes = self._rest = None
-        if len(self.flat):
-            exposure.normalise(self.flat[:, None, :, None, :], r.s_in, r.S, patches=r.flat_patch)
-        for k, lobe in enumerate(r.lobes):
-            exposure.normalise(self._rows(lobe) if self.numbers is None else self.numbers[k][:, :, :, None, :], r.s_in, r.S, patches=lobe.patches)
+        parts = [(self._rows(lobe) if self.numbers is None else self.numbers[k][:, :, :, None, :], lobe.patches) for k, lobe in enumerate(r.lobes)]
+        exposure.normalise_all(([(self.flat[:, None, :, None, :], r.flat_patch)] if len(self.flat) else []) + parts, r.s_in, r.S)
         return self
 
     def assemble(self, reconstruct=False, poles=False):
