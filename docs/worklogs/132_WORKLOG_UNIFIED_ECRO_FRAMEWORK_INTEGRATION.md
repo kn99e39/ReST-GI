@@ -425,3 +425,5 @@ This section is my own reading. It was written after the results, it is not part
 - Raw data: `results/int132/` (local, not in git) and `~/rest_int132` on LabServer69.
 
 Nothing is adopted or merged. No successor is authorised.
+
+**The copy on LabServer69 (`~/rest_int132`) was removed on 2026-12-30, by the owner's decision as another session reports it, without a comparison with copies.** `results/int132/` on the owner's PC (85 GB) is there. Lists: `results/cleanup_20261230/` on the owner's PC (untracked).
