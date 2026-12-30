@@ -134,7 +134,7 @@ def kernels_trace(adapter, carrier):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -180,11 +180,13 @@ class FirstHitRenderer:
         False: links between every two patches.
         curved: the light on curved patches as the camera sees it (see the module text): a link's light lies where its segments start, and patches are joined at all smooth borders. False: the light of a
         link lies evenly on its element, and the read state joins what the dense one does.
+        paths: along how many directions a camera path goes on from the first narrow lobe that it meets, where the kernels trace (KernelCamera).
         reconstructor: what takes the noise out of the images (see the module text): "auto" (the network that was trained on this scene, coflo.rendering.reconstructor.of_scene, where there is one), a Reconstructor of
         this scene or the file of one (ValueError where Mitsuba traces), or None: the images as they are."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self._take_tracer(tracer)
         self._take_reconstructor(reconstructor)
+        self.paths = max(1, int(paths))
         self.generator, self.local, self.medium = generator, local, medium
         self._through = self._medium_operator()
         self._passes = "ballistic" in getattr(self._through, "continued", ())       # whether the camera looks through the medium
@@ -505,7 +507,7 @@ class FirstHitRenderer:
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
         return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
-                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes)
+                            material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes, paths=self.paths)
 
     def _read_by_camera(self):
         """What the camera's rays read besides the scene, by numbers that are others when it was made anew: the light of the chains and the maps of the sky."""
