@@ -83,7 +83,7 @@ Floors of 2.5 m in place of 5 m, on the repaired code (frame 0, every order; ms:
 | pillars | 38.90 dB, 1.28 %, 23.9 ms | 39.12 dB, 0.96 %, 28.0 ms |
 | pillars, floor of 0.5 | 37.70 dB, 2.73 %, 24.0 ms | 38.63 dB, 1.80 %, 28.1 ms |
 
-## Added on 2026-12-31, 00:00: LR3 and BMW27, measured by the other session
+## Added at 23:57: LR3 and BMW27, measured by the other session
 
 On `1cccfc34`, no Reconstructor, 2 x 64 samples, error in blocks of 8 x 8 free of noise (standard error .1 %), before -> now:
 
