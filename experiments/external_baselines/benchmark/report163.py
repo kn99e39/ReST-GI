@@ -14,7 +14,7 @@ def by_scene(s):
     """The tables of a scene, one for each time; bold: the best of a column (samples and ms are what a method was given, not a result)."""
     out = ""
     for budget in (16.7, 33.3):
-        best = [min(f, key=lambda r: r["E"]) for m in NAME if m != "transgi" for f in [[r for r in rows if r["scene"] == s and r["method"] == m and r["denoiser"] and r["ms"] <= budget]] if f]; tab = []
+        best = [min(f, key=lambda r: r["E"]) for m in NAME if m not in ("transgi", "dnr", "ours_plain_raw") for f in [[r for r in rows if r["scene"] == s and r["method"] == m and r["denoiser"] and r["ms"] <= budget]] if f]; tab = []
         top = {q: how(round(r[q], d) for r in best) for _, q, d, how in COLUMNS}
         for r in best: tab.append([NAME[r["method"]], str(r["samples"]), f"{r['ms']:.1f}", *(("<b>%s</b>" if round(r[q], d) == top[q] else "%s") % f"{r[q]:.{d}f}" for _, q, d, _ in COLUMNS)])
         out += f"<h3>Within {budget} ms a frame, OptiX included</h3>" + table(["method", "samples", "ms", *(c[0] for c in COLUMNS)], tab)

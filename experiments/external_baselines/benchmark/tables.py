@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 SCENE = dict(dining="Dining Room", ship="Spaceship", pillars="Spaceship, pillars", floor="Spaceship, pillars, bright floor", lr3="Living Room 3")
-NAME = dict(pt="Path tracing", nrc="NRC", restir="ReSTIR PT Enhanced", restir3="ReSTIR PT Enhanced, averaged frames", ddgiA="DDGI (NVIDIA's settings)", ddgiB="DDGI (linear, no thresholds)", transgi="TransGI (direct light by Mitsuba's film)", transgiD="TransGI", together="TransGI + D3D12 direct light, put together", ours="Ours", ours_plain="Ours, no generator", ours_raw="Ours, OptiX instead of the Reconstructor", ours_plain_raw="Ours, no generator, OptiX instead of the Reconstructor")
-STYLE = dict(pt=("#257de0", "o"), nrc=("#f47230", "s"), restir=("#00b894", "^"), restir3=("#008a17", "X"), ddgiB=("#f2a600", "D"), transgiD=("#6a4ce2", "v"), together=("#ee7fac", "P"), ours=("#ec4647", "*"), ours_plain=("#8a1f20", "p"))
+NAME = dict(pt="Path tracing", nrc="NRC", restir="ReSTIR PT Enhanced", restir3="ReSTIR PT Enhanced, averaged frames", ddgiA="DDGI (NVIDIA's settings)", ddgiB="DDGI (linear, no thresholds)", transgi="TransGI (direct light by Mitsuba's film)", transgiD="TransGI", together="TransGI + D3D12 direct light, put together", dnr="DNR (Mitsuba's film)", dnrD="DNR", ours="Ours", ours_plain="Ours, no generator", ours_raw="Ours, OptiX instead of the Reconstructor", ours_plain_raw="Ours, no generator, OptiX instead of the Reconstructor")
+STYLE = dict(pt=("#257de0", "o"), nrc=("#f47230", "s"), restir=("#00b894", "^"), restir3=("#008a17", "X"), ddgiB=("#f2a600", "D"), transgiD=("#6a4ce2", "v"), together=("#ee7fac", "P"), dnrD=("#8c6d46", "h"), ours=("#ec4647", "*"), ours_plain=("#8a1f20", "p"))
 sys.path.insert(0, "C:/Projects/ReST-GI/experiments/coflo158")
 from measures import shown          # noqa: E402  (for pictures.py)
 

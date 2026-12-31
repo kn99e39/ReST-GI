@@ -18,11 +18,11 @@ for denoised in (False, True):
         if root is None: continue
         C = json.loads((root / "conditions.json").read_text()); w, h = C["scenes"][s]["size"]; ref = shown(np.load(root / "references" / f"{s}_c1_m1" / f"frame_{K:02d}.npz")["halves"].mean(0))
         for m in NAME:
-            if m == "transgi" or (m == "ddgiA" and denoised): continue          # (replaced by transgiD, protocol, amendment 3; DDGI: the better setting)
+            if m in ("transgi", "dnr", "ours_plain_raw") or (m == "ddgiA" and denoised): continue          # (replaced by transgiD, protocol, amendment 3; DDGI: the better setting)
             fit = [r for r in rows if r["scene"] == s and r["method"] == m and r["denoiser"] == denoised and r["ms"] <= BUDGET]
             if not fit: continue
             r = min(fit, key=lambda r: r["E"]); d = root / "runs/quality" / f"{s}_c1_m1" / f"{m}_{r['samples']}_s1"; ks = [int(f.stem[6:]) - C["warm"] for f in sorted(d.glob("frame_*.f32"))]
-            x = shown(np.load(d / "denoised.npy")[ks.index(K)] if denoised else read(d / f"frame_{C['warm'] + K:05d}.f32", w, h)); cells.append((x, f"{short(m)}\n{r['samples']} samples, {r['ms']:.1f} ms, {r['psnr']:.1f} dB"))
+            x = shown(np.load(d / "denoised.npy")[ks.index(K)] if denoised and m not in ("ours", "ours_plain") else read(d / f"frame_{C['warm'] + K:05d}.f32", w, h)); cells.append((x, f"{short(m)}\n{r['samples']} samples, {r['ms']:.1f} ms, {r['psnr']:.1f} dB"))
         if not cells: continue
         n = len(cells) + 1; W = 3.3; H = W * h / w; fig, ax = plt.subplots(2, n, figsize=(W * n, 2 * H + .95), squeeze=False, gridspec_kw=dict(left=.004, right=.996, bottom=.01, top=1 - .85 / (2 * H + .95), wspace=.03, hspace=.03))
         ax[0, 0].imshow(ref); ax[0, 0].set_title("Reference\npath tracing, 32,768 samples", fontsize=8.5, loc="left"); ax[1, 0].axis("off"); ax[1, 0].text(0, .95, f"Absolute error of the shown image,\nblack 0, brightest {TOP}.\nPSNR: mean of both motions and all seeds.", va="top", fontsize=8.5, color="#666666", transform=ax[1, 0].transAxes)

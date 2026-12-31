@@ -5,7 +5,8 @@ root() { [ "$1" = lr3 ] && echo "$R/lr3m" || echo "$R"; }
 rm -f $r/go_* $r/lr3m/go_* $r/idle_* $r/lr3m/idle_*
 say() { echo "$(date '+%F %T') $*"; }
 pair() {
-  for s in "$@"; do say "$s begins"; bash falcor_batch.sh "$(root $s)" "$(root $s)/plan_restir_$S.jsonl" $s > $r/falcor_${S}_$s.log 2>&1 & done
+  for s in "$@"; do : > $r/falcor_${S}_$s.log; say "$s begins";          # (an old log would answer for the new run)
+    bash falcor_batch.sh "$(root $s)" "$(root $s)/plan_restir_$S.jsonl" $s > $r/falcor_${S}_$s.log 2>&1 & done
   for s in "$@"; do until grep -aq "ready to be timed\|nothing to do\|^Traceback" $r/falcor_${S}_$s.log; do sleep 2; done; say "$s has its images"; done
   for s in "$@"; do touch "$(root $s)/go_$s"; until grep -aq " done$\|nothing to do\|^Traceback" $r/falcor_${S}_$s.log; do sleep 2; done; say "$s is timed"; done
   wait
