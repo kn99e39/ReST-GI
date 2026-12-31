@@ -1,0 +1,2 @@
+#!/bin/bash
+cd /c/Projects/ReST-GI; W=C:/Projects/ReST-GI/results/coflo162; T=170 bash results/coflo162/run.sh warm_three $W/warm.py three original original_fine2 pillars pillars_fine2 floor floor_fine2; T=170 bash results/coflo162/run.sh warm_in $W/warm.py in floor_in5 floor_in2.44 floor_in1.22 floor_in0.61 pillars_in5 pillars_in1.22; grep "warm \|Error" results/coflo162/warm_*.log | cut -c1-200; date
