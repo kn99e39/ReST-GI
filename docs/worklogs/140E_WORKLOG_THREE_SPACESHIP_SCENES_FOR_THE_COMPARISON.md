@@ -1,6 +1,6 @@
 # 140E — Generators for the three Spaceship scenes of the comparison
 
-Follow-up of [140C](140C_WORKLOG_TRAINING_THE_SPACESHIP_ON_MANY_PLACEMENTS.md), on the partition of [141B](141B_WORKLOG_PATCH_BORDERS_THAT_DO_NOT_FOLLOW_MESH_EDGES.md). Begun 2026-12-30, 20:55. Status: first stage done, it holds in all three scenes; to be repeated on the form factors of the next merge (section 2) before the second one begins.
+Follow-up of [140C](140C_WORKLOG_TRAINING_THE_SPACESHIP_ON_MANY_PLACEMENTS.md), on the partition of [141B](141B_WORKLOG_PATCH_BORDERS_THAT_DO_NOT_FOLLOW_MESH_EDGES.md). Begun 2026-12-30, 20:55, ended 2026-12-31, 12:35. Status: weights of all three scenes for the ship in motion made; they hold.
 
 - **Authority.** The owner chose three scenes with more and more indirect light for the comparison with NRC (to the session of WL158E, about 17:27), gave their trainings to this session (about 17:43, "그렇게 해주렴"), and the order of work (about 18:01): where only quality without motion is judged, train on one placement first, quickly; when that holds, on many placements, and let things move.
 - **Scenes.** *original* `datasets/Spaceship`; *pillars* and *floor* `datasets/SpaceshipPillars` (a ring of 16 coloured pillars; the same with floor and backdrop of reflectance .5). Of the light in the picture 1.4, 12.2 and 17.9 % was scattered twice and more.
@@ -69,11 +69,11 @@ Shifts of +-1 in x and z, rise 0 to .6, any turn (seed 1601); 8 held placements 
 
 | light per patch, held placements | original | pillars | floor |
 | --- | --- | --- | --- |
-| ship, where the camera reads it | 12.6 % | @@P@@ | @@F@@ |
-| chain surfaces / canopy | 16.3 / 6.2 % | | |
-| floor, backdrop / pillars | 18.7 % / none | | |
-| light in all | 1.022 | | |
-| training | 11 minutes | | |
+| ship, where the camera reads it | 12.6 % | 13.0 % | 23.3 % |
+| chain surfaces / canopy | 16.3 / 6.2 % | 17.2 / 7.7 % | 24.1 / 11.3 % |
+| floor, backdrop / pillars | 18.7 % / none | 9.4 / 2.9 % | 2.7 / 3.3 % |
+| light in all | 1.022 | 1.001 | 1.010 |
+| training, beside the light of the next scene | 11 minutes | 27 minutes | 21 minutes |
 
 (Original scene in worklog 140C, former partition and form factors: 11.7, 15.3 / 6.2, 18.8 %.)
 
@@ -85,6 +85,25 @@ Pictures (`moments.py`): frames 0, 16 and 32 of the motion one after the other i
 | **generator** | **.98 %, 39.71 dB** | **.96 %, 39.21 dB** | **.93 %, 39.53 dB** |
 | every order | .93 %, 39.67 dB | .96 %, 39.18 dB | .92 %, 39.51 dB |
 
-At frame 0 the weights of 1,500 placements give what those of the single placement gave. Weights: `results/coflo140e/trained/original_many_1.pt` (sha256 1f04cd72..).
+| pillars | frame 0 | frame 16 | frame 32 |
+| --- | --- | --- | --- |
+| no learned light | 2.93 %, 37.74 dB | 2.49 %, 37.95 dB | 2.52 %, 38.05 dB |
+| **generator** | **1.10 %, 39.01 dB** | **1.07 %, 38.81 dB** | **.98 %, 38.74 dB** |
+| every order | 1.25 %, 38.89 dB | 1.25 %, 38.57 dB | 1.15 %, 38.74 dB |
+
+| floor | frame 0 | frame 16 | frame 32 |
+| --- | --- | --- | --- |
+| no learned light | 5.58 %, 33.62 dB | 5.43 %, 33.85 dB | 5.40 %, 34.03 dB |
+| **generator** | **2.25 %, 38.23 dB** | **2.02 %, 38.48 dB** | **2.00 %, 37.61 dB** |
+| every order | 2.71 %, 37.75 dB | 2.85 %, 37.25 dB | 2.58 %, 37.55 dB |
+
+(Original scene on the RTX 5080, the two others on the RTX 3090 of LabServer69; frame 0 without learned light gives the same numbers on both.)
+
+- **All three hold at all three moments.** At frame 0 the weights of 1,500 placements give what those of the single placement gave (.98, 1.10, 2.25 against .98, 1.11, 2.23 %): one set of weights for the whole motion costs nothing that shows. In the two pillar scenes the generator is ahead of every order composed throughout; in the original one, which has little indirect light, level with it.
+- **What stays wrong:** the floor under the ship is too bright with the generator, most where the ship stands lowest (frame 32, floor scene). Its light lies nearly even on floor patches of 5 m, the ship's shade is smaller. The bright floor as a whole is up to about .01 too bright in the shown image.
+- **The ship's patches are 23 % off in the floor scene**, 13 in the others, and the pictures do not show it. The noise of the traced light is not the reason (4 to 5 % there, less than in the others). A guess, not tested: the training weighs by light, and there nearly all of it lies on floor and backdrop.
+- Placements outside of the trained range were not tried. One seed.
+
+Weights (sha256): `results/coflo140e/trained/original_many_1.pt` 1f04cd72.., `pillars_many_1.pt` 271a514a.., `floor_many_1.pt` eaea453e... They belong to the carriers f9f5a046.., 0b088e64.., ae5f9220.. (floor patches of 5 m) and to the form factors of `27b14141`. None is a default of the renderer.
 
 Reviewer package of the first stage: `evaluation/140E` (`experiments/coflo140d/report140.py`).
