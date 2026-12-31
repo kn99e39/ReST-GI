@@ -48,3 +48,42 @@ Samples and times differ from cell to cell (`budget.md`), for only powers of two
 ## 4. Limits
 
 One card; one program for path tracing, NRC and DDGI, others for TransGI (about 4 ms of Python and Dr.Jit in its time by its own measurement) and ReSTIR. NRC and DDGI are NVIDIA's libraries in a renderer of ours. 512 x 512 and 640 x 360. The guides of the denoiser are free of noise and their cost is not counted, for every method alike. The settings of NRC and ReSTIR were chosen by the raw image, not by the denoised one. The three Spaceship scenes share motions and camera. Numbers of earlier worklogs (158, 162) are of another motion, on which settings were chosen, and must not be mixed with these.
+
+## 5. Addendum, 2027-01-01: ours, the living room with its shelf off the wall, DNR (amendments 5 and 6)
+
+The owner on the results above: "돌려", taken as ours on the same conditions, the living room again, and the baselines that are left. Run on 2026-12-31 from 19:46 to 21:22 and on 2027-01-01 from 01:45 to 02:08, the card given up by the other sessions; 1,845 more runs (ours 1,260, the living room by path tracing, NRC and ReSTIR PT Enhanced 328, times of path tracing 160, DNR 97), none failed, none beside another program. The numbers of section 2 for the living room are of the first scene and are replaced by those below (`C:/Projects/Baseline_Benchmark/lr3m`: all methods again, shelf 1 mm off the wall); those of path tracing are of its times without writing images.
+
+The run with the least E within the time, denoiser included, nothing interpolated: PSNR in dB (E; samples, ms). Bold: the least E of a scene.
+
+**16.7 ms**
+
+| | Dining Room | Spaceship | pillars | pillars, bright floor | Living Room 3 |
+| --- | --- | --- | --- | --- | --- |
+| Path tracing | 36.9 (.0109; 16, 9.5 ms) | 38.2 (.0098; 32, 11.5 ms) | **38.0 (.0055; 32, 13.1 ms)** | **37.9 (.0022; 32, 13.3 ms)** | **35.0 (.0020; 16, 14.7 ms)** |
+| NRC | 38.8 (.0069; 32, 12.2 ms) | 36.7 (.0106; 32, 10.9 ms) | 36.3 (.0063; 32, 10.8 ms) | 36.5 (.0026; 32, 10.8 ms) | 32.6 (.0027; 32, 10.0 ms) |
+| ReSTIR PT Enhanced | 32.6 (.0291; 8, 11.6 ms) | 32.4 (.0463; 4, 9.6 ms) | 32.3 (.0254; 4, 13.5 ms) | 31.9 (.0105; 4, 13.9 ms) | 31.4 (.0048; 2, 9.8 ms) |
+| Ours | **39.0 (.0056; 4, 14.9 ms)** |  |  |  |  |
+| Ours, no generator | 33.7 (.0076; 8, 13.6 ms) | **38.7 (.0077; 4, 14.4 ms)** | 31.2 (.0287; 1, 15.4 ms) | 30.5 (.0125; 1, 15.3 ms) |  |
+| Ours, OptiX instead of the Reconstructor | 35.3 (.0113; 4, 15.3 ms) |  |  |  |  |
+
+**33.3 ms**
+
+| | Dining Room | Spaceship | pillars | pillars, bright floor | Living Room 3 |
+| --- | --- | --- | --- | --- | --- |
+| Path tracing | 38.6 (.0073; 32, 17.5 ms) | 39.9 (.0063; 64, 21.1 ms) | 39.8 (.0036; 64, 24.5 ms) | **39.6 (.0015; 64, 24.5 ms)** | **37.4 (.0010; 32, 27.9 ms)** |
+| NRC | 40.2 (.0048; 64, 22.2 ms) | 38.4 (.0069; 64, 19.2 ms) | 37.7 (.0042; 64, 19.2 ms) | 37.9 (.0018; 64, 19.3 ms) | 32.6 (.0027; 32, 10.0 ms) |
+| ReSTIR PT Enhanced | 32.7 (.0287; 16, 18.9 ms) | 35.5 (.0235; 16, 33.1 ms) | 33.7 (.0182; 8, 25.2 ms) | 33.2 (.0076; 8, 26.0 ms) | 32.4 (.0040; 4, 17.9 ms) |
+| Ours | **39.7 (.0045; 16, 21.6 ms)** | **41.5 (.0033; 16, 29.4 ms)** | 39.7 (.0027; 8, 27.9 ms) | 38.2 (.0015; 8, 27.7 ms) |  |
+| Ours, no generator | 33.8 (.0073; 16, 18.0 ms) | 41.2 (.0033; 16, 25.1 ms) | **39.8 (.0024; 16, 29.1 ms)** | 34.6 (.0036; 16, 28.9 ms) |  |
+| Ours, OptiX instead of the Reconstructor | 36.1 (.0078; 16, 20.3 ms) | 37.6 (.0072; 16, 28.0 ms) | 36.5 (.0053; 8, 27.5 ms) | 35.9 (.0026; 8, 27.4 ms) |  |
+
+**80 ms, for what fits into neither:** living room: path tracing 39.0 dB (64 samples, 54.5 ms), NRC 32.6 (32, 10.0 ms; more samples do not help it), ReSTIR PT Enhanced 34.2 (16, 65.6 ms), ours through OptiX 32.5 (4, 74.5 ms) and 32.7 (16, 79.4 ms). Dining Room: DNR 27.5 dB (E .193; 1 sample, 38.9 ms), 27.8 at 8 samples and 236 ms.
+
+- **Dining Room:** within 16.7 ms ours has the least error of all methods, within 33.3 ms the least E, while NRC has .5 dB more PSNR. Read off the curves at exactly the time of ours (4 samples, 14.9 ms): .9 dB more than path tracing, .2 dB less than NRC and 8 % less E.
+- **Spaceship:** ours leads at both times. Without the generator it is as good and 4 to 5 ms faster: little light goes round here.
+- **Pillars:** ours comes in at 18 ms and more; within 33.3 ms it has less E than path tracing at the same PSNR.
+- **Pillars and bright floor:** path tracing leads; ours is 1.4 dB behind it and .3 dB ahead of NRC within 33.3 ms, and needs its generator (without it 34.6 dB).
+- **Living room:** ours is behind. A frame takes 73 ms, of which 36 are the light of the lamp, asked anew in every frame, for the scene has no environment ([plan](../plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md)). In that time path tracing with OptiX reaches 39 dB. What stays of its error without noise is smaller than NRC's (E_64 .0005 against .0013), larger than that of path tracing. Without the generator the image has 37 % of its light. There is no Reconstructor for this scene yet.
+- **DNR** has the largest error of all in the Dining Room, and it does not fall with samples (E_64 .016 throughout): it is its network's.
+- **Limits of ours here:** weights, partition and Reconstructor are trained on each scene, the other methods but TransGI and DNR are not; the Dining Room's Reconstructor is older than its present partition; through OptiX ours is compared under another pixel filter than the references of the first four scenes have. Ours was run with at most 16 samples, NRC and path tracing with up to 128.
+- **NeLT** is being trained for the living room on LabServer69 since 2027-01-01 02:25 (its clock; amendment 7), until about 6 January. **NIRC** was not run.
