@@ -74,4 +74,17 @@ The coarse states were what made the car's paint too bright in large areas and t
 - BMW27 at its default states needs less memory before it can be shown, or timed, on the owner's PC.
 - One seed each. The Reconstructor has no weights for these scenes.
 
+## 7. Added 2026-12-31: LR3's shelf lies in the plane of the wall
+
+Asked by the session of worklog 163: the back of the shelf (`WhitePaint_0001`, z -0.1971 to 0) and the wall share the plane z = 0, so renderers show either of the two. May the shelf stand some millimetres before the wall with the weights as they are? `shelf.py`, LabServer69, code `27b14141`, weights `repaired_1.pt`; the generated light per patch against light traced at that very place (two halves of six traces):
+
+| shelf | all patches | shelf (410) | walls (3,204) | form factors against at rest |
+| --- | --- | --- | --- | --- |
+| at rest, in the plane of the wall | 2.10 % | 5.5 % | 1.6 % | |
+| 1 mm into the room | 3.06 % | 12.7 % | 2.1 % | 9.8 % |
+| .2 mm into the room | 3.37 % | 15.0 % | 2.1 % | 15.7 % |
+| 1 mm into the wall | 4.02 % | 5.3 % | 4.1 % | 20.2 % |
+
+The traced light itself changes (on the shelf by 9.9 % at 1 mm): where the planes coincide, light lands on the one or the other. **No shift leaves the weights as good as they are.** A scene with the shelf apart wants its own carrier and weights: traced light 17 minutes and training 12 for LR3. A kept carrier does not notice another scene file: with it the kernels would go on drawing the shelf at its old place.
+
 Reviewer package: `evaluation/140D` (`experiments/coflo140d/report140.py`).
