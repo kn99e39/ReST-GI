@@ -1,0 +1,523 @@
+{
+ "seed": 20261231,
+ "frames": 48,
+ "warm": 192,
+ "scored": [
+  0,
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  28,
+  32,
+  36,
+  40,
+  44
+ ],
+ "motions": {
+  "dining": {
+   "dev": [
+    [
+     1,
+     0.0
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     2,
+     0.1
+    ],
+    [
+     1,
+     0.4
+    ],
+    [
+     1,
+     0.9
+    ]
+   ],
+   "m1": [
+    [
+     2,
+     0.21100907308237438
+    ],
+    [
+     2,
+     0.5593972202885678
+    ],
+    [
+     2,
+     0.48128172365972666
+    ],
+    [
+     1,
+     0.2820329472396068
+    ],
+    [
+     1,
+     0.12209843913903484
+    ]
+   ],
+   "m2": [
+    [
+     2,
+     0.22184729956522897
+    ],
+    [
+     2,
+     0.5677261239082748
+    ],
+    [
+     2,
+     0.2440836701327468
+    ],
+    [
+     1,
+     0.20601841984279734
+    ],
+    [
+     1,
+     0.5684370660471698
+    ]
+   ]
+  },
+  "ship": {
+   "dev": [
+    [
+     1,
+     0.0
+    ],
+    [
+     1,
+     0.25
+    ],
+    [
+     2,
+     0.1
+    ],
+    [
+     1,
+     0.4
+    ],
+    [
+     1,
+     0.9
+    ]
+   ],
+   "m1": [
+    [
+     1,
+     0.6323537697024202
+    ],
+    [
+     2,
+     0.781534983608806
+    ],
+    [
+     2,
+     0.11217433803625265
+    ],
+    [
+     1,
+     0.9765145584742857
+    ],
+    [
+     2,
+     0.2129387682653774
+    ]
+   ],
+   "m2": [
+    [
+     1,
+     0.2887162817450787
+    ],
+    [
+     1,
+     0.9161273654064669
+    ],
+    [
+     2,
+     0.8923980230703932
+    ],
+    [
+     1,
+     0.32605925156925697
+    ],
+    [
+     2,
+     0.2036956873126139
+    ]
+   ]
+  }
+ },
+ "cameras": {
+  "dining": {
+   "own": {
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "near": 1.0
+   },
+   "c1": {
+    "yaw": 4.591957189697403,
+    "pitch": -3.8005901293079773,
+    "near": 0.839129747621286,
+    "refused": null
+   },
+   "tries": [
+    {
+     "yaw": 4.591957189697403,
+     "pitch": -3.8005901293079773,
+     "near": 0.839129747621286,
+     "refused": null
+    }
+   ]
+  },
+  "ship": {
+   "own": {
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "near": 1.0
+   },
+   "c1": {
+    "yaw": 6.345939595303982,
+    "pitch": -0.09896558611037776,
+    "near": 0.8762832678264004,
+    "refused": null
+   },
+   "tries": [
+    {
+     "yaw": 6.345939595303982,
+     "pitch": -0.09896558611037776,
+     "near": 0.8762832678264004,
+     "refused": null
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "dining": {
+   "media": "DiningRoom",
+   "xml": "C:/Users/dna10/ReST-GI-Datasets/external/original/dnr_repo/repo/scenes/dining-room/scene.xml",
+   "size": [
+    512,
+    512
+   ],
+   "depth": 8,
+   "look": 10.0,
+   "family": "dining",
+   "camera_motion": {
+    "own": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "c1": [
+     [
+      0.9967920547098079,
+      -0.004441665848571628,
+      0.07991164665985172,
+      -0.07778581480272287
+     ],
+     [
+      -0.0008673089166392704,
+      0.9978007856378701,
+      0.06627850296809905,
+      -0.18712338828495279
+     ],
+     [
+      -0.08003029078194376,
+      -0.06613519324035295,
+      0.994596043010638,
+      -1.4890254889555514
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "files": {
+    "own/dining.bin": "a4e2d904cdc5995f4efdde6ed852747fde4df3cde25b13bbcf1354bc96eb18e7",
+    "own/dining.gltf": "7a3f1ee4b291cc227a49c497dcfd0bfa1830f69b765043d19595d2edeac6b22c",
+    "own/env.bin": "a3a7d709d841b20b65c0d0e2149702883f8628b59d3ced9495b0906957a42f65",
+    "own/materials.bin": "ec42f5f9ba1d287fc92659de5c94474463602c5f505d16dbcd1b213b08fa7fd9",
+    "own/picture3.jpg": "8cfe9613712bb9b3f087e44ea4cf77177534099d46ac9a1c463f550f88cba2b4",
+    "own/scene.txt": "bc77e64670deb9a6a1e6d3991f4e111a605be70819f89fde4dd5807b87a6c656",
+    "own/Teacup.png": "12287e8864e239e278151903b60d141ec64cccc2389b85069b24a6e39c52ea4c",
+    "own/Tiles.jpg": "a622eb8adafc1327c8601e704155aa3fee9a2f14f9806a9e2c9cdf3dec4d07b3",
+    "c1/dining.bin": "a4e2d904cdc5995f4efdde6ed852747fde4df3cde25b13bbcf1354bc96eb18e7",
+    "c1/dining.gltf": "7a3f1ee4b291cc227a49c497dcfd0bfa1830f69b765043d19595d2edeac6b22c",
+    "c1/env.bin": "a3a7d709d841b20b65c0d0e2149702883f8628b59d3ced9495b0906957a42f65",
+    "c1/materials.bin": "ec42f5f9ba1d287fc92659de5c94474463602c5f505d16dbcd1b213b08fa7fd9",
+    "c1/picture3.jpg": "8cfe9613712bb9b3f087e44ea4cf77177534099d46ac9a1c463f550f88cba2b4",
+    "c1/scene.txt": "79967b37fb3bc21529987bd1f95583dd5d58b0ad83c177e1db81387797998303",
+    "c1/Teacup.png": "12287e8864e239e278151903b60d141ec64cccc2389b85069b24a6e39c52ea4c",
+    "c1/Tiles.jpg": "a622eb8adafc1327c8601e704155aa3fee9a2f14f9806a9e2c9cdf3dec4d07b3"
+   }
+  },
+  "ship": {
+   "media": "Spaceship",
+   "xml": "C:/Projects/ReST-GI/datasets/Spaceship/scene.xml",
+   "size": [
+    640,
+    360
+   ],
+   "depth": 65,
+   "look": 3.9,
+   "family": "ship",
+   "camera_motion": {
+    "own": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "c1": [
+     [
+      0.9938726460645153,
+      4.4559694532415064e-05,
+      0.11053126896562876,
+      0.01624063667006316
+     ],
+     [
+      -0.0002351408938935855,
+      0.9999985082603488,
+      0.001711194272182447,
+      -0.02570423194486493
+     ],
+     [
+      -0.11053102783145807,
+      -0.0017266996006121812,
+      0.9938711739430873,
+      -0.47962656015662697
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "files": {
+    "own/dining.bin": "13beb4c5bffcc152c8827817b93cef7f94cb8e70368b26daa06d0a63902acc08",
+    "own/dining.gltf": "45f2ced28946f532cfa4f57d05772c89a36ecfc05652f887e2710cc943662d22",
+    "own/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "own/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "own/materials.bin": "a5cce8c523dee4f24e2edf9bc1d37de793c5a9cb97129c668d1fefe047827f43",
+    "own/scene.txt": "29005a822cd364365aebe9be755be521a60f6653d5cdeceec24774c51861cd3e",
+    "c1/dining.bin": "13beb4c5bffcc152c8827817b93cef7f94cb8e70368b26daa06d0a63902acc08",
+    "c1/dining.gltf": "45f2ced28946f532cfa4f57d05772c89a36ecfc05652f887e2710cc943662d22",
+    "c1/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "c1/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "c1/materials.bin": "a5cce8c523dee4f24e2edf9bc1d37de793c5a9cb97129c668d1fefe047827f43",
+    "c1/scene.txt": "600f9902bfc9d93bee35b16b8f00c0abf716f4e1c3682779c136ec4b6c90db24"
+   }
+  },
+  "pillars": {
+   "media": "SpaceshipPillars",
+   "xml": "C:/Projects/ReST-GI/datasets/SpaceshipPillars/scene_pillars.xml",
+   "size": [
+    640,
+    360
+   ],
+   "depth": 65,
+   "look": 3.9,
+   "family": "ship",
+   "camera_motion": {
+    "own": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "c1": [
+     [
+      0.9938726460645153,
+      4.4559694532415064e-05,
+      0.11053126896562876,
+      0.01624063667006316
+     ],
+     [
+      -0.0002351408938935855,
+      0.9999985082603488,
+      0.001711194272182447,
+      -0.02570423194486493
+     ],
+     [
+      -0.11053102783145807,
+      -0.0017266996006121812,
+      0.9938711739430873,
+      -0.47962656015662697
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "files": {
+    "own/dining.bin": "6d406ff21a405eb0191437b212f97abdc4ee770dbcfc2f9bb53455467b3b7f99",
+    "own/dining.gltf": "ea067330e225e6f76fc9099803c654cbf00a100b3613a1e5d56116b77dd915b4",
+    "own/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "own/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "own/materials.bin": "05b8334debff193c6f1efb66861465d1784650b804bbd5fe3a42e435b470f92d",
+    "own/scene.txt": "4935eab42e5648c81ba9bb2ec86b5d53ee8a8abeee7447380c2bff4feaaa7b86",
+    "c1/dining.bin": "6d406ff21a405eb0191437b212f97abdc4ee770dbcfc2f9bb53455467b3b7f99",
+    "c1/dining.gltf": "ea067330e225e6f76fc9099803c654cbf00a100b3613a1e5d56116b77dd915b4",
+    "c1/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "c1/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "c1/materials.bin": "05b8334debff193c6f1efb66861465d1784650b804bbd5fe3a42e435b470f92d",
+    "c1/scene.txt": "5f12b3a203a0d2aec904dabc375da9676d39c0c1f01453f84aa173354d2e54b5"
+   }
+  },
+  "floor": {
+   "media": "SpaceshipPillarsFloor",
+   "xml": "C:/Projects/ReST-GI/datasets/SpaceshipPillars/scene_pillars_floor.xml",
+   "size": [
+    640,
+    360
+   ],
+   "depth": 65,
+   "look": 3.9,
+   "family": "ship",
+   "camera_motion": {
+    "own": [
+     [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "c1": [
+     [
+      0.9938726460645153,
+      4.4559694532415064e-05,
+      0.11053126896562876,
+      0.01624063667006316
+     ],
+     [
+      -0.0002351408938935855,
+      0.9999985082603488,
+      0.001711194272182447,
+      -0.02570423194486493
+     ],
+     [
+      -0.11053102783145807,
+      -0.0017266996006121812,
+      0.9938711739430873,
+      -0.47962656015662697
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "files": {
+    "own/dining.bin": "6d406ff21a405eb0191437b212f97abdc4ee770dbcfc2f9bb53455467b3b7f99",
+    "own/dining.gltf": "ea067330e225e6f76fc9099803c654cbf00a100b3613a1e5d56116b77dd915b4",
+    "own/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "own/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "own/materials.bin": "6aeb6450d146d92d019465019505160a90b9df6a7e18f116054a103806b15da6",
+    "own/scene.txt": "4935eab42e5648c81ba9bb2ec86b5d53ee8a8abeee7447380c2bff4feaaa7b86",
+    "c1/dining.bin": "6d406ff21a405eb0191437b212f97abdc4ee770dbcfc2f9bb53455467b3b7f99",
+    "c1/dining.gltf": "ea067330e225e6f76fc9099803c654cbf00a100b3613a1e5d56116b77dd915b4",
+    "c1/env.bin": "1d934fb8d608280a5f77b1a83201d0650d3af322e471fd097c19d5b2cb31ab18",
+    "c1/lights.bin": "81973bfde9095735e13f0a3c78107e8c4f63ed7392a610454c77a64ae45d01fd",
+    "c1/materials.bin": "6aeb6450d146d92d019465019505160a90b9df6a7e18f116054a103806b15da6",
+    "c1/scene.txt": "5f12b3a203a0d2aec904dabc375da9676d39c0c1f01453f84aa173354d2e54b5"
+   }
+  }
+ }
+}
