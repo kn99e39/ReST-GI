@@ -1,0 +1,618 @@
+diff --git a/configs/lr3.yaml b/configs/lr3.yaml
+new file mode 100644
+index 0000000..f9a5d7d
+--- /dev/null
++++ b/configs/lr3.yaml
+@@ -0,0 +1,80 @@
++# Living Room 3 of ReST-GI's benchmark (worklog 163: scene_lr3_shelf.xml) for the Indoor pipeline (B08). NELT_SCENE_CONFIG names this file.
++# Everything that is not a property of the scene is as in configs/indoor.yaml. What differs, and why, is said at its place.
++name: lr3_shelf
++recentre: [-2.853, 0.0, -3.339]    # middle of the room, floor at 0
++pos_scale: 3.4                     # largest interior half-extent (T#48 analogue)
++room: {x: [-6.022, 0.317], y: [0.0, 2.722], z: [-6.678, 0.0]}
++
++base:                              # written by scripts/lr3/prepare.py: the scene's own meshes, with the diffuse reflectance of its plastics put into this model
++  dir: data/assets/lr3
++  xml: scene.xml
++remove: []
++r_min: 0.15                        # nothing in the scene is below it (smallest alpha .1: R = .316)
++
++objects:                           # what moves by itself in the benchmark; everything else, the vase on the shelf among it, stands
++  table:   [WhitePaint_0005, Legs_0002, Vase_0003]
++  sofa:    [Sofa_0001, Sofa_0002, Sofa_0003, Cushions_0001, Cushions_0002, Cushions_0003, Legs_0001]
++  picture: [Picture]
++  plant:   [Vase_0004, Twigs, Fruits]
++inference_order: [sofa, table, plant, picture]      # large ones first; training scenes draw a random order
++
++placement:
++  shifts:                          # metres (degrees: turn, about `about`), uniform; the ranges in which ReST-GI's generators are trained (experiments/coflo140c/moves.json) and from which the benchmark's motions are drawn
++    table:   {x: [-0.6, 0.6], z: [-0.5, 0.0], turn: [-45.0, 45.0], about: [-1.419781, 0.289521, -1.905593]}
++    sofa:    {z: [-0.45, 0.1]}
++    picture: {x: [-0.3, 0.3], y: [-0.2, 0.2]}
++    plant:   {x: [-0.25, 0.25], z: [-0.35, 0.0]}
++  apart: true                      # the benchmark's rule: the table never touches the sofa (conditions_lr3.py)
++  aabb_inflate: 0.05
++  max_attempts: 100000
++  shell: [Floor, Walls, Rug, WhitePaint_0006]
++  obstacle_below: 1.0
++
++lights:
++  n_samples: 500                   # per light
++  scale_range: [1.0, 1.0]          # the lamp never changes in the benchmark
++  tint_amplitude: 0.0
++  windows: {base_radiance: 112.799}   # every emitter of the scene file: here the round lamp of 3,968 triangles
++I0_scale: 1.0                      # radiance in the scene's own unit
++
++materials:                         # nothing is edited in the benchmark
++  randomise_all: false
++  editable: {textured: [], plain: []}
++  tint_hsv: {hue: [0.0, 1.0], sat: [0.0, 0.8], val: [0.5, 1.0]}
++  diffuse_hsv: {hue: [0.0, 1.0], sat: [0.0, 0.8], val: [0.1, 0.9]}
++  roughness: [0.15, 1.0]
++  specular_grey: [0.0, 0.3]
++
++camera:
++  views: 8
++  own:                             # the first `views` of them look as the benchmark's cameras do: its rule for a second camera (conditions.py), with a point drawn in the 16:9 frame in the middle of the square picture
++    views: 4
++    eye: [0.276962012, 1.01795006, -5.19292021]
++    forward: [-0.437707007, -0.0286988001, 0.898660004]
++    look: 5.14605712890625
++    tan: [0.46630766, 0.26229805]  # of half the field of view, 50 degrees across, 16:9
++    yaw: [-30.0, 30.0]
++    pitch: [-10.0, 5.0]
++    near: [0.8, 1.0]
++    wall: 0.03                     # the eye is at least so far inside of the room
++  origin_range: [[-5.8, 0.1], [0.4, 2.3], [-6.4, -0.3]]
++  aabb_inflate: 0.05
++  reject: [[[-4.75, 1.57, -4.01], [-4.26, 2.06, -3.53]]]      # the lamp
++  target_object_prob: 0.5
++  target_sigma: 0.3
++  target_random_range: [[-5.6, -0.1], [0.1, 2.0], [-5.5, -0.1]]
++  fov_y_deg: 60.0
++  resolution: [256, 256]
++
++renderer:
++  spp: 256
++  max_bounces: 15                  # Indoor: 8. The benchmark's references go to path length 16, and the walls reflect all light
++  rr_start: 4
++  rr_max_survival: 0.95
++  spp_chunk: 64
++  gbuffer_eval_spp: 16
++  test_b_seed_offset: 500000
++  test_gb16_seed_offset: 700000
++
++cubemap: {resolution: 64, rays_per_texel: 64}
++foreground: {n_samples: 1000}
+diff --git a/configs/lr3_train.yaml b/configs/lr3_train.yaml
+new file mode 100644
+index 0000000..b659fdf
+--- /dev/null
++++ b/configs/lr3_train.yaml
+@@ -0,0 +1,20 @@
++# LR3 (configs/lr3.yaml): the B08 settings with the position scale of this room.
++# Used for both networks; the network (static | figure) is chosen on the command line.
++iterations: 200000
++items: 64                 # items (scene, view, channel) per step, uniform with replacement
++pixels_per_item: 8192     # K, uniform without replacement
++lr: 1.0e-4                # Adam, other parameters PyTorch defaults
++seed: 0                   # torch seed (model init) and data-stream seed
++checkpoints: [25000, 50000, 100000, 150000, 200000]
++tf32: true
++
++# implementation settings (no effect on the arithmetic of the model or the batch stream)
++num_workers: 12           # DataLoader worker processes (spawn on Windows)
++prefetch: 4               # batches prefetched per worker
++log_every: 50             # iterations per log record (loss terms averaged over the interval)
++save_every: 1000          # iterations between rolling 'last.pt' checkpoints (resume points)
++cube_chunk: 8             # items per gradient-checkpointed chunk in the cubemap / foreground encoders
++probe_items: 4            # fixed G4 probe batch
++probe_pixels: 4096
++probe_seed_offset: 777777
++pos_scale: 3.4               # configs/lr3.yaml
+diff --git a/nelt/indoor.py b/nelt/indoor.py
+index a6a8769..047a131 100644
+--- a/nelt/indoor.py
++++ b/nelt/indoor.py
+@@ -174,7 +174,8 @@ def parse_mitsuba_xml(path) -> dict:
+         file = fn.get("value") if fn is not None else None
+         name = s.get("id") or (Path(file).stem if file else f"{s.get('type')}_{len(shapes)}")
+         shapes.append(XmlShape(name, s.get("type"), file, _matrix(s.find("transform")), b, emitter,
+-                               {"bsdf_id": ref.get("id") if ref is not None else None}))
++                               {"bsdf_id": ref.get("id") if ref is not None else None,
++                                "face_normals": s.find("boolean[@name='face_normals'][@value='true']") is not None}))
+     sensor = root.find("sensor")
+     cam = None
+     if sensor is not None:
+@@ -242,7 +243,7 @@ import yaml  # noqa: E402
+ 
+ from nelt.scene import KIND_EMITTER, KIND_FIGURE, KIND_STATIC, look_at, lum, rot_y  # noqa: E402
+ 
+-CONFIG = ROOT / "configs" / "indoor.yaml"
++CONFIG = Path(os.environ.get("NELT_SCENE_CONFIG") or ROOT / "configs" / "indoor.yaml")      # (LR3: configs/lr3.yaml)
+ COLLAPSE = np.array([0.0, -100.0, 0.0])      # absent objects: every vertex moved here (zero-area, never hit)
+ 
+ 
+@@ -270,6 +271,7 @@ class Slot:
+     S: list
+     R: float
+     source: str = ""
++    coat: int = 0             # LR3: row of IndoorAssets.coats
+ 
+ 
+ def srgb_to_linear(c: np.ndarray) -> np.ndarray:
+@@ -311,10 +313,17 @@ class IndoorAssets:
+         base_dir = ROOT / cfg["base"]["dir"]
+         base = parse_mitsuba_xml(base_dir / cfg["base"]["xml"])
+         static, emit, objs = [], [], {o: [] for o in obj_names}
++        self.coats, coat_of = None, {}
++        if (base_dir / "prepare.json").exists():             # LR3 (scripts/lr3/prepare.py)
++            import json
++            pl = json.loads((base_dir / "prepare.json").read_text())["plastics"]
++            self.coats, coat_of = np.array([[1.0] * 65] + [p["h"] for p in pl.values()]), {k: i for i, k in enumerate(pl, 1)}
+         for s in base["shapes"]:
+             if s.name in remove:
+                 continue
+             mesh = load_obj_uv(base_dir / s.file) if s.file else rectangle_mesh()
++            if s.extra.get("face_normals") and "shifts" in cfg["placement"]:      # LR3 (B08 left the flag unread)
++                mesh = UVMesh(mesh.V, mesh.F, None, mesh.UV)
+             if s.emitter is not None:
+                 emit.append(Slot(f"window_{len(emit)}", "emitter", mesh.transformed(Toff @ s.to_world),
+                                  [0.0] * 3, None, [0.0] * 3, 0.0, "area emitter"))
+@@ -323,7 +332,7 @@ class IndoorAssets:
+             if m is None:
+                 continue                                      # dielectrics, masks
+             sl = Slot(s.name, member.get(s.name, "static"), mesh.transformed(Toff @ s.to_world), m["D"],
+-                      str(base_dir / m["D_tex"]) if m["D_tex"] else None, m["S"], m["R"], m["source"])
++                      str(base_dir / m["D_tex"]) if m["D_tex"] else None, m["S"], m["R"], m["source"], coat_of.get(s.extra["bsdf_id"], 0))
+             (objs[sl.role] if sl.role != "static" else static).append(sl)
+         for imp in cfg.get("imports", []):
+             d = ROOT / imp["dir"]
+@@ -350,13 +359,14 @@ class IndoorAssets:
+             pts = np.concatenate([sl.mesh.V for sl in objs[o]])
+             hull = np.asarray(trimesh.Trimesh(pts, process=False).convex_hull.vertices, np.float64)
+             self.objects[o] = {"rest_centre": c, "half": 0.5 * (hi - lo), "hull": hull, "floor_y": float(lo[1])}
+-        lc = cfg["lights"]["ceiling"]
+-        w, h = lc["size"]
++        lc = cfg["lights"].get("ceiling")
++        w, h = lc["size"] if lc else (1.0, 1.0)
+         ceil = UVMesh(np.array([[-w / 2, 0, -h / 2], [w / 2, 0, -h / 2], [w / 2, 0, h / 2], [-w / 2, 0, h / 2]], float),
+                       np.array([[0, 1, 2], [0, 2, 3]]), None, np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float64))
+         n = np.cross(ceil.V[1] - ceil.V[0], ceil.V[2] - ceil.V[0])
+         assert n[1] < 0, "the ceiling light must face down (one-sided area emitter: winding = emitting side)"
+-        emit.append(Slot("ceiling_light", "emitter", ceil, [0.0] * 3, None, [0.0] * 3, 0.0, "area emitter"))
++        if lc:
++            emit.append(Slot("ceiling_light", "emitter", ceil, [0.0] * 3, None, [0.0] * 3, 0.0, "area emitter"))
+         self.slots = static + emit + [sl for o in obj_names for sl in objs[o]]
+         self.n_static = len(static)
+         self.light_slots = list(range(len(static), len(static) + len(emit)))   # windows..., ceiling last
+@@ -393,6 +403,55 @@ def _hsv(h, s, v):
+     return np.array(colorsys.hsv_to_rgb(float(h) % 1.0, float(s), float(v)), np.float64)
+ 
+ 
++def pose_of(cfg: dict, assets: IndoorAssets, o: str, x: dict) -> dict:
++    """LR3: the pose of object o moved by x = {x, y, z: metres, turn: degrees about `about`}. Turn first, then shift, as the benchmark's programs do."""
++    ob, mv = assets.objects[o], cfg["placement"]["shifts"][o]
++    yaw = np.deg2rad(x.get("turn", 0.0))
++    R = rot_y(yaw)
++    about = np.asarray(mv["about"], float) - assets.offset if "about" in mv else ob["rest_centre"]
++    t = R @ (ob["rest_centre"] - about) + about + np.array([x.get(a, 0.0) for a in "xyz"])
++    h = ob["hull"] @ R.T + t
++    return {"yaw": float(yaw), "position": [float(t[0]), float(t[2])], "shift": {k: float(v) for k, v in x.items()},
++            "fig_to_world": _T(R, t).tolist(), "aabb": np.stack([h.min(0), h.max(0)]).tolist()}
++
++
++def shifted_poses(cfg: dict, assets: IndoorAssets, rng) -> dict:
++    """LR3: uniform draws from placement.shifts, all of them anew until the table is clear of the sofa (the benchmark's conditions_lr3.py: apart)."""
++    pl = cfg["placement"]
++    for attempt in range(1, pl["max_attempts"] + 1):
++        x = {o: {a: float(rng.uniform(*r)) for a, r in pl["shifts"][o].items() if a != "about"} for o in cfg["objects"]}
++        t = np.radians(x["table"]["turn"])
++        if not pl.get("apart") or x["table"]["z"] + .3333 * abs(np.cos(t)) + .3509 * abs(np.sin(t)) < .748 + x["sofa"]["z"]:
++            return {o: {**pose_of(cfg, assets, o, x[o]), "attempts": attempt} for o in cfg["objects"]}
++    raise RuntimeError("no place for table and sofa")
++
++
++def own_camera(cfg: dict, assets: IndoorAssets, boxes, rng) -> dict:
++    """LR3: a camera as the benchmark draws its second one (conditions.py: moved): the scene's own, turned about the point it looks at and brought nearer; it looks at a point of the 16:9 frame."""
++    c = cfg["camera"]["own"]
++    room = cfg["room"]
++    lo, hi = (np.array([room[a][k] for a in "xyz"]) - assets.offset for k in (0, 1))
++    eye0, f = np.asarray(c["eye"], float) - assets.offset, np.asarray(c["forward"], float)
++    f = f / np.linalg.norm(f)
++    at = eye0 + c["look"] * f
++
++    def about(a, w):
++        K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
++        return np.eye(3) + np.sin(w) * K + (1 - np.cos(w)) * K @ K
++    right = -look_at(eye0, at)[:3, 0]
++    while True:
++        yaw, pitch, near = rng.uniform(*c["yaw"]), rng.uniform(*c["pitch"]), rng.uniform(*c["near"])
++        R = about(np.array([0.0, 1.0, 0.0]), np.radians(yaw)) @ about(right, np.radians(pitch))
++        eye = at + near * (R @ (eye0 - at))
++        u, v = rng.uniform(-1.0, 1.0, 2) * c["tan"]
++        if np.all(eye > lo + c["wall"]) and np.all(eye < hi - c["wall"]) and not any(np.all(eye >= b[0]) and np.all(eye <= b[1]) for b in boxes):
++            break
++    M = look_at(eye0, at)[:3, :3]
++    tgt = eye + c["look"] * (R @ (M @ np.array([u, v, 1.0])))
++    return {"origin": eye.tolist(), "target": tgt.tolist(), "target_mode": "own", "up": [0.0, 1.0, 0.0], "own": [float(yaw), float(pitch), float(near)],
++            "to_world": look_at(eye, tgt).tolist()}
++
++
+ def sample_configuration(cfg: dict, assets: IndoorAssets, seed: int, I0_scale: float):
+     """One Indoor configuration from PCG64(seed). Draw order: insertion order; object poses (fixed object order,
+     rejection sampling against obstacles and the objects already placed); lights; editable materials; cameras.
+@@ -401,11 +460,13 @@ def sample_configuration(cfg: dict, assets: IndoorAssets, seed: int, I0_scale: f
+     names = list(cfg["objects"])
+     order = [names[i] for i in rng.permutation(len(names))]
+     pl = cfg["placement"]
+-    reg = assets.region()
++    reg = assets.region() if "region" in pl else None
+     infl = pl["aabb_inflate"]
+     obst = list(assets.obstacles.values())
+     poses, placed = {}, []
+-    for o in names:
++    if "shifts" in pl:                                  # LR3: every object about its own place
++        poses = shifted_poses(cfg, assets, rng)
++    for o in names if "shifts" not in pl else ():
+         ob = assets.objects[o]
+         for attempt in range(1, pl["max_attempts"] + 1):
+             yaw = np.deg2rad(rng.uniform(*pl["yaw"]))
+@@ -436,12 +497,13 @@ def sample_configuration(cfg: dict, assets: IndoorAssets, seed: int, I0_scale: f
+         return {"slot": slot, "s": s, "tint": c.tolist(), "u": u.tolist(),
+                 "radiance": (I0_scale * base * s * c).tolist(), **extra}
+     lights = [light(slot, lc["windows"]["base_radiance"], {"name": f"window_{k}"})
+-              for k, slot in enumerate(assets.light_slots[:-1])]
+-    cr = lc["ceiling"]["range"]
+-    cx = rng.uniform(*(np.asarray(cr["x"], float) - assets.offset[0]))
+-    cz = rng.uniform(*(np.asarray(cr["z"], float) - assets.offset[2]))
+-    centre = [float(cx), float(lc["ceiling"]["y"] - assets.offset[1]), float(cz)]
+-    lights.append(light(assets.light_slots[-1], lc["ceiling"]["base_radiance"], {"name": "ceiling", "centre": centre}))
++              for k, slot in enumerate(assets.light_slots[:-1] if "ceiling" in lc else assets.light_slots)]
++    if "ceiling" in lc:
++        cr = lc["ceiling"]["range"]
++        cx = rng.uniform(*(np.asarray(cr["x"], float) - assets.offset[0]))
++        cz = rng.uniform(*(np.asarray(cr["z"], float) - assets.offset[2]))
++        centre = [float(cx), float(lc["ceiling"]["y"] - assets.offset[1]), float(cz)]
++        lights.append(light(assets.light_slots[-1], lc["ceiling"]["base_radiance"], {"name": "ceiling", "centre": centre}))
+     mc = cfg["materials"]
+     lerp = lambda r, u: r[0] + (r[1] - r[0]) * u
+     mats = [{"slot": i, "name": sl.name, "R": float(sl.R), "D": list(map(float, sl.D)), "S": list(map(float, sl.S)),
+@@ -458,10 +520,14 @@ def sample_configuration(cfg: dict, assets: IndoorAssets, seed: int, I0_scale: f
+     cc = cfg["camera"]
+     ci = cc["aabb_inflate"]
+     boxes = list(obst) + [np.stack([np.asarray(p["aabb"][0]) - ci, np.asarray(p["aabb"][1]) + ci]) for p in poses.values()]
++    boxes += [np.asarray(b, float) - assets.offset for b in cc.get("reject", [])]
+     o_rng = np.asarray(cc["origin_range"], float) - assets.offset[:, None]
+     t_rng = np.asarray(cc["target_random_range"], float) - assets.offset[:, None]
+     cams = []
+     for v in range(cc["views"]):
++        if v < cc.get("own", {}).get("views", 0):
++            cams.append(own_camera(cfg, assets, boxes, rng))
++            continue
+         while True:
+             org = rng.uniform(o_rng[:, 0], o_rng[:, 1])
+             if not any(np.all(org >= b[0]) and np.all(org <= b[1]) for b in boxes):
+@@ -684,6 +750,8 @@ class IndoorScene:
+         self.mat_np = t
+         self.mats = {"R": mi.Float(t["R"]), "D": col(t["D"]), "S": col(t["S"]), "kind": mi.UInt32(kind),
+                      "tex": mi.UInt32(t["tex"]), "spec_on": dr.opaque(mi.Float, 1.0)}
++        if a.coats is not None:
++            self.mats.update(coat=mi.UInt32(np.array([sl.coat for sl in a.slots], np.uint32)), coat_h=mi.Float(a.coats.astype(np.float32).ravel()))
+         self.conf, self.state = conf, state
+ 
+ 
+diff --git a/nelt/render.py b/nelt/render.py
+index c0c056d..218758b 100644
+--- a/nelt/render.py
++++ b/nelt/render.py
+@@ -113,9 +113,19 @@ def _material(mats, lut, si, active):
+         # are unchanged.
+         t = active & (dr.gather(mi.UInt32, mats["tex"], slot, active) > 0)
+         D = dr.select(t, D * si.bsdf().eval_diffuse_reflectance(si, t), D)
++    if "coat" in mats:                        # LR3 only: what the coat of a plastic lets through towards the viewer
++        D = D * _through(mats, dr.gather(mi.UInt32, mats["coat"], slot, active), si.wi.z)
+     return slot, kind, R, D, S
+ 
+ 
++def _through(mats, coat, c):
++    """LR3: how much the coat lets through at the cosine c, 1 in the mean over light from all sides (scripts/lr3/prepare.py: h); coat 0: none."""
++    x = dr.minimum(dr.abs(c), 1.0) * 64.0
++    i = dr.minimum(mi.UInt32(x), 63)
++    a, b = (dr.gather(mi.Float, mats["coat_h"], coat * 65 + i + k) for k in (0, 1))
++    return a + (b - a) * (x - mi.Float(i))
++
++
+ def _eval(mats, wo, wi, R, D, S):
+     """bsdf.eval_split with the global specular-lobe switch (mats['spec_on'], 1 = the model as specified)."""
+     fd, fs = B.eval_split(wo, wi, R, D, S)
+@@ -154,7 +164,8 @@ def trace_paths(mscene, mats, ray, rng, max_bounces=8, rr_start=4, rr_max=0.95):
+         Li = Li + dr.select(em_hit & (depth >= 2), beta * Le, 0.0)
+         # ---- shading at si
+         cont = valid & (depth < max_bounces)
+-        _, kind, R, D, S = _material(mats, lut, si, cont)
++        slot, kind, R, D, S = _material(mats, lut, si, cont)
++        coat = dr.gather(mi.UInt32, mats["coat"], slot, cont) if "coat" in mats else None
+         cont &= kind != KIND_EMITTER          # emitter shapes do not reflect (D = S = 0): end the path
+         wo_w = -ray.d
+         frame = mi.Frame3f(_facing_normal(si, wo_w))
+@@ -165,6 +176,8 @@ def trace_paths(mscene, mats, ray, rng, max_bounces=8, rr_start=4, rr_max=0.95):
+         ds_e, em_w = scene.sample_emitter_direction(si, u_e, True, cont)
+         wi_e = frame.to_local(ds_e.d)
+         fd, fs = _eval(mats, wo, wi_e, R, D, S)
++        if coat is not None:                  # .. and from the light
++            fd = fd * _through(mats, coat, wi_e.z)
+         k = em_w * (mis_power(ds_e.pdf, B.pdf(wo, wi_e, R, D, S)) * dr.maximum(wi_e.z, 0.0))
+         ne_d, ne_s = fd * k, fs * k
+         Ld = Ld + dr.select(cont & d0, ne_d, 0.0)
+@@ -175,6 +188,8 @@ def trace_paths(mscene, mats, ray, rng, max_bounces=8, rr_start=4, rr_max=0.95):
+         u2 = mi.Point2f(rng.next_float32(), rng.next_float32())
+         wi, ps = B.sample(wo, R, D, S, u_l, u2)
+         fd2, fs2 = _eval(mats, wo, wi, R, D, S)
++        if coat is not None:
++            fd2 = fd2 * _through(mats, coat, wi.z)
+         inv = dr.select(ps > 0, wi.z / ps, 0.0)
+         wd, ws = fd2 * inv, fs2 * inv
+         beta_d = dr.select(d0, wd, beta_d)
+diff --git a/scripts/lr3/bench.py b/scripts/lr3/bench.py
+new file mode 100644
+index 0000000..6033315
+--- /dev/null
++++ b/scripts/lr3/bench.py
+@@ -0,0 +1,25 @@
++"""bench.py: the benchmark's conditions for LR3 (ReST-GI worklog 163, folder lr3m) as configurations of nelt.indoor."""
++import json, math
++from pathlib import Path
++import numpy as np
++from nelt import indoor as I
++
++AXES = [("table", "x"), ("table", "z"), ("table", "turn"), ("sofa", "z"), ("vase", "x"), ("picture", "x"), ("picture", "y"), ("plant", "x"), ("plant", "z")]        # the nine numbers of a frame
++
++
++class Bench:
++    def __init__(self, root, cfg, assets):
++        self.root, self.cfg, self.assets = Path(root), cfg, assets; self.C = json.loads((self.root / "conditions.json").read_text()); S = self.C["scenes"]["lr3"]; self.size = S["size"]; self.motion = {k: np.array(v) for k, v in S["camera_motion"].items()}
++        self.fov = 2 * math.degrees(math.atan(math.tan(math.radians(25)) * self.size[1] / self.size[0])); self.poses = {}
++
++    def camera(self, cam):
++        c = self.cfg["camera"]["own"]; M = I.look_at(c["eye"], np.array(c["eye"]) + np.array(c["forward"])); M = self.motion[cam] @ M; M[:3, 3] -= self.assets.offset; return M
++
++    def conf(self, motion, k, order=None):
++        """The scene at frame k (0 to 47) of a motion."""
++        if motion not in self.poses: self.poses[motion] = np.loadtxt(self.root / "poses" / f"lr3_{motion}.txt")[self.C["warm"]:]
++        x, at = self.poses[motion][k], {o: {} for o in self.cfg["objects"]}
++        for (o, a), v in zip(AXES, x):
++            if o == "vase": assert abs(v - 1.2 / 1.55) < 1e-9; continue                     # it stands where the scene has it
++            lo, hi = self.cfg["placement"]["shifts"][o][a]; at[o][a] = v * hi if a == "turn" else lo + v * (hi - lo)
++        c, _ = I.sample_configuration(self.cfg, self.assets, 1, float(self.cfg["I0_scale"])); c["objects"] = {o: I.pose_of(self.cfg, self.assets, o, s) for o, s in at.items()}; c["order"] = list(order or self.cfg["inference_order"]); return c
+diff --git a/scripts/lr3/check.py b/scripts/lr3/check.py
+new file mode 100644
+index 0000000..0e2b826
+--- /dev/null
++++ b/scripts/lr3/check.py
+@@ -0,0 +1,21 @@
++"""check.py <root of the benchmark> <camera> <motion> <samples> <frame ..>: the benchmark's frames traced by NeLT's renderer with NeLT's material, against the benchmark's references. What is left is the scene as NeLT sees it: no network can do better. GPU."""
++import os, sys, time
++sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), os.path.dirname(os.path.abspath(__file__)), "C:/Projects/ReST-GI/experiments/external_baselines/benchmark"]
++os.environ.setdefault("NELT_SCENE_CONFIG", "configs/lr3.yaml")
++import numpy as np
++import mitsuba as mi
++mi.set_variant("cuda_ad_rgb")
++import drjit as dr
++if hasattr(dr.JitFlag, "AtomicReduceLocal"): dr.set_flag(dr.JitFlag.AtomicReduceLocal, False)
++from nelt import indoor as I, render as Rn
++from bench import Bench
++from score import score
++root, cam, motion, spp = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]); cfg = I.load_config(); box = I.IndoorScene(cfg); B = Bench(root, cfg, box.assets); W, H = B.size; M = B.camera(cam); st = dict({k: cfg["renderer"][k] for k in ("max_bounces", "rr_start", "rr_max_survival")}, spp_chunk=16)
++for k in [int(x) for x in sys.argv[5:]]:
++    c = B.conf(motion, k); box.apply(c, 4, "union"); im = []
++    for s in (0, 1):
++        t = time.time(); o = Rn.render_view(box.mscene, box.mats, M, B.fov, W, H, spp // 2, Rn.kernel_seed(77 + s, k), st); im.append(Rn.full_image(o["gb"], o["rad"])); t = time.time() - t
++    R = np.load(f"{root}/references/lr3_{cam}_{motion}/frame_{k:02d}.npz"); h = R["halves"].astype(float); m = score((im[0] + im[1]) / 2, h); own = score(im[0], (im[1], im[1])); print(f"{cam} {motion} {k}: " + " ".join(f"{q} {v:.5g}" for q, v in m.items()) + f" | noise: half against half {own['psnr']:.1f} dB, {t:.1f} s", flush=True)
++    os.makedirs("results/lr3", exist_ok=True); np.savez(f"results/lr3/check_{cam}_{motion}_{k:02d}.npz", image=((im[0] + im[1]) / 2).astype(np.float32), gb=o["gb"].astype(np.float32))
++    f = lambda z: (255 * np.clip(np.where(z <= .0031308, 12.92 * z, 1.055 * np.maximum(z, 0) ** (1 / 2.4) - .055), 0, 1)).astype(np.uint8); from PIL import Image; y = h.mean(0); x = (im[0] + im[1]) / 2
++    Image.fromarray(np.concatenate([f(x), f(y), np.repeat((np.abs(f(x).astype(int) - f(y)).max(2, keepdims=True) * 5).clip(0, 255).astype(np.uint8), 3, 2)], 0)).save(f"results/lr3/check_{cam}_{motion}_{k:02d}.png")
+diff --git a/scripts/lr3/env.sh b/scripts/lr3/env.sh
+new file mode 100644
+index 0000000..8ebf1ef
+--- /dev/null
++++ b/scripts/lr3/env.sh
+@@ -0,0 +1,4 @@
++# source scripts/lr3/env.sh: LR3 on LabServer69, in a folder of its own (~/nelt_lr3); server_env.sh for the rest.
++export NELT_ROOT="$HOME/nelt_lr3/repo" NELT_SCENE_CONFIG="$HOME/nelt_lr3/repo/configs/lr3.yaml"
++source "$NELT_ROOT/scripts/server_env.sh"
++mkdir -p logs
+diff --git a/scripts/lr3/gate_texture.py b/scripts/lr3/gate_texture.py
+new file mode 100644
+index 0000000..1b53fb6
+--- /dev/null
++++ b/scripts/lr3/gate_texture.py
+@@ -0,0 +1,18 @@
++"""gate_texture.py <folder of scenes>: the texture gate of B08 (median relative difference of the diffuse reflectance of samples and of rays aimed at them, at most .02 for every object) for LR3, where rays see it through the coat of the plastics: what the coat lets through at the ray's angle, right on, is divided out. Slot by slot. GPU, seconds."""
++import json, sys
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++import numpy as np
++import mitsuba as mi
++mi.set_variant("cuda_ad_rgb")
++import drjit as dr
++from nelt import indoor as I, render as Rn
++box, worst = None, 0.
++for sd in sorted(Path(sys.argv[1]).glob("scene_*")):
++    conf = json.loads((sd / "config.json").read_text()); box = box or I.IndoorScene(conf["indoor_config"]); a = box.assets; box.apply(conf, len(conf["order"]), "union"); rng = np.random.default_rng(1)
++    for i, s in enumerate(a.slots):
++        if s.role == "emitter": continue
++        m = s.mesh if s.role == "static" else a.object_mesh(i, conf["objects"][s.role]["fig_to_world"]); fg = I.surface_samples(a, [(m, i)], box.mat_np, 4000, rng).astype(float); P, N = fg[:, :3], fg[:, 3:6]; org = P + .005 * N; f = lambda x: [mi.Float(x[:, k]) for k in range(3)]
++        ch = Rn.gbuffer_lanes(box.mscene, box.mats, mi.Ray3f(mi.Point3f(*f(org)), mi.Vector3f(*f(-N)))); dr.eval(*ch); gb = np.stack([np.asarray(c) for c in ch], 1); hit = np.linalg.norm(gb[:, :3] - P, axis=1) < 1e-3
++        c = np.abs((gb[:, 3:6] * gb[:, 6:9]).sum(1)); h = np.interp(c, np.linspace(0, 1, 65), a.coats[s.coat]); rel = np.abs(gb[hit, 10:13] / h[hit, None] - fg[hit, 7:10]).max(1) / np.maximum(fg[hit, 7:10].max(1), 1e-3); w = float(np.median(rel)); worst = max(worst, w); print(f"{sd.name} {s.name:18s} hit {hit.mean():.2f} median {w:.5f} 95th percentile {np.percentile(rel, 95):.4f}")
++print("worst", worst, "PASS" if worst <= .02 else "FAIL")
+diff --git a/scripts/lr3/held.py b/scripts/lr3/held.py
+new file mode 100644
+index 0000000..c9297e1
+--- /dev/null
++++ b/scripts/lr3/held.py
+@@ -0,0 +1,24 @@
++"""held.py <runs> <train data> <held data> <out.json> <network ..>: the training loss of every checkpoint on batches of held scenes and of the training's own (the same batches for all). GPU, some minutes a network.
++
++grown: by how much the held loss of the last checkpoint is above its least. More than .03 for any network: too few scenes (rule of the benchmark's protocol, amendment 7)."""
++import json, sys
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++import torch
++from nelt import data as D, features as F_, train as T
++runs, train, held, out, nets = Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]), sys.argv[5:]; N = 60; made = {}
++for net in nets:
++    base, rows = F_.base_network(net), {}; files = sorted((runs / net).glob("ckpt_*.pt"), key=lambda p: int("".join(c for c in p.stem if c.isdigit()))); batches = {}
++    for name, d in (("held", held), ("train", train)):
++        scenes = D.list_scenes(d); ds = D.BatchDataset(scenes, D.compute_ebar(scenes), net, 16, 8192, 990_001); batches[name] = [ds[t] for t in range(N)]
++    for f in files:
++        ck = T.load_checkpoint(f); model = T.model_from_checkpoint(ck, "cuda"); row = {}
++        for name, bs in batches.items():
++            total = None
++            with torch.no_grad():
++                for b in bs:
++                    b = D.to_torch(b, "cuda"); inp, o = T.forward_batch(model, b, base); loss, terms, raw = T.loss_fn(o, F_.batch_targets(b, base, inp["ebar_c"], "full"), inp["ebar_c"] / ck["ebar_ref"], base); v = torch.stack([loss, *(raw[k] for k in raw)]); total = v if total is None else total + v
++            row[name] = dict(zip(["loss", *raw], (total / N).tolist()))
++        rows[int(ck["iteration"])] = row; print(net, ck["iteration"], {k: {q: round(z, 5) for q, z in v.items()} for k, v in row.items()}, flush=True)
++    last = rows[max(rows)]["held"]["loss"]; made[net] = dict(rows=rows, grown=last / min(r["held"]["loss"] for r in rows.values()) - 1)
++out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps(made, indent=1)); worst = max(m["grown"] for m in made.values()); print(f"grown at most {worst:.4f}:", "too few scenes" if worst > .03 else "enough scenes"); sys.exit(3 if worst > .03 else 0)
+diff --git a/scripts/lr3/main.sh b/scripts/lr3/main.sh
+new file mode 100644
+index 0000000..f48b5ee
+--- /dev/null
++++ b/scripts/lr3/main.sh
+@@ -0,0 +1,19 @@
++#!/usr/bin/env bash
++# main.sh: NeLT on LR3 on LabServer69 from the first scene to the last network (ReST-GI, worklog 163, amendment 7 of its protocol). Finished scenes and training steps are kept: start it again after a stop.
++#   setsid nohup bash scripts/lr3/main.sh > logs/main.out 2>&1 < /dev/null &        progress: logs/status        stop: touch logs/stop (ends after the scene or the thousand steps it is at)
++source "$HOME/nelt_lr3/repo/scripts/lr3/env.sh"; S=logs/status; say() { echo "$(date '+%F %T') $*" >> $S; }; rm -f logs/stop
++exec 9> logs/main.lock; flock -n 9 || { say "a second start: refused"; exit 1; }
++NETS="static figure@sofa figure@table figure@plant figure@picture"; say "START pid $$ $(git rev-parse --short HEAD) host $(hostname)"
++newest() { stat -c %Y "$1" 2>/dev/null || echo 0; }
++# guarded <file or folder that changes while the work goes on> <seconds> <log> command: ends the command where nothing changes for so long (Dr.Jit can hang without an error)
++guarded() { local beat=$1 most=$2 log=$3; shift 3; local t0=$(date +%s); "$@" >> "$log" 2>&1 9>&- & local p=$!
++  while kill -0 $p 2>/dev/null; do sleep 5; local b=$(newest "$beat"); [ $b -lt $t0 ] && b=$t0; if [ $(($(date +%s) - b)) -gt $most ]; then say "STUCK: $* (pid $p) ended"; kill -9 $p; fi; [ -e logs/stop ] && { say "stop asked: pid $p ended"; kill -TERM $p; }; done; wait $p; }
++room() { [ "$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)" -gt 80 ] || { say "ENDED: less than 80 GB free"; exit 1; }; }
++count() { find "$1" -maxdepth 1 -name 'scene_*' ! -name '*.tmp' 2>/dev/null | wc -l; }
++scenes() { local split=$1 n=$2 to=data/$1; for try in 1 2 3 4 5 6; do room; guarded $to 420 logs/gen_$split.log python scripts/b08/gen_data.py --split $split --first 0 --count $n --out $to; local c=$?; [ -e logs/stop ] && { say "stopped at $(count $to) scenes"; exit 0; }; [ $c = 0 ] && [ "$(count $to)" -ge $n ] && { say "$split: $(count $to) scenes"; return 0; }; say "$split try $try exit $c at $(count $to) scenes"; sleep 5; done; say "ENDED: scenes are missing"; exit 1; }
++learn() { local net=$1 to=$2/$1; mkdir -p $to; for try in 1 2 3 4 5 6; do guarded $to/log.jsonl 1500 logs/train_$net.log python scripts/train.py --config configs/lr3_train.yaml --network $net --data data/train --out $to; local c=$?; [ -e logs/stop ] && { say "stopped in $net"; exit 0; }; [ $c = 0 ] && [ -e $to/ckpt_200000.pt ] && { say "$net trained"; return 0; }; say "$net try $try exit $c"; sleep 5; done; say "ENDED: $net"; exit 1; }
++all() { local runs=$1; for n in $NETS; do learn $n $runs; [ $n = figure@sofa ] && { held $runs "static figure@sofa" || return 3; }; done; held $runs "$NETS"; }
++held() { python scripts/lr3/held.py $1 data/train data/test results/lr3/held_$(basename $1).json $2 >> logs/held.log 2>&1; local c=$?; say "held scenes, $2: exit $c, $(tail -1 logs/held.log)"; [ $c != 3 ]; }
++scenes test 20; scenes train 3000
++if ! all runs/n3000; then say "too few scenes: 3,000 more, all networks anew"; scenes train 6000; all runs/n6000; fi
++say "$(sha256sum runs/n*/*/ckpt_200000.pt | sed 's/  /\n   /' | tr '\n' ' ')"; say "ALL DONE"
+diff --git a/scripts/lr3/pilot.sh b/scripts/lr3/pilot.sh
+new file mode 100644
+index 0000000..6279da6
+--- /dev/null
++++ b/scripts/lr3/pilot.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++# pilot.sh: time and size of a scene with one and with two and three programs side by side, then the gates of B08 on the scenes with extras. setsid nohup bash scripts/lr3/pilot.sh > logs/pilot.log 2>&1 < /dev/null &
++source "$HOME/nelt_lr3/repo/scripts/lr3/env.sh"; set -o pipefail
++gen() { python scripts/b08/gen_data.py --split "$1" --first "$2" --count "$3" --out "$4"; }
++echo "start $(date -Is) $(git rev-parse --short HEAD) pid $$"
++gen train 0 3 data/pilot_train > logs/pilot_1.log 2>&1; echo "one program: exit $? $(date -Is)"
++( gen train 100 3 data/pilot_train > logs/pilot_2a.log 2>&1 & gen train 200 3 data/pilot_train > logs/pilot_2b.log 2>&1 & wait ); echo "two programs: $(date -Is)"
++( for k in 3 4 5; do gen train ${k}00 3 data/pilot_train > logs/pilot_3_$k.log 2>&1 & done; wait ); echo "three programs: $(date -Is)"
++gen pilot 0 2 data/pilot > logs/pilot_x.log 2>&1; echo "with extras: exit $? $(date -Is)"
++python scripts/b08/eval.py --parts gates --data data/pilot --out results/lr3/gates; echo "gates: exit $? $(date -Is)"
++du -sb data/pilot data/pilot_train; echo "pilot ends"
+diff --git a/scripts/lr3/pilot2.sh b/scripts/lr3/pilot2.sh
+new file mode 100644
+index 0000000..ce8b3e7
+--- /dev/null
++++ b/scripts/lr3/pilot2.sh
+@@ -0,0 +1,8 @@
++#!/usr/bin/env bash
++# pilot2.sh: scenes with extras, the gates of B08, the speed of training. (pilot.sh was stopped after "two programs": they shared the card without any gain, 98 s a scene each against 50.)
++source "$HOME/nelt_lr3/repo/scripts/lr3/env.sh"; set -o pipefail
++echo "start $(date -Is) pid $$"
++python scripts/b08/gen_data.py --split pilot --first 0 --count 2 --out data/pilot > logs/pilot_x.log 2>&1; echo "with extras: exit $? $(date -Is)"
++python scripts/b08/eval.py --parts gates --data data/pilot --out results/lr3/gates 2>&1 | tail -3; echo "gates: exit $? $(date -Is)"
++for n in static figure@sofa; do python scripts/train.py --config configs/lr3_train.yaml --network $n --data data/pilot --out runs/pilot/$n --max-iters 250 2>&1 | tail -2; echo "$n: exit $? $(date -Is)"; done
++du -sb data/pilot data/pilot_train; find data/pilot_train -maxdepth 1 -name 'scene_*' | wc -l; echo "pilot ends"
+diff --git a/scripts/lr3/prepare.py b/scripts/lr3/prepare.py
+new file mode 100644
+index 0000000..5576376
+--- /dev/null
++++ b/scripts/lr3/prepare.py
+@@ -0,0 +1,66 @@
++"""prepare.py <scene_lr3_shelf.xml> <out>: the assets of configs/lr3.yaml, from the scene file the benchmark's references are traced with. GPU for some seconds.
++
++NeLT's material is a Lambertian and a GGX lobe with Schlick's Fresnel term; its converter (nelt.indoor.convert_bsdf) takes the diffuse reflectance of a plastic as it stands in the file. In Mitsuba that number is the pigment under a coat: what comes out is less
++(light is lost at the way in and out and comes back between them), for a pigment of .5 about half. Mitsuba's diffuse part is c(pigment) T(view) T(light) / pi, T what the coat lets through at an angle. Here every plastic gets
++D(pigment) = c T^2 of the mean T, a table of 33 steps, and h = T over its mean, 65 steps of the cosine, which nelt.render multiplies in at both ends (_through): the diffuse part as Mitsuba has it. The lobe stays NeLT's own. The meshes, the textures and all else stay as they are. Writes models/, textures/, scene.xml (paths of its own) and prepare.json (table, hashes)."""
++import hashlib, json, shutil, sys
++import xml.etree.ElementTree as ET
++from pathlib import Path
++import numpy as np
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++import mitsuba as mi
++mi.set_variant("cuda_ad_rgb")
++import drjit as dr
++dr.set_flag(dr.JitFlag.AtomicReduceLocal, False) if hasattr(dr.JitFlag, "AtomicReduceLocal") else None
++from PIL import Image
++from nelt import bsdf as B
++from nelt.indoor import dielectric_f0, srgb_to_linear
++
++src, out = Path(sys.argv[1]), Path(sys.argv[2]); N = 1 << 20; STEPS = np.linspace(0, 1, 33)
++sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
++linear_to_srgb = lambda c: np.where(c <= .0031308, 12.92 * c, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - .055)
++
++
++COS = np.linspace(0, 1, 65); COS[0] = 1e-3
++
++
++def draws(seed):
++    r = mi.PCG32(N, seed); u = lambda: r.next_float32(); return mi.warp.square_to_cosine_hemisphere(mi.Point2f(u(), u())), u(), mi.Point2f(u(), u())
++
++
++def plastic(alpha, kind, ior, pigment): return mi.load_dict(dict(type="roughplastic", alpha=alpha, distribution=kind, int_ior=ior, ext_ior=1., nonlinear=True, diffuse_reflectance=dict(type="rgb", value=float(pigment))))
++
++
++def diffuse(alpha, kind, ior, pigment, co, ci):
++    """pi f of the diffuse part at two cosines: with the pigment, less without."""
++    co, ci = (np.broadcast_to(x, np.broadcast(co, ci).shape).astype(np.float32) for x in (co, ci)); v = lambda c, s: mi.Vector3f(mi.Float(s * np.sqrt(1 - c * c)), mi.Float(np.zeros_like(c)), mi.Float(c)); si = dr.zeros(mi.SurfaceInteraction3f, len(co)); si.wi = v(co, 1.); si.t = 1.
++    f = [np.array(plastic(alpha, kind, ior, p).eval(mi.BSDFContext(), si, v(ci, 1.)).x, float) for p in (pigment, 0.)]; return np.pi * (f[0] - f[1]) / ci
++
++
++def of_plastic(alpha, kind, ior, pigment):
++    """Share of light from all sides that comes back."""
++    wo, u1, u2 = draws(1); si = dr.zeros(mi.SurfaceInteraction3f, N); si.wi = wo; si.t = 1.; _, w = plastic(alpha, kind, ior, pigment).sample(mi.BSDFContext(), si, u1, u2); return float(np.array(w.x, float).mean())
++
++
++def of_lobe(R, S):
++    wo, u1, u2 = draws(1); D, S = mi.Color3f(0.), mi.Color3f(S); wi, p = B.sample(wo, mi.Float(R), D, S, u1, u2); _, fs = B.eval_split(wo, wi, mi.Float(R), D, S); x = dr.mean(dr.select(p > 0, fs.x * wi.z / p, 0.)); return float(x[0]) if hasattr(x, "__getitem__") else float(x)
++
++
++for d in ("models", "textures"): (out / d).mkdir(parents=True, exist_ok=True)
++tree = ET.parse(src); root = tree.getroot(); note = dict(source=str(src), sha256=sha(src), plastics={}, files={})
++for e in root.iter("string"):
++    if e.get("name") != "filename": continue
++    f = Path(e.get("value")); to = f"{'models' if f.suffix == '.obj' else 'textures'}/{f.name}"; shutil.copyfile(f, out / to); e.set("value", to); note["files"][to] = sha(f)
++for b in root.findall("bsdf"):
++    p = b.find("bsdf[@type='roughplastic']")
++    if p is None: continue
++    g = lambda n: float(p.find(f"float[@name='{n}']").get("value")); alpha, ior, kind = g("alpha"), g("int_ior"), p.find("string[@name='distribution']").get("value"); assert p.find("boolean[@name='nonlinear']").get("value") == "true" and g("ext_ior") == 1
++    T = diffuse(alpha, kind, ior, 1., COS, np.full(65, .8)); fine = np.linspace(0, 1, 6401); h = T / (2 * np.trapezoid(np.interp(fine, COS, T) * fine, fine)); at = np.interp(.8, COS, h)
++    D = np.array([0.] + [float(diffuse(alpha, kind, ior, r, np.array([.8]), np.array([.8]))[0]) / at ** 2 for r in STEPS[1:]]); to = lambda c: np.interp(c, STEPS, D); lobe = of_lobe(max(alpha ** .5, .15), dielectric_f0(ior)); theirs = of_plastic(alpha, kind, ior, 0.); whole = of_plastic(alpha, kind, ior, 1.)
++    print(b.get("id"), f"lobe {lobe:.4f}, Mitsuba's {theirs:.4f}; pigment 1 sends back {whole:.4f}, D + its lobe {D[-1] + theirs:.4f}; h at cosine .1, .3, 1:", np.interp([.1, .3, 1], COS, h).round(3)); note["plastics"][b.get("id")] = dict(alpha=alpha, ior=ior, distribution=kind, lobe=lobe, lobe_mitsuba=theirs, pigment=STEPS.tolist(), D=D.tolist(), h=h.tolist())
++    c, t = p.find("rgb[@name='diffuse_reflectance']"), p.find("texture[@name='diffuse_reflectance']")
++    if c is not None: new = to(np.array([float(x) for x in c.get("value").split(",")])); print(b.get("id"), "pigment", c.get("value"), "->", new.round(4), "lobe", round(lobe, 4)); c.set("value", ", ".join(f"{x:.6f}" for x in new))
++    if t is not None:
++        f = t.find("string[@name='filename']"); a = np.asarray(Image.open(out / f.get("value")).convert("RGB"), float) / 255; q = to(srgb_to_linear(a)); name = f"textures/{Path(f.get('value')).stem}_{b.get('id')}.png"; Image.fromarray((linear_to_srgb(q) * 255 + .5).clip(0, 255).astype(np.uint8)).save(out / name); f.set("value", name)
++        print(b.get("id"), "pigment", srgb_to_linear(a).mean((0, 1)).round(4), "->", q.mean((0, 1)).round(4), "lobe", round(lobe, 4)); note["files"][name] = sha(out / name)
++tree.write(out / "scene.xml"); note["scene"] = sha(out / "scene.xml"); (out / "prepare.json").write_text(json.dumps(note, indent=1))
+diff --git a/scripts/server_env.sh b/scripts/server_env.sh
+index 733162e..d798cdd 100644
+--- a/scripts/server_env.sh
++++ b/scripts/server_env.sh
+@@ -26,6 +26,6 @@ _nelt_pick_gpu() {
+ }
+ _g=${NELT_GPU:-$(_nelt_pick_gpu)}
+ [ -n "$_g" ] && export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="$_g"
+-export NELT_ROOT="$HOME/NeLT-Reproduction"
++export NELT_ROOT="${NELT_ROOT:-$HOME/NeLT-Reproduction}"
+ export PYTHONPATH="$NELT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+ cd "$NELT_ROOT"
