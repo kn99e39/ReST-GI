@@ -87,3 +87,16 @@ The run with the least E within the time, denoiser included, nothing interpolate
 - **DNR** has the largest error of all in the Dining Room, and it does not fall with samples (E_64 .016 throughout): it is its network's.
 - **Limits of ours here:** weights, partition and Reconstructor are trained on each scene, the other methods but TransGI and DNR are not; the Dining Room's Reconstructor is older than its present partition; through OptiX ours is compared under another pixel filter than the references of the first four scenes have. Ours was run with at most 16 samples, NRC and path tracing with up to 128.
 - **NeLT** is being trained for the living room on LabServer69 since 2027-01-01 02:25 (its clock; amendment 7), until about 6 January. **NIRC** was not run.
+
+## 6. Correction, 2027-01-01: the time of ours in the living room (amendment 8)
+
+The times of ours in the living room in section 5 are too long by about 10 ms, through a defect of `ours_run.py`: the vase, which stands still, was moved by a rounding of 1.5e-13 m, and the renderer did the work for a moving thing in every frame. All 140 runs were made again from 02:44 to 02:54 with the vase where it stands, alone on the card. The images have not changed (PSNR within .02 dB), the times have:
+
+| samples | through OptiX, ms, before | now | without the generator, before | now | PSNR, dB |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 73.1 | **62.7** | 55.4 | 50.5 | 31.8 |
+| 4 | 74.5 | **64.1** | 56.7 | 51.9 | 32.5 |
+| 8 | 76.2 | **65.7** | 58.4 | 53.6 | 32.7 |
+| 16 | 79.4 | **68.9** | 61.7 | 56.8 | 32.7 |
+
+PSNR: with the generator. Of the 63 ms without OptiX 36 are the light of the lamp. What section 5 says of the scene stays true: path tracing with OptiX has 39.0 dB at 54.5 ms. The other scenes of ours are not concerned: what the renderer takes for moving there was listed after the warming up, and it is the five groups of the Dining Room and the ship, no pillar and no backdrop.

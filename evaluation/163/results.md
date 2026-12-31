@@ -415,14 +415,14 @@ Sealed conditions, means of two motions, 12 frames each, and the seeds given. ms
 | ReSTIR PT Enhanced | 4 | 16.61 | 16.91 | 0.0881 | 0.0027 | 18.81 +- 0.01 | 0.235 | 0.966 | 2.5e-05 | 1.1e-05 | 0.1130 | 8 |
 | ReSTIR PT Enhanced | 8 | 32.50 | 32.81 | 0.0630 | 0.0014 | 20.60 +- 0.02 | 0.305 | 0.977 | 4.6e-05 | 2.2e-05 |  | 3 |
 | ReSTIR PT Enhanced | 16 | 64.28 | 64.78 | 0.0436 | 0.00078 | 22.42 +- 0.00 | 0.392 | 0.986 | 3.5e-05 | 1.5e-05 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 1 | 71.85 | 72.99 | 0.0638 | 0.0019 | 21.53 +- 0.01 | 0.385 | 0.994 | 0.0030 | 0.00048 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 4 | 73.27 | 73.96 | 0.0114 | 0.00046 | 28.07 +- 0.33 | 0.642 | 1.014 | 0.0030 | 0.00048 | 0.0101 | 8 |
-| Ours, OptiX instead of the Reconstructor | 8 | 74.94 | 75.93 | 0.0064 | 0.00047 | 30.15 +- 0.12 | 0.763 | 1.015 | 0.0030 | 0.00048 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 16 | 78.16 | 78.92 | 0.0046 | 0.00047 | 31.30 +- 0.19 | 0.836 | 1.015 | 0.0030 | 0.00048 | 0.0072 | 8 |
-| Ours, no generator, OptiX instead of the Reconstructor | 1 | 54.08 | 55.01 | 0.4784 | 0.4019 | 9.45 +- 0.00 | 0.204 | 0.370 | 0.3984 | 0.4016 |  | 3 |
-| Ours, no generator, OptiX instead of the Reconstructor | 4 | 55.43 | 55.98 | 0.4067 | 0.4017 | 10.49 +- 0.02 | 0.376 | 0.370 | 0.3985 | 0.4017 | 0.0123 | 8 |
-| Ours, no generator, OptiX instead of the Reconstructor | 8 | 57.14 | 57.79 | 0.4016 | 0.4017 | 10.61 +- 0.01 | 0.493 | 0.370 | 0.3984 | 0.4017 |  | 3 |
-| Ours, no generator, OptiX instead of the Reconstructor | 16 | 60.46 | 61.34 | 0.4000 | 0.4017 | 10.66 +- 0.01 | 0.588 | 0.370 | 0.3984 | 0.4017 | 0.0086 | 8 |
+| Ours, OptiX instead of the Reconstructor | 1 | 61.43 | 62.42 | 0.0639 | 0.0019 | 21.52 +- 0.01 | 0.384 | 0.994 | 0.0030 | 0.00047 |  | 3 |
+| Ours, OptiX instead of the Reconstructor | 4 | 62.78 | 63.66 | 0.0114 | 0.00045 | 28.06 +- 0.33 | 0.642 | 1.013 | 0.0030 | 0.00047 | 0.0101 | 8 |
+| Ours, OptiX instead of the Reconstructor | 8 | 64.44 | 65.63 | 0.0064 | 0.00046 | 30.15 +- 0.12 | 0.762 | 1.014 | 0.0030 | 0.00047 |  | 3 |
+| Ours, OptiX instead of the Reconstructor | 16 | 67.68 | 68.64 | 0.0046 | 0.00046 | 31.30 +- 0.20 | 0.836 | 1.014 | 0.0030 | 0.00047 | 0.0072 | 8 |
+| Ours, no generator, OptiX instead of the Reconstructor | 1 | 49.20 | 49.52 | 0.4784 | 0.4019 | 9.45 +- 0.00 | 0.204 | 0.370 | 0.3984 | 0.4016 |  | 3 |
+| Ours, no generator, OptiX instead of the Reconstructor | 4 | 50.62 | 51.05 | 0.4067 | 0.4017 | 10.49 +- 0.02 | 0.376 | 0.370 | 0.3985 | 0.4017 | 0.0123 | 8 |
+| Ours, no generator, OptiX instead of the Reconstructor | 8 | 52.30 | 52.77 | 0.4016 | 0.4017 | 10.61 +- 0.01 | 0.493 | 0.370 | 0.3984 | 0.4017 |  | 3 |
+| Ours, no generator, OptiX instead of the Reconstructor | 16 | 55.53 | 56.08 | 0.4000 | 0.4017 | 10.66 +- 0.01 | 0.588 | 0.370 | 0.3984 | 0.4017 | 0.0086 | 8 |
 
 ### Living Room 3, with OptiX
 
@@ -449,11 +449,11 @@ Sealed conditions, means of two motions, 12 frames each, and the seeds given. ms
 | ReSTIR PT Enhanced | 4 | 17.88 | 18.18 | 0.0040 | 0.00053 | 32.39 +- 0.08 | 0.938 | 0.996 | 0.00075 | 7.6e-05 | 0.0160 | 8 |
 | ReSTIR PT Enhanced | 8 | 33.77 | 34.08 | 0.0033 | 0.00044 | 33.26 +- 0.02 | 0.946 | 0.997 | 0.00063 | 5.6e-05 |  | 3 |
 | ReSTIR PT Enhanced | 16 | 65.55 | 66.05 | 0.0026 | 0.00036 | 34.22 +- 0.02 | 0.954 | 0.997 | 0.00045 | 4.2e-05 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 1 | 73.12 | 74.26 | 0.0037 | 0.00044 | 31.82 +- 0.25 | 0.932 | 1.011 | 0.0030 | 0.00043 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 4 | 74.54 | 75.23 | 0.0031 | 0.00046 | 32.52 +- 0.14 | 0.945 | 1.014 | 0.0029 | 0.00046 | 0.0059 | 8 |
-| Ours, OptiX instead of the Reconstructor | 8 | 76.21 | 77.20 | 0.0030 | 0.00047 | 32.67 +- 0.01 | 0.950 | 1.015 | 0.0029 | 0.00047 |  | 3 |
-| Ours, OptiX instead of the Reconstructor | 16 | 79.43 | 80.19 | 0.0030 | 0.00047 | 32.74 +- 0.01 | 0.951 | 1.015 | 0.0029 | 0.00048 | 0.0060 | 8 |
-| Ours, no generator, OptiX instead of the Reconstructor | 1 | 55.35 | 56.27 | 0.4005 | 0.4033 | 10.69 +- 0.00 | 0.778 | 0.369 | 0.4003 | 0.4033 |  | 3 |
-| Ours, no generator, OptiX instead of the Reconstructor | 4 | 56.70 | 57.25 | 0.3992 | 0.4022 | 10.69 +- 0.01 | 0.775 | 0.369 | 0.3991 | 0.4023 | 0.0072 | 8 |
-| Ours, no generator, OptiX instead of the Reconstructor | 8 | 58.41 | 59.06 | 0.3987 | 0.4019 | 10.70 +- 0.00 | 0.773 | 0.370 | 0.3987 | 0.4019 |  | 3 |
-| Ours, no generator, OptiX instead of the Reconstructor | 16 | 61.72 | 62.61 | 0.3986 | 0.4018 | 10.70 +- 0.00 | 0.771 | 0.370 | 0.3986 | 0.4018 | 0.0072 | 8 |
+| Ours, OptiX instead of the Reconstructor | 1 | 62.70 | 63.69 | 0.0037 | 0.00043 | 31.81 +- 0.25 | 0.932 | 1.011 | 0.0030 | 0.00043 |  | 3 |
+| Ours, OptiX instead of the Reconstructor | 4 | 64.05 | 64.92 | 0.0031 | 0.00045 | 32.52 +- 0.14 | 0.945 | 1.013 | 0.0029 | 0.00045 | 0.0059 | 8 |
+| Ours, OptiX instead of the Reconstructor | 8 | 65.71 | 66.90 | 0.0030 | 0.00046 | 32.67 +- 0.01 | 0.950 | 1.014 | 0.0029 | 0.00046 |  | 3 |
+| Ours, OptiX instead of the Reconstructor | 16 | 68.95 | 69.91 | 0.0030 | 0.00046 | 32.73 +- 0.01 | 0.951 | 1.014 | 0.0029 | 0.00047 | 0.0060 | 8 |
+| Ours, no generator, OptiX instead of the Reconstructor | 1 | 50.46 | 50.79 | 0.4005 | 0.4033 | 10.69 +- 0.00 | 0.778 | 0.369 | 0.4003 | 0.4033 |  | 3 |
+| Ours, no generator, OptiX instead of the Reconstructor | 4 | 51.89 | 52.32 | 0.3992 | 0.4022 | 10.69 +- 0.01 | 0.775 | 0.369 | 0.3991 | 0.4023 | 0.0072 | 8 |
+| Ours, no generator, OptiX instead of the Reconstructor | 8 | 53.57 | 54.04 | 0.3987 | 0.4019 | 10.70 +- 0.00 | 0.773 | 0.370 | 0.3987 | 0.4019 |  | 3 |
+| Ours, no generator, OptiX instead of the Reconstructor | 16 | 56.80 | 57.35 | 0.3986 | 0.4018 | 10.70 +- 0.00 | 0.771 | 0.370 | 0.3986 | 0.4018 | 0.0072 | 8 |

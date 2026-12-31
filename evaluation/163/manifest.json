@@ -1,6 +1,6 @@
 {
  "worklog": "docs/worklogs/163_WORKLOG_EXTERNAL_BASELINES_ON_COMMON_SCENES.md",
- "commit": "0ca904d4",
+ "commit": "9c7abe4d",
  "files": {
   "01_error_over_time.png": "165f0f28e329ff5d03e03b802265b5da45bcec07df0067a14042f2af71f0dd6c",
   "02_dining_equal_time_optix.png": "a96fa696a087af571ba83fb1ed3170dd19f15c332cbf45ccdf74cdc1953545f1",
@@ -16,16 +16,16 @@
   "12_floor_equal_time_optix_longer.png": "e8efeefe303c2b53d11f8f2996efcb5a1f111976f802f990d99431536f7f863d",
   "13_floor_equal_time_raw.png": "542a29055bd1af3c92ff9a143935f4362f453d41d1c6fa4c4afc968474bf5f0f",
   "14_lr3_equal_time_optix.png": "abe40b38709e10790df1158f317e7aec861c1aa431f814944889d2578f15d3c5",
-  "15_lr3_equal_time_optix_longer.png": "35686a84a5f897ec865fd65a3e42e6ecdd897256eed38fb7e5d0ba33ee427a72",
+  "15_lr3_equal_time_optix_longer.png": "00aa6fe9c79aa09785f8a2ff75898551af10ecbebba6b54d9e6c88b277cdd5ec",
   "16_lr3_equal_time_raw.png": "f96f2b4146ffa8c018128f5cd5f61ca6f4bea93ee4131f02cb61143db14be385",
   "budget.md": "11707fbd018c688c83c460b64042217cfa97b983446c31c3f18d40084ab49e06",
-  "index.html": "6bacb1a3f334102f0140fe784ca3dca1478171dc28675094145afaf26a1a362f",
-  "index.pdf": "1224c1ce00092a94ef0242064da29162c6b46749c7321c8e91326b887c74dc07",
-  "results.csv": "430c18ee97706bc909cbd84fbcb20117215c00c661ad2024b3c21dc978d34dd6",
-  "results.md": "0ad7cb5b6c0f6d2d2674c4b5468a3a6a45e484703cdd6aa1a4d7a730765e6752"
+  "index.html": "7b61f15d7b310ba0a40dff6ef720d493fe1cfd86c550dce6a6a5683e9a427434",
+  "index.pdf": "7eaa4d946a4b3128cf7dc65048cc37cd5ad769b9c8386e1bc569b1dc97356920",
+  "results.csv": "823cccc593e397bef87a63c97ef4cbbab9391aa051fc63446b9046c5d9255306",
+  "results.md": "ba9ef3c8d2513439027d1ea602a8347e46a18d116aaee3bf29181ec91c100d24"
  },
  "made_from": {
-  "C:/Projects/Baseline_Benchmark/tables/results.csv": "430c18ee97706bc909cbd84fbcb20117215c00c661ad2024b3c21dc978d34dd6",
+  "C:/Projects/Baseline_Benchmark/tables/results.csv": "823cccc593e397bef87a63c97ef4cbbab9391aa051fc63446b9046c5d9255306",
   "C:/Projects/Baseline_Benchmark/conditions.json": "3bc2c3e1481953c6b071b852337681ff5213f2dd50cec828877c22f94500ddf9",
   "C:/Projects/Baseline_Benchmark/settings.json": "7fae12b151ea564aa06c6535c97cd6ae3cc8c1f638c16589b0bff9c2d12e9bb7",
   "C:/Projects/Baseline_Benchmark/settings_restir.json": "7ca8530e6eac715379b34c5cd8e9272e494e13f5c70ef6970d267fff7ce190eb",
@@ -37,10 +37,10 @@
   "C:/Projects/Baseline_Benchmark/lr3m/conditions.json": "145781e93a66e45583bfde09bab82f33dd282dc6e55bdaeeb675071462a0c981",
   "C:/Projects/Baseline_Benchmark/lr3m/settings.json": "7845bb98538ee3e9c0ca12b9c06308e3bd8b35e895607d3ca14b1c58c9198045",
   "C:/Projects/Baseline_Benchmark/lr3m/settings_restir.json": "cb2724ac7b2ccd8199a7245df2498f3d3d68bc68add40f84a6f89714faa62c10",
-  "C:/Projects/Baseline_Benchmark/lr3m/scores.json": "5de9e721c154df4e8be135bf4beda63ae5981e22bec9edc914637adda8252a23",
-  "C:/Projects/Baseline_Benchmark/lr3m/times.json": "b0cc2f83cc4e27dcc8f79d527f5ae42ecea27034b8903114680bb5c7f4e6b74f",
-  "C:/Projects/Baseline_Benchmark/lr3m/stay.json": "1a8e1df4c39f01c748284b55ffc437b365681cd078b32a147fe11df3c5a30c9d",
-  "C:/Projects/Baseline_Benchmark/lr3m/flicker.json": "90c9f0435de8e4809abacd0acece879add14877b7da75d401ab255cef75914d9",
+  "C:/Projects/Baseline_Benchmark/lr3m/scores.json": "367c4e0c498abd1101d6c530a1b347a5e94ee7b43d693219c508bd3c47969f8b",
+  "C:/Projects/Baseline_Benchmark/lr3m/times.json": "a79ad72a8954ba8b5045fef7e727b982aedb6d5e7b3743fea42e81299bcd8f1d",
+  "C:/Projects/Baseline_Benchmark/lr3m/stay.json": "f0ee9511589aeb9825b7c3f565205bb9ab627ab8e80ba133fdee7254a6baab80",
+  "C:/Projects/Baseline_Benchmark/lr3m/flicker.json": "5d2ff5d67f2171f2c7effeecd1cc13b75b0ff03fce18edf3a94353ef2641fe65",
   "C:/Projects/Baseline_Benchmark/lr3m/denoise_time.json": "e17f512051573012758e6c2f826d2a5eeeb2fd11836b92c936e2adcef338f6bf"
  }
 }
