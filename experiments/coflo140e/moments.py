@@ -1,11 +1,11 @@
 """moments.py WHICH OUT.npz none|orders|GENERATOR.pt: worklog 140E, second stage: the ship at frames 0, 16 and 32 of the comparison's motion, one after the other in one renderer (as they come in a film, with all that it keeps), 640 x 360, 256 samples a
-pixel, no Reconstructor, against path tracing (32,768 samples). none: without a learned state; orders: every order composed (16). Errors in blocks of 8 x 8 pixels (relative L2) and of the shown image (dB)."""
+pixel, no Reconstructor, against path tracing (32,768 samples; SHIPS_REFS: their folder). none: without a learned state; orders: every order composed (16). Errors in blocks of 8 x 8 pixels (relative L2) and of the shown image (dB)."""
 from ships import *                                                     # noqa: F401,F403  (first)
 from coflo.rendering import first_hit as F
 from coflo.training import global_training as GT
 from coflo.transport import compose as K
 
-which, out, way = sys.argv[1:4]; at = "C:/Projects/NRC_Scenes/Scenes/runs/reference_"; ref = lambda f: np.load(at + ("spaceship" if which == "original" else {"pillars": "pillars", "floor": "pillarsfloor"}[which] + f"_{f}") + ".npz")[f"frame_{f}"].astype(np.float64)
+which, out, way = sys.argv[1:4]; at = os.environ.get("SHIPS_REFS", "C:/Projects/NRC_Scenes/Scenes/runs") + "/reference_"; ref = lambda f: np.load(at + ("spaceship" if which == "original" else {"pillars": "pillars", "floor": "pillarsfloor"}[which] + f"_{f}") + ".npz")[f"frame_{f}"].astype(np.float64)
 s = Three(which).compile(); d = s.canopy(); s.stand(FRAME0, mitsuba=True); shown = lambda v: np.where((v := np.clip(v, 0, 1)) <= .0031308, 12.92 * v, 1.055 * np.maximum(v, .0031308) ** (1 / 2.4) - .055); pics = {}
 if way == "orders": F.coflo_total = lambda *a, generator=None, geometry=None, **how: K.explicit_total(*a, orders=16, **how)
 r = s.renderer(None if way in ("none", "orders") else GT.load(way)[0].cuda().eval().requires_grad_(False), medium=d, reconstructor=None); torch.cuda.empty_cache()
