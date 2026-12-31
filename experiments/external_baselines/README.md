@@ -2,6 +2,7 @@
 
 How to run each external GI baseline's own released code on the local PC (RTX 5080 16 GB, driver 610.88, Windows 11). Each section gives the code location, environment, build, run command, data and the current smoke status.
 
+- **Measured on common scenes** (worklog 163): path tracing, NRC, ReSTIR PT Enhanced, DDGI, TransGI, by the protocol in [benchmark/](benchmark/PROTOCOL.md). What follows here is about getting each program to run.
 - **Smoke level only.** A PASS here means the program builds, loads its data and writes plausible output on this machine. It does not mean the paper's figures are reproduced, and nothing here is a qualified baseline result (see `docs/BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md`).
 - **Datasets** are registered in [docs/datasets/EXTERNAL_BENCHMARK_REGISTRY.md](../../docs/datasets/EXTERNAL_BENCHMARK_REGISTRY.md). The storage root is `C:/Users/dna10/ReST-GI-Datasets/external/original/<id>/` (`archive/` + `extracted/`).
 - **Machine-local paths.** Toolchains and venvs outside the repo: `C:/Users/dna10/xb_tools` (cmake 4.5.1, ninja), `C:/Users/dna10/xb_src` (Mitsuba 3.5.0 and tiny-cuda-nn sources/builds), `C:/Users/dna10/xb_envs/{dnr,nirc}`.
@@ -18,11 +19,13 @@ How to run each external GI baseline's own released code on the local PC (RTX 50
 | RNA (Relightable Neural Assets) | `C:/Projects/RNA_relightable-neural-assets` @ 66b5b09 (WSL) | PASS: lego / lego_rt checkpoints load, CUDA OK | as WL35 |
 | 8DNA | `C:/Projects/8DNA_8dna26` @ 4a2157c (copy of `external/8dna26`) | PASS: Seal neural and PT render (200², 8 spp) with `VCallRecord` on | Seal, Teaset rendered on this GPU in WL21 |
 | NRC (RTXGI 2.x SDK sample) | `C:/Projects/NRC_RTXGI-SDK` @ 04372d7, built against NRC v0.15 | PASS: Bistro / Cornell with NRC (D3D12). The pinned NRC v0.16 crashes on driver 610.88 | Zero Day (Fig. 10) acquired from ORCA; identity with the paper's version unverified |
+| NRC, Dining Room (headless) | `C:/Projects/NRC_DiningRoom` (separate copy of the SDK with our own program `DiningBench`, NRC v0.15) | PASS: the DNR release's Dining Room, still and moving, agrees with Mitsuba; runs over SSH | SDK, not the paper's renderer. Use, settings and numbers: its `DiningRoom/README.md` |
 | IVD-NIRC (Falcor 4.4) | `C:/Projects/NIRC_IVD-NIRC` @ 097364d + local build changes, CUDA 11.8 (user-local) | PASS: builds; `mgpt_flip.py` graph renders Arcade | paper scenes not shipped |
-| ReSTIR PT Enhanced (RTXDI 3.2 SDK) | `C:/Projects/ReSTIR_PT_Enhanced_RTXDI` @ v3.2.0 (fdbd9b3) | PARTIAL: builds; Cornell Box renders with ReSTIR PT under Vulkan; D3D12 device creation fails; Bistro (Vulkan) stalls at NRD initialisation | no paper code release; SDK implementation, paper scenes not shipped |
+| ReSTIR PT Enhanced (RTXDI 3.2 SDK) | `C:/Projects/ReSTIR_PT_Enhanced_RTXDI` @ v3.2.0 (fdbd9b3) | PARTIAL: builds; Cornell Box renders with ReSTIR PT under Vulkan; D3D12 device creation fails; Bistro (Vulkan) stalls at NRD initialisation | SDK implementation, paper scenes not shipped; the author's own code is in Falcor 9.0 (next row) |
+| ReSTIR PT Enhanced (Falcor 9.0, by the paper's first author) | `C:/Projects/ReSTIR_PT_Enhanced_Falcor9` @ 9.0 (759aad03) | PASS: with [our patch](restirpt_enhanced/falcor9_benchmark.patch) (Mitsuba's materials) its path tracer agrees with Mitsuba in five scenes; ReSTIR PT without error of its own at rest; run in worklog 163 through its Python test bed (`restirpt_enhanced/falcor_batch.sh`) | paper scenes not looked for |
 | ReSTIR PT Enhanced (third-party, Falcor 8) | `C:/Projects/ReSTIR_PT_Enhanced_EvanLuo42` @ b6d30d9 | builds (Mogwai + `ReSTIRPTPass`); not run yet | — |
 
-**Two run conditions** apply to all Falcor 4.4 / D3D12 windowed programs (ReSTIR PT, IVD-NIRC, DDGI, NRC): an interactive desktop session (no SSH / session 0, the swapchain fails), and nobody else saturating the GPU when timing matters.
+**Two run conditions** apply to all Falcor 4.4 / D3D12 windowed programs (ReSTIR PT, IVD-NIRC, DDGI, NRC's own samples): an interactive desktop session (no SSH / session 0, the swapchain fails), and nobody else saturating the GPU when timing matters.
 
 ## ReSTIR PT
 
@@ -270,7 +273,15 @@ run_ivdnirc_local.bat --script=C:\Projects\ReST-GI\experiments\external_baseline
 
 **Paper:** Lin, Kettunen, Wyman, "ReSTIR PT Enhanced: Algorithmic Advances for Faster and More Robust ReSTIR Path Tracing", I3D 2026 (PACMCGIT 9, art. 13, DOI 10.1145/3804494). The project page (research.nvidia.com/labs/rtr/publication/lin2026restirptenhanced/) links paper, supplemental and video, and no code.
 
-**Official implementation route: RTXDI SDK.** RTXDI 3.0 (2026-03-10, commit 274141af, from Daqi Lin's RTXDI fork) added ReSTIR PT. `Doc/RestirPT.md` cites the Enhanced paper for the footprint reconnection criterion (`--restirPT.reconnection.reconnectionMode FOOTPRINT`) and for duplication-based history reduction (`--restirPT.temporalResampling.duplicationBasedHistoryReduction 1`). Whether every technique of the paper is in the SDK is not checked. It is an SDK sample, not the paper's research code. License: NVIDIA RTX SDKs license.
+**Correction, 2026-12-30: the author's code exists.** Falcor 9.0 (released 2026-09-21 by DQLin, commit 759aad03 by Daqi Lin; missed when the two trees below were fetched on 2026-12-22) adds ReSTIR PT Enhanced and Area ReSTIR to `PathTracer`: module `Source/Modules/ReSTIRPathTracing`, graph `scripts/PathTracerReSTIRPT.py`. Found there: paired (reciprocal) neighbours and direct light in the same reservoirs, both on by default; the footprint criterion for reconnection; duplication maps, off by default (`enableDupMapMCapDownweighting`) and not switched on by the graph. The project page still links no code.
+
+- Code: `C:/Projects/ReSTIR_PT_Enhanced_Falcor9` = github.com/NVIDIAGameWorks/Falcor, tag 9.0, shallow clone of 2026-12-30, no local change. (`C:/Projects/Falcor`, a clone of 2026-11-24 without submodules, is the same commit and was left alone.)
+- Setup: [restirpt_enhanced/setup_falcor9_local.bat](restirpt_enhanced/setup_falcor9_local.bat), with a packman cache of its own, `C:/Users/dna10/xb_tools/packman-repo-falcor9` (4.0 GB). CMake fetches DLSS, the Agility SDK, DXC and NVAPI into the build tree.
+- Build: [restirpt_enhanced/build_falcor9_local.bat](restirpt_enhanced/build_falcor9_local.bat) (Release, 8 jobs, 176 s, 4.8 GB of RAM at most). Output `build/windows-ninja-msvc/bin/Release`. The OptiX SDK is not there (`FALCOR_HAS_OPTIX: OFF`), so the `OptixDenoiser` pass is missing; NRD and DLSS are built. Logs `results/extbase_setup/falcor9_*.log`.
+- Not run: Slang shaders are compiled at the first launch, so the build says nothing about them.
+- Dining Room: `MitsubaImporter` knows every type of BSDF, emitter and shape that the scene uses, but warns and goes on without `nonlinear` (true on all 7 `roughplastic`) and any distribution but its own (6 of the materials are `beckmann`). The pixel filter was not looked at. Not loaded yet, not compared with Mitsuba.
+
+**Implementation in the RTXDI SDK.** RTXDI 3.0 (2026-03-10, commit 274141af, from Daqi Lin's RTXDI fork) added ReSTIR PT. `Doc/RestirPT.md` cites the Enhanced paper for the footprint reconnection criterion (`--restirPT.reconnection.reconnectionMode FOOTPRINT`) and for duplication-based history reduction (`--restirPT.temporalResampling.duplicationBasedHistoryReduction 1`). Whether every technique of the paper is in the SDK is not checked. It is an SDK sample, not the paper's research code. License: NVIDIA RTX SDKs license.
 
 - Code: `C:/Projects/ReSTIR_PT_Enhanced_RTXDI` = github.com/NVIDIA-RTX/RTXDI @ v3.2.0 (fdbd9b3), recursive clone, 12 submodules, `Assets/Media` LFS (462 files: Bistro, BistroMirror, Arcade, Cornell Box), 5.8 GB.
 - Build (PowerShell, cmake from `xb_tools`; quote the `-D` argument, PowerShell splits `=3.5` otherwise):
