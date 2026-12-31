@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 SCENE = dict(dining="Dining Room", ship="Spaceship", pillars="Spaceship, pillars", floor="Spaceship, pillars, bright floor", lr3="Living Room 3")
-NAME = dict(pt="Path tracing", nrc="NRC", restir="ReSTIR PT Enhanced", restir3="ReSTIR PT Enhanced, averaged frames", ddgiA="DDGI (NVIDIA's settings)", ddgiB="DDGI (linear, no thresholds)", transgi="TransGI (direct light by Mitsuba's film)", transgiD="TransGI", together="TransGI + D3D12 direct light, put together")
-STYLE = dict(pt=("#257de0", "o"), nrc=("#f47230", "s"), restir=("#00b894", "^"), restir3=("#008a17", "X"), ddgiB=("#f2a600", "D"), transgiD=("#6a4ce2", "v"), together=("#ee7fac", "P"))
+NAME = dict(pt="Path tracing", nrc="NRC", restir="ReSTIR PT Enhanced", restir3="ReSTIR PT Enhanced, averaged frames", ddgiA="DDGI (NVIDIA's settings)", ddgiB="DDGI (linear, no thresholds)", transgi="TransGI (direct light by Mitsuba's film)", transgiD="TransGI", together="TransGI + D3D12 direct light, put together", ours="Ours", ours_plain="Ours, no generator", ours_raw="Ours, OptiX instead of the Reconstructor", ours_plain_raw="Ours, no generator, OptiX instead of the Reconstructor")
+STYLE = dict(pt=("#257de0", "o"), nrc=("#f47230", "s"), restir=("#00b894", "^"), restir3=("#008a17", "X"), ddgiB=("#f2a600", "D"), transgiD=("#6a4ce2", "v"), together=("#ee7fac", "P"), ours=("#ec4647", "*"), ours_plain=("#8a1f20", "p"))
 sys.path.insert(0, "C:/Projects/ReST-GI/experiments/coflo158")
 from measures import shown          # noqa: E402  (for pictures.py)
 
@@ -33,10 +33,13 @@ def main():
             if method == "together":                                                                # its two halves were timed by themselves
                 a, b = times.get(f"{s}_c1_m1/transgi_0", {}), times.get(f"{s}_c1_m1/direct_{n}", {}); t = dict(median=a["median"] + b["median"], p95=a["p95"] + b["p95"]) if a and b else {}
             for what in ("raw", "denoised"):
+                own = method in ("ours", "ours_plain")          # (the image has gone through the Reconstructor already, and its time is in it)
+                if own and what == "raw": continue
+                if own: seeds = {q: [dict(x, denoised=x["raw"]) for x in v] for q, v in seeds.items()}
                 full = {q: v for q, v in seeds.items() if len(v) == 2 and all(what in x for x in v)}          # (both motions)
                 if not full: continue
-                per = {m: np.array([np.mean([x[what][m] for x in v]) for v in full.values()]) for m in ("E", "E_8", "E_64", "psnr", "mae", "ssim", "median", "light")}; add = den.get(s, {}).get("median", np.nan) if what == "denoised" else 0.
-                st = [stays.get(f"{s}_c1_{m}/{method}_{n}", {}).get(what) for m in ("m1", "m2")]; fl = flick.get(f"film/{s}_c1_m1/{method}_{n}_s1", {}).get(what)
+                per = {m: np.array([np.mean([x[what][m] for x in v]) for v in full.values()]) for m in ("E", "E_8", "E_64", "psnr", "mae", "ssim", "median", "light")}; add = den.get(s, {}).get("median", np.nan) if what == "denoised" and not own else 0.
+                st = [stays.get(f"{s}_c1_{m}/{method}_{n}", {}).get("raw" if own else what) for m in ("m1", "m2")]; fl = flick.get(f"film/{s}_c1_m1/{method}_{n}_s1", {}).get("raw" if own else what)
                 rows.append(dict(scene=s, method=method, samples=n, denoiser=what == "denoised", ms=t.get("median", np.nan) + add, p95=t.get("p95", np.nan) + add, seeds=len(full), **{q: float(v.mean()) for q, v in per.items()}, **{q + "_spread": float(v.std(ddof=1)) if len(v) > 1 else np.nan for q, v in per.items() if q in ("E", "E_64", "psnr")},
                                  E_stay=float(np.mean([x["E_open"] for x in st])) if all(st) else np.nan, E_64_stay=float(np.mean([x["E_64_open"] for x in st])) if all(st) else np.nan, flicker=fl["rms"] if fl else np.nan))
     rows.sort(key=lambda q: (list(SCENE).index(q["scene"]), q["denoiser"], list(NAME).index(q["method"]), q["samples"]))

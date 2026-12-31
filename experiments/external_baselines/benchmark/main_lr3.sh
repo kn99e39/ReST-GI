@@ -1,6 +1,6 @@
 #!/bin/bash
-# main_lr3.sh [stage ..]: as main.sh, for the living room (C:/Projects/Baseline_Benchmark/lr3). Stages: references guides quality film time denoise
-P=/c/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe; G=/c/Projects/ReST-GI/results/coflo150a/gpu.sh; R=C:/Projects/Baseline_Benchmark/lr3; export PYTHONUTF8=1 BENCH_ROOT=$R
+# main_lr3.sh [stage ..]: as main.sh, for the living room (C:/Projects/Baseline_Benchmark/lr3m, the mended scene; LR3ROOT: another folder). Stages: references guides quality film time denoise
+P=/c/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe; G=/c/Projects/ReST-GI/results/coflo150a/gpu.sh; R=${LR3ROOT:-C:/Projects/Baseline_Benchmark/lr3m}; export PYTHONUTF8=1 BENCH_ROOT=$R
 cd "$(dirname "$0")" || exit 1
 K="0 4 8 12 16 20 24 28 32 36 40 44"
 say() { echo "$(date '+%F %T') $*"; }

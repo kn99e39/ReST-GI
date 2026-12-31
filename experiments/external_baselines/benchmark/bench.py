@@ -27,7 +27,7 @@ def run(e):
     before = card()
     if there: raise SystemExit(f"another program computes on the card: {there}; nothing is started")
     args = ["./DiningBench.exe", "--scene", str(ROOT / "media" / e["camera"] / e["media"]).replace("\\", "/"), "--poses", str(ROOT / "poses" / e["poses"]).replace("\\", "/"), "--out", str(out).replace("\\", "/"), "--width", str(w), "--height", str(h),
-            "--mode", e["mode"], "--spp", str(e["spp"]), "--seed", str(e["seed"]), "--vertices", str(e["depth"] - 1), *e["args"], *(["--save", e["save"]] if e["save"] else [])]
+            "--mode", e["mode"], "--spp", str(e["spp"]), "--seed", str(e["seed"]), "--vertices", str(e["depth"] - 1), *e["args"], *(["--save", e["save"]] if e["save"] else ["--save", "0"] if e["mode"] == "ref" else [])]          # (path tracing without --save writes every frame; frame 0 is far before those that count)
     cwd = ROOT / "bin" / e["program"]
     if e["program"] == "falcor":          # ReSTIR PT Enhanced (../restirpt_enhanced): the entry as a file for its runner
         x = dict(root=ROOT.as_posix(), scene=e["scene"], camera=e["camera"], poses=(ROOT / "poses" / e["poses"]).as_posix(), out=out.as_posix(), save=[int(k) for k in e["save"].split(",")] if e["save"] else [], mode="restir", spp=1 if e.get("sub") else e["spp"], sub=e["spp"] if e.get("sub") else 1, bounces=e["depth"] - 1, seed=e["seed"], box=e["scene"] == "lr3", **e["falcor"])

@@ -19,7 +19,7 @@ say = lambda *x: print(time.strftime("%T"), scene, *x, flush=True)
 device = falcor.Device(type=falcor.DeviceType.D3D12, gpu=0, enable_debug_layer=False); T = falcor.Testbed(width=w, height=h, create_window=False, device=device); T.show_ui = False; T.load_scene(str(HERE / "scene.pyscene")); T.clock.framerate = FPS; T.clock.pause(); allposes.unlink()
 
 
-def beside_me(): return [x for x in others() if not x.startswith(f"{os.getpid()},") and not any((q / f"idle_{x.split(',')[0]}").exists() for q in (root, root.parent, root / "lr3"))]
+def beside_me(): return [x for x in others() if not x.startswith(f"{os.getpid()},") and not any((q / f"idle_{x.split(',')[0]}").exists() for q in (root, root.parent, root / "lr3m"))]
 
 
 def key(e): return json.dumps([e["spp"], bool(e.get("sub")), e["falcor"], e["depth"]], sort_keys=True)

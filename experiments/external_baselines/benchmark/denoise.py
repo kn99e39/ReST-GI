@@ -38,7 +38,7 @@ else:
     for kind in sys.argv[5:]:
         for d in sorted((root / "runs" / kind / f"{name}_{cam}_{motion}").glob("*")):
             f = sorted(d.glob("frame_*.f32"))
-            if not f or (d / "denoised.json").exists(): continue
+            if not f or (d / "denoised.json").exists() or d.name.startswith("ours") and "_raw_" not in d.name: continue          # (ours has its Reconstructor)
             ks = [int(p.stem[6:]) - C["warm"] for p in f]; ys = []
             for p, k in zip(f, ks):
                 if k not in cache: cache[k] = guides(name, cam, motion, k); dr.eval(cache[k])
