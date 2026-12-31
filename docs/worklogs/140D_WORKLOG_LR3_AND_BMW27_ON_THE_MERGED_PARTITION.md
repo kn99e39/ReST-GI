@@ -87,4 +87,13 @@ Asked by the session of worklog 163: the back of the shelf (`WhitePaint_0001`, z
 
 The traced light itself changes (on the shelf by 9.9 % at 1 mm): where the planes coincide, light lands on the one or the other. **No shift leaves the weights as good as they are.** A scene with the shelf apart wants its own carrier and weights: traced light 17 minutes and training 12 for LR3. A kept carrier does not notice another scene file: with it the kernels would go on drawing the shelf at its old place.
 
+**Carrier and weights for the shelf 1 mm before the wall** (`shelf.sh`, LabServer69, 19:40 to 20:05 by its clock; scene of worklog 163, `scene_lr3_shelf.xml`, sha256 ef7ec8fd.., that shape moved by z -0.001 and nothing else). The carrier was cut anew: the same 7,152 patches, the 410 of the shelf moved by 1 mm (to 1e-9), all others where they were. Light of 1,500 placements traced on it, then the training of section 4 word for word (6,000 steps, seed 1):
+
+| in that scene | held placements: all / movable objects | at rest: all / shelf / walls |
+| --- | --- | --- |
+| weights of section 4 | 3.08 / 4.7 % | 3.06 / 12.7 / 2.1 % |
+| **weights made for it** | **1.89 / 4.5 %** | **1.79 / 3.6 / 1.4 %** |
+
+They are better there than the former ones are in the former scene (2.10 %, shelf 5.5): with the planes apart it is settled which surface gets the light. Files: `results/coflo140d/shelf/generator.pt` (sha256 912349d8..), `results/coflo140d/shelf/lr3/lr3_carrier.pt` (8ad2be96..). For that scene file alone; for `scene_local.xml` those of section 4 stay. One seed. No picture was made (the RTX 5080 was in use).
+
 Reviewer package: `evaluation/140D` (`experiments/coflo140d/report140.py`).
