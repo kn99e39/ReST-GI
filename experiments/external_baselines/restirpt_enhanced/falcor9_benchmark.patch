@@ -1,0 +1,801 @@
+diff --git a/Source/Falcor/CMakeLists.txt b/Source/Falcor/CMakeLists.txt
+index 001d675..0a4b7cf 100644
+--- a/Source/Falcor/CMakeLists.txt
++++ b/Source/Falcor/CMakeLists.txt
+@@ -245,6 +245,8 @@ target_sources(Falcor PRIVATE
+     Rendering/Materials/MERLMaterial.slang
+     Rendering/Materials/MERLMixMaterialInstance.slang
+     Rendering/Materials/MERLMixMaterial.slang
++    Rendering/Materials/MitsubaMaterial.slang
++    Rendering/Materials/MitsubaMaterialInstance.slang
+     Rendering/Materials/Microfacet.slang
+     Rendering/Materials/NDF.slang
+     Rendering/Materials/RGLAcquisition.cpp
+@@ -445,6 +447,9 @@ target_sources(Falcor PRIVATE
+     Scene/Material/MERLMixMaterial.cpp
+     Scene/Material/MERLMixMaterial.h
+     Scene/Material/MERLMixMaterialData.slang
++    Scene/Material/MitsubaMaterial.cpp
++    Scene/Material/MitsubaMaterial.h
++    Scene/Material/MitsubaMaterialData.slang
+     Scene/Material/RGLCommon.cpp
+     Scene/Material/RGLCommon.h
+     Scene/Material/RGLFile.cpp
+diff --git a/Source/Falcor/Rendering/Materials/MitsubaMaterial.slang b/Source/Falcor/Rendering/Materials/MitsubaMaterial.slang
+new file mode 100644
+index 0000000..7eb1c77
+--- /dev/null
++++ b/Source/Falcor/Rendering/Materials/MitsubaMaterial.slang
+@@ -0,0 +1,35 @@
++__exported import Rendering.Materials.IMaterial;
++__exported import Rendering.Materials.MitsubaMaterialInstance;
++import Scene.Material.MitsubaMaterialData;
++
++/** Materials of Mitsuba 3 by its own formulas. Added for the ReST-GI baseline benchmark.
++    As in Mitsuba the side of a surface is that of the shading normal: `twosided` flips the frame by it, a one-sided back takes all light, and shading normals are not adjusted.
++*/
++struct MitsubaMaterial : MaterialBase, IMaterial
++{
++    MitsubaMaterialData data;
++
++    typedef MitsubaMaterialInstance MaterialInstance;
++
++    MitsubaMaterialInstance setupMaterialInstance(const MaterialSystem ms, const ShadingData sd, const ITextureSampler lod, const uint hints)
++    {
++        ShadingFrame sf = sd.frame;
++        if (data.kind != 3 && header.isDoubleSided() && dot(sf.N, sd.V) < 0.f)
++            sf.N = -sf.N;
++        const float3 color = ms.sampleTexture(data.texColor, ms.getTextureSampler(data.samplerID), sd.uv, float4(data.color, 1.f), lod).rgb;
++        return MitsubaMaterialInstance(sf, data, color);
++    }
++
++    [Differentiable]
++    MitsubaMaterialInstance setupDiffMaterialInstance(
++        out DiffMaterialData diffData,
++        const MaterialSystem ms,
++        const ShadingData sd,
++        const ITextureSampler lod,
++        const uint hints
++    )
++    {
++        diffData = DiffMaterialData();
++        return no_diff setupMaterialInstance(ms, sd, lod, hints);
++    }
++};
+diff --git a/Source/Falcor/Rendering/Materials/MitsubaMaterialInstance.slang b/Source/Falcor/Rendering/Materials/MitsubaMaterialInstance.slang
+new file mode 100644
+index 0000000..44767da
+--- /dev/null
++++ b/Source/Falcor/Rendering/Materials/MitsubaMaterialInstance.slang
+@@ -0,0 +1,334 @@
++#include "Utils/Math/MathConstants.slangh"
++
++__exported import Rendering.Materials.IMaterialInstance;
++import Scene.Material.MitsubaMaterialData;
++import Utils.Math.MathHelpers;
++import Scene.Scene;
++
++/** The BSDFs of Mitsuba 3: diffuse, roughplastic (nonlinear), roughconductor, roughdielectric (radiance). The formulas are those of the
++    benchmark's path tracer (DiningBench, Dining.hlsl), which was checked against Mitsuba. Local frame, values times the cosine.
++    Lobes for ReSTIR PT, numbered as Falcor's standard material does: 0 diffuse reflection, 2 specular reflection, 3 the dielectric.
++*/
++struct MitsubaMaterialInstance : MaterialInstanceBase, IMaterialInstance
++{
++    ShadingFrame sf;
++    float3 kd;
++    float alpha;
++    float3 eta;
++    float fdrInt;
++    float3 k;
++    float ior;
++    uint kindAndGgx;
++    uint bufferID;
++
++    __init(const ShadingFrame sf, const MitsubaMaterialData data, const float3 color)
++    {
++        this.sf = sf;
++        this.kd = color;
++        this.alpha = data.alpha;
++        this.eta = data.eta;
++        this.fdrInt = data.fdrInt;
++        this.k = data.k;
++        this.ior = data.ior;
++        this.kindAndGgx = data.kind | (data.ggx << 8);
++        this.bufferID = data.bufferID;
++    }
++
++    uint getKind() { return kindAndGgx & 0xff; }
++    bool isGgx() { return (kindAndGgx >> 8) != 0; }
++
++    static float microD(bool ggx, float a, float3 h)
++    {
++        const float c2 = h.z * h.z, t = (h.x * h.x + h.y * h.y) / (c2 * a * a);
++        return (ggx ? 1.f / ((1.f + t) * (1.f + t)) : exp(-t)) / (M_PI * a * a * c2 * c2);
++    }
++
++    static float microG1(bool ggx, float a, float3 w)
++    {
++        const float t = (w.x * w.x + w.y * w.y) / (w.z * w.z) * a * a;
++        if (ggx)
++            return 2.f / (1.f + sqrt(1.f + t));
++        if (t < .390625f)
++            return 1.f;
++        const float x = 1.f / sqrt(t);
++        return (3.535f * x + 2.181f * x * x) / (1.f + 2.276f * x + 2.577f * x * x);
++    }
++
++    // Reflectance towards a normal of a boundary with the index e (other side over this one), c > 0, and the cosine on the other side (0: total reflection)
++    static float fresnelBoundary(float c, float e, out float ct)
++    {
++        const float s2 = (1.f - c * c) / (e * e);
++        ct = 0.f;
++        if (s2 >= 1.f)
++            return 1.f;
++        ct = sqrt(1.f - s2);
++        const float s = (c - e * ct) / (c + e * ct), p = (ct - e * c) / (ct + e * c);
++        return .5f * (s * s + p * p);
++    }
++
++    static float3 fresnelConductor(float c, float3 eta, float3 k)
++    {
++        const float c2 = c * c, s2 = 1.f - c2;
++        const float3 t1 = eta * eta - k * k - s2, a2b2 = sqrt(max(t1 * t1 + 4.f * k * k * eta * eta, 0.f)), a = sqrt(max(.5f * (a2b2 + t1), 0.f));
++        const float3 rs = (a2b2 + c2 - 2.f * a * c) / (a2b2 + c2 + 2.f * a * c);
++        return .5f * (rs + rs * (a2b2 * c2 + s2 * s2 - 2.f * a * c * s2) / (a2b2 * c2 + s2 * s2 + 2.f * a * c * s2));
++    }
++
++    float transmittance(float c)
++    {
++        const float x = saturate(c) * (MitsubaMaterialData::kTransmittanceSize - 1);
++        const uint i = min(uint(x), MitsubaMaterialData::kTransmittanceSize - 2);
++        const float2 v = asfloat(gScene.materials.getBuffer(bufferID).Load2(4 * i));
++        return lerp(v.x, v.y, x - i);
++    }
++
++    float specularShare(float cosI)
++    {
++        const uint kind = getKind();
++        if (kind == 0)
++            return 0.f;
++        if (kind == 2)
++            return 1.f;
++        const float t = transmittance(cosI), d = t * dot(kd / (1.f - kd * fdrInt) * (1.f - fdrInt), float3(1.f / 3.f));
++        return clamp((1.f - t) / max(1.f - t + d, 1e-6f), .1f, .9f);
++    }
++
++    float3 evalDiffuse(float3 wi, float3 wo)
++    {
++        const uint kind = getKind();
++        if (kind == 0)
++            return kd * M_1_PI * wo.z;
++        if (kind == 1)
++            return kd / (1.f - kd * fdrInt) / (ior * ior * M_PI) * wo.z * transmittance(wi.z) * transmittance(wo.z);
++        return float3(0.f);
++    }
++
++    float3 evalSpecular(float3 wi, float3 wo)
++    {
++        const uint kind = getKind();
++        if (kind == 0)
++            return float3(0.f);
++        const float3 h = normalize(wi + wo);
++        const float c = saturate(dot(wi, h));
++        float ct;
++        const float3 F = kind == 2 ? kd * fresnelConductor(c, eta, k) : float3(fresnelBoundary(c, ior, ct));
++        return F * microD(isGgx(), alpha, h) * microG1(isGgx(), alpha, wi) * microG1(isGgx(), alpha, wo) / (4.f * wi.z);
++    }
++
++    // Directions are drawn from the visible GGX normals for both distributions.
++    float pdfSpecular(float3 wi, float3 wo)
++    {
++        const float3 h = normalize(wi + wo);
++        return microD(true, alpha, h) * microG1(true, alpha, wi) / (4.f * wi.z);
++    }
++
++    // Dupuy and Benyoub 2023: visible GGX normals from a spherical cap; wi.z > 0
++    static float3 visibleNormal(float a, float3 wi, float2 u)
++    {
++        const float phi = 2.f * M_PI * u.x;
++        const float3 s = normalize(float3(a * wi.xy, wi.z));
++        const float z = (1.f - u.y) * (1.f + s.z) - s.z, r = sqrt(saturate(1.f - z * z));
++        const float3 n = float3(r * cos(phi), r * sin(phi), z) + s;
++        return normalize(float3(a * n.xy, n.z));
++    }
++
++    float3 evalGlass(float3 wi, float3 wo, out float pdf)
++    {
++        pdf = 0.f;
++        if (wi.z == 0.f || wo.z == 0.f)
++            return float3(0.f);
++        const bool reflects = wi.z * wo.z > 0.f;
++        const float e = wi.z > 0.f ? ior : 1.f / ior;
++        float3 h = normalize(wi + wo * (reflects ? 1.f : e));
++        if (h.z < 0.f)
++            h = -h;
++        const float a = dot(wi, h), b = dot(wo, h);
++        if (a * wi.z <= 0.f || b * wo.z <= 0.f)
++            return float3(0.f);
++        float ct;
++        const bool ggx = isGgx();
++        const float F = fresnelBoundary(abs(a), e, ct), D = microD(ggx, alpha, h), Gi = microG1(ggx, alpha, wi), Go = microG1(ggx, alpha, wo);
++        const float seen = D * Gi * abs(a) / abs(wi.z);
++        if (reflects)
++        {
++            pdf = seen * F / (4.f * abs(b));
++            return float3(F * D * Gi * Go / (4.f * abs(wi.z)));
++        }
++        const float q = a + e * b;
++        pdf = seen * (1.f - F) * e * e * abs(b) / (q * q);
++        return float3(abs((1.f - F) * D * Gi * Go * a * b / (wi.z * q * q)));
++    }
++
++    float3 eval<S : ISampleGenerator>(const ShadingData sd, const float3 wo, inout S sg)
++    {
++        const float3 wiLocal = sf.toLocal(sd.V), woLocal = sf.toLocal(wo);
++        const int lobe = sd.mtl.getBSDFIndex();
++        if (getKind() == 3)
++        {
++            float pdf;
++            return lobe == -1 || lobe == 3 ? evalGlass(wiLocal, woLocal, pdf) : float3(0.f);
++        }
++        if (min(wiLocal.z, woLocal.z) < kMinCosTheta)
++            return float3(0.f);
++        float3 f = float3(0.f);
++        if (lobe == -1 || lobe == 0)
++            f += evalDiffuse(wiLocal, woLocal);
++        if (lobe == -1 || lobe == 2)
++            f += evalSpecular(wiLocal, woLocal);
++        return f;
++    }
++
++    [Differentiable]
++    float3 evalAD<S : ISampleGenerator>(const DiffMaterialData diffData, const ShadingData sd, const float3 wo, inout S sg)
++    {
++        return float3(0.f);
++    }
++
++    float evalPdf(const ShadingData sd, const float3 wo, bool useImportanceSampling = true)
++    {
++        const float3 wiLocal = sf.toLocal(sd.V), woLocal = sf.toLocal(wo);
++        const int lobe = sd.mtl.getBSDFIndex();
++        float pdf = 0.f;
++        if (getKind() == 3)
++        {
++            if (lobe == -1 || lobe == 3)
++                evalGlass(wiLocal, woLocal, pdf);
++            return pdf;
++        }
++        if (min(wiLocal.z, woLocal.z) < kMinCosTheta)
++            return 0.f;
++        const float share = specularShare(wiLocal.z);
++        if (share < 1.f && (lobe == -1 || lobe == 0))
++            pdf += (1.f - share) * woLocal.z * M_1_PI;
++        if (share > 0.f && (lobe == -1 || lobe == 2))
++            pdf += share * pdfSpecular(wiLocal, woLocal);
++        return pdf;
++    }
++
++    // As Falcor's standard material: the weight is that of the drawn lobe alone, the pdf that of all lobes. Always three random numbers (random replay).
++    bool sample<S : ISampleGenerator>(const ShadingData sd, inout S sg, out BSDFSample result, bool useImportanceSampling = true)
++    {
++        result = {};
++        const float3 wiLocal = sf.toLocal(sd.V);
++        const float pick = sampleNext1D(sg);
++        const float2 u = sampleNext2D(sg);
++        float3 woLocal;
++        if (getKind() == 3)
++        {
++            if (abs(wiLocal.z) < kMinCosTheta)
++                return false;
++            const float side = wiLocal.z > 0.f ? 1.f : -1.f, e = wiLocal.z > 0.f ? ior : 1.f / ior;
++            const float3 h = side * visibleNormal(alpha, side * wiLocal, u);
++            const float c = dot(wiLocal, h);
++            float ct;
++            const float F = fresnelBoundary(c, e, ct);
++            const bool reflects = pick < F;
++            woLocal = reflects ? 2.f * c * h - wiLocal : (c / e - ct) * h - wiLocal / e;
++            const float3 f = evalGlass(wiLocal, woLocal, result.pdf);
++            if (!(result.pdf > 0.f) || reflects != (wiLocal.z * woLocal.z > 0.f))
++                return false;
++            result.weight = f / result.pdf;
++            result.lobeType = (uint)(reflects ? LobeType::SpecularReflection : LobeType::SpecularTransmission);
++            result.BSDFIndex = 3;
++        }
++        else
++        {
++            if (wiLocal.z < kMinCosTheta)
++                return false;
++            const float share = specularShare(wiLocal.z);
++            const bool specular = pick < share;
++            if (specular)
++            {
++                const float3 h = visibleNormal(alpha, wiLocal, u);
++                woLocal = 2.f * dot(wiLocal, h) * h - wiLocal;
++            }
++            else
++            {
++                const float r = sqrt(u.y), phi = 2.f * M_PI * u.x;
++                woLocal = float3(r * cos(phi), r * sin(phi), sqrt(max(0.f, 1.f - u.y)));
++            }
++            if (woLocal.z < kMinCosTheta)
++                return false;
++            const float pd = (1.f - share) * woLocal.z * M_1_PI, ps = share > 0.f ? share * pdfSpecular(wiLocal, woLocal) : 0.f;
++            result.pdf = pd + ps;
++            const float own = specular ? ps : pd;
++            if (!(own > 0.f))
++                return false;
++            result.weight = (specular ? evalSpecular(wiLocal, woLocal) : evalDiffuse(wiLocal, woLocal)) / own;
++            result.lobeType = (uint)(specular ? LobeType::SpecularReflection : LobeType::DiffuseReflection);
++            result.BSDFIndex = specular ? 2 : 0;
++        }
++        result.wo = sf.fromLocal(woLocal);
++        return any(result.weight > 0.f);
++    }
++
++    BSDFProperties getProperties(const ShadingData sd)
++    {
++        BSDFProperties p = {};
++        const uint kind = getKind();
++        const float3 wiLocal = sf.toLocal(sd.V);
++        p.guideNormal = sf.N;
++        p.roughness = kind == 0 ? 1.f : sqrt(alpha);
++        if (kind == 0)
++            p.diffuseReflectionAlbedo = kd;
++        else if (kind == 1)
++        {
++            const float t = transmittance(wiLocal.z);
++            p.diffuseReflectionAlbedo = kd / (1.f - kd * fdrInt) * (1.f - fdrInt) * t;
++            p.specularReflectionAlbedo = float3(1.f - t);
++            p.specularReflectance = float3(.04f);
++        }
++        else if (kind == 2)
++        {
++            p.specularReflectionAlbedo = kd * fresnelConductor(saturate(wiLocal.z), eta, k);
++            p.specularReflectance = kd * fresnelConductor(1.f, eta, k);
++        }
++        else
++        {
++            float ct;
++            const float F = fresnelBoundary(abs(wiLocal.z), wiLocal.z > 0.f ? ior : 1.f / ior, ct);
++            p.specularReflectionAlbedo = float3(F);
++            p.specularTransmissionAlbedo = float3(1.f - F);
++            p.specularReflectance = float3(.04f);
++            p.flags |= (uint)BSDFProperties::Flags::IsTransmissive;
++        }
++        return p;
++    }
++
++    float2 getReflectionMotionVectorProbabilities(const ShadingData sd)
++    {
++        const uint kind = getKind();
++        const float3 wiLocal = sf.toLocal(sd.V);
++        if (kind == 3)
++        {
++            float ct;
++            return float2(0.f, fresnelBoundary(abs(wiLocal.z), wiLocal.z > 0.f ? ior : 1.f / ior, ct));
++        }
++        const float share = specularShare(saturate(wiLocal.z));
++        return float2(1.f - share, share);
++    }
++
++    bool supportSimpleRoughnessThreshold() { return true; }
++
++    bool supportBSDFIndexing() { return true; }
++
++    bool isSampleRough(const ShadingData sd, int sampledBSDFIndex, float samplePdf, float roughnessThreshold)
++    {
++        return sampledBSDFIndex <= 1 || sqrt(alpha) > roughnessThreshold;
++    }
++
++    uint getLobeTypes(const ShadingData sd)
++    {
++        switch (getKind())
++        {
++        case 0:
++            return any(kd > 0.f) ? (uint)LobeType::DiffuseReflection : (uint)LobeType::None;
++        case 1:
++            return (uint)LobeType::DiffuseReflection | (uint)LobeType::SpecularReflection;
++        case 2:
++            return (uint)LobeType::SpecularReflection;
++        default:
++            return (uint)LobeType::SpecularReflection | (uint)LobeType::SpecularTransmission;
++        }
++    }
++};
+diff --git a/Source/Falcor/Scene/Material/MitsubaMaterial.cpp b/Source/Falcor/Scene/Material/MitsubaMaterial.cpp
+new file mode 100644
+index 0000000..da48d16
+--- /dev/null
++++ b/Source/Falcor/Scene/Material/MitsubaMaterial.cpp
+@@ -0,0 +1,131 @@
++#include "MitsubaMaterial.h"
++#include "Core/API/Device.h"
++#include "Utils/Scripting/ScriptBindings.h"
++#include "GlobalState.h"
++#include "Scene/Material/MaterialSystem.h"
++#include "Scene/Material/MaterialTypeRegistry.h"
++#include <pybind11/stl.h>
++
++namespace Falcor
++{
++namespace
++{
++static_assert((sizeof(MaterialHeader) + sizeof(MitsubaMaterialData)) <= sizeof(MaterialDataBlob), "MitsubaMaterialData is too large");
++const char kShaderFile[] = "Rendering/Materials/MitsubaMaterial.slang";
++
++MaterialType type()
++{
++    static MaterialType t = registerMaterialType("Mitsuba");
++    return t;
++}
++} // namespace
++
++MitsubaMaterial::MitsubaMaterial(ref<Device> pDevice, const std::string& name) : Material(pDevice, name, type())
++{
++    // Bilinear without mipmaps and repeating, as Mitsuba's bitmap.
++    Sampler::Desc desc;
++    desc.setFilterMode(TextureFilteringMode::Linear, TextureFilteringMode::Linear, TextureFilteringMode::Point);
++    desc.setAddressingMode(TextureAddressingMode::Wrap, TextureAddressingMode::Wrap, TextureAddressingMode::Wrap);
++    desc.setMaxAnisotropy(1);
++    mpSampler = mpDevice->createSampler(desc);
++    std::vector<float> one(MitsubaMaterialData::kTransmittanceSize, 1.f);
++    mpTransmittance = mpDevice->createBuffer(one.size() * sizeof(float), ResourceBindFlags::ShaderResource, MemoryType::DeviceLocal, one.data());
++    changed();
++}
++
++void MitsubaMaterial::changed()
++{
++    markUpdates(Material::UpdateFlags::DataChanged | Material::UpdateFlags::ResourcesChanged);
++}
++
++Material::UpdateFlags MitsubaMaterial::update(MaterialSystem* pOwner)
++{
++    FALCOR_ASSERT(pOwner);
++    auto flags = Material::UpdateFlags::None;
++    if (mUpdates != Material::UpdateFlags::None)
++    {
++        uint32_t bufferID = pOwner->addBuffer(mpTransmittance);
++        uint32_t samplerID = pOwner->addTextureSampler(mpSampler);
++        if (mData.bufferID != bufferID || mData.samplerID != samplerID)
++            mUpdates |= Material::UpdateFlags::DataChanged;
++        mData.bufferID = bufferID;
++        mData.samplerID = samplerID;
++        updateTextureHandle(pOwner, mpColor, mData.texColor);
++        flags |= mUpdates;
++        mUpdates = Material::UpdateFlags::None;
++    }
++    return flags;
++}
++
++ProgramDesc::ShaderModuleList MitsubaMaterial::getShaderModules() const
++{
++    return {ProgramDesc::ShaderModule::fromFile(kShaderFile)};
++}
++
++TypeConformanceList MitsubaMaterial::getTypeConformances() const
++{
++    return {{{"MitsubaMaterial", "IMaterial"}, (uint32_t)type()}};
++}
++
++void MitsubaMaterial::setDiffuse(float3 reflectance)
++{
++    mData.kind = 0;
++    mData.color = reflectance;
++    changed();
++}
++
++void MitsubaMaterial::setPlastic(float3 reflectance, float alpha, bool ggx, float ior, float fdrInt, const std::vector<float>& transmittance)
++{
++    FALCOR_CHECK(transmittance.size() == MitsubaMaterialData::kTransmittanceSize, "Expected {} values of the transmittance.", MitsubaMaterialData::kTransmittanceSize);
++    mData.kind = 1;
++    mData.color = reflectance;
++    mData.alpha = alpha;
++    mData.ggx = ggx;
++    mData.ior = ior;
++    mData.fdrInt = fdrInt;
++    mpTransmittance = mpDevice->createBuffer(transmittance.size() * sizeof(float), ResourceBindFlags::ShaderResource, MemoryType::DeviceLocal, transmittance.data());
++    changed();
++}
++
++void MitsubaMaterial::setConductor(float3 reflectance, float3 eta, float3 k, float alpha, bool ggx)
++{
++    mData.kind = 2;
++    mData.color = reflectance;
++    mData.eta = eta;
++    mData.k = k;
++    mData.alpha = alpha;
++    mData.ggx = ggx;
++    changed();
++}
++
++void MitsubaMaterial::setDielectric(float alpha, bool ggx, float ior)
++{
++    mData.kind = 3;
++    mData.alpha = alpha;
++    mData.ggx = ggx;
++    mData.ior = ior;
++    setIndexOfRefraction(ior);
++    changed();
++}
++
++void MitsubaMaterial::loadColorTexture(const std::filesystem::path& path)
++{
++    mpColor = Texture::createFromFile(mpDevice, path, false, true);
++    FALCOR_CHECK(mpColor != nullptr, "Failed to load '{}'.", path);
++    changed();
++}
++
++FALCOR_SCRIPT_BINDING(MitsubaMaterial)
++{
++    using namespace pybind11::literals;
++    FALCOR_SCRIPT_BINDING_DEPENDENCY(Material)
++    pybind11::class_<MitsubaMaterial, Material, ref<MitsubaMaterial>> material(m, "MitsubaMaterial");
++    auto create = [](const std::string& name) { return MitsubaMaterial::create(accessActivePythonSceneBuilderDevice(), name); };
++    material.def(pybind11::init(create), "name"_a = "");
++    material.def("diffuse", &MitsubaMaterial::setDiffuse, "reflectance"_a);
++    material.def("plastic", &MitsubaMaterial::setPlastic, "reflectance"_a, "alpha"_a, "ggx"_a, "ior"_a, "fdrInt"_a, "transmittance"_a);
++    material.def("conductor", &MitsubaMaterial::setConductor, "reflectance"_a, "eta"_a, "k"_a, "alpha"_a, "ggx"_a);
++    material.def("dielectric", &MitsubaMaterial::setDielectric, "alpha"_a, "ggx"_a, "ior"_a);
++    material.def("colorTexture", [](MitsubaMaterial& self, const std::filesystem::path& path) { self.loadColorTexture(getActiveAssetResolver().resolvePath(path)); }, "path"_a);
++}
++} // namespace Falcor
+diff --git a/Source/Falcor/Scene/Material/MitsubaMaterial.h b/Source/Falcor/Scene/Material/MitsubaMaterial.h
+new file mode 100644
+index 0000000..69a669f
+--- /dev/null
++++ b/Source/Falcor/Scene/Material/MitsubaMaterial.h
+@@ -0,0 +1,41 @@
++#pragma once
++#include "Material.h"
++#include "MitsubaMaterialData.slang"
++#include <vector>
++
++namespace Falcor
++{
++/** Materials of Mitsuba 3 by its own formulas: diffuse, roughplastic, roughconductor, roughdielectric.
++    Not part of Falcor; added for the ReST-GI baseline benchmark.
++*/
++class FALCOR_API MitsubaMaterial : public Material
++{
++    FALCOR_OBJECT(MitsubaMaterial)
++public:
++    static ref<MitsubaMaterial> create(ref<Device> pDevice, const std::string& name) { return make_ref<MitsubaMaterial>(pDevice, name); }
++
++    MitsubaMaterial(ref<Device> pDevice, const std::string& name);
++
++    bool renderUI(Gui::Widgets& widget) override { return false; }
++    Material::UpdateFlags update(MaterialSystem* pOwner) override;
++    bool isEqual(const ref<Material>& pOther) const override { return this == pOther.get(); }
++    MaterialDataBlob getDataBlob() const override { return prepareDataBlob(mData); }
++    ProgramDesc::ShaderModuleList getShaderModules() const override;
++    TypeConformanceList getTypeConformances() const override;
++    size_t getMaxBufferCount() const override { return 1; }
++
++    void setDiffuse(float3 reflectance);
++    void setPlastic(float3 reflectance, float alpha, bool ggx, float ior, float fdrInt, const std::vector<float>& transmittance);
++    void setConductor(float3 reflectance, float3 eta, float3 k, float alpha, bool ggx);
++    void setDielectric(float alpha, bool ggx, float ior);
++    void loadColorTexture(const std::filesystem::path& path);
++
++private:
++    void changed();
++
++    MitsubaMaterialData mData;
++    ref<Buffer> mpTransmittance;
++    ref<Texture> mpColor;
++    ref<Sampler> mpSampler;
++};
++} // namespace Falcor
+diff --git a/Source/Falcor/Scene/Material/MitsubaMaterialData.slang b/Source/Falcor/Scene/Material/MitsubaMaterialData.slang
+new file mode 100644
+index 0000000..914383d
+--- /dev/null
++++ b/Source/Falcor/Scene/Material/MitsubaMaterialData.slang
+@@ -0,0 +1,37 @@
++#pragma once
++#include "Utils/HostDeviceShared.slangh"
++
++#ifdef HOST_CODE
++#include "Scene/Material/TextureHandle.slang"
++#else
++__exported import Scene.Material.TextureHandle;
++#endif
++
++BEGIN_NAMESPACE_FALCOR
++
++/** Materials of Mitsuba 3, evaluated by its own formulas (not part of Falcor; added for the ReST-GI baseline benchmark).
++    kind 0: diffuse. 1: roughplastic (nonlinear). 2: roughconductor. 3: roughdielectric.
++*/
++struct MitsubaMaterialData
++{
++    // MaterialHeader (16B) is stored just before this struct in memory.
++    uint kind = 0;
++    uint ggx = 0;     ///< 1: GGX, 0: Beckmann.
++    float alpha = 1.f;
++    float fdrInt = 0.f; ///< Plastic: diffuse reflectance of the boundary from inside.
++
++    float3 color = float3(0.f); ///< Diffuse reflectance (0, 1) or specular reflectance (2).
++    float ior = 1.5f;           ///< Inside over outside.
++
++    float3 eta = float3(1.f); ///< Conductor.
++    uint bufferID = 0;        ///< Plastic: 64 values of the rough transmittance at cosines 0 .. 1.
++
++    float3 k = float3(0.f); ///< Conductor.
++    uint samplerID = 0;
++
++    TextureHandle texColor;
++
++    static constexpr uint kTransmittanceSize = 64;
++};
++
++END_NAMESPACE_FALCOR
+diff --git a/Source/Falcor/Scene/TriangleMesh.cpp b/Source/Falcor/Scene/TriangleMesh.cpp
+index 298c94b..5d5a47b 100644
+--- a/Source/Falcor/Scene/TriangleMesh.cpp
++++ b/Source/Falcor/Scene/TriangleMesh.cpp
+@@ -35,6 +35,8 @@
+ #include <assimp/scene.h>
+ #include <assimp/postprocess.h>
+ #include <cmath>
++#include <cstring>
++#include <string_view>
+ 
+ namespace Falcor
+ {
+@@ -346,6 +348,23 @@ namespace Falcor
+         triangleMesh.def(pybind11::init(pybind11::overload_cast<>(&TriangleMesh::create)));
+         triangleMesh.def("addVertex", &TriangleMesh::addVertex, "position"_a, "normal"_a, "texCoord"_a);
+         triangleMesh.def("addTriangle", &TriangleMesh::addTriangle, "i0"_a, "i1"_a, "i2"_a);
++        // Added for the ReST-GI baseline benchmark: a mesh from raw arrays (position, normal, texture coordinates as eight float32 a vertex; uint32 indices), without Assimp.
++        triangleMesh.def_static("fromBytes",
++            [](const pybind11::bytes& vertexData, const pybind11::bytes& indexData)
++            {
++                const std::string_view v = vertexData, i = indexData;
++                FALCOR_CHECK(v.size() % (8 * sizeof(float)) == 0 && i.size() % (3 * sizeof(uint32_t)) == 0, "Data of a wrong size.");
++                TriangleMesh::VertexList vertices(v.size() / (8 * sizeof(float)));
++                TriangleMesh::IndexList indices(i.size() / sizeof(uint32_t));
++                const float* f = reinterpret_cast<const float*>(v.data());
++                for (size_t k = 0; k < vertices.size(); ++k, f += 8)
++                    vertices[k] = TriangleMesh::Vertex{float3(f[0], f[1], f[2]), float3(f[3], f[4], f[5]), float2(f[6], f[7])};
++                std::memcpy(indices.data(), i.data(), i.size());
++                for (uint32_t k : indices)
++                    FALCOR_CHECK(k < vertices.size(), "An index beyond the vertices.");
++                return TriangleMesh::create(vertices, indices);
++            },
++            "vertices"_a, "indices"_a);
+         triangleMesh.def_static("createQuad", &TriangleMesh::createQuad, "size"_a = float2(1.f));
+         triangleMesh.def_static("createDisk", &TriangleMesh::createDisk, "radius"_a = 1.f, "segments"_a = 32);
+         triangleMesh.def_static("createCube", &TriangleMesh::createCube, "size"_a = float3(1.f));
+diff --git a/Source/Modules/ReSTIRPathTracing/ReSTIRPathTracing.h b/Source/Modules/ReSTIRPathTracing/ReSTIRPathTracing.h
+index 64ee71a..9a39444 100644
+--- a/Source/Modules/ReSTIRPathTracing/ReSTIRPathTracing.h
++++ b/Source/Modules/ReSTIRPathTracing/ReSTIRPathTracing.h
+@@ -163,6 +163,12 @@ namespace Falcor
+                 ar("deriveDoFReconnectionShiftProbabilityFromCoC", deriveDoFReconnectionShiftProbabilityFromCoC);
+                 ar("useDecoupledShading", useDecoupledShading);
+                 ar("usePairedNeighbors", usePairedNeighbors);
++                // Options of the UI that scripts could not set (ReST-GI baseline benchmark).
++                ar("temporalUpdateForDynamicScene", temporalUpdateForDynamicScene);
++                ar("enableDupMapMCapDownweighting", enableDupMapMCapDownweighting);
++                ar("duplicationMCapPower", duplicationMCapPower);
++                ar("spatialPairingStdevLevel", spatialPairingStdevLevel);
++                ar("useReservoirCompression", useReservoirCompression);
+             }
+         };
+ 
+diff --git a/Source/RenderPasses/GBuffer/GBufferBase.cpp b/Source/RenderPasses/GBuffer/GBufferBase.cpp
+index 97e8f88..7b44be2 100644
+--- a/Source/RenderPasses/GBuffer/GBufferBase.cpp
++++ b/Source/RenderPasses/GBuffer/GBufferBase.cpp
+@@ -25,6 +25,7 @@
+  # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  **************************************************************************/
++#include <cstdlib>
+ #include "GBufferBase.h"
+ #include "GBuffer/GBufferRaster.h"
+ #include "GBuffer/GBufferRT.h"
+@@ -198,6 +199,33 @@ void GBufferBase::setScene(RenderContext* pRenderContext, const ref<Scene>& pSce
+ }
+ 
+ 
++/** Halton points, moved so that they are spread as a tent filter of radius one pixel. Not part of Falcor. */
++class TentSamplePattern : public CPUSampleGenerator
++{
++public:
++    TentSamplePattern(uint32_t sampleCount, bool box) : mpPoints(HaltonSamplePattern::create(sampleCount)), mBox(box)
++    {
++        // Runs that differ in the first seed take other points.
++        if (const char* seed = std::getenv("FALCOR_BENCH_SEED"))
++            for (unsigned long i = 0; i < std::strtoul(seed, nullptr, 10); ++i)
++                mpPoints->next();
++    }
++    virtual uint32_t getSampleCount() const override { return mpPoints->getSampleCount(); }
++    virtual void reset(uint32_t startID = 0) override { mpPoints->reset(startID); }
++    virtual float2 next() override
++    {
++        const float2 p = mpPoints->next();
++        if (mBox)
++            return p;
++        auto tent = [](float u) { return u < .5f ? std::sqrt(2.f * u) - 1.f : 1.f - std::sqrt(2.f - 2.f * u); };
++        return {tent(p.x + .5f), tent(p.y + .5f)};
++    }
++
++private:
++    ref<HaltonSamplePattern> mpPoints;
++    bool mBox;
++};
++
+ static ref<CPUSampleGenerator> createSamplePattern(GBufferBase::SamplePattern type, uint32_t sampleCount)
+ {
+     switch (type)
+@@ -210,6 +238,10 @@ static ref<CPUSampleGenerator> createSamplePattern(GBufferBase::SamplePattern ty
+         return HaltonSamplePattern::create(sampleCount);
+     case GBufferBase::SamplePattern::Stratified:
+         return StratifiedSamplePattern::create(sampleCount);
++    case GBufferBase::SamplePattern::Tent:
++        return make_ref<TentSamplePattern>(sampleCount, false);
++    case GBufferBase::SamplePattern::Box:
++        return make_ref<TentSamplePattern>(sampleCount, true);
+     default:
+         FALCOR_UNREACHABLE();
+         return nullptr;
+diff --git a/Source/RenderPasses/GBuffer/GBufferBase.h b/Source/RenderPasses/GBuffer/GBufferBase.h
+index 126565e..806d382 100644
+--- a/Source/RenderPasses/GBuffer/GBufferBase.h
++++ b/Source/RenderPasses/GBuffer/GBufferBase.h
+@@ -44,6 +44,8 @@ public:
+         DirectX,
+         Halton,
+         Stratified,
++        Box,  ///< The same points as Tent, evenly in the pixel.
++        Tent, ///< Halton points under a tent filter of radius one pixel (added for the ReST-GI baseline benchmark).
+     };
+ 
+     FALCOR_ENUM_INFO(
+@@ -53,6 +55,8 @@ public:
+             {SamplePattern::DirectX, "DirectX"},
+             {SamplePattern::Halton, "Halton"},
+             {SamplePattern::Stratified, "Stratified"},
++            {SamplePattern::Tent, "Tent"},
++            {SamplePattern::Box, "Box"},
+         }
+     );
+ 
+diff --git a/Source/RenderPasses/PathTracer/PathTracer.cpp b/Source/RenderPasses/PathTracer/PathTracer.cpp
+index 85ffd05..d30949e 100644
+--- a/Source/RenderPasses/PathTracer/PathTracer.cpp
++++ b/Source/RenderPasses/PathTracer/PathTracer.cpp
+@@ -25,6 +25,7 @@
+  # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  **************************************************************************/
++#include <cstdlib>
+ #include "PathTracer.h"
+ #include "RenderGraph/RenderPassHelpers.h"
+ #include "RenderGraph/RenderPassStandardFlags.h"
+@@ -1659,7 +1660,9 @@ bool PathTracer::beginFrame(RenderContext* pRenderContext, const RenderData& ren
+     mpPixelDebug->beginFrame(pRenderContext, mParams.frameDim);
+ 
+     // Update the random seed.
+-    mParams.seed = mParams.useFixedSeed ? mParams.fixedSeed : mParams.frameCount;
++    // The first seed of a run (environment variable, 0 without it): runs that differ in it are independent (ReST-GI baseline benchmark).
++    static const uint32_t firstSeed = std::getenv("FALCOR_BENCH_SEED") ? (uint32_t)std::strtoul(std::getenv("FALCOR_BENCH_SEED"), nullptr, 10) : 0u;
++    mParams.seed = mParams.useFixedSeed ? mParams.fixedSeed : firstSeed + mParams.frameCount;
+ 
+     mUpdateFlags = IScene::UpdateFlags::None;
+ 
+diff --git a/Source/RenderPasses/PathTracer/ResolveReSTIRPTPass.cs.slang b/Source/RenderPasses/PathTracer/ResolveReSTIRPTPass.cs.slang
+index 82bf431..8c8e1de 100644
+--- a/Source/RenderPasses/PathTracer/ResolveReSTIRPTPass.cs.slang
++++ b/Source/RenderPasses/PathTracer/ResolveReSTIRPTPass.cs.slang
+@@ -69,6 +69,9 @@ struct ResolveReSTIRPTPass
+             if (!hit.isValid())
+             {
+                 outDuplicationMap[pixel] = 0.f;
++                // With several samples the resolve pass adds the background to what is here: without this line it grows from frame to frame (ReST-GI baseline benchmark).
++                if (!useDecoupledShading && kSamplesPerPixel != 1)
++                    outputColor[pixel].rgb = float3(0.f);
+                 return;
+             }
+         }

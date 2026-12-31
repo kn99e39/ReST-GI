@@ -48,4 +48,17 @@ One card, one program for path tracing, NRC and DDGI, another for each further m
 
 ## Amendments
 
-None.
+**1 (2026-12-31, before the first run of ReSTIR PT Enhanced on a sealed condition): ReSTIR PT Enhanced.**
+
+- Program: Falcor 9.0 (tag 9.0, 759aad03; the implementation by the paper's first author), our build with `../restirpt_enhanced/falcor9_benchmark.patch`. All four scenes, 1, 2, 4, 8 and 16 samples a pixel. Its time is taken like the others': from the edit of the scene to the idle device, visible surfaces and motion vectors included.
+- Added to Falcor: Mitsuba's materials by its own formulas (Falcor's plastic is another model, and its importer drops two parameters), meshes as raw arrays, a camera jitter under the scenes' tent filter, a first seed. Its path tracer then agrees with Mitsuba in all four scenes (1,024 samples of one pose: light .998 to 1.000, E_64 .000004 to .00003), and at rest the mean of 512 frames is the same with and without reuse (E_64 .00001 to .00002).
+- Changed in Falcor: scripts can set the options that only its window offered; with several samples a pixel that sees the environment no longer grows brighter from frame to frame (a defect of the release).
+- Setting: eight are tried in every scene on the development motion with 1, 4 and 8 samples (`plan_restir.py`). `base` renews reused paths in scenes that move (`temporalUpdateForDynamicScene`; the release has it off, and light then lags behind the motion). Taken is the one with the least E of the raw image among the runs that take no longer than NRC at 64 samples with its setting.
+- Runs: seeds 1 to 3, at 1 and 4 samples 1 to 8; films and times as for the others. Its times are taken in a session of their own after the others'; path tracing at 16 and 64 samples is timed again in it, to show that both sessions agree.
+
+**2 (2026-12-31, before the first run on a sealed condition of this scene): the living room (LR3).**
+
+- The scene as this project trains on it (`results/coflo140a/from69/scene_lr3_local/scene_local.xml`): 640 x 360, box filter, path depth 16 (15 events in every method), a round lamp, white walls, no environment. It lies in a folder of its own with the same structure (`C:/Projects/Baseline_Benchmark/lr3`); everything above holds for it, unless it is said here.
+- `conditions_lr3.py` (seed 2026123101) draws two sealed motions and one camera, and also the development motion, for nothing was ever tuned on a motion of this scene. Table, sofa, picture and plant move inside the ranges in which our generators are trained. Left out are places that make no sense: the vase stands still (elsewhere it goes through its shelf or hangs in the air), the plant stays on its table, and a motion in which table and sofa touch is drawn again (dev 3, m1 2, m2 3 draws).
+- Path tracing and NRC: a copy of the program of the ships (`src_lr3`) that reads nine numbers a frame, the index of refraction of each plastic (the floor has 1.25) and pictures. A shadow ray ends .09 % of its length before the lamp, as in Mitsuba; with the .01 % of the ships' program the round lamp hid up to 3 % of its own light from things near it. The ships have flat panels and small lamps, and their path tracing agrees with Mitsuba within .04 % of the light. Against Mitsuba here: light 1.0004, E_64 .00002 (2,048 samples); Falcor: .9999, .00003.
+- Settings of NRC and of ReSTIR PT Enhanced by the same rules on the scene's own development motion. DDGI and TransGI are not run on it in this round.

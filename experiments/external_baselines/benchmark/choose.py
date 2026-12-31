@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from score import read, score
-ROOT = Path("C:/Projects/Baseline_Benchmark"); C = json.loads((ROOT / "conditions.json").read_text())
+ROOT = Path(__import__("os").environ.get("BENCH_ROOT", "C:/Projects/Baseline_Benchmark")); C = json.loads((ROOT / "conditions.json").read_text())
 
 
 def scene(s):
@@ -14,7 +14,7 @@ def scene(s):
         rows[d.name[4:-6]] = dict(ms=float(ms), E_of_seeds=[float(np.mean([y["E"] for y in x])) for x in e], **{q: float(np.mean([y[q] for x in e for y in x])) for q in e[0][0]})
     best = min(rows, key=lambda t: rows[t]["E"])
     for t, r in sorted(rows.items(), key=lambda x: x[1]["E"]): lines.append(f"{s:8s} {t:5s} E {r['E']:.5f} (seeds {r['E_of_seeds'][0]:.5f}, {r['E_of_seeds'][1]:.5f})  E_64 {r['E_64']:.6f}  PSNR {r['psnr']:.2f}  light {r['light']:.4f}  {r['ms']:.2f} ms" + ("   <- taken" if t == best else ""))
-    for n in (16, 64) if s != "dining" else (): r = score(read(ROOT / "runs/events" / f"{s}_own_dev" / f"pt-events{n}_64_s1" / "frame_00000.f32", w, h), ref[0]); lines.append(f"{s:8s} path tracing with {n} events, 2,048 samples, frame 0: light {r['light']:.4f} of the reference, E_64 {r['E_64']:.7f}")
+    for n in (16, 64) if S["family"] == "ship" else (): r = score(read(ROOT / "runs/events" / f"{s}_own_dev" / f"pt-events{n}_64_s1" / "frame_00000.f32", w, h), ref[0]); lines.append(f"{s:8s} path tracing with {n} events, 2,048 samples, frame 0: light {r['light']:.4f} of the reference, E_64 {r['E_64']:.7f}")
     return s, best, rows, lines
 
 

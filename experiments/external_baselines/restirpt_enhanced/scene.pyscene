@@ -1,0 +1,39 @@
+# A scene of the baseline benchmark (export_falcor.py) for Falcor 9 with MitsubaMaterial. FALCOR_BENCH: json {"folder", "poses" (file), "camera", "fps"}
+import json, math, os
+import numpy as np
+B = json.loads(os.environ["FALCOR_BENCH"]); S = json.load(open(B["folder"] + "/scene.json")); P = np.loadtxt(B["poses"], ndmin=2)
+
+
+def make(i, m):
+    if any(x > 0 for x in m["emission"]):
+        q = StandardMaterial(f"light {i}"); q.baseColor = float4(0, 0, 0, 1); q.roughness = 1; q.emissiveColor = float3(*m["emission"]); q.emissiveFactor = 1; return q
+    q = MitsubaMaterial(f"material {i}"); kd = float3(*m["kd"])
+    if m["type"] == 0: q.diffuse(kd)
+    if m["type"] == 1: q.plastic(kd, m["alpha"], m["ggx"], m["ior"], m["fdr"], m["table"])
+    if m["type"] == 2: q.conductor(kd, float3(*m["eta"]), float3(*m["k"]), m["alpha"], m["ggx"])
+    if m["type"] == 3: q.dielectric(m["alpha"], m["ggx"], m["ior"])
+    if "picture" in m: q.colorTexture(m["picture"])
+    q.doubleSided = bool(m["twosided"]) or m["type"] == 3
+    return q
+
+
+made, nodes = {}, {}
+rest = sceneBuilder.addNode("rest", Transform())
+for part in S["parts"]:
+    key = json.dumps(part["material"], sort_keys=True)
+    if key not in made: made[key] = make(len(made), part["material"])
+    mesh = sceneBuilder.addTriangleMesh(TriangleMesh.fromBytes(*(open(f"{B['folder']}/{part['file']}.{q}", "rb").read() for q in ("vertices", "indices"))), made[key])
+    if part["moves"]:
+        k = json.dumps([part["moves"], part["turn"]])
+        if k not in nodes:
+            nodes[k] = sceneBuilder.addNode(f"moving {len(nodes)}", Transform()); a = Animation(f"motion {len(nodes)}", nodes[k], len(P) / B["fps"])
+            for n, x in enumerate(P):
+                t = sum(np.array(u) + x[g] * (np.array(v) - np.array(u)) for g, u, v in part["moves"]); r = float3(0, 0, 0)
+                if part["turn"]: g, axis, about, degrees = part["turn"]; t = t + np.array(about); r = float3(0, degrees * x[g], 0) if axis == 1 else float3(0, 0, degrees * x[g])
+                a.addKeyframe(n / B["fps"], Transform(translation=float3(*t), rotationEulerDeg=r))
+            sceneBuilder.addAnimation(a)
+        sceneBuilder.addMeshInstance(nodes[k], mesh)
+    else: sceneBuilder.addMeshInstance(rest, mesh)
+c = S["cameras"][B["camera"]]; camera = Camera("camera"); camera.position = float3(*c["position"]); camera.target = float3(*c["target"]); camera.up = float3(*c["up"]); camera.nearPlane = .01; camera.farPlane = 1000
+camera.frameHeight = 24.; camera.focalLength = 12. / c["tan_y"]; camera.aspectRatio = S["size"][0] / S["size"][1]; sceneBuilder.addCamera(camera)
+if os.path.exists(B["folder"] + "/env.exr"): sceneBuilder.envMap = EnvMap(B["folder"] + "/env.exr")

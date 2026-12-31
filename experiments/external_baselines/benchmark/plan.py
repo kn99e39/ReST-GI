@@ -8,7 +8,7 @@ import json, sys
 from pathlib import Path
 
 ROOT = Path(sys.argv[1]); C = json.loads((ROOT / "conditions.json").read_text()); W, F = C["warm"], C["frames"]; SCORED = ",".join(str(W + k) for k in C["scored"]); ALL = ",".join(str(W + k) for k in range(F))
-SPP = (1, 2, 4, 8, 16, 32, 64, 128); DEPTH = dict(dining=8, ship=17, pillars=17, floor=17)          # (events that scatter + 1: Mitsuba's max_depth 8 in the Dining Room; 16 events in the ships, whose reference has 64)
+SPP = (1, 2, 4, 8, 16, 32, 64, 128); DEPTH = dict(dining=8, ship=17, pillars=17, floor=17, lr3=16)          # (events that scatter + 1: Mitsuba's max_depth 8 in the Dining Room; 16 events in the ships, whose reference has 64)
 TRIED = dict(base=(4, .01, 1, .01), it1=(1, .01, 1, .01), t03=(4, .03, 1, .01), t10=(4, .1, 1, .01), r01=(4, .01, .1, .01), r10=(4, .01, 10, .01), f002=(4, .01, 1, .002), f05=(4, .01, 1, .05))           # iterations, threshold, radiance, feature: those of 2026-12-29
 nrc = lambda s: ["--iterations", str(s[0]), "--threshold", str(s[1]), "--radiance", str(s[2]), "--feature", str(s[3])]
 DDGI = dict(ddgiA=[], ddgiB=["--gamma", "1", "--darker", "1e9", "--brighter", "1e9", "--exposure", "1000"])          # A: NVIDIA's settings. B: linear storage, no thresholds (they lose light in this scene; TransGI reproduction, batch 69)
@@ -26,12 +26,13 @@ def entry(kind, scene, cond, method, spp, seed, args, save, tag=""):
 def main():
     scenes, dev, sealed = list(C["scenes"]), ("own", "dev"), (("c1", "m1"), ("c1", "m2")); out = []
     if sys.argv[2] == "choose":
-        out += [entry("check", "dining", dev, "nrc", 64, 1, nrc(TRIED["base"]), SCORED), entry("check", "dining", dev, "pt", 64, 1, [], SCORED), entry("check", "ship", dev, "nrc", 64, 1, nrc(TRIED["base"]), SCORED), entry("check", "ship", dev, "pt", 64, 1, [], SCORED)]
-        out += [entry("check", "dining", dev, m, n, 1, a, SCORED) for m, a, n in [(d, a, 150) for d, a in DDGI.items()] + [("direct", DIRECT, 146), ("transgi", [], 64), ("transgi", [], 0)]]
+        if "dining" in scenes: out += [entry("check", "dining", dev, "nrc", 64, 1, nrc(TRIED["base"]), SCORED), entry("check", "dining", dev, "pt", 64, 1, [], SCORED), entry("check", "ship", dev, "nrc", 64, 1, nrc(TRIED["base"]), SCORED), entry("check", "ship", dev, "pt", 64, 1, [], SCORED)]
+        if "dining" in scenes: out += [entry("check", "dining", dev, m, n, 1, a, SCORED) for m, a, n in [(d, a, 150) for d, a in DDGI.items()] + [("direct", DIRECT, 146), ("transgi", [], 64), ("transgi", [], 0)]]
         out += [entry("choose", s, dev, "nrc", 64, seed, nrc(v), SCORED, "-" + t) for seed in (1, 2) for s in scenes for t, v in TRIED.items() if s != "dining" or t not in ("f002", "f05")]          # (the Dining Room's program has the feature size fixed at .01)
-        one = ROOT / "poses" / "ship_one.txt"; one.write_text((ROOT / "poses" / "ship_dev.txt").read_text().splitlines()[W] + "\n", newline="\n")
-        out += [dict(entry("events", s, dev, "pt", 64, 1, [], "0", f"-events{d - 1}"), depth=d, poses=one.name, args=["--passes", "32"]) for s in scenes if s != "dining" for d in (17, 65)]
-        for f in ("dining", "ship"): (ROOT / "poses" / f"{f}_one16.txt").write_text((ROOT / "poses" / f"{f}_dev.txt").read_text().splitlines()[W + 16] + "\n", newline="\n")
+        one = ROOT / "poses" / "ship_one.txt"
+        if "ship" in scenes: one.write_text((ROOT / "poses" / "ship_dev.txt").read_text().splitlines()[W] + "\n", newline="\n")
+        out += [dict(entry("events", s, dev, "pt", 64, 1, [], "0", f"-events{d - 1}"), depth=d, poses=one.name, args=["--passes", "32"]) for s in scenes if C["scenes"][s]["family"] == "ship" for d in (17, 65)]
+        for f in dict.fromkeys(v["family"] for v in C["scenes"].values()): (ROOT / "poses" / f"{f}_one16.txt").write_text((ROOT / "poses" / f"{f}_dev.txt").read_text().splitlines()[W + 16] + "\n", newline="\n")
         out += [dict(entry("camera", s, ("c1", "dev"), "pt", 64, 1, [], "0"), poses=f"{C['scenes'][s]['family']}_one16.txt", args=["--passes", "32"]) for s in scenes]          # the drawn camera, on the development motion: does the program see what Mitsuba sees?
     else:
         best = json.loads((ROOT / "settings.json").read_text()); arms = lambda s: [("pt", [], SPP), ("nrc", nrc(TRIED[best[s]]), SPP)] + ([(d, a, SHADE) for d, a in DDGI.items()] + [("transgi", [], SHADE), ("direct", DIRECT, SHADE)] if s == "dining" else [])

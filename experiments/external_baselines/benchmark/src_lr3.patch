@@ -1,0 +1,202 @@
+--- NRC_Scenes/Samples/DiningBench/Main.cpp	2026-12-29 19:54:23.288850700 +0900
++++ Baseline_Benchmark/src_lr3/Samples/DiningBench/Main.cpp	2026-12-31 11:44:44.776024900 +0900
+@@ -1,6 +1,6 @@
+ // DiningBench: the Dining Room (Dynamic Neural Radiosity release) and other scenes with NVIDIA's Neural Radiance Cache, without a window. (C:/Projects/NRC_Scenes: a copy of C:/Projects/NRC_DiningRoom of 2026-12-29 with area lights, rough glass,
+ // media that scatter, parts that turn.)
+-//   DiningBench --scene <folder> --poses <file: five numbers a frame> --out <folder> --mode nrc|ref [--width N --height N --spp N --seed N]
++//   DiningBench --scene <folder> --poses <file: nine numbers a frame> --out <folder> --mode nrc|ref [--width N --height N --spp N --seed N]
+ //     --vertices N     vertices that scatter light, Mitsuba's max_depth - 1 (7)
+ //     nrc: every line of the poses is a frame; the cache learns in each of them. --save a,b,.. frames written as images; --mean a-b,c-d,.. means of frames;
+ //          --radiance X (maxExpectedAverageRadianceValue) --threshold X (termination heuristic) --iterations N (training iterations a frame) --rr 0|1
+@@ -384,10 +384,10 @@
+         nvrhi::BindingSetItem::StructuredBuffer_SRV(6, cellBuffer), nvrhi::BindingSetItem::StructuredBuffer_SRV(7, lightBuffer), nvrhi::BindingSetItem::Sampler(0, common->m_LinearWrapSampler), nvrhi::BindingSetItem::Texture_UAV(0, image) };
+     nvrhi::BindingSetHandle globalSet = device->createBindingSet(globalSetDesc, globalLayout);
+ 
+-    std::vector<std::array<double, 5>> poses;
++    std::vector<std::array<double, 9>> poses;
+     {
+         std::ifstream f(opt["poses"]);
+-        for (std::array<double, 5> v; f >> v[0] >> v[1] >> v[2] >> v[3] >> v[4];)
++        for (std::array<double, 9> v; f >> v[0] >> v[1] >> v[2] >> v[3] >> v[4] >> v[5] >> v[6] >> v[7] >> v[8];)
+             poses.push_back(v);
+         if (poses.empty())
+             Fail("no poses");
+--- NRC_Scenes/Samples/DiningBench/Shaders/Dining.hlsl	2026-12-29 20:11:46.702625600 +0900
++++ Baseline_Benchmark/src_lr3/Samples/DiningBench/Shaders/Dining.hlsl	2026-12-31 11:49:23.514356200 +0900
+@@ -136,9 +136,9 @@
+     return (3.535f * x + 2.181f * x * x) / (1 + 2.276f * x + 2.577f * x * x);
+ }
+ 
+-float FresnelDielectric(float c)
++float FresnelDielectric(float c, float eta)
+ {
+-    const float eta = 1.5f, ct = sqrt(max(0.f, 1 - (1 - c * c) / (eta * eta)));
++    const float ct = sqrt(max(0.f, 1 - (1 - c * c) / (eta * eta)));
+     const float s = (c - eta * ct) / (c + eta * ct), p = (ct - eta * c) / (ct + eta * c);
+     return .5f * (s * s + p * p);
+ }
+@@ -233,8 +233,8 @@
+     {
+         const float3 h = normalize(wi + wo);
+         const float d = MicroD(m.ggx, m.alpha, h), c = saturate(dot(wi, h));
+-        f = d * MicroG1(m.ggx, m.alpha, wi) * MicroG1(m.ggx, m.alpha, wo) / (4 * wi.z) * (m.type == 2 ? m.kd * FresnelConductor(c, m.eta, m.k) : FresnelDielectric(c).xxx);
+-        if (m.type == 1) f += m.kd / (1 - m.kd * m.fdrInt) / (1.5f * 1.5f * M_PI) * wo.z * Transmittance(m.row, wi.z) * Transmittance(m.row, wo.z);
++        f = d * MicroG1(m.ggx, m.alpha, wi) * MicroG1(m.ggx, m.alpha, wo) / (4 * wi.z) * (m.type == 2 ? m.kd * FresnelConductor(c, m.eta, m.k) : FresnelDielectric(c, m.ior).xxx);
++        if (m.type == 1) f += m.kd / (1 - m.kd * m.fdrInt) / (m.ior * m.ior * M_PI) * wo.z * Transmittance(m.row, wi.z) * Transmittance(m.row, wo.z);
+         pdf = share * MicroD(true, m.alpha, h) * MicroG1(true, m.alpha, wi) / (4 * wi.z); // directions are drawn from the visible GGX normals for both distributions
+     }
+     pdf += (1 - share) * wo.z / M_PI;
+@@ -376,7 +376,7 @@
+     if (c <= 0) return false;
+     pdf = (1 - g.envShare) * l.density * d2 / c;
+     light = l.radiance;
+-    distance *= 1 - 1e-4f;
++    distance *= 1 - 8.94e-4f; // as Mitsuba (ShadowEpsilon). With 1e-4 the round lamp of the living room hides 3 % of its own light from what is near it
+     return pdf > 0;
+ }
+ 
+--- NRC_Scenes/Scenes/export_parts.py	2026-12-29 20:09:03.856385400 +0900
++++ Baseline_Benchmark/src_lr3/Scenes/export_parts.py	2026-12-31 11:37:47.567562800 +0900
+@@ -35,7 +35,7 @@
+     return np.full(3, x)
+ 
+ 
+-def material(shape, media, absorbs):
++def material(shape, media, absorbs, pictures={}):
+     b = shape.bsdf(); text, q = str(b), {k: v for k, v in mi.traverse(b)}
+     two = text.startswith("TwoSided"); pre = "brdf_0." if two else ""
+     val = lambda *names: next((np.broadcast_to(np.array(q[pre + n], float).ravel(), 3).tolist() for n in names if pre + n in q), None)
+@@ -44,9 +44,10 @@
+     elif "RoughDielectric" in text: m.update(type=3, alpha=float(np.ravel(val("alpha", "alpha.value"))[0]), ior=float(np.ravel(q[pre + "eta"])[0]), eta=list(absorbs.get(shape.id(), [0., 0, 0])))
+     elif "RoughConductor" in text: m.update(type=2, alpha=float(val("alpha", "alpha.value")[0]), kd=val("specular_reflectance.value") or [1., 1, 1], eta=val("eta.value"), k=val("k.value"))
+     elif "RoughPlastic" in text:
+-        m.update(type=1, alpha=float(val("alpha", "alpha.value")[0]), kd=val("diffuse_reflectance.value")); m["fdr"], m["table"] = tables(m["alpha"], "ggx" if m["ggx"] else "beckmann")
++        m.update(type=1, alpha=float(val("alpha", "alpha.value")[0]), kd=val("diffuse_reflectance.value"), ior=float(np.ravel(q[pre + "eta"])[0])); m["fdr"], m["table"] = tables(m["alpha"], "ggx" if m["ggx"] else "beckmann", m["ior"])
+     elif "Diffuse" in text: m.update(kd=val("reflectance.value"))
+     else: raise SystemExit(f"{shape.id()}: an unknown material: {text[:300]}")
++    if m["kd"] is None: m.update(tex=pictures[shape.id()], kd=[1., 1, 1])                       # a bitmap: its file
+     if shape.is_emitter(): m["emission"] = np.broadcast_to(np.array(mi.traverse(shape.emitter())["radiance.value"], float).ravel(), 3).tolist()
+     return m
+ 
+@@ -69,7 +70,7 @@
+     return bad
+ 
+ 
+-def export(scene, out, media={}, absorbs={}, moves=(), turns=(), margin=.05, env_share=None):
++def export(scene, out, media={}, absorbs={}, moves=(), turns=(), margin=.05, env_share=None, pictures={}):
+     out = Path(out); out.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(1)
+     blob, views, acc, meshes, nodes, mats, index, gm, lights, shapes, box, tri = bytearray(), [], [], [], [], [], {}, [], [], [], {}, 0
+ 
+@@ -79,19 +80,23 @@
+         d = dict(bufferView=len(views) - 1, componentType=comp, count=len(a) if typ != "SCALAR" else a.size, type=typ)
+         if mm: d.update(min=a.min(0).tolist(), max=a.max(0).tolist())
+         acc.append(d); return len(acc) - 1
++    images, moves = [], [(r[0], r[1], (0., 0, 0), r[2]) if len(r) == 3 else r for r in moves]                       # (a move: from a at 0 to b at 1)
+     ar = lambda x, n: (np.array(x, np.float32) if len(x) else np.zeros(0, np.float32)).reshape(-1, n)
+     for s in scene.shapes():
+-        m = material(s, media, absorbs); key = json.dumps(m)
++        m = material(s, media, absorbs, pictures); key = json.dumps(m)
+         if key not in index:
+             index[key] = len(mats); mats.append(m); m["name"] = f"m{len(mats) - 1}_{re.sub('[^A-Za-z0-9]', '_', s.bsdf().id() or s.id())}"
+             gm.append(dict(name=m["name"], doubleSided=True, pbrMetallicRoughness=dict(metallicFactor=0., roughnessFactor=1.)))
+-            print(f"{m['name']:34s} type {m['type']} alpha {m['alpha']:.2f} {'two sides ' if m['twosided'] else ''}{'emits' if any(m['emission']) else ''}" + ("" if m["type"] == 4 else f"  largest relative difference to Mitsuba {checked(m, s.bsdf(), rng):.1e}"))
++            if m["tex"]:
++                f = Path(m["tex"]); images += [f.name] if f.name not in images else []; (out / f.name).write_bytes(f.read_bytes()); gm[-1]["pbrMetallicRoughness"]["baseColorTexture"] = dict(index=images.index(f.name))
++            print(f"{m['name']:34s} type {m['type']} alpha {m['alpha']:.2f} {'two sides ' if m['twosided'] else ''}{'emits' if any(m['emission']) else ''}" + ("" if m["type"] == 4 else f"  largest relative difference to Mitsuba {checked(dict(m, kd=np.array(s.bsdf().eval_diffuse_reflectance(si_of([0, 0, 1])))) if m['tex'] else m, s.bsdf(), rng):.1e}"))
+         if s.is_mesh(): t = mi.traverse(s); q = {k: np.array(t[k], np.uint32 if k == "faces" else np.float32) if len(t[k]) else np.zeros(0, np.float32) for k in ("vertex_positions", "faces", "vertex_normals", "vertex_texcoords")}
+         else:
+             M = np.array(mi.traverse(s)["to_world"].matrix); c = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]], float); n = np.cross(M[:3, 0], M[:3, 1]); n /= np.linalg.norm(n)
+             n = n * np.sign(n @ np.linalg.inv(M[:3, :3]).T @ np.array([0, 0, 1.]))                 # (Mitsuba turns the normal as a normal)
+             q = dict(vertex_positions=(c @ M[:3, :3].T + M[:3, 3]).ravel(), faces=np.array([0, 1, 2, 0, 2, 3]), vertex_normals=np.tile(n, 4), vertex_texcoords=((c[:, :2] + 1) / 2).ravel())
+         P, F, N, U = ar(q["vertex_positions"], 3), np.array(q["faces"], np.uint32).reshape(-1, 3), ar(q.get("vertex_normals", []), 3), ar(q.get("vertex_texcoords", []), 2)
++        if m["tex"]: k = next(k for k in mi.traverse(s.bsdf()).keys() if k.endswith("to_uv")); A = np.array(mi.traverse(s.bsdf())[k].matrix, float).reshape(3, 3) if np.size(np.array(mi.traverse(s.bsdf())[k].matrix)) == 9 else np.array(mi.traverse(s.bsdf())[k].matrix, float).reshape(4, 4)[[0, 1, 3]][:, [0, 1, 3]]; U = (np.concatenate([U, np.ones((len(U), 1))], 1) @ A.T)[:, :2].astype(np.float32)
+         flat = np.cross(P[F[:, 1]].astype(float) - P[F[:, 0]], P[F[:, 2]].astype(float) - P[F[:, 0]]); size = np.linalg.norm(flat, axis=1); keep = size > 0; F, flat, size = F[keep], flat[keep], size[keep]
+         if len(N) and s.is_mesh() and "face_normals = 1" in str(s): N = N[:0]
+         if not len(N): P, N, U, F = P[F.ravel()], np.repeat(flat / size[:, None], 3, 0).astype(np.float32), U[F.ravel()] if len(U) else U, np.arange(3 * len(F), dtype=np.uint32).reshape(-1, 3)
+@@ -103,7 +108,7 @@
+         meshes.append(dict(name=s.id(), primitives=[dict(attributes=at, indices=put(F.ravel().astype(np.uint32), "SCALAR", 5125, 34963), material=index[key])])); nodes.append(dict(name=s.id(), mesh=len(meshes) - 1)); box[s.id()] = P.min(0), P.max(0); tri += len(F)
+         if s.is_mesh() and away.mean() > .01: print(f"   {s.id()}: {100 * away.mean():.0f} % of the triangles face away from their normals")
+     (out / "dining.bin").write_bytes(blob)
+-    (out / "dining.gltf").write_text(json.dumps(dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, materials=gm, accessors=acc, bufferViews=views, buffers=[dict(uri="dining.bin", byteLength=len(blob))])))
++    (out / "dining.gltf").write_text(json.dumps(dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, materials=gm, **(dict(images=[dict(uri=n) for n in images], textures=[dict(source=i) for i in range(len(images))]) if images else {}), accessors=acc, bufferViews=views, buffers=[dict(uri="dining.bin", byteLength=len(blob))])))
+ 
+     # lights: a triangle is chosen by what it sends
+     total = sum((LUM @ L) * A.sum() for _, L, _, _, _, A in lights); rows = np.zeros((sum(len(x[5]) for x in lights), 16), np.float32); k, c = 0, 0.
+@@ -113,7 +118,7 @@
+     else: (out / "lights.bin").unlink(missing_ok=True)
+     rec = np.zeros((len(mats), 24 + RES), np.float32); ints = rec.view(np.uint32)
+     for i, m in enumerate(mats):
+-        ints[i, 0], ints[i, 1] = m["type"], m["twosided"] + 2 * m["ggx"]; rec[i, 2], rec[i, 3] = m["alpha"], m["fdr"]
++        ints[i, 0], ints[i, 1] = m["type"], m["twosided"] + 2 * m["ggx"] + 4 * bool(m["tex"]); rec[i, 2], rec[i, 3] = m["alpha"], m["fdr"]
+         rec[i, 4:7], rec[i, 7], rec[i, 8:11], rec[i, 12:15], rec[i, 16:19], rec[i, 19], rec[i, 20:20 + RES] = m["kd"], m["ior"], m["eta"], m["k"], m["emission"], (LUM @ np.array(m["emission"])) / total if total else 0, m["table"]
+     rec[:, :20 + RES].astype(np.float32).tofile(out / "materials.bin")
+ 
+@@ -131,13 +136,13 @@
+     # camera, bounds of every place the parts can reach, moving parts
+     q = mi.traverse(scene.sensors()[0]); M = np.array(q["to_world"].matrix); w, h = scene.sensors()[0].film().size(); sx = np.tan(np.radians(float(np.ravel(q["x_fov"])[0])) / 2); sy = sx * h / w
+     lo, hi = np.min([b[0] for b in box.values()], 0).astype(float), np.max([b[1] for b in box.values()], 0).astype(float)
+-    for name, _, b in moves: lo, hi = np.minimum(lo, box[name][0] + np.minimum(b, 0)), np.maximum(hi, box[name][1] + np.maximum(b, 0))
++    for name in {r[0] for r in moves}: lo, hi = np.minimum(lo, box[name][0] + sum(np.minimum(a, b) for n, _, a, b in moves if n == name)), np.maximum(hi, box[name][1] + sum(np.maximum(a, b) for n, _, a, b in moves if n == name))
+     f = lambda v: " ".join(f"{float(x):.9g}" for x in np.ravel(v)); far = lambda name: name in {r[0] for r in turns}
+     for name, _, axis, about, _ in turns:                                                   # (a circle around the axis)
+-        x = np.array([[box[name][i][0], box[name][j][1], box[name][k][2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)]) - np.array(about); r = np.linalg.norm(np.delete(x, axis, 1), axis=1).max(); up = sum(np.array(b) for n, _, b in moves if n == name) if moves else np.zeros(3)
++        x = np.array([[box[name][i][0], box[name][j][1], box[name][k][2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)]) - np.array(about); r = np.linalg.norm(np.delete(x, axis, 1), axis=1).max(); own = [(np.array(a, float), np.array(b, float)) for n, _, a, b in moves if n == name]; ends = [sum((np.minimum(a, b) for a, b in own), np.zeros(3)), sum((np.maximum(a, b) for a, b in own), np.zeros(3))]
+         for v in (0, 1):
+-            a, b = np.array(about) - r, np.array(about) + r; a[axis], b[axis] = box[name][0][axis], box[name][1][axis]; lo, hi = np.minimum(lo, a + v * up), np.maximum(hi, b + v * up)
++            a, b = np.array(about) - r, np.array(about) + r; a[axis], b[axis] = box[name][0][axis], box[name][1][axis]; lo, hi = np.minimum(lo, a + ends[v]), np.maximum(hi, b + ends[v])
+     lines = [f"eye {f(M[:3, 3])}", f"right {f(-M[:3, 0] * sx)}", f"up {f(M[:3, 1] * sy)}", f"forward {f(M[:3, 2])}", f"bounds {f(lo - margin)} {f(hi + margin)}", f"env_to_world {f(np.eye(3))}", f"env_share {share}", f"has_media {int(bool(media))}", f"box_filter {int('BoxFilter' in str(scene.sensors()[0].film()))}"]
+-    lines += [f"move {n} {g} 0 0 0 {f(b)}" for n, g, b in moves] + [f"turn {n} {g} {a} {f(p)} {f(d)}" for n, g, a, p, d in turns] + [f"light_shape {n}" for n in shapes] + [f"material {m['name']}" for m in mats]
++    lines += [f"move {n} {g} {f(a)} {f(b)}" for n, g, a, b in moves] + [f"turn {n} {g} {a} {f(p)} {f(d)}" for n, g, a, p, d in turns] + [f"light_shape {n}" for n in shapes] + [f"material {m['name']}" for m in mats]
+     (out / "scene.txt").write_text("\n".join(lines) + "\n")
+     print(f"{len(nodes)} shapes, {tri} triangles, {len(rows)} of them emit, environment {colour if e is not None else None}, {w} x {h}, bounds {lo} {hi}")
+--- NRC_Scenes/DiningRoom/export_scene.py	2026-12-28 10:28:48.000000000 +0900
++++ Baseline_Benchmark/src_lr3/DiningRoom/export_scene.py	2026-12-31 11:37:16.127732600 +0900
+@@ -52,22 +52,22 @@
+     s = D(m["ggx"], m["alpha"], h) * G1(m["ggx"], m["alpha"], wi, h) * G1(m["ggx"], m["alpha"], wo, h) / (4 * wi[2])
+     if m["type"] == 2: return s * F_cond(wi @ h, np.array(m["eta"]), np.array(m["k"]))
+     kd = np.array(m["kd"])
+-    return s * F_diel(wi @ h, 1.5) + kd / (1 - kd * m["fdr"]) / 1.5**2 / np.pi * wo[2] * T(m["table"], wi[2]) * T(m["table"], wo[2])
++    return s * F_diel(wi @ h, m.get("ior", 1.5)) + kd / (1 - kd * m["fdr"]) / m.get("ior", 1.5)**2 / np.pi * wo[2] * T(m["table"], wi[2]) * T(m["table"], wo[2])
+ 
+ def si_of(wi):
+     si = dr.zeros(mi.SurfaceInteraction3f); si.t = 1.; si.wi = mi.Vector3f(*wi); si.uv = [.37, .61]
+     return si
+ 
+-def tables(alpha, dist):
++def tables(alpha, dist, ior=1.5):
+     """Transmittance of the rough interface at 64 cosines and the internal reflectance, read out of Mitsuba's diffuse component."""
+     ctx = mi.BSDFContext(); ctx.type_mask = mi.BSDFFlags.DiffuseReflection
+     def f(kd, c):
+-        b = f.kept.setdefault(kd, mi.load_dict(dict(type="roughplastic", alpha=alpha, distribution=dist, int_ior=1.5, ext_ior=1., nonlinear=True, diffuse_reflectance=dict(type="rgb", value=kd))))
++        b = f.kept.setdefault(kd, mi.load_dict(dict(type="roughplastic", alpha=alpha, distribution=dist, int_ior=ior, ext_ior=1., nonlinear=True, diffuse_reflectance=dict(type="rgb", value=kd))))
+         s = np.sqrt(max(0, 1 - c * c)); return float(b.eval(ctx, si_of([s, 0, c]), mi.Vector3f(-s, 0, c))[0])
+     f.kept = {}
+     q = f(.9, .7) / f(.1, .7) / 9.                                       # (1 - .1 r) / (1 - .9 r)
+     r = (q - 1) / (.9 * q - .1)
+-    val = lambda c: np.sqrt(f(.5, c) * np.pi / c / (.5 / (1 - .5 * r) / 1.5**2))
++    val = lambda c: np.sqrt(f(.5, c) * np.pi / c / (.5 / (1 - .5 * r) / ior**2))
+     t = [0.] + [val(i / (RES - 1)) for i in range(1, RES)]
+     t[0] = 2 * val(.5 / (RES - 1)) - t[1]
+     return float(r), [float(x) for x in t]
+--- /dev/null	2026-12-31 11:51:33.000000000 +0900
++++ Baseline_Benchmark/src_lr3/Scenes/export_lr3.py	2026-12-31 11:37:47.588061300 +0900
+@@ -0,0 +1,19 @@
++"""export_lr3.py out: the living room (LR3) as this project trains on it (scene_local.xml), 640 x 360, box filter. Groups that move and how far: experiments/coflo140c/moves.json, "ranges" (inside of them the generators are trained). Motion numbers: 0, 1 table x, z; 2 table's turn, from -1 to 1 times 45 degrees;
++3 sofa z; 4 vase x; 5, 6 picture x, y; 7, 8 plant x, z; all but the turn from 0 to 1 between the ends of their range."""
++import json, sys
++from pathlib import Path
++import xml.etree.ElementTree as ET
++import mitsuba as mi
++mi.set_variant("scalar_rgb")
++import numpy as np
++from export_parts import export
++XML = "C:/Projects/ReST-GI/results/coflo140a/from69/scene_lr3_local/scene_local.xml"; M = json.loads(Path("C:/Projects/ReST-GI/experiments/coflo140c/moves.json").read_text())["lr3"]; MIDDLE = [float(x) for x in sys.argv[2].split(",")]
++root = ET.parse(XML).getroot(); files = {b.get("id"): next((e.get("value") for e in b.iter("string") if e.get("name") == "filename"), None) for b in root.findall("bsdf")}; pictures = {s.get("id"): files[s.find("ref").get("id")] for s in root.findall("shape") if s.find("ref") is not None and files.get(s.find("ref").get("id"))}
++moves, turns, k = [], [], 0
++for g in ("table", "sofa", "vase", "picture", "plant"):
++    for a, (lo, hi) in M["ranges"][g].items():
++        for n in M["groups"][g]["shapes"]:
++            if a == "turn": turns.append((n, k, 1, MIDDLE, hi)); assert lo == -hi
++            else: e = np.eye(3)["xyz".index(a)]; moves.append((n, k, (lo * e).tolist(), (hi * e).tolist()))
++        print(k, g, a, lo, hi); k += 1
++export(mi.load_file(XML, resx=640, resy=360), sys.argv[1], moves=moves, turns=turns, pictures=pictures)

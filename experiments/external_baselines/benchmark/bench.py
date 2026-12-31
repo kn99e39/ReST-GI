@@ -7,7 +7,7 @@ each run the programs that compute on the card are listed: a run beside another 
 import json, os, subprocess, sys, time
 from pathlib import Path
 
-ROOT = Path("C:/Projects/Baseline_Benchmark"); LOCK = "/c/Projects/ReST-GI/results/coflo150a/gpu.sh"; BASH = "C:/Program Files/Git/bin/bash.exe"
+ROOT = Path(os.environ.get("BENCH_ROOT", "C:/Projects/Baseline_Benchmark")); LOCK = "/c/Projects/ReST-GI/results/coflo150a/gpu.sh"; BASH = "C:/Program Files/Git/bin/bash.exe"
 FIELDS = "clocks.sm,clocks.mem,temperature.gpu,power.draw,pstate,memory.used,utilization.gpu"
 OURS = ("DiningBench.exe",)
 
@@ -20,12 +20,20 @@ def others(): return [l.strip() for l in smi("compute-apps", "pid,process_name")
 def run(e):
     out = ROOT / "runs" / e["id"]; done = out / "meta.json"
     if done.exists() and json.loads(done.read_text())["exit"] == 0: return "kept"
-    out.mkdir(parents=True, exist_ok=True); w, h = e["size"]; before, there = card(), others()
+    out.mkdir(parents=True, exist_ok=True); w, h = e["size"]; there = others()
+    for _ in range(60):          # (a program that has just ended can still be listed)
+        if not there: break
+        time.sleep(2); there = others()
+    before = card()
     if there: raise SystemExit(f"another program computes on the card: {there}; nothing is started")
     args = ["./DiningBench.exe", "--scene", str(ROOT / "media" / e["camera"] / e["media"]).replace("\\", "/"), "--poses", str(ROOT / "poses" / e["poses"]).replace("\\", "/"), "--out", str(out).replace("\\", "/"), "--width", str(w), "--height", str(h),
             "--mode", e["mode"], "--spp", str(e["spp"]), "--seed", str(e["seed"]), "--vertices", str(e["depth"] - 1), *e["args"], *(["--save", e["save"]] if e["save"] else [])]
+    cwd = ROOT / "bin" / e["program"]
+    if e["program"] == "falcor":          # ReSTIR PT Enhanced (../restirpt_enhanced): the entry as a file for its runner
+        x = dict(root=ROOT.as_posix(), scene=e["scene"], camera=e["camera"], poses=(ROOT / "poses" / e["poses"]).as_posix(), out=out.as_posix(), save=[int(k) for k in e["save"].split(",")] if e["save"] else [], mode="restir", spp=e["spp"], bounces=e["depth"] - 1, seed=e["seed"], box=e["scene"] == "lr3", **e["falcor"])
+        (out / "spec.json").write_text(json.dumps(x, indent=1)); cwd = Path(__file__).resolve().parents[1] / "restirpt_enhanced"; args = [BASH, "falcor_run.sh", (out / "spec.json").as_posix()]
     t = time.time()
-    with open(out / "log.txt", "w") as log: code = subprocess.run([BASH, LOCK, "-t", str(e.get("limit", 170)), *args], cwd=ROOT / "bin" / e["program"], stdout=log, stderr=subprocess.STDOUT).returncode
+    with open(out / "log.txt", "w") as log: code = subprocess.run([BASH, LOCK, "-t", str(e.get("limit", 170)), *args], cwd=cwd, stdout=log, stderr=subprocess.STDOUT).returncode
     after, there = card(), others(); done.write_text(json.dumps(dict(entry=e, command=args, exit=code, seconds=round(time.time() - t, 2), before=before, after=after, alone=not there, beside=there), indent=1)); return f"exit {code}, {time.time() - t:.1f} s" + ("" if not there else f", NOT ALONE: {there}")
 
 
