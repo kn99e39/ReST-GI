@@ -1,0 +1,30 @@
+{
+ "worklog": "docs/worklogs/162_WORKLOG_THREE_SPACESHIP_SCENES_AGAINST_NRC_AND_PATH_TRACING.md",
+ "files": {
+  "01_image_against_time.png": "9b7e283da7e0a35b829dc458e5ebf7bd373f94dc7bd431280c95decb06a9186b",
+  "02_original_frame_0.png": "e5486cb6f5e4d36ac89c3452c26773618ec693dfcfcf63c71b78291a3aa01563",
+  "03_pillars_frame_0.png": "18a829d746f7429a4d5a8837f6e3ddb97ff8110392ab5393b9cf1a543ca443a9",
+  "04_floor_frame_0.png": "44a90fe3f908f3f12b4bafdea662a5352c664a8d0223b35da77f31b0d670bb38",
+  "index.html": "4157f680b7ff59dc4223754c16193b2d6bb038009727e9e1777790ea3713753d",
+  "index.pdf": "cca4311d06a78e47fe9d21b25dad3c2bd468e9f927635fffa1e98382206f3c0c",
+  "summary.json": "f41e405081c885149157b6502163e5aabc4d0acfe93954e9bbe30f1966a3303a"
+ },
+ "made_from": {
+  "C:/Projects/ReST-GI/results/coflo162/three/table.json": "569cb113fad757e368c68b4d915b2337541964c62489e1745bab955f73a0d1a3",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_original_gen.npz": "db1ee7df570885cd6cb6b469bf2b1f0963c73087b256474d99e97e91c73adaa9",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_original_plain.npz": "9f625196ca1c44b5e2eb3b23314710361c6f97c9a5c777ab0de40895f7c823af",
+  "C:/Projects/NRC_Scenes/Scenes/runs/denoised_Spaceship.npz": "f8a6c58e0c256169cd562f6ef977091dd016b4b98c4e68d477fb62a08f2fa7a4",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_pillars_gen.npz": "e38c1965df66b1a2e4aa2138212d9d2feb5d5fa90aa235a44936988de935d2c1",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_pillars_plain.npz": "dc48efc917f426397a9e2410950e9f585937f4de8d65b4ef75040efcba2d8f6c",
+  "C:/Projects/NRC_Scenes/Scenes/runs/denoised_SpaceshipPillars.npz": "37a555186272775d24a233e035e69cbcb75b5ce1e89bbf515a542645919aab3d",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_floor_gen.npz": "01a53d39e4125805791222c1d4eb3481148e166edd2bf199ca2603e436c656df",
+  "C:/Projects/ReST-GI/results/coflo162/three/against_floor_plain.npz": "2221c1bf1d643702c08d4130ed3945c1c5c4a7061cf829f5c06261eb32e9e311",
+  "C:/Projects/NRC_Scenes/Scenes/runs/denoised_SpaceshipPillarsFloor.npz": "88ce4718f064eca7325bb9361dab469e4074d5389f0c393a34d2846766c16b15",
+  "C:/Projects/ReST-GI/results/coflo162/three/reconstructor_original.pt": "2278464c4af91806a1036e497cee54411305f1f8e5bb4c5694da2009450e6a7e",
+  "C:/Projects/ReST-GI/results/coflo162/three/reconstructor_pillars.pt": "4eef4b0c4f0dc8c5cfd4b6c01f03b3d68dd70fe93e49f58b58c4751b19505446",
+  "C:/Projects/ReST-GI/results/coflo162/three/reconstructor_floor.pt": "bd2f753d4f929f9e46e656bee415724e9d211265cffe8796d567cfd357452189",
+  "C:/Projects/ReST-GI/results/coflo140e/trained/original_many_1.pt": "1f04cd7237a1c4b0fe0ece92670e4bdf4a0e3bf0afa30fa33a8e96fc77e88509",
+  "C:/Projects/ReST-GI/results/coflo140e/trained/pillars_many_1.pt": "271a514aed82de2b8b19addb6b5f08c954d0b52627ac64c017ec132eb494fd87",
+  "C:/Projects/ReST-GI/results/coflo140e/trained/floor_many_1.pt": "eaea453e6a0da9a4fc65e34073f9c964f10ae76097924f3a7d58992729a06e58"
+ }
+}
