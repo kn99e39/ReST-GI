@@ -30,7 +30,12 @@ if NAME == "dining":
 elif NAME == "lr3":
     s = LR.Scene("lr3").compile(); model = LR.GT.load(os.environ["OURS_LR3_MODEL"])[0].requires_grad_(False) if os.environ["OURS_GENERATOR"] == "1" else None; Q = LR.MOVES["lr3"]["ranges"]; at = lambda g, a, x: Q[g][a][0] + (Q[g][a][1] - Q[g][a][0]) * x
     shelf = next(x for x in s.adapter.mitsuba_scene.shapes() if x.id() == "WhitePaint_0001").bbox(); assert abs(float(np.array(shelf.max).ravel()[2]) + .001) < 1e-5, "the shelf is not off the wall"
-    groups = lambda x: dict(table=([at("table", "x", x[0]), 0, at("table", "z", x[1])], 45. * x[2]), sofa=([0, 0, at("sofa", "z", x[3])], 0.), vase=([at("vase", "x", x[4]), 0, 0], 0.), picture=([at("picture", "x", x[5]), at("picture", "y", x[6]), 0], 0.), plant=([at("plant", "x", x[7]), 0, at("plant", "z", x[8])], 0.))
+
+
+    def still(v):          # the vase stands: its number, 1.2 / 1.55 in twelve digits, gives -1.5e-13 m, for which the renderer takes it for a thing that moves (protocol, amendment 8)
+        assert abs(v) < 1e-9
+        return 0.
+    groups = lambda x: dict(table=([at("table", "x", x[0]), 0, at("table", "z", x[1])], 45. * x[2]), sofa=([0, 0, at("sofa", "z", x[3])], 0.), vase=([still(at("vase", "x", x[4])), 0, 0], 0.), picture=([at("picture", "x", x[5]), at("picture", "y", x[6]), 0], 0.), plant=([at("plant", "x", x[7]), 0, at("plant", "z", x[8])], 0.))
     place = lambda x, **k: s.place(groups(x), mitsuba=k.get("mitsuba", False)); place([.5, 1, 0, .45 / .55, 1.2 / 1.55, .5, .5, .5, 1], mitsuba=True); adapter = s.adapter; net = os.environ.get("OURS_LR3_NET"); what = dict(model=os.environ["OURS_LR3_MODEL"], reconstructor=net)
     r = LR.FirstHitRenderer(s.adapter, s.carrier, s.operators, s.spatial, model, (s.features, s.frame), **(dict(reconstructor=net) if net else {}))
 else:
@@ -48,7 +53,7 @@ def seen(camera):
 
 views = {c: seen(c) for c in {e["camera"] for e in E}}; poses = {p: np.loadtxt(ROOT / "poses" / p) for p in {e["poses"] for e in E}}; k = 0; x0 = next(iter(poses.values())); standing = getattr(r.points, "standing", None)
 while k < 20 or standing is not None and standing.count < standing.passes: place(x0[k % len(x0)]); r.update(); r.image(1, 5); k += 1
-print(time.strftime("%T"), f"warm after {k} builds", flush=True)
+print(time.strftime("%T"), f"warm after {k} builds; taken for things that move:", ", ".join(sorted(str(r.tracer.shape_ids[q]) for q in r.tracer.loose)), flush=True)
 for i, e in enumerate(E):
     out = ROOT / "runs" / e["id"]; out.mkdir(parents=True, exist_ok=True); x, view, save = poses[e["poses"]], views[e["camera"]], {int(q) for q in e["save"].split(",")} if e["save"] else set(); how = {} if e["reconstructor"] else dict(reconstructor=None); ms = []; before, t0 = card(), time.time()
     beside = [q for q in others() if not q.startswith(f"{os.getpid()},")]; torch.cuda.empty_cache()
