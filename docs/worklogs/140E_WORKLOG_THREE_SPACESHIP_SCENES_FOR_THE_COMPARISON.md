@@ -33,15 +33,58 @@ Weights (sha256): original b53ddcd4.., pillars 1edd7699.., floor b4eba520.. (`re
 
 ## 2. What the second stage waits for
 
-- **The form factors change** with the repair of WL158F (things that lie in one another: the pillars reach 3.6 cm into the floor): by 6.6 to 7 % in these three scenes, by the measurement of its session. Weights made before it do not belong to the renderer after it; the traced light stays valid, as it depends on the carriers alone. Merged on 2026-12-31 (`27b14141`); the first stage is made again once the patches are settled.
-- **The size of the floor's patches** (5 m now). Measured by the same session on the repaired code: frame 0, every order composed, 256 samples, no Reconstructor; the time is that of a frame in motion at four samples without generator and Reconstructor.
+- **The form factors change** with the repair of WL158F (things that lie in one another: the pillars reach 3.6 cm into the floor): by 6.6 to 7 % in these three scenes, by the measurement of its session. Weights made before it do not belong to the renderer after it; the traced light stays valid, as it depends on the carriers alone. Merged on 2026-12-31 (`27b14141`); the first stage is made again on it (section 3).
+- **The size of the floor's patches** (5 m now). Measured by the same session on the repaired code: frame 0, every order composed, 256 samples, no Reconstructor; the time is that of a frame in motion at four samples on `27b14141`, without generator, with the Reconstructor.
 
 | | patches | image | error in blocks | time |
 | --- | --- | --- | --- | --- |
-| original, 5 m / 2.5 m | 4,516 / 6,886 | 39.73 / 39.80 dB | 1.29 / 1.26 % | 16.8 / 19.7 ms |
-| pillars, 5 m / 2.5 m | 8,228 / 10,598 | 38.90 / 39.12 dB | 1.28 / .96 % | 23.9 / 28.0 ms |
-| floor, 5 m / 2.5 m | 8,228 / 10,598 | 37.70 / 38.63 dB | 2.73 / 1.80 % | 24.0 / 28.1 ms |
+| original, 5 m / 2.5 m | 4,516 / 6,886 | 39.73 / 39.80 dB | 1.29 / 1.26 % | 13.9 / 14.8 ms |
+| pillars, 5 m / 2.5 m | 8,228 / 10,598 | 38.90 / 39.12 dB | 1.28 / .96 % | 17.3 / 19.1 ms |
+| floor, 5 m / 2.5 m | 8,228 / 10,598 | 37.70 / 38.63 dB | 2.73 / 1.80 % | 17.5 / 19.1 ms |
 
-  1.25 m does not fit the 12 GB that a program may take on the owner's PC; 2.5 m needs 11.6 of them with every order composed. Another size means other carriers (at hand: `results/spaceship/three/*_fine2`), and with them new light. The owner, 2026-12-31: both sizes are values set by hand; neither is chosen, and the second stage waits for that question. (The error in blocks of the original scene, 1.29 % here and .93 % in section 1, differs by the script that measures it, not by the code.)
+  The times first given for this table (16.8 / 19.7, 23.9 / 28.0, 24.0 / 28.1 ms) were wrong for the purpose: they were taken in the first 56 builds of a renderer, while the light past the standing shapes was still being gathered. 2.5 m costs .9 to 1.8 ms, not 3 to 4.
+
+  1.25 m does not fit the 12 GB that a program may take on the owner's PC; 2.5 m needs 11.6 of them with every order composed. Another size means other carriers (at hand: `results/spaceship/three/*_fine2`), and with them new light. The owner, 2026-12-31: both sizes are values set by hand; then, to the session of WL158F, before the times were put right: the present sizes stay for now ("일단 A로 두고"), and what refining the light by an error bound at every build could bring is estimated there, not built. The second stage goes on with 5 m. (The error in blocks of the original scene, 1.29 % here and .93 % in section 1, differs by the script that measures it, not by the code.)
+
+## 3. The first stage again, and the light of the second
+
+Code `27b14141`, the same carriers and, for the first stage, the same light; LabServer69 from 08:49 on (its clock), `worker.sh` and `second.sh`.
+
+**Where the noise is** (`parts.py`, two placements of the training, one trace of each part): on the patches of the ship, original scene, packets that the lamps send towards the ship 15 and 12 %, all others 8 and 8 %; pillars 8 and 7 against **29 and 24 %**; floor 5 and 5 against **17 and 17 %**. In the scenes with pillars 36 to 41 % of the ship's light comes by way of pillars and floor. The second stage therefore traces the others three times a placement there, once in the original scene. A trace takes 2.0 to 2.9 s with three programs beside each other.
+
+**The first stage on `27b14141`** (weights trained again, 3,000 steps, seed 1; pictures as in section 1):
+
+| | original | pillars | floor |
+| --- | --- | --- | --- |
+| no learned light | 1.44 %, 39.36 dB, 99.6 % | 2.93 %, 37.74 dB, 97.7 % | 5.58 %, 33.62 dB, 95.1 % |
+| **generator** | **.98 %, 39.71 dB, 100.1 %** | **1.11 %, 39.01 dB, 99.9 %** | **2.23 %, 38.29 dB, 100.4 %** |
+| every order | .93 %, 39.67 dB, 99.9 % | 1.25 %, 38.89 dB, 98.9 % | 2.71 %, 37.75 dB, 97.9 % |
+| light per patch on the held record: all / ship, where the camera reads it | 2.8 / 6.7 % | 2.0 / 19.6 % | 1.5 / 15.6 % |
+
+The repair of WL158F shows at the feet of the pillars, whose dark band is all but gone; the generator is .4 dB better in the floor scene. Under the ship the floor stays too bright with the generator (floor patches of 5 m). Weights: `results/coflo140e/trained/*_rest_2.pt` (sha256: original 06814913.., pillars 009ad0ea.., floor 5b257220..).
+
+## 4. Second stage: 1,500 placements
+
+Shifts of +-1 in x and z, rise 0 to .6, any turn (seed 1601); 8 held placements in two halves of twelve and more traces (seed 1602); 6,000 steps, four a record, seed 1. The motion of the comparison (rise up to .3, turn up to 30 degrees) lies inside.
+
+| light per patch, held placements | original | pillars | floor |
+| --- | --- | --- | --- |
+| ship, where the camera reads it | 12.6 % | @@P@@ | @@F@@ |
+| chain surfaces / canopy | 16.3 / 6.2 % | | |
+| floor, backdrop / pillars | 18.7 % / none | | |
+| light in all | 1.022 | | |
+| training | 11 minutes | | |
+
+(Original scene in worklog 140C, former partition and form factors: 11.7, 15.3 / 6.2, 18.8 %.)
+
+Pictures (`moments.py`): frames 0, 16 and 32 of the motion one after the other in one renderer, 256 samples, no Reconstructor, against path tracing with 32,768 samples:
+
+| original | frame 0 | frame 16 | frame 32 |
+| --- | --- | --- | --- |
+| no learned light | 1.44 %, 39.36 dB | 1.01 %, 39.09 dB | .98 %, 39.43 dB |
+| **generator** | **.98 %, 39.71 dB** | **.96 %, 39.21 dB** | **.93 %, 39.53 dB** |
+| every order | .93 %, 39.67 dB | .96 %, 39.18 dB | .92 %, 39.51 dB |
+
+At frame 0 the weights of 1,500 placements give what those of the single placement gave. Weights: `results/coflo140e/trained/original_many_1.pt` (sha256 1f04cd72..).
 
 Reviewer package of the first stage: `evaluation/140E` (`experiments/coflo140d/report140.py`).
