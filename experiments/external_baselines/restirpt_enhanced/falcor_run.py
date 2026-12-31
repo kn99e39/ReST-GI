@@ -1,6 +1,6 @@
 """falcor_run.py: Falcor 9 (path tracing or ReSTIR PT Enhanced) on a scene of the benchmark, without a window.
 
-    falcor_run.sh <spec.json>       spec: {"root", "scene", "camera", "poses" (file), "out", "save": [frames], "mode": "ref" | "restir", "spp", "bounces" (events that scatter, as --vertices of DiningBench), "frames" (all poses by default), "pattern", "box": true (a scene with a box filter), "options": {..}, "hold": n, "mean_from": n (restir: frame_00000 is the mean of the frames from there on)}
+    falcor_run.sh <spec.json>       spec: {"root", "scene", "camera", "poses" (file), "out", "save": [frames], "mode": "ref" | "restir", "spp", "bounces" (events that scatter, as --vertices of DiningBench), "frames" (all poses by default), "pattern", "box": true (a scene with a box filter), "options": {..}, "sub": n, "hold": n, "mean_from": n (restir: frame_00000 is the mean of the frames from there on)}
 
 ref: the pose of the first frame, ``hold`` frames of ``spp`` samples averaged (outputs frame_00000.f32). restir: every pose of the file in turn, one after another; frames.csv has the wall clock of a frame, from the edit of the scene to the idle device. Images as DiningBench writes them (RGBA float32)."""
 import json, os, sys, time
@@ -17,9 +17,11 @@ options = dict(samplesPerPixel=S["spp"], maxSurfaceBounces=B, maxDiffuseBounces=
 pattern = S.get("pattern", "Tent"); pattern = "Box" if pattern == "Tent" and S.get("box") else pattern
 g.create_pass("V", "VBufferRT", dict(samplePattern=pattern, sampleCount=0 if pattern != "Center" else 1, useAlphaTest=False)); g.create_pass("P", "PathTracer", options)
 for a, b in (("V.vbuffer", "P.vbuffer"), ("V.viewW", "P.viewW"), ("V.mvec", "P.mvec")): g.add_edge(a, b)
-g.mark_output("P.color"); T.render_graph = g
+sub, last = S.get("sub", 1), "P.color"          # sub: an image is the mean of so many frames of Falcor at one pose, each with its own jitter
+if sub > 1: g.create_pass("A", "AccumulatePass", dict(enabled=True, precisionMode="Single", autoReset=False)); g.add_edge("P.color", "A.input"); last = "A.output"
+g.mark_output(last); T.render_graph = g
 t = time.time(); T.load_scene(str(Path(__file__).with_name("scene.pyscene"))); T.clock.framerate = FPS; T.clock.pause(); n = len(np.loadtxt(S["poses"], ndmin=2)); print(f"loaded in {time.time() - t:.1f} s, {n} poses", flush=True)
-image = lambda: np.asarray(T.render_graph.get_output("P.color").to_numpy()).reshape(h, w, -1)[..., :3].astype(np.float64)
+image = lambda: np.asarray(T.render_graph.get_output(last).to_numpy()).reshape(h, w, -1)[..., :3].astype(np.float64)
 def write(k, x): np.concatenate([x, np.ones((h, w, 1))], 2).astype(np.float32).tofile(out / f"frame_{k:05d}.f32")
 if not restir:
     total = 0.; T.clock.frame = 0; t = time.time()
@@ -28,7 +30,10 @@ if not restir:
 else:
     ms, total = [], 0.
     for k in range(min(n, S.get("frames", n))):
-        device.wait(); t = time.perf_counter(); T.clock.frame = k; T.frame(); device.wait(); ms.append(1e3 * (time.perf_counter() - t))
+        device.wait(); t = time.perf_counter(); T.clock.frame = k
+        if sub > 1: g.get_pass("A").reset()
+        for _ in range(sub): T.frame()
+        device.wait(); ms.append(1e3 * (time.perf_counter() - t))
         if k in S["save"]: write(k, image())
         if k >= S.get("mean_from", 1 << 30): total = total + np.nan_to_num(image(), posinf=0., neginf=0.)
     if "mean_from" in S: write(0, total / (len(ms) - S["mean_from"]))

@@ -3,7 +3,7 @@
     python summary.py C:/Projects/Baseline_Benchmark [processes]
 
 scores.json   {run id: {raw | denoised: {measure: mean over the scored frames}}}, kept and only added to
-stay.json     error that stays without noise, from products of independent trajectories (seeds 1 to 8): {scene_camera_motion/method_samples: {raw | denoised: {E, E_64, seeds}}}
+stay.json     error that stays without noise, from products of independent trajectories (seeds 1 to 8): {scene_camera_motion/method_samples: {raw | denoised: {E, E_64, E_open, E_64_open, seeds}}}. E, E_64: of images cut at the reference's 99.9th percentile, so that noise that is cut leaves something even of path tracing; _open: nothing is cut
 flicker.json  rms of x_t - (x_(t-1) + x_(t+1)) / 2 on the shown image (sRGB, white 1), over the pixels whose guides (albedo, normal) change by less than .02 over the three frames
 times.json    {scene/method_samples: {median, p95, frames, spread of the five medians, clocks}}"""
 import json, re, sys
@@ -40,10 +40,10 @@ def stay(group):
     for what in ("raw", "denoised"):
         X = [images(d, what) for d in ds]; X = [x for x in X if x]
         if len(X) < 2: continue
-        e = {"E": [], "E_64": []}; n = len(X)
+        e = {"E": [], "E_64": [], "E_open": [], "E_64_open": []}; n = len(X)
         for k in X[0]:
-            a, b = (z.astype(np.float64) for z in halves(ds[0].parent.name, k)); c = np.percentile((a + b) / 2, 99.9); x = np.stack([np.minimum(np.nan_to_num(q[k], posinf=0., neginf=0.), c) for q in X]); a, b = np.minimum(a, c), np.minimum(b, c)
-            for q, f in (("E", lambda z: z), ("E_64", lambda z: blocks(z, 64))):
+            a, b = (z.astype(np.float64) for z in halves(ds[0].parent.name, k)); c = np.percentile((a + b) / 2, 99.9); x = np.stack([np.nan_to_num(q[k], posinf=0., neginf=0.) for q in X]); cut, fine, coarse = (lambda z: np.minimum(z, c)), (lambda z: z), (lambda z: blocks(z, 64))
+            for q, f in (("E", cut), ("E_64", lambda z: coarse(cut(z))), ("E_open", fine), ("E_64_open", coarse)):
                 y, A, B = np.stack([f(z) for z in x]), f(a), f(b); s = y.sum(0); e[q].append(((s - n * A) * (s - n * B) - ((y - A) * (y - B)).sum(0)).sum() / (n * (n - 1)) / (A * B).sum())
         out[what] = {q: float(np.mean(v)) for q, v in e.items()} | dict(seeds=n)
     return name, out

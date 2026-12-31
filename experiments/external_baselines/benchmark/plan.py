@@ -23,6 +23,9 @@ def entry(kind, scene, cond, method, spp, seed, args, save, tag=""):
                 gi=1, program="transgi" if method == "transgi" else "ddgi" if method.startswith("ddgi") or method == "direct" else "nrc_dining" if scene == "dining" else "nrc", mode="ref" if ref else "nrc" if method == "nrc" else "ddgi", args=args + (["--passes", str(passes)] if ref else []), save=save)
 
 
+def drawn(kind, scene, cond, spp, seed, save): return entry(kind, scene, cond, "transgi", spp, seed, [], save, "D") | dict(direct="drawn", method="transgiD")          # (amendment 3)
+
+
 def main():
     scenes, dev, sealed = list(C["scenes"]), ("own", "dev"), (("c1", "m1"), ("c1", "m2")); out = []
     if sys.argv[2] == "choose":

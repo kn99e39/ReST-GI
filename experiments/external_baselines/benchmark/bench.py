@@ -30,7 +30,7 @@ def run(e):
             "--mode", e["mode"], "--spp", str(e["spp"]), "--seed", str(e["seed"]), "--vertices", str(e["depth"] - 1), *e["args"], *(["--save", e["save"]] if e["save"] else [])]
     cwd = ROOT / "bin" / e["program"]
     if e["program"] == "falcor":          # ReSTIR PT Enhanced (../restirpt_enhanced): the entry as a file for its runner
-        x = dict(root=ROOT.as_posix(), scene=e["scene"], camera=e["camera"], poses=(ROOT / "poses" / e["poses"]).as_posix(), out=out.as_posix(), save=[int(k) for k in e["save"].split(",")] if e["save"] else [], mode="restir", spp=e["spp"], bounces=e["depth"] - 1, seed=e["seed"], box=e["scene"] == "lr3", **e["falcor"])
+        x = dict(root=ROOT.as_posix(), scene=e["scene"], camera=e["camera"], poses=(ROOT / "poses" / e["poses"]).as_posix(), out=out.as_posix(), save=[int(k) for k in e["save"].split(",")] if e["save"] else [], mode="restir", spp=1 if e.get("sub") else e["spp"], sub=e["spp"] if e.get("sub") else 1, bounces=e["depth"] - 1, seed=e["seed"], box=e["scene"] == "lr3", **e["falcor"])
         (out / "spec.json").write_text(json.dumps(x, indent=1)); cwd = Path(__file__).resolve().parents[1] / "restirpt_enhanced"; args = [BASH, "falcor_run.sh", (out / "spec.json").as_posix()]
     t = time.time()
     with open(out / "log.txt", "w") as log: code = subprocess.run([BASH, LOCK, "-t", str(e.get("limit", 170)), *args], cwd=cwd, stdout=log, stderr=subprocess.STDOUT).returncode

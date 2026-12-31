@@ -684,7 +684,7 @@ index 64ee71a..9a39444 100644
          };
  
 diff --git a/Source/RenderPasses/GBuffer/GBufferBase.cpp b/Source/RenderPasses/GBuffer/GBufferBase.cpp
-index 97e8f88..7b44be2 100644
+index 97e8f88..778027e 100644
 --- a/Source/RenderPasses/GBuffer/GBufferBase.cpp
 +++ b/Source/RenderPasses/GBuffer/GBufferBase.cpp
 @@ -25,6 +25,7 @@
@@ -695,41 +695,46 @@ index 97e8f88..7b44be2 100644
  #include "GBufferBase.h"
  #include "GBuffer/GBufferRaster.h"
  #include "GBuffer/GBufferRT.h"
-@@ -198,6 +199,33 @@ void GBufferBase::setScene(RenderContext* pRenderContext, const ref<Scene>& pSce
+@@ -198,6 +199,38 @@ void GBufferBase::setScene(RenderContext* pRenderContext, const ref<Scene>& pSce
  }
  
  
-+/** Halton points, moved so that they are spread as a tent filter of radius one pixel. Not part of Falcor. */
++/** Halton points, moved so that they are spread as a tent filter of radius one pixel, or evenly in the pixel. Runs that differ in the first seed
++    (environment variable, read at every frame) take other points. Not part of Falcor (ReST-GI baseline benchmark). */
 +class TentSamplePattern : public CPUSampleGenerator
 +{
 +public:
-+    TentSamplePattern(uint32_t sampleCount, bool box) : mpPoints(HaltonSamplePattern::create(sampleCount)), mBox(box)
-+    {
-+        // Runs that differ in the first seed take other points.
-+        if (const char* seed = std::getenv("FALCOR_BENCH_SEED"))
-+            for (unsigned long i = 0; i < std::strtoul(seed, nullptr, 10); ++i)
-+                mpPoints->next();
-+    }
-+    virtual uint32_t getSampleCount() const override { return mpPoints->getSampleCount(); }
-+    virtual void reset(uint32_t startID = 0) override { mpPoints->reset(startID); }
++    TentSamplePattern(uint32_t sampleCount, bool box) : mBox(box) {}
++    virtual uint32_t getSampleCount() const override { return 0; }
++    virtual void reset(uint32_t startID = 0) override { mIndex = 0; }
 +    virtual float2 next() override
 +    {
-+        const float2 p = mpPoints->next();
-+        if (mBox)
-+            return p;
++        const char* seed = std::getenv("FALCOR_BENCH_SEED");
++        const uint32_t index = (seed ? (uint32_t)std::strtoul(seed, nullptr, 10) : 0u) + mIndex++;
++        auto halton = [](uint32_t i, uint32_t base)
++        {
++            double r = 0, f = 1;
++            for (; i > 0; i /= base)
++            {
++                f /= base;
++                r += f * (i % base);
++            }
++            return (float)r;
++        };
 +        auto tent = [](float u) { return u < .5f ? std::sqrt(2.f * u) - 1.f : 1.f - std::sqrt(2.f - 2.f * u); };
-+        return {tent(p.x + .5f), tent(p.y + .5f)};
++        const float2 p = {halton(index, 2), halton(index, 3)};
++        return mBox ? p - 0.5f : float2(tent(p.x), tent(p.y));
 +    }
 +
 +private:
-+    ref<HaltonSamplePattern> mpPoints;
++    uint32_t mIndex = 0;
 +    bool mBox;
 +};
 +
  static ref<CPUSampleGenerator> createSamplePattern(GBufferBase::SamplePattern type, uint32_t sampleCount)
  {
      switch (type)
-@@ -210,6 +238,10 @@ static ref<CPUSampleGenerator> createSamplePattern(GBufferBase::SamplePattern ty
+@@ -210,6 +243,10 @@ static ref<CPUSampleGenerator> createSamplePattern(GBufferBase::SamplePattern ty
          return HaltonSamplePattern::create(sampleCount);
      case GBufferBase::SamplePattern::Stratified:
          return StratifiedSamplePattern::create(sampleCount);
@@ -763,7 +768,7 @@ index 126565e..806d382 100644
      );
  
 diff --git a/Source/RenderPasses/PathTracer/PathTracer.cpp b/Source/RenderPasses/PathTracer/PathTracer.cpp
-index 85ffd05..d30949e 100644
+index 85ffd05..9de973b 100644
 --- a/Source/RenderPasses/PathTracer/PathTracer.cpp
 +++ b/Source/RenderPasses/PathTracer/PathTracer.cpp
 @@ -25,6 +25,7 @@
@@ -780,7 +785,7 @@ index 85ffd05..d30949e 100644
      // Update the random seed.
 -    mParams.seed = mParams.useFixedSeed ? mParams.fixedSeed : mParams.frameCount;
 +    // The first seed of a run (environment variable, 0 without it): runs that differ in it are independent (ReST-GI baseline benchmark).
-+    static const uint32_t firstSeed = std::getenv("FALCOR_BENCH_SEED") ? (uint32_t)std::strtoul(std::getenv("FALCOR_BENCH_SEED"), nullptr, 10) : 0u;
++    const uint32_t firstSeed = std::getenv("FALCOR_BENCH_SEED") ? (uint32_t)std::strtoul(std::getenv("FALCOR_BENCH_SEED"), nullptr, 10) : 0u;
 +    mParams.seed = mParams.useFixedSeed ? mParams.fixedSeed : firstSeed + mParams.frameCount;
  
      mUpdateFlags = IScene::UpdateFlags::None;

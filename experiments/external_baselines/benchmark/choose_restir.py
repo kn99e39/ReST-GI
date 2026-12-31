@@ -1,4 +1,4 @@
-"""choose_restir.py: the setting of ReSTIR PT Enhanced for every scene, by the rule of the protocol (2.2): the least E of the raw image on the development motion among all runs (1, 4 and 8 samples) that take no longer than NRC at 64 samples with its chosen setting. Writes settings_restir.json and settings_restir_table.json."""
+"""choose_restir.py: the setting of ReSTIR PT Enhanced for every scene, by the rule of the protocol (2.2): the least E of the raw image on the development motion among all runs (4, 8 and 16 samples) that take no longer than NRC at 64 samples with its chosen setting. Writes settings_restir.json and settings_restir_table.json."""
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -9,7 +9,7 @@ ROOT = Path(__import__("os").environ.get("BENCH_ROOT", "C:/Projects/Baseline_Ben
 
 def one(d):
     s = d.parent.name.split("_")[0]; w, h = C["scenes"][s]["size"]; r = [score(read(d / f"frame_{C['warm'] + k:05d}.f32", w, h), np.load(ROOT / "references" / f"{s}_own_dev" / f"frame_{k:02d}.npz")["halves"]) for k in C["scored"]]
-    _, tag, n, _ = d.name.replace("-", "_").split("_"); ms = np.genfromtxt(d / "frames.csv", delimiter=",", names=True)["wall_ms"][-C["frames"]:]; return s, tag, int(n), dict(ms=float(np.median(ms)), **{q: float(np.mean([x[q] for x in r])) for q in r[0]})
+    _, tag, n, _ = d.name.replace("-", "_").split("_"); t = ROOT / "runs/choose_restir_time" / d.parent.name / d.name; assert json.loads((t / "meta.json").read_text())["alone"]; ms = np.genfromtxt(t / "frames.csv", delimiter=",", names=True)["wall_ms"][-C["frames"]:]; return s, tag, int(n), dict(ms=float(np.median(ms)), **{q: float(np.mean([x[q] for x in r])) for q in r[0]})
 
 
 if __name__ == "__main__":

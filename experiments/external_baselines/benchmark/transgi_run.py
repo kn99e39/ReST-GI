@@ -3,7 +3,7 @@
     <venv transgi_fast> transgi_run.py C:/Projects/Baseline_Benchmark plan.jsonl [kind ..] [--seed=<n>]          the open entries with program "transgi", in one process
 
 A frame: the edit of the scene, its probes and its indirect light at ``gi`` camera samples a pixel (light of two scatterings and more), and emission and direct light path traced by the same process with ``spp`` samples (Mitsuba, replayed kernels): one program, all of it timed, as in its batch 68.
-Camera samples of both parts follow the scene's tent filter. For the row "put together" (its batches 69 and 71) the indirect part is also kept and timed by itself (spp 0). Dr.Jit's AtomicReduceLocal is off (reference.py). Same files as DiningBench writes: frame_<n>.f32 (RGBA), frames.csv, meta.json."""
+Camera samples of both parts follow the scene's tent filter; those of the direct light either as Mitsuba's film does it (``direct``: film) or drawn by it (drawn; protocol, amendment 3). For the row "put together" (its batches 69 and 71) the indirect part is also kept and timed by itself (spp 0). Dr.Jit's AtomicReduceLocal is off (reference.py). Same files as DiningBench writes: frame_<n>.f32 (RGBA), frames.csv, meta.json."""
 import json, math, os, sys, time
 from pathlib import Path
 import numpy as np
@@ -43,9 +43,22 @@ def main():
     ff = FastFrame(sess, direct=False); own = np.array(sensor.world_transform().matrix, dtype=np.float64).reshape(4, 4); params = mi.traverse(sensor); key = next(k for k in params.keys() if k.endswith("to_world"))
     direct = mi.load_dict(dict(type="path", max_depth=2, rr_depth=100)); replay = {}; last = None
 
-    def di(spp, seed):
-        if spp not in replay: replay[spp] = dr.freeze(lambda scene, sensor, integ, sd: mi.render(scene, sensor=sensor, integrator=integ, spp=spp, seed=sd))
-        return replay[spp](ff.scene, sensor, direct, dr.opaque(mi.UInt32, seed)).torch()
+    def film(spp): return lambda scene, sensor, integ, sampler, sd: mi.render(scene, sensor=sensor, integrator=integ, spp=spp, seed=sd)          # Mitsuba's film: every sample is spread over the pixels under the tent; neighbours share noise
+
+    def drawn(spp):                                                       # the place of a sample is drawn by the tent and it counts for its pixel alone, as in DiningBench: a denoiser takes noise that neighbours share for a part of the image
+        def f(scene, sensor, integ, sampler, sd):
+            sampler.seed(sd, w * h * spp); pix = dr.arange(mi.UInt32, w * h * spp) // spp; u = sampler.next_2d(); tent = lambda x: dr.select(x < .5, dr.sqrt(2 * x) - 1, 1 - dr.sqrt(dr.maximum(2 - 2 * x, 0)))
+            ray, weight = sensor.sample_ray_differential(0., sampler.next_1d(), mi.Point2f((mi.Float(pix % w) + .5 + tent(u.x)) / w, (mi.Float(pix // w) + .5 + tent(u.y)) / h), mi.Point2f(.5))
+            L, _, _ = integ.sample(scene, sampler, ray); L = L * weight / spp; out = [dr.zeros(mi.Float, w * h) for _ in range(3)]          # (summed in the kernel that traces, as the film does it)
+            for c in range(3): dr.scatter_add(out[c], L[c], pix)
+            return mi.Color3f(*out)
+        return f
+
+    samplers = {}
+
+    def di(spp, seed, way):
+        if (spp, way) not in replay: replay[spp, way] = dr.freeze(dict(film=film, drawn=drawn)[way](spp)); samplers[spp, way] = mi.load_dict(dict(type="independent"))
+        x = replay[spp, way](ff.scene, sensor, direct, samplers[spp, way], dr.opaque(mi.UInt32, seed)); return x.torch() if way == "film" else torch.stack([x[c].torch() for c in range(3)], 1).view(h, w, 3)
 
     for i, e in enumerate(plan):
         out = ROOT / "runs" / e["id"]; out.mkdir(parents=True, exist_ok=True); poses = np.loadtxt(ROOT / "poses" / e["poses"]); before, beside = card(), [x for x in others() if not x.startswith(f"{os.getpid()},")]
@@ -53,7 +66,7 @@ def main():
         if last != e["camera"]: params[key] = mi.Transform4f(np.array(C["scenes"]["dining"]["camera_motion"][e["camera"]]) @ own); params.update(); last = e["camera"]
         save = {int(x) for x in e["save"].split(",")} if e["save"] else set(); ms, base, t0 = [], e["seed"] * 1_000_003, time.time()
         for n, x in enumerate(poses):
-            pose = {o: (np.eye(3), t) for o, t in M.offsets(x).items()}; sync(); t = time.perf_counter(); ff.move(pose); gi = ff.frame(sensor, base + n, spp_sub=e["gi"]); y = gi + di(e["spp"], base + n + 500_009) if e["spp"] else gi
+            pose = {o: (np.eye(3), t) for o, t in M.offsets(x).items()}; sync(); t = time.perf_counter(); ff.move(pose); gi = ff.frame(sensor, base + n, spp_sub=e["gi"]); y = gi + di(e["spp"], base + n + 500_009, e.get("direct", "film")) if e["spp"] else gi
             sync(); ms.append(1e3 * (time.perf_counter() - t))
             if n in save:
                 for name, z in (("frame", y), *([("indirect", gi)] if e["spp"] else [])): np.concatenate([z.float().cpu().numpy().reshape(h, w, 3), np.ones((h, w, 1), np.float32)], 2).astype(np.float32).tofile(out / f"{name}_{n:05d}.f32")
