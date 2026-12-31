@@ -106,4 +106,4 @@ Pictures (`moments.py`): frames 0, 16 and 32 of the motion one after the other i
 
 Weights (sha256): `results/coflo140e/trained/original_many_1.pt` 1f04cd72.., `pillars_many_1.pt` 271a514a.., `floor_many_1.pt` eaea453e... They belong to the carriers f9f5a046.., 0b088e64.., ae5f9220.. (floor patches of 5 m) and to the form factors of `27b14141`. None is a default of the renderer.
 
-Reviewer package of the first stage: `evaluation/140E` (`experiments/coflo140d/report140.py`).
+Reviewer package: `evaluation/140E` (`experiments/coflo140d/report140.py --only 140E`), both stages.
