@@ -1,0 +1,190 @@
+{
+ "workload": "L132",
+ "object": {
+  "B": {
+   "class2": {
+    "arm": "B",
+    "queries": 147456,
+    "address_weight_count_max": 1,
+    "address_weight_count_mean": 1.0,
+    "materialized_stencil_bytes": 589828,
+    "rgb_table_bytes": 55296,
+    "build_ms": 0.6576,
+    "gather_rgb_ms": 0.0487,
+    "measure": {
+     "mean_relative_l1": 1.6719631683435083e-08,
+     "measure_integral_ratio": 1.0000000004271499,
+     "cosine_flux_ratio": 1.0000000004445322,
+     "min_reconstructed": 0.025962576263397933,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   },
+   "class1": {
+    "arm": "B",
+    "queries": 147456,
+    "address_weight_count_max": 1,
+    "address_weight_count_mean": 1.0,
+    "materialized_stencil_bytes": 589828,
+    "rgb_table_bytes": 55296,
+    "build_ms": 0.6734,
+    "gather_rgb_ms": 0.0469,
+    "measure": {
+     "mean_relative_l1": 1.6096854471584222e-08,
+     "measure_integral_ratio": 1.0000000001658231,
+     "cosine_flux_ratio": 1.0000000000965976,
+     "min_reconstructed": 0.025962576263397933,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   }
+  },
+  "S": {
+   "class2": {
+    "arm": "S",
+    "queries": 147456,
+    "address_weight_count_max": 12,
+    "address_weight_count_mean": 3.8700358072916665,
+    "materialized_stencil_bytes": 15335424,
+    "rgb_table_bytes": 55296,
+    "build_ms": 7.0877,
+    "gather_rgb_ms": 0.2701,
+    "measure": {
+     "mean_relative_l1": 0.10480528999391155,
+     "measure_integral_ratio": 0.999742940116184,
+     "cosine_flux_ratio": 1.0061430927422366,
+     "min_reconstructed": 0.06530152241140603,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   },
+   "class1": {
+    "arm": "S",
+    "queries": 147456,
+    "address_weight_count_max": 12,
+    "address_weight_count_mean": 3.8700358072916665,
+    "materialized_stencil_bytes": 15335424,
+    "rgb_table_bytes": 55296,
+    "build_ms": 7.5546,
+    "gather_rgb_ms": 0.3187,
+    "measure": {
+     "mean_relative_l1": 0.21208211893474196,
+     "measure_integral_ratio": 0.9900340395717203,
+     "cosine_flux_ratio": 0.9892318790228964,
+     "min_reconstructed": 0.06530152241140603,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   }
+  },
+  "A": {
+   "class2": {
+    "arm": "A",
+    "queries": 147456,
+    "address_weight_count_max": 20,
+    "address_weight_count_mean": 6.015190972222222,
+    "materialized_stencil_bytes": 23592960,
+    "rgb_table_bytes": 55296,
+    "build_ms": 1.9396,
+    "gather_rgb_ms": 0.6301,
+    "measure": {
+     "mean_relative_l1": 0.07189799115169497,
+     "measure_integral_ratio": 0.9999577951242509,
+     "cosine_flux_ratio": 0.9981892260350886,
+     "min_reconstructed": 0.03007224255092442,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   },
+   "class1": {
+    "arm": "A",
+    "queries": 147456,
+    "address_weight_count_max": 20,
+    "address_weight_count_mean": 6.015190972222222,
+    "materialized_stencil_bytes": 23592960,
+    "rgb_table_bytes": 55296,
+    "build_ms": 1.1149,
+    "gather_rgb_ms": 0.3786,
+    "measure": {
+     "mean_relative_l1": 0.3197753514861823,
+     "measure_integral_ratio": 0.9936818662421371,
+     "cosine_flux_ratio": 0.9856878794190145,
+     "min_reconstructed": 0.03007224255092442,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   }
+  },
+  "SA": {
+   "class2": {
+    "arm": "SA",
+    "queries": 147456,
+    "address_weight_count_max": 240,
+    "address_weight_count_mean": 23.72873263888889,
+    "materialized_stencil_bytes": 306708480,
+    "rgb_table_bytes": 55296,
+    "build_ms": 20.7865,
+    "gather_rgb_ms": 6.9422,
+    "measure": {
+     "mean_relative_l1": 0.13392577312630585,
+     "measure_integral_ratio": 0.9995703403006262,
+     "cosine_flux_ratio": 1.0036700959548714,
+     "min_reconstructed": 0.06870421809107065,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   },
+   "class1": {
+    "arm": "SA",
+    "queries": 147456,
+    "address_weight_count_max": 240,
+    "address_weight_count_mean": 23.72873263888889,
+    "materialized_stencil_bytes": 306708480,
+    "rgb_table_bytes": 55296,
+    "build_ms": 21.2929,
+    "gather_rgb_ms": 7.372999999999999,
+    "measure": {
+     "mean_relative_l1": 0.4266980005148456,
+     "measure_integral_ratio": 0.9895756063385744,
+     "cosine_flux_ratio": 0.9809943154742257,
+     "min_reconstructed": 0.06870421809107065,
+     "valid_query_fraction": 0.9707505967881944
+    }
+   }
+  }
+ },
+ "room": {
+  "B": {
+   "arm": "B",
+   "queries": 18432,
+   "address_weight_count_max": 1,
+   "address_weight_count_mean": 1.0,
+   "materialized_stencil_bytes": 73732,
+   "rgb_table_bytes": 6912,
+   "build_ms": 0.010499999999999999,
+   "gather_rgb_ms": 0.0819,
+   "measure": {
+    "mean_relative_l1": 3.770299863639225e-16,
+    "measure_integral_ratio": 1.0,
+    "cosine_flux_ratio": 1.0,
+    "min_reconstructed": 0.04437555653862655,
+    "valid_query_fraction": 1.0
+   }
+  },
+  "R": {
+   "arm": "R",
+   "queries": 18432,
+   "address_weight_count_max": 4,
+   "address_weight_count_mean": 4.0,
+   "materialized_stencil_bytes": 589824,
+   "rgb_table_bytes": 6912,
+   "build_ms": 1.048,
+   "gather_rgb_ms": 0.163,
+   "measure": {
+    "mean_relative_l1": 0.03819006935548393,
+    "measure_integral_ratio": 0.9998519100493027,
+    "cosine_flux_ratio": 0.9998519100493027,
+    "min_reconstructed": 0.04437555640414357,
+    "valid_query_fraction": 1.0
+   }
+  }
+ },
+ "fit_draw": 256,
+ "measure_draw": 32,
+ "rerun_medians": 9,
+ "bytes_added_to_radiance": 0,
+ "caveat": "Warm isolated GPU materialized queries with synchronized host timing and explicit stencil temporaries. The geometry inputs were already available; deployment metadata and full frame cost are outside this measurement."
+}

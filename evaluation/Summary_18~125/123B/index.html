@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>WL123B Continuous Sender Reconstruction</title>
+<style>
+@page { size: A4 landscape; margin: 13mm; }
+body { color:#192330; font: 15px/1.45 system-ui, sans-serif; margin: 20px auto; max-width: 1160px; }
+h1 { font-size: 2rem; margin: 0 0 10px; } h2 { font-size: 1.3rem; margin: 0 0 12px; }
+small { color:#405369; } table { border-collapse: collapse; width:100%; margin:20px 0; }
+th, td { padding: 9px 11px; border-bottom: 1px solid #cdd5df; text-align:right; } th:first-child { text-align:left; }
+figure { margin: 28px 0 0; } figure img { display:block; max-width:100%; max-height: 143mm; object-fit:contain; margin:auto; }
+figcaption { margin-top: 8px; }
+.cost { margin-top:38px; } .cost th, .cost td { padding:5px 8px; }
+@media print { body { margin:0; } .cost, figure { break-before:page; break-inside:avoid; margin:0; } }
+</style><body>
+<small>ReST-GI / ECRO dielectric / reviewer package</small>
+<h1>WL123B Continuous Sender Reconstruction</h1>
+<p>Stage A <strong>A_STOP</strong>. Completion class <strong>C</strong>.
+Frozen implementation <code>164e9f18</code>. 152 probe passes in 76 pairs and 54 focused checks completed.</p>
+<p>All oracle arms retain the same SA1m1 and R1 resolution, exact source and local transport. None met the gate
+for practical validation. Existing learned checkpoints, runtime relation updates and frame time remain unverified.</p>
+<table><thead><tr><th>Loss ROI</th><th>B</th><th>S</th><th>A</th><th>SA</th><th>R</th><th>SAR</th></tr></thead><tbody><tr><th>Glass sphere floor caustic</th><td>0.425</td><td>0.491</td><td>0.437</td><td>0.501</td><td>0.425</td><td>0.501</td></tr><tr><th>Lens through-focal</th><td>0.607</td><td>0.614</td><td>0.665</td><td>0.670</td><td>0.663</td><td>0.706</td></tr></tbody></table>
+<p>The HIGH adequacy tolerance is 0.05. Figure exposures are fixed within each view. The shared absolute residual
+scale is [0, 2.9565] in linear luminance, displayed with a square-root transform.</p>
+<p>Joint sender interpolation (SA) reduced the sphere target flux from 76.4% to 68.5% of the exact reference.
+Joint sender and room interpolation (SAR) reduced lens target flux from 70.4% to 65.7%.</p>
+<p>Arms are B Piecewise constant · S Sender spatial · A Sender angular · SA Joint sender · R Room spatial · SAR Joint sender + room.</p>
+<p><a href="protocol_stageA.json">protocol_stageA.json</a> · <a href="stageA.json">stageA.json</a> · <a href="measure_S128.json">measure_S128.json</a> · <a href="measure_L132.json">measure_L132.json</a> · <a href="chain.status">chain.status</a>.</p>
+<section class="cost">
+<h2>Measured RTX 5080 lookup cost</h2>
+<p>Warm synchronized medians over nine repeats. Sender measurements use class-1 materialized tables.</p>
+<table>
+<thead><tr><th>Field</th><th>Arm</th><th>Queries</th><th>Address (ms)</th><th>RGB gather (ms)</th>
+<th>Positive taps, mean / max</th><th>Scratch (MiB)</th></tr></thead>
+<tbody><tr><th>Glass sphere sender</th><td>B</td><td>65,536</td><td>0.485</td><td>0.045</td><td>1.0 / 1</td><td>0.25</td></tr><tr><th>Glass sphere sender</th><td>S</td><td>65,536</td><td>6.372</td><td>0.259</td><td>4.9 / 12</td><td>6.50</td></tr><tr><th>Glass sphere sender</th><td>A</td><td>65,536</td><td>0.972</td><td>0.393</td><td>6.0 / 20</td><td>10.00</td></tr><tr><th>Glass sphere sender</th><td>SA</td><td>65,536</td><td>13.597</td><td>4.221</td><td>31.1 / 160</td><td>130.00</td></tr><tr><th>Glass sphere room</th><td>B</td><td>18,432</td><td>0.009</td><td>0.067</td><td>1.0 / 1</td><td>0.07</td></tr><tr><th>Glass sphere room</th><td>R</td><td>18,432</td><td>1.181</td><td>0.186</td><td>4.0 / 4</td><td>0.56</td></tr><tr><th>Lens sender</th><td>B</td><td>147,456</td><td>0.673</td><td>0.047</td><td>1.0 / 1</td><td>0.56</td></tr><tr><th>Lens sender</th><td>S</td><td>147,456</td><td>7.555</td><td>0.319</td><td>3.9 / 12</td><td>14.62</td></tr><tr><th>Lens sender</th><td>A</td><td>147,456</td><td>1.115</td><td>0.379</td><td>6.0 / 20</td><td>22.50</td></tr><tr><th>Lens sender</th><td>SA</td><td>147,456</td><td>21.293</td><td>7.373</td><td>23.7 / 240</td><td>292.50</td></tr><tr><th>Lens room</th><td>B</td><td>18,432</td><td>0.010</td><td>0.082</td><td>1.0 / 1</td><td>0.07</td></tr><tr><th>Lens room</th><td>R</td><td>18,432</td><td>1.048</td><td>0.163</td><td>4.0 / 4</td><td>0.56</td></tr></tbody>
+</table>
+<p>Radiance state stayed at 31,488 bytes for the sphere and 62,208 bytes for the lens. Scratch is the explicit
+address/weight array of this implementation. These isolated GPU measurements exclude full transport application and deployment costs.</p>
+</section>
+<figure><h2>HIGH and complete-image error</h2><img src="debiased_high_and_complete_image_error.png" alt="HIGH and complete-image error"><figcaption>Fixed WL123A regions and two split seeds. Error bars are standard errors from the frozen analysis.</figcaption></figure>
+<figure><h2>Glass sphere floor caustic - HIGH</h2><img src="glass_sphere_floor_caustic_high_reference_arms_residual.png" alt="Glass sphere floor caustic - HIGH"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Glass sphere floor caustic - COMPLETE</h2><img src="glass_sphere_floor_caustic_complete_reference_arms_residual.png" alt="Glass sphere floor caustic - COMPLETE"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Glass sphere floor caustic - CLASS-1</h2><img src="glass_sphere_floor_caustic_class_1_reference_arms_residual.png" alt="Glass sphere floor caustic - CLASS-1"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Glass sphere floor caustic - CLASS-2</h2><img src="glass_sphere_floor_caustic_class_2_reference_arms_residual.png" alt="Glass sphere floor caustic - CLASS-2"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Lens through-focal - HIGH</h2><img src="lens_through_focal_high_reference_arms_residual.png" alt="Lens through-focal - HIGH"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Lens through-focal - COMPLETE</h2><img src="lens_through_focal_complete_reference_arms_residual.png" alt="Lens through-focal - COMPLETE"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Lens through-focal - CLASS-1</h2><img src="lens_through_focal_class_1_reference_arms_residual.png" alt="Lens through-focal - CLASS-1"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Glass sphere stationary receivers - HIGH</h2><img src="glass_sphere_stationary_receivers_high_reference_arms_residual.png" alt="Glass sphere stationary receivers - HIGH"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Lens stationary receivers - HIGH</h2><img src="lens_stationary_receivers_high_reference_arms_residual.png" alt="Lens stationary receivers - HIGH"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+<figure><h2>Opaque receiver control - HIGH</h2><img src="opaque_receiver_control_high_reference_arms_residual.png" alt="Opaque receiver control - HIGH"><figcaption>Each row uses the same camera and exposure across arms. Absolute errors use the shared linear luminance scale.</figcaption></figure>
+</body></html>
