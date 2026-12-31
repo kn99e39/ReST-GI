@@ -59,3 +59,10 @@ It grows with the indirect light, as the scenes were made to show. Three orders 
 - Ours has two networks for each scene, trained on it (generator 11 to 27 minutes on an RTX 3090 after the light of 1,500 placements was traced, worklog 140E; Reconstructor 16 minutes here after 500 images of the renderer itself); NRC learns while it runs, OptiX's denoiser is one for all scenes.
 - The time of the guides (albedo, normals) is not in the numbers of the OptiX denoiser.
 - NRC's setting is not the same in all three scenes, see section 2; both settings are in the package.
+
+## Added at 15:45: promised for these scenes and not done
+
+- What chain surfaces and glass lose by holding the flux alone, and what links to them of four times the solid angle cost (`docs/heuristics.md` 3.15 and 3.14), is known for the original alone, where 1.4 % of the light is scattered twice and more. In the two pillar scenes it was to be measured and was not; it may be a part of what ours is behind there.
+- The stripes of 1 to 2 % along the patch borders on the lower part of the pillars (worklog 158F): cause not found.
+
+Both wait for the 5080, which belongs to the baseline runs (worklog 163).
