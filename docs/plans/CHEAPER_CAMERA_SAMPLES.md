@@ -1,6 +1,6 @@
 # Cheaper camera samples: two ways that use what the state knows
 
-Status: **diagnostic in progress.** The camera contract is in [Architecture](../Architecture.md), under *Camera readout*. The [timing probe](../../experiments/camera_sample_cost/profile_shadows.py) measures the existing `first_hit` and `unhidden` kernels on the development motion. Per-cell and per-emitter visibility classification is the remaining part of the first step.
+Status: **exploratory qualification.** The camera contract is in [Architecture](../Architecture.md), under *Camera readout*. The [timing probe](../../experiments/camera_sample_cost/profile_shadows.py) measures the existing `first_hit` and `unhidden` kernels. The [emitter-guide pilot](../../experiments/camera_sample_cost/emitter_guide.py) and [visibility and branch pilots](../../experiments/camera_sample_cost/state_camera_trials.py) provide Full HD controls. Qualification at equal quality and across scenes remains open.
 
 ## 1. The question
 
@@ -85,8 +85,15 @@ The gains must not be added up. Way B moves samples to exactly those pixels wher
 
 ## 6. Conditions
 
+- **Review and approval.** Run the first trials of the agreed hypotheses in sequence. Preserve negative evidence and propose a concrete revision after the comparison. Obtain the owner's approval before testing a revised candidate.
 - **Path ownership stays.** The camera goes on owning every path of one scattering. Way A only leaves out rays whose answer the points of the source state have given, as the maps of the sky do.
 - **No stale light.** Labels are made from the present poses at every build, or kept only for standing shapes with the moving ones tested. The owner refuses light that lags behind, and shading at half resolution.
 - **Hand-set values** (rays a cell needs, extra samples a pixel can get) go into [heuristics](../heuristics.md) with the commit that brings them.
 - **Reports** keep runtime optimisation apart from the reuse of learned Global factors. Nothing here concerns the latter.
-- **Coordination.** The camera and the Reconstructor are in the hands of the session of worklogs 155 to 162, which also holds the trial of way B. Who builds what is settled before the start. The next free worklog number was 164 on 2026-12-31.
+- **Coordination.** Before changing the camera or Reconstructor, coordinate work with the session responsible for those components. The owner decides worklog classification.
+
+## 7. Candidate revisions for owner approval
+
+1. Move the guided emitter choice for diffuse read points into a separate kernel using the existing hit addresses. Keep the current sampling path for glossy and chain hits. Run the same separated path with native and State-based emitter probabilities to isolate the benefits of the table from the cost of the split.
+2. Keep the first-hit kernel out of the visibility test. Evaluate stationary classifications against moving bounds before issuing visibility work, with fallback for mixed or unsupported cells. Measure the guard and list costs as well as allocations, issued rays, errors and complete frame time. Compare an unbiased check of uncertain predictions if sampled classifications alone cannot support the accuracy requirement.
+3. Use the first of the fixed number of camera samples as the guide for the later samples. Preserve the first sample's weight and use independent draws for the subsequent branch choices. Keep deterministic glass splitting in the first comparison and vary the second narrow-glossy direction. Compare camera-only features with State features at the same secondary-branch budget, scoring moving sequences against the native camera.
