@@ -156,7 +156,9 @@ class DeferredVisibility(Visibility):
 
 
 @torch.no_grad()
-def run(args):
+def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
+        image_checks=(("native", "tag"), ("fused", "compact")), quality_modes=("native", "fused", "compact"),
+        require_equivalence=True):
     os.environ.update(COFLO158_PATHS="2", COFLO158_BUDGET="256")
     from ship import Ship, path_of
     from coflo.transport.kept_rays import KeptRays
@@ -168,7 +170,7 @@ def run(args):
     ship.place(path_of(0), mitsuba=True)
     net = lib.REPO / "results/spaceship/reconstructor_paths.pt"
     renderer = ship.renderer(None, medium=canopy, chains=dict(count=1 << 20), reconstructor=str(net))
-    pilot = DeferredVisibility(renderer, folder)
+    pilot = pilot_type(renderer, folder)
 
     def build(frame):
         ship.place(path_of(frame))
@@ -185,19 +187,29 @@ def run(args):
         print(f"{warm} warm-up builds", flush=True)
 
         build(0)
-        check = {}
-        for mode in MODES:
+        check, check_parts = {}, {}
+        for mode in modes:
             pilot.prepare(mode)
-            check[mode] = pilot.image(mode, lib.SEED)[0]
-        torch.testing.assert_close(check["native"], check["tag"], atol=1e-6, rtol=1e-6)
-        torch.testing.assert_close(check["fused"], check["compact"], atol=1e-6, rtol=1e-6)
-        del check
-        print("Image checks passed: native=tag, fused=compact", flush=True)
+            check[mode], parts = pilot.image(mode, lib.SEED)
+            check_parts[mode] = {key: parts[key] for key in ("EMIT", "L1", "H")}
+        equivalence = []
+        for left, right in image_checks:
+            stats = {}
+            for key in ("EMIT", "L1", "H", "recon"):
+                a, b = (check[left], check[right]) if key == "recon" else (check_parts[left][key], check_parts[right][key])
+                absolute = (a - b).abs()
+                stats[key] = dict(max_abs=float(absolute.max()), mean_abs=float(absolute.mean()),
+                                  off=int(torch.count_nonzero(~torch.isclose(a, b, atol=1e-6, rtol=1e-6))))
+            print(f"Image check {left}/{right}: {stats}", flush=True)
+            if require_equivalence:
+                torch.testing.assert_close(check[left], check[right], atol=1e-6, rtol=1e-6)
+            equivalence.append(dict(left=left, right=right, **stats))
+        del check, check_parts, parts
 
         wall, kernels, quality, refs = [], [], [], {}
         for i, frame in enumerate(TIMING_FRAMES):
-            for j in range(len(MODES)):
-                mode = MODES[(i + j) % len(MODES)]
+            for j in range(len(modes)):
+                mode = modes[(i + j) % len(modes)]
                 build(frame - 1)
                 previous = renderer.carrier.pose_revision
                 torch.cuda.synchronize()
@@ -210,13 +222,13 @@ def run(args):
                 wall.append(dict(frame=frame, mode=mode, ms=1e3 * (time.perf_counter() - started)))
         for i, frame in enumerate(TIMING_FRAMES):
             build(frame)
-            for j in range(len(MODES)):
-                mode = MODES[(i + j) % len(MODES)]
+            for j in range(len(modes)):
+                mode = modes[(i + j) % len(modes)]
                 pilot.prepare(mode)
                 sample = pilot.timing_broken_down(mode)
                 if not sample["queue_retry"]:
                     kernels.append(dict(frame=frame, mode=mode, **sample))
-        common = set.intersection(*(set(x["frame"] for x in kernels if x["mode"] == mode) for mode in MODES))
+        common = set.intersection(*(set(x["frame"] for x in kernels if x["mode"] == mode) for mode in modes))
         assert common
         print(f"Kernel timing complete: {len(common)} paired frames", flush=True)
 
@@ -226,7 +238,7 @@ def run(args):
             with np.load(path) as file:
                 reference = torch.from_numpy(file[f"frame_{frame}"].reshape(-1, 3)).cuda()
             build(frame)
-            for mode in ("native", "fused", "compact"):
+            for mode in quality_modes:
                 pilot.prepare(mode)
                 for seed in lib.QUALITY_SEEDS:
                     image, parts = pilot.image(mode, seed)
@@ -236,16 +248,16 @@ def run(args):
                                         raw=lib.scores(raw, reference), recon=lib.scores(image, reference)))
 
     summary = {}
-    for mode in MODES:
+    for mode in modes:
         paired = [x for x in kernels if x["mode"] == mode and x["frame"] in common]
         summary[mode] = dict(wall_ms=statistics.median(x["ms"] for x in wall if x["mode"] == mode),
                              **{k: statistics.median(x[k] for x in paired)
-                                for k in ("first_hit_ms", "classify_ms", "shadow_ms", "queued", "issued")
-                                if paired[0][k] is not None})
+                                for k in paired[0] if k not in ("frame", "mode", "queue_retry") and paired[0][k] is not None})
     evidence = dict(revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=lib.REPO, text=True).strip(),
                     network_sha256=lib.sha(net), references=refs, gpu=torch.cuda.get_device_name(),
                     resolution=[1920, 1080], spp=lib.SPP, warm=warm, timing_seed=lib.SEED,
-                    paired_kernel_frames=sorted(common), wall=wall, kernels=kernels, quality=quality, summary=summary)
+                    paired_kernel_frames=sorted(common), wall=wall, kernels=kernels, quality=quality,
+                    equivalence=equivalence, summary=summary)
     with args.out.open("x", encoding="utf8") as stream:
         json.dump(evidence, stream, indent=2)
     print(json.dumps(summary), flush=True)
