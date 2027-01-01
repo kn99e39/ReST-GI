@@ -42,7 +42,7 @@ def make_program(source, folder, name, edits, **defines):
 
 
 class Visibility:
-    def __init__(self, renderer, folder):
+    def __init__(self, renderer, folder, *, prepare_camera=True):
         from coflo.rendering import kernel_camera
         from coflo.transport.kept_rays import KeptRays
 
@@ -75,6 +75,8 @@ class Visibility:
 
         self.points.program.struct = source_fields
         self.native_find = KeptRays._find
+        if not prepare_camera:
+            return
         self.camera_program = make_program(kernel_camera.SOURCE, folder, "visibility_camera.cu", (
             ("struct View {", "struct View {\n    const int *visibility;"),
             ("struct Waiting {", "struct Waiting {\n    unsigned char *guess, *audit;\n    const float *box;\n    int apply;"),
@@ -151,11 +153,7 @@ KERNEL unhidden(unsigned n, Scene scene, Waiting waiting, Sums sums) {"""),
             self.labels = None
         return self.native_find(kept, kinds, seed, light, rays, lamps)
 
-    def prepare(self, mode):
-        self.action = mode
-        if mode == "native":
-            self.renderer._camera = self.native_camera
-            return
+    def prepare_labels(self):
         if self.observed is None:
             raise RuntimeError("did not capture stationary source rays")
         if self.labels is None:
@@ -165,6 +163,13 @@ KERNEL unhidden(unsigned n, Scene scene, Waiting waiting, Sums sums) {"""),
         moved = self.renderer.tracer.moving_boxes()
         self.box = (torch.from_numpy(np.r_[moved[:, :3].min(0), moved[:, 3:].max(0)]).float().cuda()
                     if len(moved) else None)
+
+    def prepare(self, mode):
+        self.action = mode
+        if mode == "native":
+            self.renderer._camera = self.native_camera
+            return
+        self.prepare_labels()
 
         def camera(view, chains):
             cam = self.native_camera(view, chains)
