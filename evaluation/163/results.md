@@ -1,3 +1,15 @@
+## CoFLO by scene at 4 samples per pixel
+
+Latest measured WL163 results, with the learned generator enabled. The RTX 5080 frame time is the median for motion m1 with the denoiser included. For Living Room 3, the median OptiX pass is added to the corrected render timing from amendment 8. PSNR is averaged over 12 frames per sealed motion, two motions and eight seeds.
+
+| Scene | Denoiser | Frame time (ms) | PSNR (dB) |
+| --- | --- | --: | --: |
+| Dining Room | Reconstructor | 14.89 | 39.04 |
+| Spaceship | Reconstructor | 19.21 | 38.87 |
+| Spaceship, pillars | Reconstructor | 24.38 | 38.25 |
+| Spaceship, pillars, bright floor | Reconstructor | 24.24 | 37.12 |
+| Living Room 3 | OptiX | 64.05 | 32.52 |
+
 Sealed conditions, means of two motions, 12 frames each, and the seeds given. ms: median of a frame, with OptiX its own time included. E: relative squared error (linear light); E_64: of blocks of 64 x 64 pixels; stays: without noise, from independent trajectories.
 
 ### Dining Room

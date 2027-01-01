@@ -100,3 +100,15 @@ The times of ours in the living room in section 5 are too long by about 10 ms, t
 | 16 | 79.4 | **68.9** | 61.7 | 56.8 | 32.7 |
 
 PSNR: with the generator. Of the 63 ms without OptiX 36 are the light of the lamp. What section 5 says of the scene stays true: path tracing with OptiX has 39.0 dB at 54.5 ms. The other scenes of ours are not concerned: what the renderer takes for moving there was listed after the warming up, and it is the five groups of the Dining Room and the ship, no pillar and no backdrop.
+
+## 7. CoFLO by scene at 4 samples per pixel, 2027-01-01
+
+The latest sealed measurements for the five common scenes, with the learned generator enabled, are collected here from [the frozen results CSV](../../evaluation/163/results.csv). The RTX 5080 frame time is the median on motion m1, including the Reconstructor where available. In Living Room 3 it is the corrected render median from amendment 8 plus the median OptiX pass. PSNR is averaged over 12 frames per sealed motion, two motions and eight seeds. The Dining Room is 512 × 512. The other scenes are 640 × 360. This table uses the existing runs from amendments 5, 6 and 8.
+
+| Scene | Denoiser | Frame time (ms) | PSNR (dB) |
+| --- | --- | --: | --: |
+| Dining Room | Reconstructor | 14.89 | 39.04 |
+| Spaceship | Reconstructor | 19.21 | 38.87 |
+| Spaceship, pillars | Reconstructor | 24.38 | 38.25 |
+| Spaceship, pillars, bright floor | Reconstructor | 24.24 | 37.12 |
+| Living Room 3 | OptiX | 64.05 | 32.52 |
