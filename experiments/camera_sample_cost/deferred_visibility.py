@@ -82,7 +82,7 @@ class DeferredVisibility(Visibility):
         return camera
 
     @contextmanager
-    def instrument(self, mode, timing):
+    def instrument(self, mode, timing, audit=None):
         from coflo.rendering import kernel_camera
 
         original = kernel_camera.ray_kernel
@@ -118,7 +118,10 @@ class DeferredVisibility(Visibility):
                     time_call("shadow_ms", kernel, lanes, scene, waiting, sums)
                 else:
                     visibility = self.program.struct("VisibilityData", labels=self.labels, box=self.box, lights=self.lights)
-                    if mode == "fused":
+                    if audit is not None:
+                        original(program, "audit_shadow")(lanes, scene, waiting, records, visibility, audit)
+                        kernel(lanes, scene, waiting, sums)
+                    elif mode == "fused":
                         time_call("shadow_ms", original(program, "shadow_fused"), lanes, scene, waiting, sums, records, visibility)
                     elif mode == "compact":
                         compacted = torch.zeros(1, dtype=torch.int32, device="cuda")
@@ -158,7 +161,7 @@ class DeferredVisibility(Visibility):
 @torch.no_grad()
 def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
         image_checks=(("native", "tag"), ("fused", "compact")), quality_modes=("native", "fused", "compact"),
-        require_equivalence=True):
+        image_comparisons=(), audit_mode=None):
     os.environ.update(COFLO158_PATHS="2", COFLO158_BUDGET="256")
     from ship import Ship, path_of
     from coflo.transport.kept_rays import KeptRays
@@ -193,7 +196,7 @@ def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
             check[mode], parts = pilot.image(mode, lib.SEED)
             check_parts[mode] = {key: parts[key] for key in ("EMIT", "L1", "H")}
         equivalence = []
-        for left, right in image_checks:
+        for left, right in (*image_checks, *image_comparisons):
             stats = {}
             for key in ("EMIT", "L1", "H", "recon"):
                 a, b = (check[left], check[right]) if key == "recon" else (check_parts[left][key], check_parts[right][key])
@@ -201,12 +204,14 @@ def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
                 stats[key] = dict(max_abs=float(absolute.max()), mean_abs=float(absolute.mean()),
                                   off=int(torch.count_nonzero(~torch.isclose(a, b, atol=1e-6, rtol=1e-6))))
             print(f"Image check {left}/{right}: {stats}", flush=True)
-            if require_equivalence:
+            if (left, right) in image_checks:
                 torch.testing.assert_close(check[left], check[right], atol=1e-6, rtol=1e-6)
             equivalence.append(dict(left=left, right=right, **stats))
         del check, check_parts, parts
 
-        wall, kernels, quality, refs = [], [], [], {}
+        wall, kernels, quality, audits, refs = [], [], [], [], {}
+        held_checks = [(a, b) for a, b in image_checks if a in quality_modes and b in quality_modes]
+        checked_modes = {mode for pair in held_checks for mode in pair}
         for i, frame in enumerate(TIMING_FRAMES):
             for j in range(len(modes)):
                 mode = modes[(i + j) % len(modes)]
@@ -238,14 +243,27 @@ def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
             with np.load(path) as file:
                 reference = torch.from_numpy(file[f"frame_{frame}"].reshape(-1, 3)).cuda()
             build(frame)
-            for mode in quality_modes:
-                pilot.prepare(mode)
-                for seed in lib.QUALITY_SEEDS:
+            for seed in lib.QUALITY_SEEDS:
+                held = {}
+                for mode in quality_modes:
+                    pilot.prepare(mode)
                     image, parts = pilot.image(mode, seed)
                     assert parts["reconstructed"]
                     raw = parts["EMIT"] + parts["L1"] + parts["H"]
                     quality.append(dict(frame=frame, mode=mode, seed=seed,
                                         raw=lib.scores(raw, reference), recon=lib.scores(image, reference)))
+                    if mode in checked_modes:
+                        held[mode] = raw, image
+                    if mode == audit_mode:
+                        ledger = torch.zeros(4, dtype=torch.int32, device="cuda")
+                        with pilot.instrument("compact", timing=False, audit=ledger):
+                            renderer.image(lib.SPP, seed)
+                        passed, false_open, blocked, false_blocked = ledger.tolist()
+                        audits.append(dict(frame=frame, seed=seed, passed=passed, blocked=blocked,
+                                           false_open=false_open, false_blocked=false_blocked))
+                for left, right in held_checks:
+                    for a, b in zip(held[left], held[right]):
+                        torch.testing.assert_close(a, b, atol=1e-6, rtol=1e-6)
 
     summary = {}
     for mode in modes:
@@ -257,7 +275,7 @@ def run(args, *, pilot_type=DeferredVisibility, modes=MODES,
                     network_sha256=lib.sha(net), references=refs, gpu=torch.cuda.get_device_name(),
                     resolution=[1920, 1080], spp=lib.SPP, warm=warm, timing_seed=lib.SEED,
                     paired_kernel_frames=sorted(common), wall=wall, kernels=kernels, quality=quality,
-                    equivalence=equivalence, summary=summary)
+                    equivalence=equivalence, visibility_audits=audits, summary=summary)
     with args.out.open("x", encoding="utf8") as stream:
         json.dump(evidence, stream, indent=2)
     print(json.dumps(summary), flush=True)

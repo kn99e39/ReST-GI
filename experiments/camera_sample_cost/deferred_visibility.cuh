@@ -56,6 +56,22 @@ KERNEL shadow_fused(unsigned n, Scene scene, Waiting waiting, Sums sums, Records
         shadow_at(scene, waiting, sums, lane, a, b);
 }
 
+// Audit predictions against the actual shadow query. This kernel is only run
+// on held-out images, outside the timing measurement.
+KERNEL audit_shadow(unsigned n, Scene scene, Waiting waiting, Records records,
+                    VisibilityData visibility, int *ledger) {
+    LANE(n);
+    const int count = waiting.count[0];
+    if (count > waiting.room || int(lane) >= count) return;
+    const int tag = waiting.tag[lane];
+    if (tag < 0) return;
+    const float4 a = ((const float4 *)waiting.from)[lane], b = ((const float4 *)waiting.along)[lane];
+    const int label = classify(visibility, records, tag, a, b);
+    if (!label) return;
+    const bool open = passes(scene.world, vec{a.x, a.y, a.z}, vec{b.x, b.y, b.z}, 0, a.w, ALL);
+    atomicAdd(ledger + 2 * (label - 1) + int(open != (label == 1)), 1);
+}
+
 #ifndef RAYS
 // Compact indices only, without copying geometric or radiometric payloads.
 // Use one global reservation for the remaining rays in each 256-lane block.

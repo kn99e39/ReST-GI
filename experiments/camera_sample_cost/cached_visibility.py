@@ -188,5 +188,6 @@ if __name__ == "__main__":
     if args.out.exists():
         parser.error(f"output already exists: {args.out}")
     deferred.run(args, pilot_type=CachedVisibility, modes=MODES,
-                 image_checks=(("native", "cached_compact"), ("cached_compact", "cached_enqueue")),
-                 quality_modes=MODES, require_equivalence=False)
+                 image_checks=(("cached_compact", "cached_enqueue"),),
+                 image_comparisons=(("native", "cached_compact"),),
+                 quality_modes=MODES, audit_mode="cached_compact")
