@@ -1,6 +1,6 @@
 # Cheaper camera samples: two ways that use what the state knows
 
-Status: **plan, not started.** Written 2026-12-31 from a discussion with the owner, who asked for these two ways to be written down and for the work to begin later, once the usage limit has been reset. Nothing here is built, frozen or adopted, and no default changes by it. The camera as it is: [Architecture](../Architecture.md), *Camera readout*; `coflo/rendering/kernel_camera.cu`, `first_hit`.
+Status: **diagnostic in progress.** The camera contract is in [Architecture](../Architecture.md), under *Camera readout*. The [timing probe](../../experiments/camera_sample_cost/profile_shadows.py) measures the existing `first_hit` and `unhidden` kernels on the development motion. Per-cell and per-emitter visibility classification is the remaining part of the first step.
 
 ## 1. The question
 
@@ -78,7 +78,7 @@ The gains must not be added up. Way B moves samples to exactly those pixels wher
 
 ## 5. Order of work
 
-1. **Count, without changing the renderer.** In the Dining Room, the original Spaceship and the Spaceship among pillars: how many shadow rays start in open, dark and mixed cells and on chain surfaces, and how often the label is wrong when the ray is sent all the same. Also what share of the camera's time the shadow rays take today. This decides whether way A is worth building.
+1. **Count, without changing the renderer.** In the Dining Room, the original Spaceship and the Spaceship among pillars, time the two camera kernels and count queued visibility queries, including the sky-map corrections. Then count how many shadow rays start in open, dark and mixed cells and on chain surfaces, and measure how often a held-out camera ray disagrees with the source-cell label. Read both results together to decide whether way A is worth building.
 2. **Way A as an option**, off by default. Compared with the present camera at the same random numbers: time, light of the whole image, and the pixels where a shadow was lost.
 3. **Way B on the same label**, first without a filter, then with the Reconstructor as it is, then with one trained on dealt samples.
 4. **At 1920 x 1080 as well as at the present sizes**, against path tracing and NRC at equal time. That is where the cost of a sample decides.
