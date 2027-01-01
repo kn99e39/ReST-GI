@@ -60,5 +60,5 @@ Each step has to leave the image as it is: the same light on the patches within 
 
 - Light that is kept must not lag behind a change (owner: refused). Without the maps nothing is kept while a lamp moves (`StandingLight.follow` leaves): no lag, and no gain either. What moving shapes take of it has to be asked at every build, as in the scenes with an environment.
 - Rooms with several lamps, and lamps that move, are not in LR3. A rule made on this scene alone may not hold there.
-- LR3 has no Reconstructor. Its picture at a given time is therefore not comparable with the other scenes until one is trained.
+- LR3 has no Reconstructor and gets none for now (owner, 2027-01-01): ours goes through OptiX there. Its picture at a given time is therefore not comparable with that of the other scenes.
 - Who builds it: the renderer belongs to the session "WL132 unified ECRO framework integration"; its owner has told it to begin nothing for now.
