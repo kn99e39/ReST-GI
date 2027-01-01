@@ -354,12 +354,23 @@ index c0c056d..218758b 100644
          inv = dr.select(ps > 0, wi.z / ps, 0.0)
          wd, ws = fd2 * inv, fs2 * inv
          beta_d = dr.select(d0, wd, beta_d)
+diff --git a/scripts/lr3/after.sh b/scripts/lr3/after.sh
+new file mode 100644
+index 0000000..7adc2f4
+--- /dev/null
++++ b/scripts/lr3/after.sh
+@@ -0,0 +1,5 @@
++#!/usr/bin/env bash
++# after.sh: waits for the last network of main.sh, then path traces the benchmark's scored frames with NeLT's own material (own_reference.py). setsid nohup bash scripts/lr3/after.sh > logs/after.out 2>&1 < /dev/null &
++source "$HOME/nelt_lr3/repo/scripts/lr3/env.sh"; S=logs/status_after; say() { echo "$(date '+%F %T') $*" >> $S; }; say "waiting for main.sh, pid $$"
++until grep -q "ALL DONE" logs/status; do sleep 60; done; say "main.sh has ended"
++for m in m1 m2; do for try in 1 2 3 4; do timeout 7200 python scripts/lr3/own_reference.py data/benchmark data/own_reference 4096 c1 $m $(seq 0 4 44) >> logs/own_reference.log 2>&1; c=$?; n=$(ls data/own_reference/lr3_c1_$m/frame_*.npz 2>/dev/null | wc -l); say "$m try $try exit $c: $n frames"; [ "$n" = 12 ] && break; sleep 5; done; done; say "REFERENCES DONE"
 diff --git a/scripts/lr3/bench.py b/scripts/lr3/bench.py
 new file mode 100644
-index 0000000..6033315
+index 0000000..e23b167
 --- /dev/null
 +++ b/scripts/lr3/bench.py
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,32 @@
 +"""bench.py: the benchmark's conditions for LR3 (ReST-GI worklog 163, folder lr3m) as configurations of nelt.indoor."""
 +import json, math
 +from pathlib import Path
@@ -380,11 +391,140 @@ index 0000000..6033315
 +    def conf(self, motion, k, order=None):
 +        """The scene at frame k (0 to 47) of a motion."""
 +        if motion not in self.poses: self.poses[motion] = np.loadtxt(self.root / "poses" / f"lr3_{motion}.txt")[self.C["warm"]:]
-+        x, at = self.poses[motion][k], {o: {} for o in self.cfg["objects"]}
++        return self._at(self.poses[motion][k], order)
++
++    def confs(self, motion, frames, order=None):
++        """The scene at several frames, the ones before 0 among them (the benchmark's way in)."""
++        x = np.loadtxt(self.root / "poses" / f"lr3_{motion}.txt"); return [self._at(x[self.C["warm"] + k], order) for k in frames]
++
++    def _at(self, x, order):
++        at = {o: {} for o in self.cfg["objects"]}
 +        for (o, a), v in zip(AXES, x):
 +            if o == "vase": assert abs(v - 1.2 / 1.55) < 1e-9; continue                     # it stands where the scene has it
 +            lo, hi = self.cfg["placement"]["shifts"][o][a]; at[o][a] = v * hi if a == "turn" else lo + v * (hi - lo)
 +        c, _ = I.sample_configuration(self.cfg, self.assets, 1, float(self.cfg["I0_scale"])); c["objects"] = {o: I.pose_of(self.cfg, self.assets, o, s) for o, s in at.items()}; c["order"] = list(order or self.cfg["inference_order"]); return c
+diff --git a/scripts/lr3/bench_run.py b/scripts/lr3/bench_run.py
+new file mode 100644
+index 0000000..bfee151
+--- /dev/null
++++ b/scripts/lr3/bench_run.py
+@@ -0,0 +1,116 @@
++"""bench_run.py ROOT plan.jsonl runs_folder [--check]: NeLT on the benchmark's camera and motions in the living room (ReST-GI worklog 163, protocol, amendment 7). Files as the benchmark's bench.py leaves them.
++
++A frame, from the nine numbers of the pose to the image on the device, all of it in the time: the moving meshes are placed on the device and the scene's tracing structures made anew; the geometry buffer (16 samples a pixel, the reproduction's) with a mask for each object;
++for each object the cube map of what stood before it was put in (64 x 64 x 6, 64 rays a texel); then the five networks and their composition, as scripts/b08/eval.py does it. The reproduction renders these inputs for a file, one state of the scene after the other; here one scene with everything in it serves all
++of them, and a ray of a cube map goes on through what is not there yet. --check: these inputs against the reproduction's own functions, with the same rays.
++Samples of the lamp (500, it stands) and of the surfaces (1,000 for each network, drawn once and moved with the object) come from the seed of the run."""
++import json, os, sys, time
++from pathlib import Path
++HERE = Path(__file__).resolve(); sys.path[:0] = [str(HERE.parents[2]), str(HERE.parent)]; os.environ.setdefault("NELT_SCENE_CONFIG", str(HERE.parents[2] / "configs/lr3.yaml"))
++import numpy as np
++import mitsuba as mi
++mi.set_variant("cuda_ad_rgb")
++import drjit as dr, torch
++if hasattr(dr.JitFlag, "AtomicReduceLocal"): dr.set_flag(dr.JitFlag.AtomicReduceLocal, False)
++from nelt import compose as C, data as D, features as F_, indoor as I, render as Rn, train as T
++from nelt.scene import KIND_EMITTER, KIND_FIGURE, KIND_STATIC
++from bench import Bench
++torch.set_grad_enabled(False); torch.backends.cuda.matmul.allow_tf32 = True
++SPP, CUBE, RAYS = 16, 64, 64
++
++
++class Nelt:
++    def __init__(self, root, runs, step=200000, stand_in=False):
++        self.inputs_only(root)
++        if stand_in:                                    # networks that have learned nothing: the way and its time
++            cfg = T.load_config(HERE.parents[2] / "configs/lr3_train.yaml"); T.setup_torch(cfg); F_.set_pos_scale(cfg["pos_scale"]); made = lambda n: T.build_model(cfg, "cuda")
++        else: made = lambda n: T.model_from_checkpoint(T.load_checkpoint(Path(runs) / ("static" if n == "static" else f"figure@{n}") / T.ckpt_name(step)), "cuda")
++        self.nets = {n: made(n).eval() for n in ["static", *self.order]}
++
++    def inputs_only(self, root):
++        self.cfg = I.load_config(); self.box = I.IndoorScene(self.cfg); a = self.assets = self.box.assets; self.bench = Bench(root, self.cfg, a); self.order = list(self.cfg["inference_order"]); self.ms = self.box.mscene
++        conf = self.conf = self.bench.conf("dev", 0); self.box.apply(conf, len(self.order), "union"); m = self.mats = self.box.mats; self.W, self.H = self.bench.size
++        which = np.zeros(len(a.slots), np.uint32)                              # 0: stands; k: the k-th object put in
++        for k, o in enumerate(self.order, 1): which[a.obj_slots[o]] = k
++        self.which = mi.UInt32(which); self.rest = {i: (mi.Point3f(*[mi.Float(v) for v in a.slots[i].mesh.V.T]), None if a.slots[i].mesh.N is None else mi.Normal3f(*[mi.Float(v) for v in a.slots[i].mesh.N.T])) for o in self.order for i in a.obj_slots[o]}
++        return self
++
++    def draw(self, seed):
++        """What is drawn once for a run: samples of the lamp and of the surfaces, these in the frame of their object."""
++        rng = np.random.Generator(np.random.PCG64([163, seed])); a, t = self.assets, lambda x: torch.as_tensor(np.asarray(x, np.float32), device="cuda"); self.light = t(I.light_samples(a, self.conf, rng, self.cfg["lights"]["n_samples"])); mat = self.box.mat_np; n = self.cfg["foreground"]["n_samples"]
++        self.fg = {"static": t(I.surface_samples(a, [(a.slots[i].mesh, i) for i in range(a.n_static)], mat, n, rng)), **{o: t(I.surface_samples(a, [(a.slots[i].mesh, i) for i in a.obj_slots[o]], mat, n, rng)) for o in self.order}}; self.ebar = None
++
++    def place(self, conf):
++        self.f2w = {o: np.asarray(conf["objects"][o]["fig_to_world"], np.float64) for o in self.order}; P = self.ms.params
++        for o in self.order:
++            M = self.f2w[o]; R = mi.Matrix3f(M[:3, :3]); b = mi.Vector3f(M[:3, 3])
++            for i in self.assets.obj_slots[o]:
++                V, N = self.rest[i]; k = self.ms.keys[i]; P[f"{k}.vertex_positions"] = dr.ravel(mi.Point3f(R @ mi.Vector3f(V) + b))
++                if N is not None: P[f"{k}.vertex_normals"] = dr.ravel(mi.Normal3f(R @ mi.Vector3f(N)))
++        P.update()
++
++    def buffer(self, cam, seed):
++        """(torch [pixels, 22], masks [pixels, objects])"""
++        ray, _ = Rn.camera_rays(cam, self.bench.fov, self.W, self.H, SPP, 0, SPP, seed); ch = Rn.gbuffer_lanes(self.ms, self.mats, ray); si = self.ms.scene.ray_intersect(ray, mi.RayFlags.Minimal, True); hit = si.is_valid(); w = dr.gather(mi.UInt32, self.which, dr.gather(mi.UInt32, self.ms.lut, dr.reinterpret_array(mi.UInt32, si.shape), hit), hit)
++        ch += [dr.select(hit & (w == k), mi.Float(1.), 0.) for k in range(1, len(self.order) + 1)]; dr.eval(*ch); out = [dr.block_sum(c, SPP) / SPP for c in ch]; dr.eval(*out); x = torch.stack([c.torch() for c in out], 1); return x[:, :Rn.GB_CHANNELS], x[:, Rn.GB_CHANNELS:]
++
++    def cubes(self, seed):
++        """{object: torch [6, 64, 64, 14]}: what nelt.render.render_cubemap gives with the objects before it in place, and no other."""
++        out = {}; todo = []
++        for k, o in enumerate(self.order, 1):
++            M = self.f2w[o]; c0, c1, c2 = (Rn._ov3(M[:3, j]) for j in range(3)); org = Rn._ov3(M[:3, 3]); n = 6 * CUBE * CUBE * RAYS; idx = dr.arange(mi.UInt32, n); texel = idx // RAYS; rng = Rn._rng(Rn._ou(seed(k)), texel * Rn._ou(RAYS) + Rn._ou(0) + idx - texel * RAYS); face = texel // (CUBE * CUBE); rem = texel - face * (CUBE * CUBE); row = rem // CUBE; col = rem - row * CUBE
++            s = (mi.Float(col) + rng.next_float32()) * (1. / CUBE); t = (mi.Float(row) + rng.next_float32()) * (1. / CUBE); dl = mi.Vector3f(0.)
++            for f in range(6): dl = dr.select(face == f, mi.Vector3f(*Rn.cube_face_dirs(f, s, t)), dl)
++            dl = dr.normalize(dl); dw = c0 * dl.x + c1 * dl.y + c2 * dl.z; first = Rn._ou(k); which, lut, scene = self.which, self.ms.lut, self.ms.scene
++
++            def absent(ray, active):          # whether the nearest thing on the ray is an object that is not there yet
++                h = scene.ray_intersect(ray, mi.RayFlags.Minimal, False, active); ok = active & h.is_valid(); return ok & (dr.gather(mi.UInt32, which, dr.gather(mi.UInt32, lut, dr.reinterpret_array(mi.UInt32, h.shape), ok), ok) >= first), h
++            ray = mi.Ray3f(mi.Point3f(org), dw); go, h = absent(ray, mi.Bool(True)); dist = dr.zeros(mi.Float, n); state = (mi.Bool(go), mi.Float(h.t), dr.zeros(mi.Float, n))
++            def step(go, t, start):
++                start = dr.select(go, start + t * (1 + 1e-6) + 1e-5, start); g, h = absent(mi.Ray3f(mi.Point3f(org) + start * dw, dw), go); return g, dr.select(g, h.t, t), start
++            _, _, start = dr.while_loop(state=state, cond=lambda go, t, start: go, body=step, label="through")
++            si = scene.ray_intersect(mi.Ray3f(mi.Point3f(org) + start * dw, dw), mi.RayFlags.All, False); ok = si.is_valid(); _, _, Rr, Dd, S = Rn._material(self.mats, lut, si, ok); nw = Rn._facing_normal(si, -dw); rel = si.p - mi.Point3f(org); f_ = lambda c: dr.select(ok, c, 0.)
++            ch = [*(f_(dr.dot(rel, c)) for c in (c0, c1, c2)), *(f_(dr.dot(nw, c)) for c in (c0, c1, c2)), f_(Rr), *(f_(c) for c in (Dd.x, Dd.y, Dd.z, S.x, S.y, S.z)), dr.select(ok, mi.Float(1.), 0.)]; out[o] = ch; todo += ch          # (block_sum computes what it is given: all channels first, or every one traces its rays anew)
++        dr.eval(*todo); out = {o: [dr.block_sum(c, RAYS) / RAYS for c in v] for o, v in out.items()}; dr.eval(*[c for v in out.values() for c in v]); return {o: torch.stack([c.torch() for c in v], 1).view(6, CUBE, CUBE, 14) for o, v in out.items()}
++
++    def image(self, gb, masks, cubes):
++        ch = torch.arange(3, device="cuda"); up = lambda x: x.unsqueeze(0).expand(3, *x.shape)
++        if self.ebar is None: self.ebar = self.light[:, 6:9].mean(0)          # (nelt.data.scene_ebar; constant: the lamp stands)
++        def made(n):
++            net = "static" if n == "static" else "figure"; M = torch.eye(4, device="cuda") if n == "static" else torch.as_tensor(self.f2w[n].astype(np.float32), device="cuda"); fg = self.fg[n]
++            if n != "static": fg = torch.cat((fg[:, :3] @ M[:3, :3].T + M[:3, 3], fg[:, 3:6] @ M[:3, :3].T, fg[:, 6:]), 1)
++            st = dict(ch=ch, ebar=up(self.ebar), light=up(self.light), fg=up(fg), f2w=up(M)); return C.SceneGenerators(self.nets[n], net, st | (dict(cube=up(cubes[n])) if n != "static" else {}))
++        s = made("static"); stat, objs = C.decode(s.raw(gb), s.ebar_c.view(3, 1)), []
++        for k, o in enumerate(self.order): g = made(o); b = gb.clone(); b[:, F_.GB_MFIG] = masks[:, k]; objs.append((C.decode(g.raw(b), g.ebar_c.view(3, 1)), masks[:, k].view(1, -1)))
++        return C.compose_chain(stat, objs, gb[:, F_.GB_MSTAT].view(1, -1), gb[:, F_.GB_EMIT].t())["image"].t()
++
++
++def sync(): dr.eval(); dr.sync_thread(); torch.cuda.synchronize()
++
++
++def check(N):
++    """This file's inputs against the reproduction's, with the same rays, at two frames; the image by both."""
++    for cam, k in (("own", 0), ("own", 20)):
++        conf = N.bench.conf("dev", k); M = N.bench.camera(cam); seed = lambda j: Rn.cube_seed(7 + 100_000 * j); N.place(conf); gb, masks = N.buffer(M, 11); cubes = N.cubes(seed); gb, masks, cubes = gb.cpu().numpy(), masks.cpu().numpy(), {o: c.cpu().numpy() for o, c in cubes.items()}
++        N.box.apply(conf, 4, "union"); g = Rn.render_gbuffer(N.ms, N.box.mats, M, N.bench.fov, N.W, N.H, SPP, 11, SPP).reshape(-1, 22); off = lambda x, y: f"{np.abs(x - y).mean() / np.abs(y).mean():.2e} (pixels off by more than .01: {(np.abs(x - y).max(-1) > .01).mean():.5f})"; print(f"{cam} {k}: buffer", off(gb, g))
++        for j, o in enumerate(N.order):
++            N.box.apply(conf, 4, o); m = Rn.render_gbuffer(N.ms, N.box.mats, M, N.bench.fov, N.W, N.H, SPP, 11, SPP).reshape(-1, 22)[:, 16]; N.box.apply(conf, j, "union"); T_ = np.asarray(conf["objects"][o]["fig_to_world"]); c = Rn.render_cubemap(N.ms, N.box.mats, T_[:3, 3], T_[:3, :3], CUBE, RAYS, seed(j + 1)); print(f"   {o}: mask off {np.abs(m - masks[:, j]).mean():.2e}, cube map", off(cubes[o].reshape(-1, 14), c.reshape(-1, 14)), flush=True)
++
++
++def main():
++    import importlib.util; spec = importlib.util.spec_from_file_location("bench163", "C:/Projects/ReST-GI/experiments/external_baselines/benchmark/bench.py"); os.environ["BENCH_ROOT"] = sys.argv[1]; B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B); card, others = B.card, B.others
++    ROOT, plan, runs = Path(sys.argv[1]), sys.argv[2], sys.argv[3]; E = [json.loads(l) for l in open(plan, encoding="utf8") if l.strip()]; E = [e for e in E if e["program"] == "nelt" and not (ROOT / "runs" / e["id"] / "meta.json").exists()]; stand_in = "--stand-in" in sys.argv
++    N = Nelt(ROOT, runs, stand_in=stand_in); w, h, F, W, LEAD = N.W, N.H, N.bench.C["frames"], N.bench.C["warm"], 12; N.bench.conf("dev", 0); print(time.strftime("%T"), "NeLT:", sum(p.numel() for m in N.nets.values() for p in m.parameters()), "parameters in", len(N.nets), "networks,", len(E), "entries", flush=True)
++    for i, e in enumerate(E):
++        out = ROOT / "runs" / e["id"]; out.mkdir(parents=True, exist_ok=True); save = {int(q) for q in e["save"].split(",")} if e["save"] else set(); M = N.bench.camera(e["camera"]); N.draw(e["seed"]); confs = N.bench.confs(e["motion"], range(-LEAD, F)); before, t0 = card(), time.time(); beside = [q for q in others() if not q.startswith(f"{os.getpid()},")]; ms, parts = [], []
++        for j, n in enumerate(range(W - LEAD, W + F)):
++            s = (e["seed"] * 1_000_003 + n) & 0x7FFFFFFF; sync(); t = time.perf_counter(); N.place(confs[j]); gb, masks = N.buffer(M, s); cubes = N.cubes(lambda k: s + 7_919 * k); torch.cuda.synchronize(); u = time.perf_counter(); y = N.image(gb, masks, cubes); sync(); v = time.perf_counter(); ms.append(1e3 * (v - t)); parts.append(1e3 * (v - u))
++            if n in save: z = y.float().cpu().numpy().reshape(h, w, 3); np.concatenate([z, np.ones((h, w, 1), np.float32)], 2).astype(np.float32).tofile(out / f"frame_{n:05d}.f32")
++        (out / "frames.csv").write_text("frame,wall_ms,networks_ms\n" + "".join(f"{W - LEAD + n},{q:.4f},{p:.4f}\n" for n, (q, p) in enumerate(zip(ms, parts)))); beside += [q for q in others() if not q.startswith(f"{os.getpid()},")]
++        (out / "meta.json").write_text(json.dumps(dict(entry=e, command=sys.argv, exit=0, seconds=round(time.time() - t0, 2), before=before, after=card(), alone=not beside, beside=beside, made_with=dict(networks=str(runs), stand_in=stand_in), vram_gb=round(torch.cuda.max_memory_reserved() / 1e9, 2)), indent=1)); print(time.strftime("%T"), f"{i + 1}/{len(E)} {e['id']}: {np.median(ms[-F:]):.2f} ms, of it networks {np.median(parts[-F:]):.2f}" + (" NOT ALONE" if beside else ""), flush=True)
++    print("done", flush=True); os._exit(0)
++
++
++if __name__ == "__main__":
++    if "--check" in sys.argv: check(Nelt.__new__(Nelt).inputs_only(sys.argv[1])); os._exit(0)
++    main()
 diff --git a/scripts/lr3/check.py b/scripts/lr3/check.py
 new file mode 100644
 index 0000000..0e2b826
@@ -501,6 +641,29 @@ index 0000000..f48b5ee
 +scenes test 20; scenes train 3000
 +if ! all runs/n3000; then say "too few scenes: 3,000 more, all networks anew"; scenes train 6000; all runs/n6000; fi
 +say "$(sha256sum runs/n*/*/ckpt_200000.pt | sed 's/  /\n   /' | tr '\n' ' ')"; say "ALL DONE"
+diff --git a/scripts/lr3/own_reference.py b/scripts/lr3/own_reference.py
+new file mode 100644
+index 0000000..8bbab6b
+--- /dev/null
++++ b/scripts/lr3/own_reference.py
+@@ -0,0 +1,17 @@
++"""own_reference.py ROOT out samples_of_a_half <camera> <motion> <frame ..>: the benchmark's frames path traced with NeLT's own material and renderer, two independent halves: what its networks are to learn (protocol, amendment 7: NeLT is scored against these too). A finished frame is kept. GPU."""
++import os, sys, time
++from pathlib import Path
++HERE = Path(__file__).resolve(); sys.path[:0] = [str(HERE.parents[2]), str(HERE.parent)]; os.environ.setdefault("NELT_SCENE_CONFIG", str(HERE.parents[2] / "configs/lr3.yaml"))
++import numpy as np
++import mitsuba as mi
++mi.set_variant("cuda_ad_rgb")
++import drjit as dr
++if hasattr(dr.JitFlag, "AtomicReduceLocal"): dr.set_flag(dr.JitFlag.AtomicReduceLocal, False)
++from nelt import indoor as I, render as Rn
++from bench import Bench
++root, out, half, cam, motion = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]; cfg = I.load_config(); box = I.IndoorScene(cfg); B = Bench(root, cfg, box.assets); W, H = B.size; M = B.camera(cam); st = dict({k: cfg["renderer"][k] for k in ("max_bounces", "rr_start", "rr_max_survival")}, spp_chunk=16); d = out / f"lr3_{cam}_{motion}"; d.mkdir(parents=True, exist_ok=True)
++for k in [int(x) for x in sys.argv[6:]]:
++    f = d / f"frame_{k:02d}.npz"
++    if f.exists(): continue
++    t = time.time(); c = B.conf(motion, k); box.apply(c, 4, "union"); halves = np.stack([Rn.full_image(o["gb"], o["rad"]) for o in (Rn.render_view(box.mscene, box.mats, M, B.fov, W, H, half, Rn.kernel_seed(500_000 * (s + 1) + k, 1), st) for s in (0, 1))]); part = d / f"part_{k:02d}.npz"; np.savez(part, halves=halves.astype(np.float32), samples=half); os.replace(part, f)
++    print(f"{time.strftime('%F %T')} {cam} {motion} {k}: 2 x {half} samples, light {halves.mean():.5f}, {time.time() - t:.1f} s", flush=True)
 diff --git a/scripts/lr3/pilot.sh b/scripts/lr3/pilot.sh
 new file mode 100644
 index 0000000..6279da6
