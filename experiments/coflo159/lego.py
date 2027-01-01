@@ -122,10 +122,15 @@ class Lego:
         say("responses of", len(self.operators), "materials")
         return self
 
-    def medium(self):
-        """The yellow parts' response, a product of matrices (CompiledNodes), kept without what the scene gives."""
+    def medium(self, node_kernel=None):
+        """Compile the yellow parts' response, or load the frozen response for this carrier."""
         path, m = KEPT / "medium.pt", self.adapter.medium
-        if path.is_file():
+        if node_kernel is not None:
+            op = medium_operator(self.carrier, self.spec[m["shape_id"]], node_kernel, np.eye(4), list(m["sigma"]))
+            out = compiled_medium(op, self.adapter)
+            # The renderer uses the compiled matrices. Drop the fit, like the kept response does.
+            out.response_options, out.operator = _options, None
+        elif path.is_file():
             out = torch.load(path, map_location="cuda", weights_only=False)
             out.car, out.patches = self.carrier, torch.nonzero(self.carrier.patch_surface == out.spec)[:, 0]
             from coflo.physical.cuda_kernel import Program

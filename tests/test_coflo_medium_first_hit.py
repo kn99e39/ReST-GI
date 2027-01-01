@@ -20,7 +20,10 @@ from coflo.physical.mesh_scene import MaterialGroups                    # noqa: 
 from coflo.physical.optical_scene import OpticalSceneAdapter            # noqa: E402
 from coflo.physical.response_sampling import point_response             # noqa: E402
 from coflo.rendering.first_hit import FirstHitRenderer                  # noqa: E402
-from coflo.training.medium_training import train_node_kernel            # noqa: E402
+from coflo.physical.interop import rng, to_dr3, to_torch3, to_torch_rgb                     # noqa: E402
+from coflo.physical.scene_kernel import KernelScene                     # noqa: E402
+from coflo.physical.tracing import medium_walk                          # noqa: E402
+from coflo.training.medium_training import atom_walks, train_node_kernel                    # noqa: E402
 from coflo.transport.medium import medium_operator                      # noqa: E402
 from coflo.transport.medium_factor import compiled_medium               # noqa: E402
 from coflo.transport.medium_nodes import CompiledNodes                  # noqa: E402
@@ -92,6 +95,41 @@ class MediumFirstHitTest(unittest.TestCase):
         np.savez(os.environ.get("MEDIUM_OUT", os.path.join(self.folder, "out.npz")), x=x, y=y)
         self.assertLess(abs(x.mean() / y.mean() - 1), .03)
         self.assertLess(np.sqrt(((b - c) ** 2).mean()) / c.mean(), .2)                                     # (patches three quarters of the ball's radius wide, a kernel of 8 million walks that leaves out where light came from)
+
+    def test_walks_by_the_kernels_are_those_of_the_physical_walk(self):
+        """Light followed through the body of the medium in one launch (KernelScene.wander) against tracing.medium_walk: what is left of it, where and along what it leaves, from the same entries; an opaque block stands in the ball.
+        And entry atoms from the pieces of the patches: even over every patch, as many a direction bin as its projected solid angle says."""
+        T = mi.ScalarTransform4f
+        s = mi.traverse(scene(self.folder, .5))                                                             # (the ball's mesh is on the disk now)
+        self.assertGreater(len(s.keys()), 0)
+        path = os.path.join(self.folder, "ball.ply")
+        sigma = (9., 6., 4.)
+        world = mi.load_dict(dict(type="scene", sensor=dict(type="perspective"), b=dict(type="ply", filename=path, face_normals=True, bsdf=dict(type="null")),
+                                  block=dict(type="cube", to_world=T.translate([.05, 0, .1]) @ T.scale([.12, .1, .08]), bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[.7, .5, .2])))))
+        a = OpticalSceneAdapter(world, .15, media=dict(b=dict(sigma=sigma, albedo=ALBEDO)), mesh=dict(partition="atlas"))
+        car = SurfaceCarrier(a.specs, device="cuda")
+        kernels, spec = KernelScene(a, car), car.index["b"]
+        patches, n = torch.nonzero(car.patch_surface == spec)[:, 0], 1 << 19
+        runs = [atom_walks(a, car, spec, patches, torch.eye(4, dtype=torch.float64), n, torch.Generator(device="cuda").manual_seed(5), 7, kernels), None]
+        j, bins, q = runs[0]["entry"]
+        share = torch.bincount(bins, minlength=car.NB).double() / n
+        want = car.bin_projected / car.bin_projected.sum()
+        self.assertLess(float(((share - want).abs() / (want / n).sqrt()).max()), 5)
+        self.assertLess(float((torch.bincount(j, minlength=len(patches)).double() * len(patches) / n - 1).abs().max()), 5 * (len(patches) / n) ** .5)
+        self.assertLess(float((q.double().mean(0) - .5).abs().max()), 5 * (1 / 12 / n) ** .5)
+        # the same entries by the walk of Dr.Jit
+        point, _, w = car.rays(patches[j], bins, q)
+        exits = {"measure": False}
+        x, d, b, scattered = medium_walk(a, to_dr3(point, mi.Point3f), to_dr3(-w), rng(n, 9), mi.Bool(True), exits)
+        on = scattered.torch().bool()
+        there = [to_torch_rgb(b).double() * on[:, None], to_torch3(x).double(), to_torch3(d).double()]
+        where, to, flux, prim = kernels.wander("b", point, -w, 11)
+        here = [flux.double(), where.double(), to.double()]
+        self.assertGreater(float((prim >= 0).double().mean()), .8)
+        for k, name in enumerate(("light", "place", "way")):
+            u, v = ((f[0] if not k else (f[0][:, :, None] * f[k][:, None]).flatten(1)) for f in (here, there))
+            off = (u.mean(0) - v.mean(0)).abs() / ((u.var(0) + v.var(0)) / n).sqrt().clamp_min(1e-12)
+            self.assertLess(float(off.max()), 5, name)
 
     def test_the_kernels_see_what_mitsuba_sees(self):
         """A thin medium, through which the wall and a lamp are seen, and beside it glass that absorbs: the parts of the image by the scene for kernels are those through Mitsuba, of one state."""

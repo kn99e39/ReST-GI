@@ -1,0 +1,45 @@
+{
+  "worklog": "docs/worklogs/159A_WORKLOG_CUDA_MEDIUM_WALKS_ON_LEGO.md",
+  "base_revision": "05d20422",
+  "walk_revision": "d2c2da6a04ab9b9c96f8d468650ec68ba140a3d5",
+  "runner": "experiments/coflo159/fast_lego.py",
+  "files": {
+    "fast_lego_00.png": {
+      "source": "results/lego/sss_fast/fast_ab/lego_00.png",
+      "sha256": "d3820885af8254f53f2fcabb2832db0ec3ff2e54c7b4f9851c8688f7f42932fd"
+    },
+    "fast_lego_16.png": {
+      "source": "results/lego/sss_fast/fast_ab/lego_16.png",
+      "sha256": "f3ab9461ba1ecc8aa2de11a5cf37d2e9094fb6203b38ac1c526d3bc97cfd7a33"
+    },
+    "fast_lego_32.png": {
+      "source": "results/lego/sss_fast/fast_ab/lego_32.png",
+      "sha256": "a8f63f7575a7bd319d05c6af15d800ddf5db64b33c60e7337f3cb7986c20ee49"
+    },
+    "fast_results.json": {
+      "source": "results/lego/sss_fast/fast_ab/results.json",
+      "sha256": "fc948c201ec09ac225c27ba8d879f352096ca568b146e7df06271c8ce2344e00"
+    },
+    "kept_lego_00.png": {
+      "source": "results/lego/sss_fast/kept_ab/lego_00.png",
+      "sha256": "0ae3087a3db998d3c3fe406bb5770250a7cff9d49c2100ab516d14054036b9aa"
+    },
+    "kept_lego_16.png": {
+      "source": "results/lego/sss_fast/kept_ab/lego_16.png",
+      "sha256": "255f6b1fefe2d7ceae08f6f7550d883a1d5b73cc075ae938ad9fd22137887b87"
+    },
+    "kept_lego_32.png": {
+      "source": "results/lego/sss_fast/kept_ab/lego_32.png",
+      "sha256": "e90558a7612cdb9e81ca9a8359f54355fe38aaff1c841067a3bb5ad6c5c935dd"
+    },
+    "kept_results.json": {
+      "source": "results/lego/sss_fast/kept_ab/results.json",
+      "sha256": "85abbedf0ebd982f6b70dc78ee49371163e90ce695b23c19c01914120ab6d932"
+    }
+  },
+  "references": {
+    "C:/Projects/NRC_Scenes/Scenes/runs/reference_lego_0.npz": "6aaa31007f4f4962687827d756acb0d0a1aca3d1e2351152f63bd66cd704b076",
+    "C:/Projects/NRC_Scenes/Scenes/runs/reference_lego_16.npz": "6fb3eef3d050a8e5ec4073b095a456e4d98bb562503951ab7a418dc3dcff8827",
+    "C:/Projects/NRC_Scenes/Scenes/runs/reference_lego_32.npz": "f0ec58197861c283140f5d95c052e2c6c851001ed626c79fdf6980cfb80a4f4a"
+  }
+}

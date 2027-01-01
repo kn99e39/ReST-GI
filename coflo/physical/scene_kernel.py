@@ -943,6 +943,17 @@ class KernelScene:
         self._run("meets", len(o), o, d, far, int(oriented), which, where)
         return which, where
 
+    def wander(self, shape, p, d, seed, steps=512, lanes=1 << 16):
+        """Light inside the body of the medium that the shape of this name bounds, from the points p of its boundary along d [n, 3] (scene_kernel.cu, wander): (where it leaves [n, 3], along what [n, 3], what is left of it
+        after a collision [n, 3], through which triangle [n], -1: it does not leave). lanes: of a launch; one takes as long as its longest way."""
+        n, p, d = len(p), p.to(torch.float32).contiguous(), d.to(torch.float32).contiguous()
+        where, to, flux = _empty(n, 3, 3, 3)
+        prim, k = torch.empty(n, dtype=torch.int32, device="cuda"), self.shape_ids.index(shape)
+        for first in range(0, n, lanes):
+            some = slice(first, first + lanes)
+            self._run("wander", min(lanes, n - first), k, p[some], d[some], steps, first, int(seed) & 0xffffffff, where[some], to[some], flux[some], prim[some])
+        return where, to, flux, prim
+
     def free_ways(self, o, d, far):
         """Whether nothing lies on o + s d, 0 < s < far [n]."""
         free = torch.empty(len(o), dtype=torch.bool, device="cuda")

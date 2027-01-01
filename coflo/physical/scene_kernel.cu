@@ -101,6 +101,57 @@ KERNEL vertex(unsigned n, Scene scene, const float *o, const float *d, const flo
     sum[lane] = value[0] + value[1] + value[2];
 }
 
+// Light inside the body of a medium, from where it enters to where it leaves, as tracing.medium_walk_surface follows it: isotropic scattering, a free way drawn for one of the colours in proportion to what they carry and
+// weighted by the balance heuristic; an opaque object that stands in the medium scatters as a diffuse one, on the sides on which its material does. shape: the medium's. from, way [n, 3]: where the light enters, and along what.
+// where, to [n, 3]: where it leaves and along what; flux [n, 3]: what is left of it if it has met anything inside (0: it has crossed without a collision, was absorbed, or is still inside after ``steps`` events); prim: the
+// triangle that it leaves through, -1: it does not leave. first: the number of the first lane
+KERNEL wander(unsigned n, Scene scene, int shape, const float *from, const float *way, int steps, unsigned first, unsigned seed, float *where, float *to, float *flux, int *prim) {
+    LANE(n);
+    const size_t at = 3 * size_t(lane);
+    const unsigned id = first + lane;
+    const float *matter = scene.matter + size_t(scene.shape[size_t(shape) * S_COLUMNS + S_MATERIAL]) * F_COLUMNS, *sigma = matter + F_N, *albedo = matter + F_DIFFUSE;
+    const real step = matter[F_ALPHA];
+    vec w = read3(way + at), p = read3(from + at) + step * w;
+    float beta[3] = {1, 1, 1};
+    bool met = false;
+    prim[lane] = -1;
+    for (int c = 0; c < 3; ++c) flux[at + c] = where[at + c] = to[at + c] = 0;
+    for (int k = 0; k < steps; ++k) {
+        const Hit hit = nearest(scene.world, p, w, 0, FAR);
+        if (hit.prim < 0) return;
+        const Surface x = surface(scene, hit);
+        const bool back = dot(x.ng, w) > 0, foreign = x.shape != shape;
+        if (!back && !foreign) return;                          // (from outside: the way began off the body)
+        const float u = uniform(id, 4 * k, seed), sum = beta[0] + beta[1] + beta[2];
+        const int by = u * sum < beta[0] ? 0 : u * sum < beta[0] + beta[1] ? 1 : 2;
+        const real length = -real(log(most(1 - uniform(id, 4 * k + 1, seed), 1e-12f))) / sigma[by];
+        const bool collides = length < hit.t;
+        float left[3], all = 0;
+        for (int c = 0; c < 3; ++c) left[c] = float(exp(-sigma[c] * (collides ? length : hit.t))) * (collides ? sigma[c] : 1.f), all += beta[c] / sum * left[c];
+        for (int c = 0; c < 3; ++c) beta[c] *= left[c] / most(all, 1e-30f);
+        const float r1 = uniform(id, 4 * k + 2, seed), r2 = uniform(id, 4 * k + 3, seed);
+        if (collides) {
+            for (int c = 0; c < 3; ++c) beta[c] *= albedo[c];
+            const real z = 1 - 2 * r1, r = root(1 - z * z);
+            p = p + length * w, w = vec{r * real(cos(2 * PI * r2)), r * real(sin(2 * PI * r2)), z}, met = true;
+            continue;
+        }
+        if (!foreign) {
+            put(where + at, x.p), put(to + at, w), prim[lane] = x.prim;
+            if (met) for (int c = 0; c < 3; ++c) flux[at + c] = beta[c];
+            return;
+        }
+        const int *row = scene.material + size_t(x.material) * M_COLUMNS;
+        if (row[M_KIND] != DIFFUSE || x.light >= 0 || (back && !(row[M_FLAGS] & BOTH_SIDES))) return;
+        const float *colour = scene.matter + size_t(x.material) * F_COLUMNS + F_DIFFUSE;
+        for (int c = 0; c < 3; ++c) beta[c] *= colour[c];
+        if (!(beta[0] + beta[1] + beta[2] > 0)) return;
+        const vec normal = back ? -1 * x.ng : x.ng, side = unit(fabs(normal.x) > real(.7) ? vec{-normal.z, 0, normal.x} : vec{0, normal.z, -normal.y}), other = cross(normal, side);
+        const real r = root(r1);
+        w = unit(r * real(cos(2 * PI * r2)) * side + r * real(sin(2 * PI * r2)) * other + root(1 - r1) * normal), p = x.p + step * normal, met = true;
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------- materials, emitters, numbers
 // of the material[lane] at uv[lane], for the directions wi, wo of its frame: f cos(wo) [n, 3], the density of wo given wi [n], Mitsuba's diffuse
 // reflectance [n, 3]

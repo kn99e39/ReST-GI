@@ -129,27 +129,59 @@ def train_kernel(adapter, carrier, spec_index, to_object, *, steps, seed, per_ad
 
 
 # ------------------------------------------------------------------------------- atom-level kernel (WL139A, decision 2)
-def atom_walks(adapter, carrier, spec_index, patches, to_object, count, gen_t, seed):
+def _entries(carrier, spec_index, patches, count, gen):
+    """Entry atoms as atom_walks draws them (patch uniform, point uniform in the patch, direction uniform in projected solid angle) on a mesh in atlas charts, from the pieces of its triangles that a patch is made of: a piece by
+    its area, a point in it. The coordinates follow from the address of the point, and not the point from coordinates, which takes a sweep over the patch each time. -> (local patch, bin, q, point, normal, direction)"""
+    dev, chart, spec = carrier.device, carrier._charts[spec_index][0], carrier.specs[spec_index]
+    corner = chart.t_lift
+    area = torch.linalg.norm(torch.linalg.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0]), dim=1)
+    ends = torch.cumsum(area, 0)
+    first, last = chart.p_off, chart.p_off + chart.p_cnt - 1
+    before = torch.where(first > 0, ends[(first - 1).clamp_min(0)], torch.zeros_like(ends[first]))
+    j, r = torch.randint(len(patches), (count,), generator=gen, device=dev), torch.rand((count, 5), generator=gen, dtype=torch.float64, device=dev)
+    k = torch.maximum(torch.minimum(torch.searchsorted(ends, before[j] + r[:, 0] * (ends[last] - before)[j], right=True), last[j]), first[j])
+    a, b = r[:, 1].sqrt(), r[:, 2]
+    x = torch.einsum("nk,nkc->nc", torch.stack((1 - a, a * (1 - b), a * b), 1), corner[k])
+    whole = chart.tri_x.view(-1, 3, 3)[chart.t_tri[k]]
+    M = torch.as_tensor(carrier.rest_pose(spec.shape_id), dtype=torch.float64, device=dev)
+    n = torch.nn.functional.normalize(torch.linalg.cross(whole[:, 1] - whole[:, 0], whole[:, 2] - whole[:, 0]) @ torch.linalg.inv(M[:3, :3]), dim=1)
+    s = torch.nn.functional.normalize(torch.linalg.cross(n, torch.where(n[:, :1].abs() > .7, n.new_tensor([[0., 1., 0.]]), n.new_tensor([[1., 0., 0.]])).expand_as(n)), dim=1)
+    radius, turn = r[:, 3].sqrt(), 2 * math.pi * r[:, 4]
+    w = (radius * torch.cos(turn))[:, None] * s + (radius * torch.sin(turn))[:, None] * torch.linalg.cross(n, s) + (1 - r[:, 3]).sqrt()[:, None] * n
+    point = x @ M[:3, :3].T + M[:3, 3]
+    patch, bins, q, _ = carrier.address(torch.full((count,), spec_index, dtype=torch.long, device=dev), point, w, chart.t_parent[k])
+    return torch.searchsorted(patches, patch.contiguous()).clamp_max(len(patches) - 1), bins, q, point, n, w
+
+
+def atom_walks(adapter, carrier, spec_index, patches, to_object, count, gen_t, seed, kernels=None):
     """Physical walks from uniform entry atoms on the medium boundary (address uniform, entry point uniform in the
     patch, direction uniform in the bin's projected solid angle, i.e. uniform in projected solid angle overall).
     Returns atom features [n, 9], scattered throughput [n, 3] (0 for unscattered exits, which belong to M_ball) and,
-    for scattered exits, the row index, exit local patch, exit bin and exit coordinates."""
+    for scattered exits, the row index, exit local patch, exit bin and exit coordinates. kernels: a KernelScene of the adapter's scene and this carrier, which then follows the walks (KernelScene.wander)."""
     import mitsuba as mi
     dev, NB = carrier.device, carrier.NB
     local_of = torch.full((carrier.NP,), -1, dtype=torch.long, device=dev)
     local_of[patches] = torch.arange(len(patches), device=dev)
-    j = torch.randint(len(patches), (count,), generator=gen_t, device=dev)
-    bins = torch.randint(NB, (count,), generator=gen_t, device=dev)
-    q = area_uniform(carrier, patches[j], torch.rand((count, 4), generator=gen_t, dtype=torch.float64, device=dev))
-    point, nrm, w = carrier.rays(patches[j], bins, q)
-    gen = rng(count, seed & 0x7FFFFFFF)
+    chart = carrier._charts[spec_index][0] if kernels is not None and spec_index in carrier._charts else None
+    if getattr(chart, "t_parent", None) is not None and not chart.two_sided and not chart.smooth and chart.G == len(patches):
+        j, bins, q, point, nrm, w = _entries(carrier, spec_index, patches, count, gen_t)
+    else:
+        j = torch.randint(len(patches), (count,), generator=gen_t, device=dev)
+        bins = torch.randint(NB, (count,), generator=gen_t, device=dev)
+        q = area_uniform(carrier, patches[j], torch.rand((count, 4), generator=gen_t, dtype=torch.float64, device=dev))
+        point, nrm, w = carrier.rays(patches[j], bins, q)
     exits = {"measure": False}
-    p_exit, w_exit, b, scattered = medium_walk(adapter, to_dr3(point, mi.Point3f), to_dr3(-w), gen, mi.Bool(True), exits)
-    pe, we, bt = to_torch3(p_exit), to_torch3(w_exit), to_torch_rgb(b)
-    ok = scattered.torch().bool() & (bt.sum(1) > 0) & torch.isfinite(bt).all(1)
+    if kernels is not None:
+        pe, we, bt, prims = kernels.wander(carrier.specs[spec_index].shape_id, point, -w, seed, adapter.medium["max_collisions"])
+        pe, we, bt, ok = pe.double(), we.double(), bt.double(), (prims >= 0) & (bt.sum(1) > 0) & torch.isfinite(bt).all(1)
+    else:
+        gen = rng(count, seed & 0x7FFFFFFF)
+        p_exit, w_exit, b, scattered = medium_walk(adapter, to_dr3(point, mi.Point3f), to_dr3(-w), gen, mi.Bool(True), exits)
+        pe, we, bt, prims = to_torch3(p_exit), to_torch3(w_exit), to_torch_rgb(b), index_torch(exits["prim"]) if "prim" in exits else None
+        ok = scattered.torch().bool() & (bt.sum(1) > 0) & torch.isfinite(bt).all(1)
     rows = torch.nonzero(ok)[:, 0]
     surface = torch.full((len(rows),), spec_index, dtype=torch.long, device=dev)
-    prim = index_torch(exits["prim"])[rows] if "prim" in exits else None        # a mesh boundary: the exit triangle
+    prim = prims[rows].long() if prims is not None else None                    # a mesh boundary: the exit triangle
     pa, ba, qe, _ = carrier.address(surface, pe[rows], we[rows], prim)
     je = local_of[pa]
     good = je >= 0
@@ -229,12 +261,12 @@ def train_atom_kernel(adapter, carrier, spec_index, to_object, *, steps, seed, w
     return kernel.eval(), history
 
 
-def train_node_kernel(adapter, carrier, spec_index, *, walks, batch=1 << 20, seed=0, log=None, prior=20.):
-    """Fits a NodeScatterKernel to `walks` physical walks from uniform entry atoms on the medium boundary."""
+def train_node_kernel(adapter, carrier, spec_index, *, walks, batch=1 << 20, seed=0, log=None, prior=20., kernels=None):
+    """Fits a NodeScatterKernel to `walks` physical walks from uniform entry atoms on the medium boundary. kernels: see atom_walks."""
     eye = torch.eye(4, dtype=torch.float64)
     patches = boundary_patch_table(carrier, spec_index, eye)[0]
     gen = torch.Generator(device=carrier.device).manual_seed(int(seed))
-    draw = lambda i: atom_walks(adapter, carrier, spec_index, patches, eye, batch, gen, seed * 1000 + i)
+    draw = lambda i: atom_walks(adapter, carrier, spec_index, patches, eye, batch, gen, seed * 1000 + i, kernels)
     return fit_nodes(draw, len(patches), carrier.NB, -(-walks // batch), prior=prior, device=carrier.device, log=log)
 
 
