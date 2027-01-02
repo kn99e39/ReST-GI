@@ -22,6 +22,10 @@ def name(r):
     return text + (f", seed {s['seed']}" if s.get("seed") else "") + (", once more" if "again" in r["arm"] else "")
 
 
+def short(r):
+    b = r.get("budgeted"); return (f"budget {b['budget'] / 1e6:.2f} M" + (", holds=0" if b["holds"] == 0 else "")) if b else f"price {r['settings'].get('price', 4e-5):g}"
+
+
 def npz(s, r):
     p = O / f"{s}_{tag(r['arm'])}.npz"; src.append(p); return np.load(p)
 
@@ -54,10 +58,10 @@ for s, rows in R.items():
     if ref is None:
         if s == "dining": src.append(Path("C:/Projects/NRC_DiningRoom/DiningRoom/runs/mitsuba_8192.npz")); ref = np.load(src[-1])["frame_0"]
         else: src.append(Path(f"C:/Projects/NRC_Scenes/Scenes/runs/reference_pillars_{f}.npz")); ref = np.load(src[-1])[f"frame_{f}"]
-    ref = ref.astype(np.float64); panels = [("path traced", show(ref), None), (f"{name(base)}: {base['held'] / 1e6:.2f} M floats, 256 samples, no Reconstructor", show(x), None), (f"{name(base)} - path traced", show(x) - show(ref), 1)]
+    ref = ref.astype(np.float64); panels = [("path traced", show(ref), None), (f"{name(base)}: {base['held'] / 1e6:.2f} M floats, 256 samples", show(x), None), ("price - path traced", show(x) - show(ref), 1)]
     if other is not None:
         y = npz(s, other)[k].astype(np.float64)
-        panels += [(f"{name(other)}: {other['held'] / 1e6:.2f} M floats", show(y), None), (f"{name(other)} - path traced", show(y) - show(ref), 1), ("budget (the memory alone) - price, ten times enlarged", 10 * (show(y) - show(x)), 1)]
+        panels += [(f"budget of {other['held'] / 1e6:.2f} M floats, holds=0 (the memory alone)", show(y), None), ("budget, holds=0 - path traced", show(y) - show(ref), 1), ("budget, holds=0 - price, ten times enlarged", 10 * (show(y) - show(x)), 1)]
     fig, axes = plt.subplots(2, 3, figsize=(19, 12.5 if s == "dining" else 8), gridspec_kw=dict(wspace=.02, hspace=.1)); h = None
     for ax, (n, v, e) in zip(axes.ravel(), [panels[i] for i in ((0, 1, 3, 2, 4, 5) if other is not None else (0, 1, 2))]):
         q = ax.imshow(v if e is None else v.mean(2), interpolation="nearest", **({} if e is None else dict(cmap="RdBu_r", vmin=-SCALE, vmax=SCALE))); h = q if e is not None else h; ax.set_title(n, loc="left", fontsize=11); ax.set_xticks([]), ax.set_yticks([])
@@ -69,7 +73,7 @@ for s, rows in R.items():
         for i in range(0, len(pick), 3):
             some = pick[i:i + 3]
             if len(some) < 2: some = pick[-2:]
-            p = f"{len(figs) + 1:02d}_{s}_patches_and_the_directions_they_hold_{i // 3 + 1}.png"; held_figure(patch, {f"{name(r)}, {r['held'] / 1e6:.2f} M": npz(s, r)["held"] for r in some}, out / p)
+            p = f"{len(figs) + 1:02d}_{s}_patches_and_the_directions_they_hold_{i // 3 + 1}.png"; held_figure(patch, {short(r): npz(s, r)["held"] for r in some}, out / p)
             figs.append((p, f"{TITLE[s]}: the patches as the camera sees them and how many directions their states hold. The partition is the same in every arm; what differs is the form of a patch."))
 # floats against memory and against time: one chart a measure, a panel a scene where the scales differ
 Q = json.loads((O / "relation.json").read_text()) if (O / "relation.json").exists() else None; src += [O / "relation.json"] if Q else []

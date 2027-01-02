@@ -1,7 +1,7 @@
 """bmw.py OUT ARM..: worklog 170: BMW27 (17,757 patches; scene, carrier and responses as results/bmw_memory/held.py loads them), the responses alone: nothing is composed, no renderer is made. What the states would
 hold under a price and under a budget: floats of an incident and an outgoing state, lobed patches, the parts, by material, and what the budget found (its price, what it dealt out among equal patches).
 
-  ARM   price=P | budget=N | budget=F@P (F times the floats that the price P holds) ; holds=H
+  ARM   price=P | budget=N | budget=F@P (F times the floats that the price P holds) | fits=GB,slope=BYTES (the budget that leaves GB of the card's memory, see below) ; holds=H
   OUT   OUT.json (a row an arm), OUT_<arm>.npy (the numbers every patch holds)
 
 The chain surfaces are not known without a renderer: as in held.py no patch is taken for unseen (the scene is the one without glass)."""
@@ -16,7 +16,7 @@ from scene import *                                                     # noqa: 
 assert os.path.abspath(coflo.__file__).lower().startswith(os.path.abspath(ROOT).lower()) and sys.modules["coflo"] is coflo
 from coflo.transport.split_states import SplitResponse
 out, arms = sys.argv[1], sys.argv[2:]
-scene = Scene("bmw27"); scene.compile(); car = scene.carrier; n = int(car.NP); area = car.patch_area.double(); counted, rows = {}, []
+scene = Scene("bmw27"); scene.compile(); car = scene.carrier; n = int(car.NP); area = car.patch_area.double(); counted, rows = {}, json.load(open(out + ".json")) if os.path.exists(out + ".json") else []
 group = scene.groups.patch_group if hasattr(scene.groups, "patch_group") else None
 
 
@@ -25,6 +25,7 @@ def made(**how):
 
 
 for arm in arms:
+    if any(row["arm"] == arm for row in rows): continue
     how = dict(a.split("=") for a in arm.split(",")); settings = {}
     if "budget" in how and "@" in how["budget"]:
         share, at = how["budget"].split("@")
@@ -32,6 +33,10 @@ for arm in arms:
             R, _ = made(price=float(at)); counted[float(at)] = R.split.held(); del R; torch.cuda.empty_cache()
         settings["budget"] = int(float(share) * counted[float(at)])
     elif "budget" in how: settings["budget"] = int(float(how["budget"]))
+    elif "fits" in how:                                                 # the floats that FITS GB leave, if 4e-5 needs 14.2 GB (worklog 164, 4.3) and a float held costs SLOPE bytes of the peak (relation.py)
+        if 4e-5 not in counted:
+            R, _ = made(price=4e-5); counted[4e-5] = R.split.held(); del R; torch.cuda.empty_cache()
+        settings["budget"] = int(counted[4e-5] - (14.2 - float(how["fits"])) * 2 ** 30 / float(how["slope"]))
     if "holds" in how: settings["holds"] = float(how["holds"])
     if "price" in how: settings["price"] = float(how["price"])
     R, seconds = made(**settings); split, said = R.split, R.budgeted

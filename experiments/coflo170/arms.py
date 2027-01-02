@@ -82,7 +82,7 @@ def patch_map(r):
     return r.tracer.addressed(torch.tensor(eye, dtype=torch.float32, device="cuda").expand(len(q), 3).contiguous(), q)[0].cpu().numpy().reshape(H, W).astype(np.int32)
 
 
-counted, mapped = {}, False
+counted, mapped, here = {}, False, 0
 
 
 def floats(r, price):
@@ -95,6 +95,7 @@ def floats(r, price):
 
 
 rows = json.load(open(out + ".json")) if os.path.exists(out + ".json") else []
+counted.update({row["settings"]["price"]: row["held"] for row in rows if row.get("fits") and "price" in row["settings"] and "budget" not in row["settings"]})       # (what earlier arms by a price held)
 for arm in arms:
     if any(row["arm"] == arm for row in rows):
         continue
@@ -113,6 +114,7 @@ for arm in arms:
         base = torch.cuda.memory_allocated() / 2 ** 30                  # what earlier arms of the process left allocated: the peak of this arm stands on it
         r = make(**settings); r.update()
         sp = r.states.split; said = r.states.budgeted; standing = getattr(r.points, "standing", None); k = 0
+        if said is None: counted[settings.get("price", PRICE)] = sp.held()
         held = np.ones(car.NP, np.int32)
         for part in sp.parts:
             held[part.patches.cpu().numpy()] = np.maximum(held[part.patches.cpu().numpy()], part.op.numbers)
@@ -137,7 +139,7 @@ for arm in arms:
             place(k); laps.append(dict(r.update()))
         row["steps"] = {q: round(1e3 * float(np.median([v.get(q, 0.) for v in laps[4:]])), 3) for q in laps[-1]}
         row["build_ms"] = round(sum(row["steps"].values()), 3)
-        row.update(gb=torch.cuda.max_memory_allocated() / 2 ** 30, base_gb=base, reserved=torch.cuda.max_memory_reserved() / 2 ** 30, card=peak - idle, card_idle=idle, card_peak=peak, card_first=FIRST, place=len(rows))
+        row.update(gb=torch.cuda.max_memory_allocated() / 2 ** 30, base_gb=base, reserved=torch.cuda.max_memory_reserved() / 2 ** 30, card=peak - idle, card_idle=idle, card_peak=peak, card_first=FIRST, place=len(rows), first=here == 0)
         kept = dict(held=held, area=car.patch_area.cpu().numpy(), surface=car.patch_surface.cpu().numpy())
         if IMAGES:
             for k in truth:
@@ -158,8 +160,8 @@ for arm in arms:
         print(f"{scene} {arm}: held {row['held'] / 1e6:.2f} M floats ({row['lobed']} lobed of {car.NP}; parts {row['parts']}); frame {row['ms_4']:.2f} ms at 4 ({row['ms_4_runs']}), {row['ms_1']:.2f} at 1 ({row['ms_1_runs']}); build {row['build_ms']:.2f} ms; "
               f"torch {row['gb']:.2f} GB allocated (on {row['base_gb']:.2f} left by earlier arms), {row['reserved']:.2f} reserved, card at most {row['card_peak']:.2f} GB ({row['card_first']:.2f} before the process); " + (f"against path tracing {row['error']['db']:.3f} dB, L2 {row['error']['l2']:.3f} %, blocks {row['error']['blocks']:.3f} %; " if IMAGES else "")
               + (f"budget {said['budget']:,}: price found {said['price']:.4g}, at it {said['at_price']:,}, dealt {len(said['dealt'])}, left {said['left']:,}; " if said is not None else "") + f"{row['seconds']:.0f} s", flush=True)
-    except torch.OutOfMemoryError as e:
-        print(f"{scene} {arm} does not fit: {str(e)[:200]}", flush=True); row = dict(arm=arm, fits=False, settings={k: v for k, v in settings.items()})
-    rows.append(row); json.dump(rows, open(out + ".json", "w"), indent=1)
+    except (torch.OutOfMemoryError, ValueError) as e:                   # (more than the card has; or a budget below the flux alone)
+        print(f"{scene} {arm} does not fit: {str(e)[:300]}", flush=True); row = dict(arm=arm, fits=False, settings={k: v for k, v in settings.items()}, why=str(e)[:300])
+    rows.append(row); json.dump(rows, open(out + ".json", "w"), indent=1); here += 1
     r = sp = said = None; gc.collect(); torch.cuda.empty_cache()
 print("done", flush=True); sys.stdout.flush(); os._exit(0)
