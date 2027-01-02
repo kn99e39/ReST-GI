@@ -1,0 +1,279 @@
+##### G9_borders_inventory
+## CLAIMS
+[C17.a] CORRECT :: Matching the values at shared patch borders uses ROUNDS = 2.
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:45 :: ROUNDS = 2                              # how often the means are taken
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:347-349 :: for _ in range(ROUNDS):
+            run.mean(self.count, *self.mean, light, other)
+            light, other = other, light
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.cu:37 :: // light [n, 3]: every node takes the mean of its entries, first [n + 1], of and share [entries]; one without any stays
+    note: A round replaces the light at every border node by the share-weighted mean of the nodes that meet there. Only the amount of light is averaged twice; the direction numbers are averaged once (borders.py:18 'their mean, taken once').
+[C17.b] CORRECT :: Further rounds increased blur (WL153).
+    ev: c:/Projects/ReST-GI/docs/worklogs/153_WORKLOG_CURVED_SURFACES_WITHOUT_THEIR_PATCHES.md section 4 :: A third round of means blurs more than it joins (bench, error at the borders of the jug: 28.6, 30.2, 31.6 % after one, two and three; 29.2 % before).
+    ev: same, section 4 :: (bench, jump on the jug: 29.2 % without, 22.1 % by points, 16.1 % by means, 13.1 % by means taken twice)
+    ev: same, section 2 :: on a bench without the GPU (`cpu_borders.py`, `cpu_final.py`: the jug, a lamp and a chair alone, under a light that is known)
+    cond: CPU bench without the GPU, single objects of the Dining Room (jug), commit b3096fc9, 2026-12-28. Unit: error at the jug's borders in % (denominator not stated in the sentence). Raw data in results/coflo153 (untracked): traceable to the worklog only.
+    note: In the same record the error already rises from one round to two (28.6 -> 30.2 %), and two rounds are above the un-joined 29.2 %. The second round was kept on the jump measure (16.1 -> 13.1 %). No three-round measurement exists on the rendered scene.
+[C17.c] CORRECT :: (Question) The joins are applied on the Camera Readout path, not on the Transport State.
+    ev: c:/Projects/ReST-GI/coflo/rendering/first_hit.py:257 :: self.read = self.states.readout(None if self.chains is None else self.chains.unread, borders=curved)
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:1175,1183 :: common = r.borders.common(self) ... r.borders.put(self, common)
+    ev: c:/Projects/ReST-GI/coflo/rendering/first_hit.py:580-591 :: R, seconds = coflo_total(... read=self.read, ...) ... assembled(R)
+    ev: c:/Projects/ReST-GI/coflo/transport/readout.py:64 :: Only camera readout uses this. Transport operators keep consuming the moments themselves.
+    ev: c:/Projects/ReST-GI/docs/worklogs/153_WORKLOG_CURVED_SURFACES_WITHOUT_THEIR_PATCHES.md section 5 :: The states that are coupled on are as they were. Grid partitions of meshes and dense states are joined as before.
+    note: Borders is built only inside SplitReadout (split_states.py:980-982) and called only from SplitReadField.assemble, after coflo_total has returned the read state R (the last response, compose.py:530). No coupling or response reads R. The other part of WL153, the fans of the last coupling (seen=True, compose.py:526), is a separate mechanism that also acts only on the coupling whose result is looked at.
+[C17.d] CORRECT :: The joins run on the default execution path.
+    ev: c:/Projects/ReST-GI/coflo/rendering/first_hit.py:183 :: exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto"
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:980 :: if borders and any(face[1] == "mesh" for face in car._faces):
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:66 :: if getattr(chart, "sweep", None) == "atlas" and len(nodes):
+    cond: Only with curved=True (default), split states (rotation form, read state, generator that starts from s) and at least one mesh face. Open-border meetings are built for atlas charts only. Not on dense states or MaterialReadout.
+    note: The training driver of LR3 / BMW27 builds its input renderer with curved=False (c:/Projects/ReST-GI/experiments/coflo140d/train.py:21).
+[C17.e] CORRECT :: The other join constants (normal threshold, reach) exist with the values docs/heuristics.md 3.7 states.
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:41-44 :: TOUCH = .05 ... SMOOTH = .15 ... BEND = .6 ... LEAST = .1
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:190 :: ok = (near > 0) & (apart <= (SMOOTH + out.bend[q] * gap).clamp_max(BEND))
+    ev: c:/Projects/ReST-GI/coflo/transport/readout.py:76-79 :: COVER = 0.3 ... JOIN_OFFSET = 0.02 ... CHART_FRAME_TOLERANCE = 0.05
+    note: SMOOTH and BEND in radians; TOUCH and LEAST in node spacings. A neighbour's weight falls to zero one node spacing away (borders.py:188). LEAST, SMALL = .02, PLACES = 32, MANY = 32 and the factor .6 at borders.py:177 are not in the inventory.
+[C17.f] UNVERIFIABLE :: (docs/heuristics.md 3.7 and borders.py docstring) A second round makes the steps half as large again.
+    ev: c:/Projects/ReST-GI/coflo/transport/borders.py:13-14 :: with the second time the steps are half as large again, a third time blurs more than it joins (WL153)
+    ev: c:/Projects/ReST-GI/docs/worklogs/153_WORKLOG_CURVED_SURFACES_WITHOUT_THEIR_PATCHES.md section 4 :: 16.1 % by means, 13.1 % by means taken twice
+    note: The only recorded number for the second round is 16.1 -> 13.1 % (minus 19 %), which is neither a halving nor a factor 1.5. tests/test_coflo_borders.py:118 prints jump values that could decide it; tests were not run.
+[C19.a] CORRECT :: Exposure constants reach 0.03, AROUND 2, floor 0.15, LIFT 1e-3, grid 48, scout 12 exist with the described roles.
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.py:263 :: def __init__(self, carrier, cover=None, grid=48, reach=0.03, floor=0.15, skip=None, scout=12, others=(), scene=None):
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.py:61 :: LIFT = 1e-3                             # x sqrt(patch area): how far above the surface what covers it is asked for
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.cu:52 :: constexpr real AROUND = 2;
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.cu:231 :: const float share = bottom > 0 ? top / bottom : 0, live = share >= floor ? 1.f : 0.f;
+    note: AROUND is used in enclosed (16 directions, exposure.cu:94-97), in sunk (exposure.cu:79,83) and as the length of the first ray (exposure.cu:135). The 16 directions and their tilts of 35 and 60 degrees are not in the inventory.
+[C19.b] WAS_CORRECT_NOW_DIFFERENT :: (docs/heuristics.md 3.6) AROUND counts LR3's sofa back as covered (80 %), because the rule assumes walls are further than twice a patch size; a rule in place of AROUND is missing.
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.cu:50 :: A thing covers only what lies in its box. And what stands in it altogether is not covered by it but in a room
+    ev: c:/Projects/ReST-GI/coflo/transport/exposure.cu:65,93 :: FN bool can_hold(...) { return in_box(B.into + 12 * place, from) && !stands_in(B.into + 12 * surface, B.into + 12 * place); }
+    ev: c:/Projects/ReST-GI/docs/worklogs/158B_WORKLOG_WHAT_COVERS_A_THING.md section 3 :: | covered part of the sofa (Sofa_0001) / of the picture, % | 48.0 / 42.7 | 13.9 / below 0.3 |
+    ev: c:/Projects/ReST-GI/docs/worklogs/160_WORKLOG_A_GLOBAL_GENERATOR_THAT_READS_NO_POSITION.md section 5.14 :: half a patch size is a length again and only a test of the cause.
+    cond: WL158B: LR3 at rest, every order by repeated coupling, no generator, RTX 5080, db8bd77c. The 80 % and 4.50 -> 3.98 % are from WL160 section 5.14 (LabServer69, copy of 7aa8f57f, rule before the repair, 2 x 64 samples).
+    note: Repaired: a room no longer covers what stands in it (picture blocks 8.16 -> 7.70 %, wall beside the sofa's arm -14.9 -> +0.1 %). Left, per the records: AROUND = 2 is still the length for things on a wall and for slabs; a small thing in the box of a hollow one is no longer covered at its base; 'The strip under the seat went from too dark to too bright; not looked into'; wall over the right back -3.2 %; a mesh that is not closed is covered by the older rule alone (WL158F section 6). docs/Architecture.md:29 states the repaired rule; heuristics.md 3.6 and its overview row still state the old one.
+[C19.c] CORRECT :: Smoothing multiples: 1, 1, 2 sigma for the sky maps and 1.5 sigma for the chain records.
+    ev: c:/Projects/ReST-GI/coflo/transport/sky_map.py:59 :: FAR = 1., 1., 2.                                            # standard deviations that count as noise: of the plane's slopes, at the nodes, in the blocks
+    ev: c:/Projects/ReST-GI/coflo/transport/direct_source.cu:401 :: FN float kept(float square, float v, float far) { return square > 0 ? fmaxf(0.f, 1 - far * far * v / square) : 0.f; }
+    ev: c:/Projects/ReST-GI/coflo/transport/delta_chains.py:110 :: seed=0, picks=4, threshold=1.5, keep=1 << 20, scene=None, stand=False):
+    ev: c:/Projects/ReST-GI/coflo/transport/delta_chains.cu:203 :: const float w = between(1 - threshold * threshold * noise / most(signal, 1e-30f), 0.f, 1.f);
+    cond: Sky maps only with an environment, kernel tracing and a source state from points; chain maps only in scenes with chain surfaces.
+    note: That they were tuned on the Dining Room (WL151) is stated in sky_map.py:22-24; worklogs 151 and 146H were not read.
+[C19.d] CORRECT :: Response thresholds 1 % and 2 % (SplitResponse) and 0.5 % / 0.1 % (media) exist with the described roles.
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:556 :: def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None):
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:580,594 :: rho = diffuse_albedo(K, self.tolerance) ... whole = lobe(K, float(reduce))
+    ev: c:/Projects/ReST-GI/coflo/transport/medium_factor.py:268 :: ridge=1e-5, seed=1, directions=.005, parts=.001):
+    note: lobes.py also holds STEPS = .02 .. .32 (tolerances of the shorter forms) and lobe(most=800), which the entry does not state.
+[C19.e1] UNVERIFIABLE :: The 1 % was chosen so that what is left out is of the size of the sampling noise of the compiled operator (heuristics.md 3.9 cites worklog 148B).
+    ev: c:/Projects/ReST-GI/docs/worklogs/148_WORKLOG_STATE_BUILD_COST_AND_WHAT_AN_EDIT_LEAVES.md section 3.2 :: What is left out is mostly the operator's own sampling noise: against an independent half of the samples
+    ev: same table :: | glossy floor | 1.600 % | 0.939 % | 47 |  ...  | rough metal | 0.701 % | 0.705 % | 318 |
+    ev: c:/Projects/ReST-GI/docs/worklogs/148B_WORKLOG_STATES_THAT_HOLD_THE_NUMBERS_OF_A_LOBE.md:42 :: `Columns`: K = D E^T with the singular directions above the same 1 % as before.
+    cond: WL148 section 3.2: Playground scene `near`, two operators, error against an independent half of the samples, in %.
+    note: The record is a check made with the value .01 already set, on two operators of one scene. No record of a derivation of 1 % from a noise level was found. The measurement is in WL148, not 148B.
+[C19.e2] UNVERIFIABLE :: The 2 % (diffuse test) and the media values were chosen from the sampling noise.
+    ev: c:/Projects/ReST-GI/docs/worklogs/148_WORKLOG_STATE_BUILD_COST_AND_WHAT_AN_EDIT_LEAVES.md section 3.1 :: (largest singular value of K - rho m 1^T at most .01 rho)
+    ev: git show 005ebe37:coflo/transport/split_states.py:402 :: def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01):
+    note: No noise measurement for the diffuse tolerance or for directions=.005 / parts=.001 was found in WL148 or 148B (148C not read). The WL148 text says .01 while the code of the same commit and the current code have .02.
+[C19.f1] CORRECT :: Chain length constants: 8 delta events, 8 more with glass, 2 beside a generator, 64 internal hits.
+    ev: c:/Projects/ReST-GI/coflo/transport/compose.py:80 :: GLOBAL_CHAIN = 2                    # events of the longest chain a reader takes from records beside a learned Global state
+    ev: c:/Projects/ReST-GI/coflo/transport/delta_chains.py:73,508 :: THROUGH = 8 ... events=self.events + (THROUGH if self.diel else 0)
+    ev: c:/Projects/ReST-GI/coflo/rendering/first_hit.py:247 :: settings = dict(events=GLOBAL_CHAIN, scene=self.tracer) if generator is not None else dict(scene=self.tracer)
+    ev: c:/Projects/ReST-GI/coflo/transport/domain.py:83 :: def __init__(self, carrier, spec_index, domain, rigid, response, max_internal_hits=64, chunk=1 << 19,
+    note: The camera's own limit max_delta=8 (first_hit.py:600,618) and PASSES = 8 (transport_camera.py:142) are not named in the inventory. max_internal_hits applies only with a dielectric domain operator.
+[C19.f2] CORRECT :: Explicit order count: 16 in LR3, BMW27 and the Spaceship, 8 in the Dining Room.
+    ev: c:/Projects/ReST-GI/experiments/coflo140/protocol_lr3.json:10-11 :: "depth": 16, "depth_reason": "the scene's own integrator depth (65) is out of reach for explicit composition; 16 is the depth of the WL139 area fixture.
+    ev: c:/Projects/ReST-GI/experiments/coflo150/train.py:18 :: DEFAULTS = dict(patch_size=.8, budget=None, depth=8, seed=1500, steps=6000, steps_per_record=8, lr=1e-3, lr_final=1e-5, warmup=300, clip=10., floor=.05, bright=.95, turns=8,
+    ev: c:/Projects/ReST-GI/coflo/transport/compose.py:452-453,545 :: def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, ... / def explicit_total(..., *, orders, ...
+    cond: These are protocol and driver values in experiments/ (depth of training targets, references and the diagnostic repeated composition). coflo_total, the default composition, takes no order count.
+    note: BMW27's scene file depth is 8 and the Spaceship's 65 (protocol_bmw27.json:11, protocol_spaceship.json:15).
+[C19.g1] CORRECT :: Generator sizes: token 128, 3 rounds, 16 channels, rank 24, 16 node modes.
+    ev: c:/Projects/ReST-GI/coflo/transport/generator.py:183 :: def __init__(self, spatial_nodes=7, angular_nodes=7, token=128, rounds=3, K=16, RHO=24, R_out=16, bin_embed=13, octaves=0, by_place=False,
+    note: The 16 modes are place modes only with by_place=True, which is not the default.
+[C19.g2] WRONG :: (heuristics.md 3.10) coflo/transport/generator.py has 10 octaves of the position.
+    ev: c:/Projects/ReST-GI/coflo/transport/generator.py:183 :: octaves=0, by_place=False,
+    ev: c:/Projects/ReST-GI/experiments/coflo140d/train.py:12 :: DEFAULTS = dict(steps=6000, steps_per_record=4, lr=1e-3, lr_final=1e-5, warmup=300, clip=10., bright=.95, turns=8, octaves=10, by_place=True, check_every=1000, held=8, price=PRICE)
+    note: The role matches (sin and cos of 2^k pi x, generator.py:236). The value 10 is set by the training drivers in experiments/ (coflo140b, 140d, 140e, 150, 160b) and protocol_training.json; the default in coflo is 0. Whether the stored weights carry octaves=10 was not checked (no Python).
+[C19.h] CORRECT :: Training placements are drawn from hand-set ranges per scene; 6,000 steps on 1,500 placements.
+    ev: c:/Projects/ReST-GI/experiments/coflo140c/placements.py:20-25 :: gen = np.random.default_rng([SEEDS[what][0], index]) ... at = lambda k, axis: float(d[axis][0] + u[k] * (d[axis][1] - d[axis][0])) if axis in d else 0.
+    ev: c:/Projects/ReST-GI/experiments/coflo140e/ships.py:19 :: RANGE = dict(x=1., z=1., rise=.6, turn=180.)
+    ev: c:/Projects/ReST-GI/experiments/coflo140d/train.sh:11 :: train.py $s $D/light/$s $D/trained/$s/present_1 --set many --count 1500 --seed 1
+    cond: Training only; all in experiments/.
+    note: Uniform in a box per movable group, independent per axis. LR3 (experiments/coflo140c/moves.json): table x +-0.6, z -0.5..0, turn +-45 deg; sofa z -0.45..0.1; vase x -1.2..0.35; picture x +-0.3, y +-0.2; plant x +-0.25, z -0.35..0. BMW27: car x +-1.0, z +-0.6, turn +-25 deg. Spaceship: x, z +-1, rise 0..0.6, turn +-180 deg. Sets: many 1,500, held 8, rest = one arrangement.
+[C19.i] CORRECT :: Reconstructor: three passes of 5 x 5 pixels at distances 1, 2, 4; MOST = 64; trained with up to 4 samples; one network a scene.
+    ev: c:/Projects/ReST-GI/coflo/rendering/reconstructor.py:44-48 :: TOLD, SAMPLED, SIDE, INNER = 24, 32, 5, 32 ... STEPS = 1, 2, 4 ... MOST = 64   # samples a pixel of an image that is filtered by default
+    ev: c:/Projects/ReST-GI/coflo/rendering/reconstructor.py:154 :: return min(size) >= LEAST and not any(x % self.fold for x in size) and spp <= MOST and not (self.by_samples and size[0] * size[1] * spp > APART)
+    ev: c:/Projects/ReST-GI/coflo/rendering/reconstructor.cu:9 :: constexpr int TAUGHT = 4;                   // samples a pixel up to which the networks are trained: an image of more is told as one of so many
+    ev: c:/Projects/ReST-GI/docs/worklogs/155A_WORKLOG_THE_RECONSTRUCTOR_BY_DEFAULT.md:37 :: The Dining Room is the only scene that has a network.
+    cond: Active only where the kernels trace the camera, a network file for the scene exists, both image sides are at least 9 pixels (even for a folded network), spp <= 64, and for a by-samples network W x H x spp <= 2^24.
+    note: MOST is an upper limit of samples a pixel for filtering by default, not a number of samples or a filter size. Only one file is tracked: coflo/rendering/networks/dining_room_fe07813ee65decdc.pt. Every other scene is unfiltered by default (first_hit.py:367).
+[C19.j] CORRECT :: AtlasOptions thresholds as listed in heuristics.md 3.3; Lego overrides min_fraction with 0.02.
+    ev: c:/Projects/ReST-GI/coflo/geometry/atlas.py:100-118 :: crease_deg: float = 30.0 ... normal_split_deg: float = 2.0 ... limit_deg: float = 75.0 ... turn_deg: float = 30.0 ... min_fraction: float = 0.25 ... max_fraction: float = 2.0
+    ev: c:/Projects/ReST-GI/experiments/coflo159/lego.py:91 :: mesh=dict(partition="atlas", atlas=AtlasOptions(min_fraction=.02))
+    ev: c:/Projects/ReST-GI/experiments/coflo140/scenes.py:111 :: The protocols of WL140 have none: they were frozen on the grid partition.
+    note: 18 numeric fields and 2 switches. The fitted length line_fit was removed again by 58aaeba6 (WL141B), so the inventory's list matches HEAD. The override is in an experiment driver, not in coflo/.
+[C19.k] CORRECT :: Carrier resolution: 4 x 16 = 64 direction bins; incident states 7 spatial and 7 angular nodes, outgoing 5 and 11.
+    ev: c:/Projects/ReST-GI/coflo/geometry/surfaces.py:136 :: def __init__(self, specs, *, nz=4, nphi=16, device=None):
+    ev: c:/Projects/ReST-GI/coflo/transport/layout.py:32 :: INCIDENT, OUTGOING = (7, 7), (5, 11)            # reference (spatial, angular) node counts of the dense states
+    note: The entry names coflo/geometry/ports.py; the class is in surfaces.py. Its wording '7 x 7 places on a patch' holds for incident states; outgoing and read states have 5 x 5 places (split_states.py:946 'self.S, self.A = OUTGOING').
+[C19.l1] CORRECT :: Training: Adam 1e-3 falling to 1e-5, gradient clip 10, floor 0.05 in the normaliser.
+    ev: c:/Projects/ReST-GI/coflo/training/global_training.py:876-877 :: def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=32, lr=1e-3, lr_final=1e-5,
+          warmup=500, clip=10.0,
+    ev: c:/Projects/ReST-GI/coflo/training/global_training.py:919-923 :: return lr_final + .5 * (lr - lr_final) * (1 + math.cos(math.pi * x))
+    ev: c:/Projects/ReST-GI/experiments/coflo140c/placements.py:14 :: FLOOR = .05
+    cond: Training only.
+    note: Warm-up then cosine decay. The drivers use warmup=300 and steps_per_record=4 or 8, not the defaults 500 and 32. CellRecords has floor=.5 (global_training.py:428), a different record kind.
+[C19.l2] WRONG :: (heuristics.md 3.11) shares (0.95, 8) and division by the prediction are values of coflo/training/global_training.py.
+    ev: c:/Projects/ReST-GI/coflo/training/global_training.py:879 :: normaliser="target", every_patch=False, places=False, by_light=False, shares=None, device="cuda"):
+    ev: c:/Projects/ReST-GI/experiments/coflo140d/train.py:63 :: normaliser="prediction", every_patch=True, places=True, by_light=True, shares=(P["bright"], P["turns"]),
+    note: The options and their roles are implemented in that file (StepShares :693-712, error_scale :85-97). The values .95, 8 and "prediction" are passed by the drivers in experiments/; the defaults in coflo are "target" and None.
+[C19.m] CORRECT :: Numbers of source points and passes: 2^21 points, 36 x 36 cells, 16 rays on glossy patches; 64 passes, 8 at the start.
+    ev: c:/Projects/ReST-GI/coflo/transport/direct_source.py:75 :: def __init__(self, carrier, side=36, rays=16, seed=0, scene=None, points=1 << 21):
+    ev: c:/Projects/ReST-GI/coflo/transport/standing_light.py:32 :: def __init__(self, points, passes=64, first=8):
+    ev: c:/Projects/ReST-GI/coflo/transport/kept_rays.py:36 :: STEPS = (1, 2, 3)                                           # the points of a build: one of so many cells squared
+    note: Not listed in the inventory: SkyMap(rays=1, fine=4), the rays to the sky a point (sky_map.py:64).
+[C19.n] CORRECT :: The sun is the brightest 0.1 % of the sphere; the sky is sampled over 32 x 16 fields.
+    ev: c:/Projects/ReST-GI/coflo/physical/sky_light.py:51 :: def __init__(self, scene, share=1e-3, fields=(32, 16)):
+    ev: c:/Projects/ReST-GI/coflo/transport/sky_map.py:64,76 :: look=64, again=4, open=.02, suns=None ... self.suns = int(suns) if suns is not None else 4 if light.sun_cells else 2
+    cond: Only with sky maps (environment, kernel tracing, source state from points).
+[C19.o] CORRECT :: Switches of sampling strategy by material: non-diffuse from 2 % of the reflected flux within 22.5 degrees; continuation below one direction bin.
+    ev: c:/Projects/ReST-GI/coflo/rendering/transport_camera.py:141,270 :: COAT = .02 ... marks = (scene_coats(self.a, self.car) > COAT).to(torch.int32)
+    ev: c:/Projects/ReST-GI/coflo/physical/response_sampling.py:87 :: CONE = 22.5                     # degrees, half-angle: where _probe_lobes looks for the part of a response that is not diffuse
+    ev: c:/Projects/ReST-GI/coflo/rendering/transport_camera.py:479 :: limit = 2 * math.pi / self.car.nphi if isinstance(min_lobe, str) else float(min_lobe)
+    note: Further switches by material that the inventory does not list: lobe(most=800), Columns or Mirror (lobes.py:838-842); LIT_SHARE = .3, LIT_READS = 2 (lobes.py:112-113).
+[C19.p] CORRECT :: Link and camera criteria follow from the bin resolution (eps = 1, eps_r = 1, min_lobe = 'bin'); the exception for chain receivers is hand-set (COARSE = 4).
+    ev: c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:87-90 :: obin, tree = 2 * math.pi / self.NB, ... self._fine, self._wide = lobes.numpy() * eps * obin, eps_r * obin ... torch.where(..., float(coarse), 1.)
+    ev: c:/Projects/ReST-GI/coflo/transport/cluster_relation.cu:36-37 :: const float times = u.times ? u.times[c.surface[to]] : 1.f; return angle(c.section[from], d2) <= times * u.fine[...] && angle(c.section[to], d2) <= times * u.wide;
+    ev: c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:54 :: COARSE = 4.                                     # how many times the solid angle of a direction bin a link may fill where nobody ever looks at the state of its receiver
+    note: The link limit is the solid angle 2 pi / NB; the camera limit is the azimuth width 2 pi / nphi. Both derive from the bins, by different measures. eps and eps_r themselves are arguments with default 1.
+[C19.q] CORRECT :: price 4e-5, HOLDS 230, kept-factor tolerance 0.1 and the flux-alone rule exist with the described roles.
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:66-67,544 :: PRICE = 4e-5 ... HOLDS = 230 ... pick = (wrong + float(price) * (numbers + HOLDS * (numbers > 1))[None]).argmin(1)
+    ev: c:/Projects/ReST-GI/coflo/transport/kept_factors.py:80,136-139 :: tolerance=.1 ... change = torch.maximum(change, turn) ... hold, flat = change <= self.tolerance
+    ev: c:/Projects/ReST-GI/coflo/transport/split_states.py:602-603 :: if unseen is not None and few is not None:
+                pick = torch.where(unseen[patches], few, pick)
+    note: BMW27's pictures in worklogs 140D and 160 were made with --price 4e-4, not the default (140D line 62).
+[C19.r] WRONG :: (heuristics.md section 6) Two values differ between scenes: the patch size and one partition constant in Lego.
+    ev: c:/Projects/ReST-GI/experiments/coflo140/protocol_spaceship.json:8 and c:/Projects/ReST-GI/experiments/coflo158/ship.py:31 :: "surface_budget": 4096  /  BUDGET = int(os.environ.get("COFLO158_BUDGET", 256))
+    ev: c:/Projects/ReST-GI/docs/worklogs/140D_WORKLOG_LR3_AND_BMW27_ON_THE_MERGED_PARTITION.md:62 :: All its pictures of this worklog and of worklog 160 were therefore made at ten times the default price of a number in the state (`--price 4e-4`, factors made anew).
+    ev: c:/Projects/ReST-GI/experiments/coflo140/protocol_lr3.json:10 and c:/Projects/ReST-GI/experiments/coflo150/train.py:18 :: "depth": 16  /  depth=8
+    note: Also per scene by the document's own entries: the surface budget (3.2), the depth (3.12), the placement ranges (3.11) and the Reconstructor's weights (3.13).
+## REVIEWER_MISREADINGS
+- C17: the joins do not touch the Transport State. They are written into the read state after the composition; the coupled states are as before (WL153 section 5).
+- C17: 'more rounds blurred' rests on a CPU bench of one object (the jug), not on the rendered scene. In that bench the error already rises from one round to two and two rounds are above the un-joined value; the second round was kept for the smaller jump.
+- C19 cover: the LR3 sofa defect attributed to AROUND is the state before WL158B. The current code has the box rule; AROUND = 2 remains as a length for things on a wall and for slabs.
+- C19 thresholds: the 1 % was not derived from a noise level in any record found. WL148 checked afterwards, on two operators of one Playground scene, that what is cut is mostly sampling noise. Nothing of the kind is recorded for the 2 % or the media values.
+- C19 path depth: the order count (16 or 8) is not a constant of the canonical renderer. It is the depth of training targets, references and a diagnostic arm in experiments/. The default composition has no order argument.
+- C19 octaves: 10 is not the value in coflo/transport/generator.py (default 0). It is a setting of the training drivers.
+- C19 Reconstructor: MOST = 64 is an upper limit of samples a pixel up to which an image is filtered by default. It is not a sample count, filter size or channel count. Only the Dining Room has a network, so on every other scene the Reconstructor is off by default.
+- C19 training: shares (0.95, 8), the prediction normaliser, 6,000 steps and 1,500 placements are driver settings in experiments/, not defaults of coflo/training/global_training.py.
+- C19 overrides: the only per-scene AtlasOptions override found is Lego's min_fraction = .02, in an experiment driver.
+## DOC_CODE_MISMATCHES
+- docs/heuristics.md 3.6 and overview row 3.6: 'AROUND cannot be defended as it is ... 80 % of it counts as covered' describes the rule before WL158B. HEAD has the box rule (coflo/transport/exposure.cu:50,57-65,93); docs/Architecture.md:29 states the new rule. The 4.50 -> 3.98 % trial is WL160 section 5.14 on the old rule.
+- docs/heuristics.md 3.10 lists '10 octaves of the position' under coflo/transport/generator.py; the default there is octaves=0 (generator.py:183). 10 is passed by drivers in experiments/.
+- docs/heuristics.md 3.11 lists shares (0.95, 8), 'loss divided by the prediction' and '6,000 steps on 1,500 placements' under coflo/training/global_training.py; defaults there are normaliser="target", shares=None, warmup=500 (global_training.py:876-879). The values are in experiments/coflo140d/train.py:12,63 and the launch scripts.
+- docs/heuristics.md 3.5 names coflo/geometry/ports.py for SurfaceCarrier(nz=4, nphi=16); the class is at coflo/geometry/surfaces.py:133-136.
+- docs/heuristics.md 3.5 says '7 x 7 places on a patch'; OUTGOING = (5, 11), and the read state uses S = 5 (coflo/transport/split_states.py:946).
+- docs/heuristics.md 3.9 cites worklog 148B for the noise argument; the measurement is in WL148 section 3.2. WL148 section 3.1 says the diffuse test is '.01 rho' while the code of that commit (005ebe37) and HEAD have tolerance=.02.
+- docs/heuristics.md 3.7 and coflo/transport/borders.py:13-14 say the second round makes the steps 'half as large again'; WL153 section 4 records 16.1 -> 13.1 % (bench).
+- docs/heuristics.md section 6 says two values differ between scenes; its own entries and the records show more: surface budget 4096 / 256, depth 16 / 8, placement ranges, per-scene Reconstructor weights, and BMW27 pictures at price 4e-4 (WL140D line 62).
+- docs/heuristics.md 3.13 says 'images of up to 64 samples'; fits() also requires W x H x spp <= 2^24 for a by-samples network (coflo/rendering/reconstructor.py:154).
+- docs/heuristics.md 3.12 presents '16 orders ... 8 in the Dining Room' beside coflo constants; the order count is not a parameter of the default composition coflo_total (coflo/transport/compose.py:452), only of experiment protocols and explicit_total.
+- WL158F header says 'Not merged'; its code (sunk, exposure.cu:72-87) is in HEAD through merge e41ef938. Historical record, later state.
+- docs/heuristics.md header gives the code state as dc43c291 / f2fd2e95; HEAD is 1622738e.
+## NOT_CHECKED
+- No Python, tests or renders were run: the stored network file (by-samples or not, folded or not) and the config of trained generator checkpoints (octaves=10) were not loaded. That the Dining Room network is by-samples rests on commit message 5b8d9ac1.
+- Worklogs 151, 146H, 140A, 140B, 149A, 156A, 148C and 158 were not read; 149, 156, 158E, 155A, 160 and 140D only at the lines quoted. The 'how it was chosen' sentences of heuristics.md 3.1, 3.4, 3.8, 3.10, 3.11 and 3.13 are therefore only partly checked.
+- Development measurements that heuristics.md itself marks as not in a worklog (armrest 15.2 % / 0.4 %, picture 7.75 / 7.69 %, BMW27 7.5 / 4.7 % and 11 % / 35 %) were not traced.
+- Placement ranges of the Dining Room training (experiments/coflo150) were not read; only its DEFAULTS line.
+- CUDA kernels were read only at the places quoted (exposure.cu cover / enclosed / sunk, borders.cu mean, cluster_relation.cu Rule, direct_source.cu kept, delta_chains.cu keep, reconstructor.cu TAUGHT). Other hand-set values inside .cu and .cuh files are not inventoried.
+- coflo/transport/medium_nodes.py, domain_factor.py beyond by_flux, persistent_generator.py, clusters.py and the Playground defaults were not read for constants.
+- Raw data of WL153 (results/coflo153) is untracked; the round numbers are traceable to the worklog text only.
+- The inventory of constants not in heuristics.md covers only the files the task named; it is not complete.
+- docs/plans/PATCH_PARTITION_PRIOR_WORK_AND_ABLATION.md, which heuristics.md 3.3 refers to, was not read.
+## DESIGN FACTS
+Q: Where is ROUNDS and what does a round do?
+A: borders.py:45, ROUNDS = 2. Borders.common first reads the light at all border nodes of the not yet joined read state (shine, leave), then runs the kernel `mean` ROUNDS times: each node takes the share-weighted mean of the nodes that meet it (open-border meetings plus the nodes that node_correspondence knows as one point). The direction numbers of lobed patches are averaged once, turned into the node's frame, before the rounds. Borders.put writes the result into the read state.
+   src: c:/Projects/ReST-GI/coflo/transport/borders.py:335-360; c:/Projects/ReST-GI/coflo/transport/borders.cu:37-44
+Q: Which state do the joins write: the read state only, or also the coupled transport states?
+A: The read state only. Borders exists only as SplitReadout.borders; SplitReadField.assemble calls common and put; FirstHitRenderer._composed calls assembled(R) after coflo_total has returned R, the last response. The incident and outgoing states that are coupled on never pass through it. With borders=True, FlatJoins is built with meshes=False, so the older mesh joins are replaced, not doubled.
+   src: c:/Projects/ReST-GI/coflo/transport/split_states.py:960,972,979-982,1167-1183; c:/Projects/ReST-GI/coflo/rendering/first_hit.py:257,580-591; c:/Projects/ReST-GI/coflo/transport/compose.py:525-533; c:/Projects/ReST-GI/docs/Architecture.md:29
+Q: What are the other join constants?
+A: borders.py: SMOOTH = .15 rad between normals; BEND = .6 rad upper limit of SMOOTH + bend x gap; TOUCH = .05 node spacing; LEAST = .1 node spacing (least reach of a hat); SMALL = .02 (neighbours of a node's directions below it are left out); PLACES = 32 places an edge; MANY = 32 patches a vertex; candidate edges within .6 x step + (1 + 2 TOUCH) x spacing. readout.py: JOIN_OFFSET = .02 node spacing, CHART_FRAME_TOLERANCE = .05 rad, FRAME_TOLERANCE = 1e-3 rad, POSITION_TOLERANCE = 1e-6, COVER = .3 (cosine).
+   src: c:/Projects/ReST-GI/coflo/transport/borders.py:40-50,177,188-190; c:/Projects/ReST-GI/coflo/transport/readout.py:73-79
+Q: What did WL153 measure with the joins on, in the rendered scene?
+A: Dining Room, frames 0, 16, 32, RTX 5080, b3096fc9; jump across borders in % of the image mean, before -> now: lamp shades 12.3 -> 3.3, chairs 18.7 -> 12.5, ceramics 55.9 -> 37.7, walls / floor / table 3.0 -> 2.9. Relative L2 of 8 x 8 blocks against 8,192 path-traced samples 6.68 -> 6.37 %. Joins of the read state 4.5 -> 3.0 ms a frame ('as it is'), 0.4 -> 1.1 ms with the smallest patches flat. At strips and small parts the jumps stay (ceramics 273 -> 272 %).
+   src: c:/Projects/ReST-GI/docs/worklogs/153_WORKLOG_CURVED_SURFACES_WITHOUT_THEIR_PATCHES.md section 1
+Q: What is the current cover rule, and what did WL158B and 158F change for LR3?
+A: A point is covered if (1) a non-mesh shape or a mesh lies within reach = .03 x sqrt(patch area) above it, from LIFT = 1e-3; (2) the first mesh hit is from within and in 16 directions (tilted 35 and 60 degrees) a side is met from within inside AROUND = 2 patch sizes; (3) a closed mesh is met from within on both sides at right angles to the normal inside AROUND. Since WL158B rules 2 and 3 hold only if the point lies in the mesh's box and the patch's surface does not stand in that box altogether. LR3: sofa covered 48.0 -> 13.9 %, picture 42.7 -> below 0.3 %. WL158F, measured by the other session on 1cccfc34: LR3 at rest 3.56 -> 3.39 %, on the sofa 4.86 -> 4.54 %.
+   src: c:/Projects/ReST-GI/coflo/transport/exposure.cu:47-107,129-137; c:/Projects/ReST-GI/docs/worklogs/158B_WORKLOG_WHAT_COVERS_A_THING.md sections 2-3; c:/Projects/ReST-GI/docs/worklogs/158F_WORKLOG_THE_FOOT_OF_A_THING_IN_A_SLAB.md sections 3 and 'Added at 23:57'
+Q: Where do reach 0.03 and floor 0.15 come from?
+A: WL146E states both values without a sweep ('within 0.03 x sqrt(patch area)', 'exposed share under 0.15'). The relation 'reach is 0.18 of the spacing of the 7 nodes' is in the module text of exposure.py, not in WL146E.
+   src: c:/Projects/ReST-GI/docs/worklogs/146E_WORKLOG_COVERED_PATCH_PARTS_AT_CONTACTS.md section 21 item 2; c:/Projects/ReST-GI/coflo/transport/exposure.py:13
+Q: What are the sigma multiples of the sky and chain smoothing?
+A: Sky: FAR = (1, 1, 2) for the plane's slopes, the 7 x 7 nodes and the 12 x 12 blocks; weight 1 - (far sigma)^2 / square. Chains: threshold = 1.5; weight 1 - (threshold sigma)^2 / detail^2 on grids from 2^2 to 2^7 cells, PER_NODE = 32 arrivals a node.
+   src: c:/Projects/ReST-GI/coflo/transport/sky_map.py:20-24,56-59; c:/Projects/ReST-GI/coflo/transport/direct_source.cu:400-401; c:/Projects/ReST-GI/coflo/transport/delta_chains.py:70-71,110,583-589
+Q: Which depth constants are in coflo/ and which in experiments/?
+A: In coflo/: GLOBAL_CHAIN = 2, DeltaChains events = 8, THROUGH = 8, camera max_delta = 8, PASSES = 8, max_internal_hits = 64. The order count (depth 16 or 8) exists only in experiment protocols and drivers. The default composition coflo_total is q, E1, E, G, R with the learned Global state and has no order argument; explicit_total(orders=) is the diagnostic arm.
+   src: c:/Projects/ReST-GI/coflo/transport/compose.py:80,452-533,545-551; c:/Projects/ReST-GI/coflo/transport/delta_chains.py:73,109; c:/Projects/ReST-GI/coflo/rendering/first_hit.py:600; c:/Projects/ReST-GI/experiments/coflo140/protocol_lr3.json:10
+Q: When is the Reconstructor active, and what does MOST = 64 bound?
+A: FirstHitRenderer takes a Reconstructor only if the kernels trace and of_scene finds a file *_<mark>.pt in coflo/rendering/networks (one file: Dining Room). image() uses it if fits(size, spp): both sides >= LEAST = 9, divisible by the fold, spp <= MOST = 64, and for a by-samples network W x H x spp <= APART = 2^24 (at 1280 x 720 that is at most 18 spp). An image of more than 4 samples is told to the network as one of 4. Filter: 3 passes, 5 x 5, dilation 1, 2, 4, softmax weights.
+   src: c:/Projects/ReST-GI/coflo/rendering/first_hit.py:355-367,603-605; c:/Projects/ReST-GI/coflo/rendering/reconstructor.py:44-48,62-64,122-130,152-154; c:/Projects/ReST-GI/coflo/rendering/kernel_camera.py:93; c:/Projects/ReST-GI/coflo/rendering/reconstructor.cu:9,49
+Q: Which settings do the training drivers pass that differ from the defaults in coflo/?
+A: GlobalGenerator(octaves=10, by_place=True) against defaults 0 and False; train(chunk=0, steps_per_record=4, warmup=300, normaliser='prediction', every_patch=True, places=True, by_light=True, shares=(.95, 8)) against chunk=48, 32, 500, 'target', False, False, False, None. steps=6000, --count 1500 and FLOOR = .05 are driver values. The input renderer of 140D is built with price=math.inf, sky=None, reconstructor=None, curved=False, chains=False.
+   src: c:/Projects/ReST-GI/experiments/coflo140d/train.py:12,20-21,51,62-63; c:/Projects/ReST-GI/coflo/training/global_training.py:876-879; c:/Projects/ReST-GI/coflo/transport/generator.py:183
+Q: What state of the code does docs/heuristics.md describe?
+A: Its header says dc43c291 (2026-12-30) with entries 3.14, 3.15 from f2fd2e95. HEAD is 1622738e. After the stated commits the atlas (58aaeba6) and the cover test (5ffea39f, merged by e41ef938) changed; the document's 3.3 list and the 158F sentence in 3.6 were updated with them, the AROUND paragraph of 3.6 was not.
+   src: c:/Projects/ReST-GI/docs/heuristics.md:5,100-108; git log -- coflo/geometry/atlas.py coflo/transport/exposure.cu docs/heuristics.md
+## INVENTORY
+3.1 | price (PRICE) | 4e-5 | 4e-5 | c:/Projects/ReST-GI/coflo/transport/split_states.py:66; first_hit.py:183 price=PRICE | yes | yes, with split states | Overview row agrees. WL140D pictures of BMW27 used 4e-4.
+3.1 | HOLDS | 230 | 230, added only where numbers > 1 | c:/Projects/ReST-GI/coflo/transport/split_states.py:67,544 | yes | yes, with price | 
+3.1 | STEPS, HATS (forms of a response) | named, no value | STEPS = .02, .04, .08, .16, .32; HATS = 1, 2, 3, 4 | c:/Projects/ReST-GI/coflo/transport/lobes.py:297-298 | yes | yes, with price | Values not stated in the document.
+3.2 | patch size | 0.25 LR3, BMW27, Spaceship; 0.2 Lego; 0.8 Dining Room | 0.25; 0.2; 0.8 | c:/Projects/ReST-GI/experiments/coflo140/protocol_{lr3,bmw27,spaceship}.json:7; experiments/coflo159/lego.py:91; experiments/coflo150/train.py:18 | yes | set by each scene's driver in experiments/, no default in coflo/ | experiments/coflo150/dining.py:59 has a class default patch_size=.5; the trainer passes .8.
+3.2 | patches a surface at most (budget_sizes) | 4,096 Spaceship protocol; 256 in worklog 158 | 4096; 256 | c:/Projects/ReST-GI/experiments/coflo140/protocol_spaceship.json:8; experiments/coflo158/ship.py:31; coflo/physical/mesh_scene.py:69-79 | yes | only where a driver calls budget_sizes | 
+3.3 | AtlasOptions | crease 30, normal split 2, curved 30, tilt 75, merge below 0.25, up to 2, stretch and scale 3, smoothing 0.1 and 0.05, others | same; others: max_overlap .01, island_fraction 1.0, planar_deg 5, frame_gain .05, zone_fraction 2.0, fragment .05, turn_full_deg 90, weld 1e-6 | c:/Projects/ReST-GI/coflo/geometry/atlas.py:96-119 | yes | yes, for meshes with partition="atlas" | Lego: min_fraction .02 (experiments/coflo159/lego.py:91). WL140 protocols have no override.
+3.4 | tolerance of kept factors | 0.1 relative; 0.1 radian | 0.1; turn measured as norm of the change of normal and tangent | c:/Projects/ReST-GI/coflo/transport/kept_factors.py:80,136-139; first_hit.py:183,271 | yes | yes, with a GlobalGenerator and split states | 
+3.5 | direction bins | 4 x 16 = 64, in ports.py | nz=4, nphi=16 | c:/Projects/ReST-GI/coflo/geometry/surfaces.py:136 | yes; file name in the document is wrong | yes | 
+3.5 | state nodes (INCIDENT, OUTGOING) | 7 x 7 places; 7 or 5 x 11 nodes within | INCIDENT = (7, 7), OUTGOING = (5, 11) as (spatial, angular) | c:/Projects/ReST-GI/coflo/transport/layout.py:32; split_states.py:63; state_matrix.py:30; medium_factor.py:52 | partly: outgoing and read states have 5 x 5 places | yes | 
+3.6 | reach | 0.03 | 0.03 x sqrt(patch area) | c:/Projects/ReST-GI/coflo/transport/exposure.py:263; exposure.cu:129 | yes | yes (exposure=True, read state, Mitsuba scene) | 
+3.6 | AROUND | 2; counts LR3's sofa back as covered | 2; limited by the box rule since WL158B | c:/Projects/ReST-GI/coflo/transport/exposure.cu:52,65,79-83,93-97,135 | no: the LR3 defect and 'rule missing' describe the state before WL158B | yes, with the scene for kernels and meshes | Overview row 3.6 has the same outdated statement.
+3.6 | floor | 0.15 | 0.15 | c:/Projects/ReST-GI/coflo/transport/exposure.py:263; exposure.cu:205,231 | yes | yes | 
+3.6 | grid, scout, LIFT | 48, 12, 1e-3 | 48, 12, 1e-3 | c:/Projects/ReST-GI/coflo/transport/exposure.py:61,263 | yes | yes | scout is used only when NP x grid^2 > LANES (exposure.py:274).
+3.7 | borders: SMOOTH, BEND, TOUCH, ROUNDS | 0.15 rad, 0.6, 0.05 node spacing, 2 | same | c:/Projects/ReST-GI/coflo/transport/borders.py:41-45 | yes; acts on the read state only | yes, with curved=True, split states and a mesh | 
+3.7 | readout: JOIN_OFFSET, CHART_FRAME_TOLERANCE, COVER | 0.02, 0.05, 0.3 | same | c:/Projects/ReST-GI/coflo/transport/readout.py:76-79 | yes | yes, on mesh faces (node_correspondence) | 
+3.8 | sky smoothing FAR; layers | 1, 1, 2 sigma; 7 x 7 nodes, 12 x 12 blocks | FAR = 1., 1., 2.; NODES, BLOCKS = 7, 12 | c:/Projects/ReST-GI/coflo/transport/sky_map.py:56,59 | yes | only with sky maps | 
+3.8 | chain smoothing threshold; grids | 1.5 sigma; 2^2 to 2^7 cells | threshold=1.5; FINEST, COARSEST = 7, 2 | c:/Projects/ReST-GI/coflo/transport/delta_chains.py:70,110 | yes | only in scenes with chain surfaces | 
+3.8 | share of the sun | 0.1 % of the sphere | share=1e-3 | c:/Projects/ReST-GI/coflo/physical/sky_light.py:51 | yes | only with sky maps | 
+3.9 | SplitResponse tolerance, reduce | 2 %, 1 % | tolerance=.02, reduce=.01 | c:/Projects/ReST-GI/coflo/transport/split_states.py:556,580,594 | yes; the stated origin (chosen from noise) is not recorded | yes, with split states | 
+3.9 | media directions, parts | 0.5 %, 0.1 % | directions=.005, parts=.001 | c:/Projects/ReST-GI/coflo/transport/medium_factor.py:268 | yes | only with a compiled medium | 
+3.10 | generator sizes | token 128, 3 rounds, 16 channels, rank 24, 16 place modes | token=128, rounds=3, K=16, RHO=24, R_out=16 | c:/Projects/ReST-GI/coflo/transport/generator.py:183 | yes; place modes need by_place=True | yes, with a generator | 
+3.10 | octaves | 10 | default 0; 10 in drivers | c:/Projects/ReST-GI/coflo/transport/generator.py:183; experiments/coflo140d/train.py:12 | role yes, location no | set at training; carried by the weights' config | 
+3.11 | Adam rate, clip | 1e-3 to 1e-5, clip 10 | lr=1e-3, lr_final=1e-5, clip=10.0 | c:/Projects/ReST-GI/coflo/training/global_training.py:876-877,913,919-923 | yes | training only | 
+3.11 | floor in the loss | 0.05 | floor=0.05; FLOOR = .05 | c:/Projects/ReST-GI/coflo/training/global_training.py:133,203,826; experiments/coflo140c/placements.py:14 | yes | training only | 
+3.11 | shares; normaliser | (0.95, 8); divided by the prediction | defaults None and "target"; drivers bright=.95, turns=8, "prediction" | c:/Projects/ReST-GI/coflo/training/global_training.py:879; experiments/coflo140d/train.py:12,63 | role yes, location no | training only | 
+3.11 | steps, placements, range | 6,000 steps, 1,500 placements from a range | steps=6000; --count 1500; ranges per scene | c:/Projects/ReST-GI/experiments/coflo140d/train.py:12; train.sh:11; experiments/coflo140c/moves.json; experiments/coflo140e/ships.py:19 | yes | training only | 
+3.12 | orders | 16; 8 in the Dining Room | depth 16; depth=8 | c:/Projects/ReST-GI/experiments/coflo140/protocol_*.json; experiments/coflo150/train.py:18 | yes as protocol values | training targets, references, diagnostic arm; not a constant of coflo_total | 
+3.12 | events, THROUGH, GLOBAL_CHAIN | 8, 8 more, 2 | events=8, THROUGH = 8, GLOBAL_CHAIN = 2 | c:/Projects/ReST-GI/coflo/transport/delta_chains.py:73,109; compose.py:80; first_hit.py:247 | yes | only in scenes with chain surfaces | 
+3.12 | max_internal_hits | 64 | 64 | c:/Projects/ReST-GI/coflo/transport/dielectric.py:9; domain.py:83; ledger.py:5 | yes | only with a dielectric domain operator | 
+3.13 | Reconstructor passes, size, MOST, training samples | 3 passes, 5 x 5, distances 1, 2, 4; up to 64 samples; trained up to 4; one network a scene | STEPS = 1, 2, 4; SIDE = 5; MOST = 64; TAUGHT = 4; one file | c:/Projects/ReST-GI/coflo/rendering/reconstructor.py:44-48,154; reconstructor.cu:9; coflo/rendering/networks/ | yes | only where a network for the scene exists (Dining Room) and the kernels trace | Extra condition W x H x spp <= 2^24 for a by-samples network.
+3.14 | COARSE | 4 | 4. | c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:54,90; cluster_relation.cu:36 | yes | with clusters, a price and chain surfaces (first_hit.py:293) | 
+3.15 | flux alone on chain surfaces and glass | no number | unseen patches take the form with one number; by_flux for domains | c:/Projects/ReST-GI/coflo/transport/split_states.py:571-573,601-603; state_matrix.py:115; domain_factor.py:71 | yes | with a price and chains | 
+4 | source points | 2^21 points; 36 x 36 cells, one in 1, 4 or 9; 16 rays | points=1 << 21, side=36, rays=16; STEPS = (1, 2, 3) | c:/Projects/ReST-GI/coflo/transport/direct_source.py:75; kept_rays.py:36 | yes | yes (source="points") | 
+4 | standing light passes | 64, 8 at the start | passes=64, first=8 | c:/Projects/ReST-GI/coflo/transport/standing_light.py:32 | yes | only with sky maps (first_hit.py:391) | 
+4 | sky rays: look, again, dull, open; fields | 64, 4, 1; 2 %; 32 x 16 | look=64, again=4, 1 for dull patches, open=.02; fields=(32, 16) | c:/Projects/ReST-GI/coflo/transport/sky_map.py:64,128; sky_light.py:51 | yes | only with sky maps | 
+4 | suns | 4, 2 without a sun | 4 if light.sun_cells else 2 | c:/Projects/ReST-GI/coflo/transport/sky_map.py:76 | yes | only with sky maps | 
+4 | chain start points, directions a cell | 2^22, 4 | count=1 << 22, picks=4 | c:/Projects/ReST-GI/coflo/transport/delta_chains.py:109-110 | yes | only in scenes with chain surfaces | Spaceship drivers pass count=1 << 20 (experiments/coflo140c/ship_frame.py:30).
+4 | COAT, CONE | 2 %, 22.5 degrees | .02, 22.5 | c:/Projects/ReST-GI/coflo/rendering/transport_camera.py:141; coflo/physical/response_sampling.py:87 | yes | yes | 
+4 | 16 segments of a link, 16 rays of a bin | 16, 16 | SEGMENTS = 16; CELLS = 16 | c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:46; clusters.py:27 | yes | with clusters | 
+5 | one link below one direction bin | eps=1, eps_r=1 | eps=1., eps_r=1.; limit 2 pi / NB | c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:80,87-89 | yes | with clusters | 
+5 | camera continues below one bin | min_lobe="bin" | "bin" = 2 pi / nphi | c:/Projects/ReST-GI/coflo/rendering/first_hit.py:600; transport_camera.py:479; delta_chains.py:109 | yes | yes | 
+5 | one spatial scale of the grids | 36 cells, 6 intervals, 12 blocks | side=36; NODES - 1 = 6; BLOCKS = 12; checked by divisibility | c:/Projects/ReST-GI/coflo/transport/direct_source.py:75; sky_map.py:56,73 | yes | yes | 
+5 | guards and launch sizes (EPS, WELD, LIFT, LANES, CHUNK, six bodies) | not listed one by one | exist | for example c:/Projects/ReST-GI/coflo/transport/exposure.py:61-63; borders.py:48; clusters.py:28 | yes | yes | LIFT is named both in 3.6 and here.
+NOT IN INVENTORY | borders: LEAST, SMALL, PLACES, MANY, gap factor |  | .1, .02, 32, 32, .6 | c:/Projects/ReST-GI/coflo/transport/borders.py:40,44,46,49,177 |  | with curved=True | 
+NOT IN INVENTORY | readout: FRAME_TOLERANCE, POSITION_TOLERANCE, FRAME_INSET, JOIN_SHIFTS, frame classes, extrapolation clamp |  | 1e-3, 1e-6, 1e-5, 4 shifts, rounds = 8, clamp(-2, 2) | c:/Projects/ReST-GI/coflo/transport/readout.py:73-78,190,252 |  | yes, on mesh faces | 
+NOT IN INVENTORY | exposure: directions around the normal and their tilts |  | 16 directions, 35 and 60 degrees; 3 steps through other things | c:/Projects/ReST-GI/coflo/transport/exposure.cu:94-95,102 |  | yes, with the scene for kernels | 
+NOT IN INVENTORY | lobes: Columns or Mirror switch; colour merge; lit-node products |  | most=800; .1 x tolerance; LIT_SHARE = .3, LIT_READS = 2 | c:/Projects/ReST-GI/coflo/transport/lobes.py:112-113,292,838 |  | yes, with split states | 
+NOT IN INVENTORY | camera path limits |  | max_delta=8; PASSES = 8 | c:/Projects/ReST-GI/coflo/rendering/first_hit.py:600,618; transport_camera.py:142 |  | yes | 
+NOT IN INVENTORY | fans of curved receivers |  | BENDS = .05 rad | c:/Projects/ReST-GI/coflo/transport/links_kernels.py:90 |  | with curved=True | 
+NOT IN INVENTORY | sky map: rays a point; running mean of the shares |  | rays=1, fine=4; half memory, half present | c:/Projects/ReST-GI/coflo/transport/sky_map.py:17,64 |  | only with sky maps | 
+NOT IN INVENTORY | delta chains: PER_NODE, PILOT, keep |  | 32, 64, 1 << 20 | c:/Projects/ReST-GI/coflo/transport/delta_chains.py:71-72,110 |  | only in scenes with chain surfaces | 
+NOT IN INVENTORY | compiled medium: lattice and path settings |  | spacing=1., cells=24, inward=(12, 24), outward=(9, 16), per_address=4, ridge=1e-5; faint=.02, paths=2., nodes=(4, 6) | c:/Projects/ReST-GI/coflo/transport/medium_factor.py:267-268,492 |  | only with a compiled medium | 
+NOT IN INVENTORY | Reconstructor network sizes and limits |  | WIDTHS = 16, 32, 48, 64; INNER = 32; TOLD = 24, SAMPLED = 32; LEAST = 9; APART = 1 << 24 | c:/Projects/ReST-GI/coflo/rendering/reconstructor.py:44-47; kernel_camera.py:93 |  | only where a network exists | 
+NOT IN INVENTORY | generator: bin_embed, head biases, start of the node modes |  | 13; -2, -2, -4, -4; randn x .1 | c:/Projects/ReST-GI/coflo/transport/generator.py:183,207,217,222 |  | training | 
+NOT IN INVENTORY | training: warm-up, steps a record, chunk; CellRecords floor |  | warmup 500 (drivers 300); 32 (drivers 4 or 8); 48 (drivers 0); floor=.5 | c:/Projects/ReST-GI/coflo/training/global_training.py:428,876-877; experiments/coflo140d/train.py:12 |  | training only | 
+NOT IN INVENTORY | cluster relation: directions of a cluster, patch limit |  | directions=16; at most 1 << 15 patches | c:/Projects/ReST-GI/coflo/transport/cluster_relation.py:64,80 |  | with clusters | 
+NOT IN INVENTORY | split states: EVEN; nominal patch of worth |  | 1e-6; square of the carrier's least patch size | c:/Projects/ReST-GI/coflo/transport/split_states.py:69,541 |  | yes, with split states | 

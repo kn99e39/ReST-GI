@@ -1,0 +1,558 @@
+다음은 2차 보고까지 끝난 이후의 응답이야. 마찬가지로 내용 파악까지만 해봐.
+
+<pasted_content id="1a7a">
+2차 보고까지 전부 읽었어. 1차 보고보다 오히려 이번 보고에서 Architecture 관점의 중요한 Insight가 더 많이 나왔다고 생각해.
+
+이번에는 특히 **내가 기존에 제안했던 개선안 중 무엇을 폐기해야 하는지, 반대로 Coding Agent가 너무 성급하게 폐기했다고 판단한 것은 무엇인지** 중심으로 검토했어.
+
+별도의 레포 재감사는 수행하지 않았고, 두 차례의 보고서와 기존에 확인했던 구현 내용을 기준으로 판단했어.
+
+# 1. 종합 평가
+
+이번 독립 검토 자체는 성공적이라고 봐.
+
+가장 큰 수확은 현재 CoFLO가 기존에 생각했던 것보다 상당히 많은 최적화와 알고리즘적인 개선을 이미 갖추고 있다는 사실이야.
+
+- Response의 Singular Direction 기반 압축
+- Rate–Distortion 기반 Directional Representation 선택
+- Wiener 형태의 Noise Suppression
+- Geometry Dependency 기반 부분 재사용
+- Source State의 증분 갱신
+- Patch Boundary 대응 관계의 사전 계산
+- GPU Stream을 통한 실행 중첩
+
+이것들을 새로 개발하려고 했다면 상당한 시간과 연산을 낭비했을 거야.
+
+다만 최종 판정에서는 **기존 후보의 실패를 접근법 전체의 실패로 확대 해석하는 경향**이 몇 군데 보여.
+
+내가 최종적으로 분류한 결과는 다음과 같아.
+
+| 후보 | Agent 판정 | 내 판단 |
+|---|---|---|
+| A1. Factor 분리 | 추가 검증 | 유지 |
+| A2. Dense Matrix 제거 | Memory 한정 | **유지, 중요도 상향** |
+| A3. Adaptive Spatial State | 근거 부족 | 보류하되 가설 유지 |
+| A4. Spatial-Angular 감독 | 예상 효용 낮음 | **추가 진단 가치 있음** |
+| A5. Sparse Recomposition | 반증 | 폐기 동의 |
+| A6. GPU Execution | 부분 해결 | 기존 Performance Track 유지 |
+| A7. 학습 중요도 | 근거 부족 | 추가 분석 가치 있음 |
+| A8. Source Cache | 직접 적용 가능 | **최우선 성능 개선** |
+| B1. Representation 오차 정의 | 추가 검증 | B5와 연계 |
+| B2. R-D Calibration | 부분 해결 | Memory Budget 중심 유지 |
+| B3. Sensitivity Reuse | 작은 Scene에서 반증 | 우선순위 하향 |
+| B4. Adaptive Partition | 기존 증거로 반증 | 기존 접근 폐기 동의 |
+| B5. Chain Surface | 근거 부족 | **최우선 Fidelity 검증** |
+| B6. Boundary Projection | 예상 효용 낮음 | 보류 동의 |
+| B7. Fixed Sampling | 근거 부족 | **검증 가치 있음** |
+| B8. Generator Rank | 근거 부족 | A1과 공동 분석 |
+| C-E. Position Encoding | 추가 검증 | **신규 Architecture 후보로 유지** |
+
+---
+
+# 2. 이번 보고에서 가장 중요한 발견 — Spatial Resolution의 실질적인 한계
+
+A3에서 Agent는 이렇게 설명했어.
+
+> Patch 안의 공간 정보 공급원이 모두 4×4입니다. Link의 16 Segment, Bin당 16 Ray, Generator의 Place Mode 16개.
+
+이건 굉장히 중요한 지적이야. 다만 수학적으로는 구분이 필요해.
+
+## 현재 공간 정보의 흐름
+
+```mermaid
+flowchart TD
+    A["Source Encoding"] --> B["최대 36×36 Source Points"]
+
+    C["Geometric Relation"] --> D["Link당 16 Segments"]
+    C --> E["Bin당 16 Rays"]
+
+    F["Global Generator"] --> G["16 Spatial Modes"]
+
+    B --> H["Functional State"]
+    D --> H
+    E --> H
+    G --> H
+
+    H --> I["7×7 Spatial Lattice"]
+    I --> J["Camera Readout"]
+```
+
+우리가 State를 7×7로 저장한다고 해서 실제로 49개의 독립적인 공간 정보를 확보하고 있다는 뜻은 아니야.
+
+정보를 공급하는 과정에서 이미 공간적인 변화가 소실되었다면 최종 Representation의 해상도를 높여도 복원할 수 없지.
+
+이 부분은 Agent와 완전히 동의해.
+
+## 다만 16 Mode가 4×4 Resolution이라는 결론은 부정확해
+
+다음 세 가지는 서로 다른 개념이야.
+
+| 항목 | 의미 |
+|---|---|
+| 16 Segments | Geometry Interaction의 표본 수 |
+| 16 Rays | 가시성 및 입사 관계의 표본 수 |
+| 16 Spatial Modes | 함수 표현의 기저 차원 |
+
+16개의 학습된 Basis가 반드시 4×4 격자와 동일한 공간 주파수 한계를 갖는 것은 아니야.
+
+학습된 16개 Basis 중 일부가 굉장히 좁은 Spatial Feature를 표현할 수도 있고, 반대로 전부 저주파 응답만 표현할 수도 있어.
+
+또한 여러 Link의 표본이 한 Patch에 서로 다른 위치로 도착한다면 Patch 전체에서 확보되는 정보량 역시 Link 하나의 표본 수와 다를 수 있어.
+
+따라서 현재 확인된 것은 **공간 정보 공급 단계에 병목이 존재할 가능성**이야. 실제 유효 공간 해상도가 4×4라는 사실까지 확정되지는 않았어.
+
+그럼에도 Adaptive State 구현을 당장 진행하는 것에는 반대해.
+
+WL161B의 결과를 보면 다음과 같거든.
+
+| 장면 | 선택적 세분화의 개선 |
+|---|---:|
+| Bright Floor | +1.22 dB |
+| Dining Room | +1.11 dB |
+| Pillars | +0.35 dB |
+| Original Spaceship | +0.03 dB |
+
+특히 Dining Room에서 균일 세분화가 거의 같은 품질을 더 저렴하게 달성했다는 점은 상당히 부정적인 증거야.
+
+현재로서는 실제 유효 해상도와 정보 손실 위치부터 확인하는 것이 타당해.
+
+---
+
+# 3. A4 — Spatial-Angular Joint Supervision은 조금 다르게 봐야 해
+
+이 항목은 내가 Agent의 최종 판단보다 중요하게 보는 부분이야.
+
+현재 장면별 Generator의 학습이 방향별 합 64개, 위치별 합 25개만 감독한다는 사실이 확인됐어.
+
+이 구조에는 명백한 수학적 모호성이 존재해.
+
+예를 들어 다음 두 분포를 생각해보자.
+
+| 실제 분포 | 방향 A | 방향 B | 합계 |
+|---|---:|---:|---:|
+| 왼쪽 | 1 | 0 | 1 |
+| 오른쪽 | 0 | 1 | 1 |
+| 합계 | 1 | 1 | |
+
+| 예측 분포 | 방향 A | 방향 B | 합계 |
+|---|---:|---:|---:|
+| 왼쪽 | 0 | 1 | 1 |
+| 오른쪽 | 1 | 0 | 1 |
+| 합계 | 1 | 1 | |
+
+현재의 Marginal Loss만으로는 두 분포를 구별할 수 없어.
+
+그런데 실제로 이 차이가 영향을 미치는지는 다음 Coupling에 달려 있어.
+
+## Agent의 해석 중 동의하는 부분
+
+- Node 단위 감독은 WL140A에서 Noise가 신호보다 약 5배 컸음.
+- 추가 학습 비용이 컸음.
+- 저장된 Target에는 Joint Distribution이 존재하지 않음.
+- 최종적으로 Learned State는 Coupling을 추가로 통과함.
+
+따라서 Node 단위의 직접 감독을 무작정 복원하는 것은 적절하지 않아.
+
+## 동의하지 않는 부분
+
+> Joint 오차는 Sender Patch가 여러 Bin에 걸쳐 보이는 근거리 Receiver에만 영향을 줍니다.
+
+이 결론은 추가적인 조건이 필요해.
+
+원거리 Receiver가 하나의 Angular Bin만 차지하더라도 다음 조건에서는 공간과 방향의 결합 관계가 중요해질 수 있어.
+
+- Sender의 일부 영역만 가시적인 경우
+- 공간적으로 변화하는 Occlusion이 존재하는 경우
+- 좁은 Glossy Lobe가 특정 위치에 집중된 경우
+- 동일한 Bin 내부에서 방향에 따른 응답 차이가 존재하는 경우
+
+물론 현재 구현의 Far Coupling이 해당 정보를 이미 평균화한다면 실제 실행 결과에서는 차이가 사라질 수 있어.
+
+그 경우에도 두 가지 해석이 가능해.
+
+1. Joint Information이 실제 광수송에 중요하지 않다.
+2. 현재 Coupling이 Joint Information을 이용하지 못한다.
+
+두 해석의 Architecture 의미는 완전히 달라.
+
+### Agent가 제안한 D2 진단은 상당히 좋아
+
+기존 Explicit State를 가져와 Marginal Distribution을 유지하면서 상관관계만 제거하고, 다음 Surface에서의 변화를 측정하는 방식이야.
+
+```mermaid
+flowchart TD
+    A["Explicit Outgoing State"] --> B["원본 Joint Distribution"]
+    A --> C["Marginal 보존 분포"]
+
+    B --> D["동일한 Coupling"]
+    C --> E["동일한 Coupling"]
+
+    D --> F["Receiver State A"]
+    E --> G["Receiver State B"]
+
+    F --> H["차이 평가"]
+    G --> H
+```
+
+여기에 정밀한 Physical Coupling 비교까지 추가할 수 있다면 더 좋겠어.
+
+| Canonical Coupling 차이 | Physical Coupling 차이 | 해석 |
+|---|---|---|
+| 작음 | 작음 | 해당 조건에서 Joint의 효용이 낮음 |
+| 작음 | 큼 | 현재 Coupling에서 정보 손실 |
+| 큼 | 큼 | Joint 감독의 필요성 증가 |
+| 큼 | 작음 | Coupling이 오차를 증폭할 가능성 |
+
+이 진단은 신규 학습 없이도 중요한 설계 판단을 가능하게 해.
+
+**나는 A4를 폐기하지 않겠어.** CoFLO가 기존 Scalar ECRO에서 Functionalization으로 넘어왔던 근본적인 이유와 연결되는 문제니까.
+
+---
+
+# 4. A7 — Generator의 학습 문제는 아직 끝나지 않았어
+
+이번 보고에서 제시된 표를 다시 보면 꽤 흥미로워.
+
+| Patch 그룹 | Original | Pillars | Bright Floor |
+|---|---:|---:|---:|
+| 기체 | 12.6% | 13.0% | **23.3%** |
+| 바닥·배경 | 18.7% | 9.4% | **2.7%** |
+
+광량이 집중되는 영역이 바뀌면서 학습 오차의 분포도 반대로 이동하고 있어.
+
+이것은 광량 기반 학습 중요도에 문제가 있을 가능성을 지지하는 정황 증거야.
+
+다만 중요한 것은 이 오차가 최종 영상의 오차가 아니라 Learned Global의 Outgoing Light에 대한 오차라는 점이지.
+
+## Agent의 기각 조건은 수정할 필요가 있어
+
+> 오차가 95% 집합 안에도 같은 크기로 존재한다면 Coverage와 광량 가중 가설이 함께 기각된다.
+
+이렇게 바로 판단할 수는 없어.
+
+95% 집합의 내부에서도 개별 Patch의 광량은 상당히 다를 수 있기 때문이야.
+
+또한 서로 다른 Material, Visibility, Response Complexity가 섞여 있을 가능성이 있어.
+
+적어도 다음 변수들을 분리해야 해.
+
+| 분석 변수 | 확인할 문제 |
+|---|---|
+| Direct Supervision 횟수 | 실제 Coverage 부족 |
+| 누적 Loss Weight | 학습 중요도 불균형 |
+| Patch별 Target Energy | 광량 의존성 |
+| Target Noise | 관측 가능한 오차 하한 |
+| Material 및 Response 종류 | 표현 복잡도 |
+| Geometry Edit에 따른 변화량 | 동적 응답 학습 부족 |
+
+그리고 Agent가 언급한 다음 주장도 교정해야 해.
+
+> 어두운 Patch의 가중을 올리면 Noise가 Bias가 됩니다.
+
+항상 그런 것은 아니야.
+
+독립적이고 평균적으로 정확한 Target에 고정 가중치를 증가시키면 일반적으로 Gradient Variance가 증가할 수 있어. Bias가 발생하려면 Noisy Target의 값 자체에 따라 가중치나 정규화가 달라지는 등의 추가 조건이 필요해.
+
+따라서 어두운 Patch를 더 감독하는 방향 자체를 배제할 근거는 아직 부족해.
+
+다만 지금 당장은 재학습까지 진행할 필요는 없어 보여.
+
+---
+
+# 5. B7 — 고정 Sampling은 생각보다 중요할 수 있어
+
+내가 이번에 새롭게 중요도를 높인 항목 중 하나야.
+
+현재 다음 두 가지가 고정되어 있어.
+
+- Link당 16 Segments
+- Angular Bin당 16 Rays
+
+이 표본들은 매 Frame 재사용되고 있어.
+
+이 방식은 Temporal Stability와 Reusability 측면에서 장점이 있지만, 특정 Geometry Configuration에서 발생한 이산화 오차가 반복적으로 유지될 수 있어.
+
+더 정확히 말하면 결정론적 Quadrature Error이며, 매 Frame 독립적인 MC Noise처럼 평균화될 것이라고 기대할 수 없어.
+
+## 여기서 특히 우려되는 부분
+
+16개 Visibility Sample을 사용하는 단순한 상황을 가정해보자.
+
+| 실제 가시 비율 | 관측 가능한 비율의 예시 |
+|---:|---:|
+| 2% | 0% 또는 6.25% |
+| 10% | 6.25% 또는 12.5% |
+| 30% | 25% 또는 31.25% |
+| 50% | 50% |
+
+실제 구현이 균등 가중치를 사용한다는 가정의 예시야.
+
+특히 좁은 틈, 자동차 부품 사이의 작은 간격, 얇은 Occluder처럼 Visibility가 공간적으로 복잡한 경우 상당한 오차가 발생할 수 있어.
+
+이것은 기존에 우리가 고민했던 Relation 누락 문제와도 연결될 수 있어.
+
+## 내가 지지하는 개선 방향
+
+매 Frame 표본을 다시 뽑는 것은 기존 Reuse 계약에 부정적인 영향을 주기 때문에 반대해.
+
+대신 Agent가 제안한 Nested Sampling이 더 적절해 보여.
+
+```mermaid
+flowchart TD
+    A["기본 16 Samples"] --> B["Visibility 평가"]
+    B --> C{"세분화 필요성"}
+    C -->|낮음| D["기존 Relation 유지"]
+    C -->|높음| E["기존 표본을 포함한 64 Samples"]
+    E --> F["정밀 Visibility 평가"]
+    F --> G["Relation Cache"]
+    D --> G
+```
+
+다만 부분 가시성이 관측된 Link만 세분화하는 방식에도 함정이 있어.
+
+16개 표본이 모두 Occluded였지만 실제로는 좁은 가시 영역이 존재하는 경우, 그 Link는 세분화 대상에 포함되지 않을 수 있거든.
+
+따라서 Geometric Bound나 별도의 Coverage 판단이 필요할 수 있어.
+
+이 항목은 개선 구현 이전에 16개와 더 정밀한 표본의 차이를 측정할 가치가 충분해.
+
+---
+
+# 6. B8 — Generator Rank는 A1과 함께 분석하는 것이 맞아
+
+현재 설정은 다음과 같아.
+
+| 구성 | 현재 크기 |
+|---|---:|
+| Token | 128 |
+| Message Passing | 3회 |
+| Channel | 16 |
+| Global Rank | 24 |
+| Spatial Mode | 16 |
+
+이 값들이 대부분 기존 Scalar ECRO의 설정을 계승했다는 점은 상당히 중요해.
+
+Functional Representation으로 전환한 이후에도 Global Bottleneck의 크기가 충분한지에 대한 검증은 별도로 필요하다고 봐.
+
+특히 WL140A의 최적 공간 Mode 적합 잔차가 다음과 같다는 점이 눈에 들어와.
+
+| Scene | Spatial Mode 최적 적합 잔차 |
+|---|---:|
+| LR3 | 0.015 |
+| Spaceship | 0.055 |
+| BMW27 | **0.134** |
+
+BMW27의 복잡한 Geometry에서 상대적으로 높은 잔차가 발생했다는 것은 Representation 자체의 한계가 개입할 가능성을 시사해.
+
+다만 Agent의 다음 기각 조건에는 오류가 있어.
+
+> 유효 Rank가 24보다 뚜렷이 작으면 Rank 24는 Bottleneck이 아닙니다.
+
+학습된 Operator의 Rank가 낮게 나타나는 원인은 다양해.
+
+- 실제 광수송의 유효 Rank가 낮음
+- 학습 과정에서 일부 Mode를 사용하지 못함
+- Target의 Excitation이 부족함
+- Optimization 과정에서 일부 Mode가 붕괴함
+- 특정 입력 분포에서만 필요한 Mode가 활성화됨
+
+따라서 학습된 Model의 Spectrum만으로 Bottleneck 여부를 확정하는 것은 어려워.
+
+### 함께 분석해야 하는 것
+
+| 대상 | 판단할 수 있는 것 |
+|---|---|
+| 학습된 Global Operator Spectrum | 현재 Rank 활용도 |
+| 여러 Placement의 aP Spectrum | Persistent Basis 가능성 |
+| Source Moment의 분포 | 입력의 유효 다양성 |
+| 실제 Target의 Spectrum | 요구되는 표현력에 대한 근거 |
+| 최적 Basis Projection Residual | 주어진 표현의 근사 한계 |
+
+기존 Checkpoint를 활용하는 공동 진단은 효율적이지만, 물리 Target에 관한 근거가 없다면 Rank의 충분성을 입증했다고 선언해서는 안 돼.
+
+---
+
+# 7. C-E — Position Encoding 대역 분리는 신규 가설로서 매력적이야
+
+이번 보고에서 Agent가 추가로 제안한 것 중 가장 마음에 드는 아이디어야.
+
+현재 Position Encoding은 World-space 위치를 기반으로 고주파 정보를 포함하고 있어.
+
+이것은 작은 부품이나 인접한 Patch를 구별하는 데 유리하지만, 작은 이동만으로도 상당한 Feature 변화가 발생할 수 있어.
+
+## 현행 구조
+
+```mermaid
+flowchart TD
+    A["World Position"] --> B["Low Frequency"]
+    A --> C["High Frequency"]
+
+    B --> D["Geometry Token"]
+    C --> D
+
+    D --> E["Generator"]
+    E --> F["c · Q · P · a"]
+```
+
+## 제안 구조
+
+```mermaid
+flowchart TD
+    A["World Position"] --> B["Low Frequency"]
+    C["Object-local Position"] --> D["High Frequency"]
+
+    B --> E["Dynamic Geometry Context"]
+    D --> F["Persistent Local Detail"]
+
+    E --> G["Geometry Token"]
+    F --> G
+
+    G --> H["Generator"]
+    H --> I["c · Q · P · a"]
+```
+
+이 방향은 내가 기존에 제안했던 A1과도 연결할 수 있어.
+
+| 정보 | 적합한 좌표계에 대한 가설 |
+|---|---|
+| Object의 현재 배치 | World |
+| 다른 물체와의 상대적인 관계 | Relative |
+| Object 내부의 세밀한 위치 | Local |
+| Material 및 Surface Identity | Local |
+| 주변 Geometry에 의한 가림 | Dynamic Relation |
+
+WL160B에서 World Position 전체를 대체했던 접근과 달리, 이 방식은 위치 정보의 역할을 주파수에 따라 분리한다는 차이가 있어.
+
+다만 최소 Patch 간격으로 Octave 수를 직접 결정할 수 있다는 Agent의 주장은 아직 가설 수준이야.
+
+표본 간격과 함수의 유효 주파수는 관련되어 있지만, Patch 중심을 구별하는 문제와 광수송 함수를 학습하는 문제는 동일하지 않거든.
+
+이 후보의 핵심은 Octave 수 자동화보다 **Geometry Identity와 Dynamic Spatial Context의 분리**에 있다고 생각해.
+
+---
+
+# 8. 휴리스틱 전수 분류에 대한 최종 판단
+
+내가 이번 검토를 통해 생각을 바꾼 부분이 있어.
+
+처음에는 가능한 한 많은 Hand-written Value를 제거하고 싶었어. 그런데 지금은 그 작업을 Architecture 개선의 중심에 놓을 필요는 없다고 판단해.
+
+현재 휴리스틱은 성격이 굉장히 다양해.
+
+## ① 알고리즘적 대체 가치가 높은 항목
+
+| 항목 | 개선 방향 |
+|---|---|
+| PRICE | 실제 Memory Budget 기반 결정 |
+| COARSE | Link 근사 오차에 기반한 결정 |
+| Chain Flux-only | 방향 응답의 전달 오차에 근거한 결정 |
+| Scene별 Patch Size | 공통 Resource Budget 및 Resolution Policy |
+| 고정 Visibility Sampling | 결정론적인 적응 Quadrature |
+
+## ② 기존 값을 유지하면서 근거를 보강할 항목
+
+| 항목 | 필요한 근거 |
+|---|---|
+| Factor tolerance 0.1 | 대규모 Scene에서의 민감도 |
+| Response 1% / 2% | Compression Error와 Fidelity 변화 |
+| Sky / Chain σ | 다른 조명과 장면에서의 일반성 |
+| Boundary 2회 | 연속성과 실제 오차의 Trade-off |
+| Angular / Spatial Resolution | 해상도 수렴성 |
+| Generator Rank | Representation Capacity |
+| Path Depth | 절단된 잔여 광량 |
+
+## ③ 명시적인 사용자 또는 시스템 Parameter로 유지할 항목
+
+- 허용 Geometry Edit 범위
+- GPU Memory Budget
+- 목표 Frame Time
+- 학습 및 추론의 Sample Budget
+- 수치 안정성에 필요한 Guard
+- GPU Hardware에 따른 Execution Parameter
+
+단, 현재 `PRICE`를 Resource Budget으로 분류한 것은 수정할 필요가 있어. 아직 실제 Budget에서 유도하지 않았으므로 현행에서는 경험적으로 선택한 비용 교환 계수에 해당해.
+
+**휴리스틱을 제거하는 것보다 그 값이 왜 존재하고, 그 값이 틀렸을 때 무엇이 손실되는지를 설명할 수 있게 만드는 것이 중요해.**
+
+---
+
+# 9. 이번 검토를 통해 새롭게 정리된 연구 방향
+
+두 보고를 종합하면 앞으로의 작업은 크게 네 가지로 나눌 수 있어.
+
+```mermaid
+flowchart TD
+    A["Canonical CoFLO"]
+
+    A --> B["Fidelity"]
+    A --> C["Performance"]
+    A --> D["Reusability"]
+    A --> E["Scalability"]
+
+    B --> F["Chain Surface"]
+    B --> G["Joint Information"]
+    B --> H["Visibility Sampling"]
+
+    C --> I["Source Cache"]
+    C --> J["Camera Cost"]
+
+    D --> K["Persistent Receiver"]
+    D --> L["Position Encoding"]
+
+    E --> M["Dense Matrix 제거"]
+    E --> N["Memory Budget"]
+```
+
+이 중 어떤 작업이 현재 가장 필요한지를 다시 정리하면 다음과 같아.
+
+### 우선순위 1 — 현재 모델의 성립 조건 확인
+
+- Chain Surface의 Flux-only 및 COARSE 분리 검증
+- 고정 Visibility Sampling의 정보 손실 측정
+- Spatial-Angular Joint Information의 실제 전달 효용 측정
+
+### 우선순위 2 — 이미 확인된 성능 병목 해소
+
+- Environment와 Source Cache의 의존성 분리
+- LR3 Source 및 Update 비용 절감
+- 고해상도 Camera Sample 비용 분석
+
+### 우선순위 3 — 기존 모델을 이용한 저비용 Architecture 진단
+
+하나의 분석 작업으로 다음을 함께 확인할 수 있어.
+
+- Generator Factor의 부분공간
+- Global Rank 활용도
+- 학습 중요도와 Patch별 오차의 관계
+- Position Encoding과 Factor 재생성의 관계
+- 대규모 Scene의 Factor Reuse 가능성
+
+### 우선순위 4 — 대규모 Scene 대응
+
+- Dense Matrix의 메모리 제거
+- Memory Budget 기반 Representation 선택
+- Expression Cost Model 개선
+
+참고로 A2에서 Matrix-free 연산량이 \(P^2\)보다 작지 않으면 기각한다는 기준도 재고해야 해. 연산량이 동일하더라도 저장 공간을 \(O(P^2)\)에서 크게 줄일 수 있다면 메모리 목적은 달성할 수 있기 때문이야.
+
+---
+
+# 10. 내 최종 결론
+
+이번 두 차례의 검토 결과를 보고 나니 CoFLO의 현재 상태에 대해서는 오히려 이전보다 긍정적으로 생각하게 됐어.
+
+기존 Scalar ECRO에서 넘어온 구조적 제약은 남아 있지만, 이미 상당히 많은 부분이 정리되어 있고 실제로 투자해야 하는 후보도 좁혀졌어.
+
+다만 한 가지는 분명해.
+
+**지금은 Generator를 재설계하거나 새로운 Representation을 도입할 시점이라고 생각하지 않아.**
+
+현재 CoFLO의 이론적 표현력이 충분한 상황에서 Runtime을 확보하기 위해 도입한 근사들이 실제 정보 손실을 발생시키고 있을 가능성이 남아 있기 때문이야.
+
+내가 지금 하나만 선택해야 한다면 **Chain Surface 검증**을 선택하겠어.
+
+그리고 별도의 Performance Track에서 **Source Cache 독립화**를 병행하는 것이 가장 합리적이라고 봐.
+
+두 작업 모두 기존 Checkpoint와 Architecture를 최대한 유지하면서 진행할 수 있고, 결과가 긍정적이든 부정적이든 현재 CoFLO의 방향성을 결정하는 데 직접적인 근거를 제공할 수 있어.
+</pasted_content id="1a7a">
+

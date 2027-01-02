@@ -1,0 +1,98 @@
+{
+ "worklog": "docs/worklogs/164_WORKLOG_INDEPENDENT_REVIEW_OF_ARCHITECTURE_COST_AND_HAND_SET_VALUES.md",
+ "code": "Canonical_CoFLO 1622738e",
+ "made": "2027-01-02",
+ "note": "Static review: no image, no run. The worklog is the corrected second revision; the reports here are the originals it corrects.",
+ "files": [
+  {
+   "path": "sources/00_directive.txt",
+   "bytes": 61232,
+   "sha256": "f669db0498ba13e1ccda845b58fb26646b30d89a7c07b58b08f31cf5e1a65796",
+   "what": "the owner's directive of 2027-01-02 with the external reviewer's proposals and claims C01 to C19, as given in the conversation"
+  },
+  {
+   "path": "sources/01_first_report_as_delivered.md",
+   "bytes": 35584,
+   "sha256": "149fb4a5fcaefee73e91e2b85b8272c7311f256b72a06617d41b60904f4f764f",
+   "what": "first report as given to the owner (Korean), before any correction"
+  },
+  {
+   "path": "sources/02_second_report_as_delivered.md",
+   "bytes": 44515,
+   "sha256": "c2d3fcbf88841f0b0f6bb956ca1b1fa89be8953a838873771bac7f06b8f59aef",
+   "what": "second report as given to the owner (Korean), before any correction"
+  },
+  {
+   "path": "sources/03_reviewer_response_to_first_report.txt",
+   "bytes": 20842,
+   "sha256": "b7ee7ad4e500ea499362e1ad4b8d6332259417ccbfafa652a3f3f3e696ef228d",
+   "what": "the external reviewer's answer to the first report, passed on by the owner; the style sheets of three diagrams were taken out, their labels kept"
+  },
+  {
+   "path": "sources/04_reviewer_response_to_second_report.txt",
+   "bytes": 22277,
+   "sha256": "42e1258ef316c6c1373ee2f5ac58c94d3758d70c7833bc32ef16f030eef00e1a",
+   "what": "the external reviewer's answer to the second report, passed on by the owner"
+  },
+  {
+   "path": "sources/verifiers/G1_generator_reuse.txt",
+   "bytes": 31518,
+   "sha256": "92f18bde7c905cb7a046e2d22e28c72f15e3d12b46b2d4d80baedd154f03a3b7",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G2_position_free.txt",
+   "bytes": 25519,
+   "sha256": "bac0e2cf7a33e4d209e01b2b8ebc3ebedeb0983804e8bca0c81662a93f3d9e30",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G3_dense_matrix_sampling.txt",
+   "bytes": 25148,
+   "sha256": "f1e3881d6577412fc61507734adbd450ba73880613d8c20d9853b99f4ca6455e",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G4_training.txt",
+   "bytes": 29016,
+   "sha256": "56fae5387290951ab97b489c87e6aee5154ff710467f743448dc49e7eef291d9",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G5_rate_distortion.txt",
+   "bytes": 22399,
+   "sha256": "a56cd343d4fe46ad1f0c91a988cdf45aec6494406670102087f6b9cdc715f78b",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G6_refinement_recomposition_frame.txt",
+   "bytes": 22693,
+   "sha256": "4b1e1054010a57ea0b3e6b192a5f773ac4603d445213747aef1143dfa6882dd0",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G7_source_cache.txt",
+   "bytes": 26570,
+   "sha256": "42ab64f3bb5d2afe16836990b7f928f1848bad6edf5695bdbae5ba2d62f34fa0",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G8_chain_surfaces.txt",
+   "bytes": 26097,
+   "sha256": "6b25542c8937500798dd1378ab507068d89b9c142527bdce09b59e72a1bc6457",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/G9_borders_inventory.txt",
+   "bytes": 51843,
+   "sha256": "366e7de48b51cca679a88a5107b74ac1431c374b178c194e966debd3c18872fa",
+   "what": "one verifier's claims, verdicts, evidence with file and line, design facts and inventory rows, as text"
+  },
+  {
+   "path": "sources/verifiers/workflow_output_raw.json",
+   "bytes": 345147,
+   "sha256": "fa7716533f87c49c3f3bf14ee640b691bd393b06a17160e1ccb13e68d7b90e95",
+   "what": "structured output of the nine read-only verifiers (run wf_359781eb-105), as returned"
+  }
+ ]
+}

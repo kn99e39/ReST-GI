@@ -1,0 +1,1868 @@
+필요하면 workflow를 사용해도 좋아.
+
+<pasted_content id="1a7a">
+Canonical CoFLO
+Architecture Optimization & Heuristic Elimination
+Independent Technical Review
+
+DIRECTION
+
+현행 Canonical CoFLO의 Architecture, Runtime Performance,
+Functional Representation, Reusability 및 잔존 휴리스틱을
+독립적인 관점에서 검토한다.
+
+이 지시문은 외부 설계 검토자가 제시한 개선안과 그 근거를 포함한다.
+제안은 모두 검증 대상이며 채택된 Architecture Decision이 아니다.
+
+외부 설계 검토자는 실제 구현의 세부사항, 실험 조건 또는 과거의
+실패 원인을 잘못 이해했을 수 있다.
+
+따라서 제안의 논리를 정당화하려 하지 말고, 현행 코드와 기존
+실험 증거를 기준으로 독립적으로 판단한다.
+
+잘못된 전제, 기존 구현과의 중복, 과거에 반증된 가설,
+예상 효용이 낮은 접근법은 명확하게 지적한다.
+
+
+PURPOSE
+
+현재 CoFLO가 부담하는 비용과 구조적 복잡도를 다음과 같이 구분한다.
+
+- Light Transport 자체에 필요한 본질적인 비용
+- Functional Information 보존에 필요한 비용
+- Architecture의 의존성으로 발생하는 비용
+- 구현상의 비효율에서 발생하는 비용
+- 경험적 Parameter 및 Routing으로 발생하는 복잡도
+- 기존 Formulation을 보존하면서 제거할 수 있는 비용
+
+궁극적으로는 성능, 범용성, 확장성, Fidelity 및 Reusability를
+함께 고려하여 실제 연구 및 구현에 투자할 가치가 있는 후보를
+선별하고자 한다.
+
+
+CENTRAL INTENT
+
+CoFLO의 Functional Light Transport Formulation과 현재까지 확보한
+Fidelity 및 Dynamic Scene Reusability를 유지하면서,
+
+1. 불필요한 계산 및 데이터 의존성을 얼마나 제거할 수 있는가?
+2. 경험적 의사결정을 물리적, 수학적 또는 알고리즘적 기준으로
+   얼마나 대체할 수 있는가?
+3. 어떤 개선안이 기존 실험과 실질적으로 다른 가설을 검증하는가?
+
+
+1. CURRENT STATE & SOURCES
+
+==================================================
+1.1 검토 대상 및 근거의 우선순위
+==================================================
+
+다음 자료를 확인한다.
+
+- 현행 Canonical_CoFLO 브랜치 및 프로젝트 루트의 coflo/
+- docs/Architecture.md
+- docs/RESEARCH_CENTRIC_TOPIC.md
+- docs/RESEARCH_ROADMAP.md
+- docs/BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md
+- docs/heuristics.md
+- docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md
+- 관련 Partition 및 Performance 계획 문서
+- WL140 계열 전체
+- WL145 이후의 Generator, Reuse, Relation, Runtime 관련 Worklog
+- WL149, 149A, 153, 156, 156A, 158E
+- WL160, 160A, 160B
+- WL161, 161A, 161B
+- WL162, 163 및 이후 관련 최신 Worklog
+- 필요한 기존 Evaluation Package 및 저장된 측정 결과
+
+검토 시작 시 실제 Branch와 Commit을 기록한다.
+
+이 지시문의 외부 검토 기준은 Canonical_CoFLO의 7a20b6ff이며,
+docs/heuristics.md 자체의 기록 기준은 dc43c291이다.
+
+그 이후 변경된 구현이 있다면 실제 현행 구현을 우선한다.
+
+근거를 다음과 같이 구분한다.
+
+- Architecture.md 등 중심 문서의 유효한 계약
+- 현행 Canonical 코드의 실제 실행 동작
+- 과거 Worklog에서 측정된 결과
+- 실험 후보 또는 폐기된 구현
+- 실행되지 않은 계획
+- 외부 검토자의 해석 및 개선 가설
+
+서로 충돌하는 경우 그 차이를 명시한다.
+
+실험 폴더에 존재한다는 이유만으로 현행 Canonical에 적용된
+구현이라고 판단하지 않는다.
+
+
+==================================================
+1.2 확인이 필요한 외부 주장
+==================================================
+
+아래는 개선안의 근거가 된 외부 주장 목록이다.
+
+각 주장을 실제 코드와 원문 기록에 대조하여 다음 중 하나로 판정한다.
+
+- 맞음
+- 틀림
+- 과거에는 맞았으나 현행과 다름
+- 확인 불가
+
+각 판정에 근거 파일, 함수, Worklog 또는 기존 측정 결과를 남긴다.
+
+여러 사실이 한 항목에 포함되어 있으면 필요에 따라 분리하여
+판정한다. 수치는 측정 조건과 분모를 함께 확인한다.
+
+C01. Generator의 Geometry 의존성
+
+coflo/transport/generator.py
+GlobalGenerator.tokens, factor_inputs, factors, _tb
+
+Patch Token은 Geometry Feature, Relation Message Passing,
+Global Aggregation에 의존하고, c와 a는 World-space Bin Direction에도
+의존한다는 주장.
+
+Q와 P에도 현재 Geometry를 나타내는 Token 정보가 들어간다는 주장.
+
+C02. Factor Reuse
+
+coflo/transport/kept_factors.py
+KeptFactors._ask, _make, follow
+coflo/rendering/first_hit.py
+WL149, WL149A
+
+Geometry가 변경되면 Token과 Q, P를 다시 계산하고,
+c와 a는 Token 및 Frame 변화에 따라 선택적으로 재생성한다는 주장.
+
+기본 tolerance는 0.1이고, 비교 대상은 상대 Token 변화와
+Normal/Tangent 벡터 변화라는 주장.
+
+WL140B의 BMW27 차량 10% 이동에서 전체 재생성 오차 4.6%,
+선택적 재사용 오차 6.2%, c/a 재생성 비율 13%였고,
+15도 회전에서는 c/a 재생성 비율이 100%였다는 주장.
+
+WL160 개발 측정의 BMW27 차량 10% 이동에서는
+전체 재생성 오차 4.7%가 선택적 재사용에서 7.5%로
+증가했다는 주장.
+
+C03. Factor 생성 비용
+
+WL161A section 4
+coflo/transport/kept_factors.py
+
+c의 생성 비용은 해당 실험에서 약 0.06~0.09 ms였으며
+a의 생성 비용이 상대적으로 크다는 주장.
+
+조명이 도달하는 Bin만 대상으로 c를 생성하는 시도는
+대상 선별 비용으로 인해 오히려 느려졌다는 주장.
+
+C04. Position Dependency 제거 실험
+
+WL160, WL160A, WL160B
+
+Position-free 또는 Relative Geometry 기반 Generator가
+Factor Reuse 개선 가능성을 보였으나 기존 Generator의 Fidelity를
+일관되게 유지하지 못했다는 주장.
+
+특히 WL160B BMW27 held placement에서 기존 6.8%에 대해
+Relative Geometry 후보가 9.8%였다는 주장.
+
+각 실험의 실패 범위와 학습 조건, Seed, Target 오류 등
+해석을 제한하는 요소를 함께 확인한다.
+
+C05. Dense Matrix
+
+coflo/transport/cluster_relation.py
+ClusterRelation.shares
+coflo/transport/link_coupling.py
+LinkCoupling.form_factors
+coflo/transport/generator.py
+GlobalGenerator.tokens
+
+Cluster Relation을 사용해도 Generator 입력을 구성하는 과정에서
+_far와 _F라는 두 개의 FP32 P×P Matrix를 유지한다는 주장.
+
+두 Matrix만의 이론적 저장량은 8P² bytes라는 주장.
+
+실제 Allocation 조건과 Lifetime, 공유 여부를 확인한다.
+
+C06. Generator Loss
+
+coflo/training/global_training.py
+bin_loss, predict_bins, chunk_loss, train
+experiments/coflo140e/train.py
+WL140A, WL140E
+
+WL140E의 학습 설정은 every_patch=True, places=True,
+chunk=0을 사용하여 방향별 합과 위치별 합을 감독하며
+전체 Spatial-Angular Joint Distribution을 직접 감독하지
+않는다는 주장.
+
+현행 학습 경로 전체로 일반화할 수 있는지도 구분한다.
+
+C07. Generator 학습 중요도
+
+coflo/training/global_training.py
+StepShares.__init__, StepShares.step, train
+experiments/coflo140e/train.py
+WL140E
+
+95%의 광량을 차지하는 Patch를 매 Step 감독하고,
+나머지는 무작위 8그룹으로 분할하여 매 Step 한 그룹씩
+감독한다는 주장.
+
+나머지 그룹은 선택 시 8배의 가중치를 받는다는 주장.
+
+Placement당 4 Step인 학습 조건에서는 한 번의 Record 방문 중
+나머지 Patch의 약 절반만 직접 감독된다는 주장.
+
+Record 재방문 및 Seed에 따른 그룹 재구성도 확인한다.
+
+C08. Spaceship의 국소 오차
+
+WL140E section 4
+experiments/coflo140e/train.py
+
+1,500 Placement 학습 이후 held placement에서
+카메라가 State를 읽는 기체 Patch의 오차가 다음과 같다는 주장.
+
+- Original Spaceship: 12.6%
+- Spaceship among Pillars: 13.0%
+- Bright Floor 변형: 23.3%
+
+동일한 평가에서 전체 광량 비율은 각각
+1.022, 1.001, 1.010이라는 주장.
+
+해당 값이 최종 영상 오차인지, 특정 Transport 항의 Patch 오차인지,
+어떤 Surface subset 및 Noise Correction을 사용했는지 확인한다.
+
+C09. 기존 Rate-Distortion 구현
+
+coflo/transport/split_states.py
+SplitResponse, worth
+coflo/transport/lobes.py
+WL156, WL156A
+docs/heuristics.md section 3.1
+
+현행 Directional Representation 선택은 이미
+D + λC 형태를 사용한다는 주장.
+
+기본값은 PRICE=4e-5, HOLDS=230이라는 주장.
+
+worth()의 nominal area는 carrier.specs의 최소 patch_size를
+제곱하여 계산한다는 주장.
+
+표현 오차는 균일한 입사광에 대한 방향 전달 오차를 기반으로 하며,
+최대 국소 오차에 대한 명시적인 제약은 없다는 주장.
+
+C10. Representation 선택의 국소 Fidelity 문제
+
+WL156, WL156A
+docs/heuristics.md section 3.1
+
+LR3 소파 팔걸이의 특정 영역에서 price=4e-5일 때 약 15.2%
+과대 추정이 발생하고, 2e-5에서 약 0.4% 과소 추정으로
+변화했다는 주장.
+
+전체 영상 지표의 변화는 이에 비해 작았다는 주장.
+
+C11. Adaptive Spatial Resolution의 기존 증거
+
+WL161B
+
+국소적으로 Patch를 세분화한 Physical Explicit Composition에서
+일부 장면의 영상 품질 개선 가능성이 확인됐다는 주장.
+
+4 spp에서 일부 장면은 약 1.1 dB의 개선을 보였지만,
+원본 Spaceship에서는 실질적인 개선이 없었다는 주장.
+
+실제 Adaptive Functional State는 구현하지 않았으며,
+세분화할 위치를 찾는 비용과 Learned Global State의 연결 문제는
+측정되지 않았다는 주장.
+
+C12. Sparse Recomposition의 실패
+
+WL158E, WL161, WL161A sections 3~4
+
+Selective Recomposition의 이론적 절감 가능성에 비해
+실제 구현에서는 변경 탐색, 불규칙한 메모리 접근,
+Cluster Difference Aggregation 비용이 커졌다는 주장.
+
+Dining Room에서 기존 약 15.55~15.61 ms에 대해
+후보가 약 15.95~16.04 ms였다는 주장.
+
+WL161A에서 실제로 확보한 성능 개선 중 병렬 실행의 기여와
+Sparse Recomposition 자체의 기여를 구분한다.
+
+C13. Environment와 Source Cache의 결합
+
+coflo/rendering/first_hit.py
+FirstHitRenderer._take_sky, _update
+coflo/transport/standing_light.py
+coflo/transport/kept_rays.py
+KeptRays.serves 또는 현행 대응 함수
+
+Environment가 없는 Scene에서는 정적 Geometry를 통과한
+Source Light의 StandingLight Cache, KeptRays 및 Source와
+Camera의 일부 병렬 실행이 비활성화된다는 주장.
+
+다른 Geometry Cache 및 Chain 병렬 실행까지 비활성화된다고
+가정하지 않는다.
+
+C14. LR3 Source 비용
+
+docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md
+WL163 관련 측정 기록
+
+RTX 5080, 4 spp의 개발용 Motion 측정에서
+LR3 Source State 약 35.6 ms, State Build 약 60.0 ms,
+Frame 약 62.6 ms였다는 주장.
+
+Dining Room의 동일한 단계 Source 비용은 약 1.8 ms였다는 주장.
+
+과거 임시 실험에서 정적 조명 재사용을 강제로 활성화했을 때
+소파 이동 Frame이 60.5 -> 47.1 ms,
+Source가 34.8 -> 20.4 ms였다는 주장.
+
+정식 결과, 계획 문서에 기록된 임시 결과,
+Git에 보존되지 않은 실험을 구분한다.
+
+60.5 -> 47.1 ms가 Frame Time인지 State Build 시간인지
+원문에서 확인한다.
+
+C15. Chain Surface 처리
+
+coflo/transport/split_states.py
+SplitResponse
+coflo/transport/delta_chains.py
+coflo/transport/domain_factor.py
+coflo/transport/state_matrix.py
+coflo/transport/cluster_relation.py
+coflo/transport/cluster_relation.cu
+WL158E
+docs/heuristics.md sections 3.14~3.15
+
+일부 Mirror 및 Glass Chain Surface에서 Camera가 State를
+직접 읽지 않는다는 조건을 사용해 Flux-only State를 선택하고,
+Receiver Link의 허용 Solid Angle을 COARSE=4로 완화한다는 주장.
+
+각 예외가 실제로 적용되는 조건과 적용되지 않는 조건을 확인한다.
+
+C16. Chain Surface 검증 한계
+
+WL158E, WL140E, WL161B
+
+기존 검증에 사용한 Original Spaceship은 영상 광량 중
+두 번 이상 산란한 비중이 약 1.4%였다는 주장.
+
+Pillars와 Bright Floor 변형은 각각 약 12.2%, 17.9%라는 주장.
+
+따라서 Original Spaceship에서 관측된 작은 영상 오차만으로
+높은 간접광 기여를 갖는 Scene에 대한 타당성을 확보했다고
+보기 어렵다는 해석을 검토한다.
+
+C17. Patch Boundary
+
+coflo/transport/borders.py
+coflo/transport/readout.py
+WL153
+
+현재 공유 경계의 값을 맞추는 과정에서 ROUNDS=2를 사용하며,
+추가 반복은 Blur를 증가시켰다는 주장.
+
+이 연산이 Transport State와 Camera Readout 중 어느 경로에
+실제로 적용되는지 확인한다.
+
+C18. 고정된 Visibility Sampling
+
+coflo/transport/cluster_relation.py
+docs/heuristics.md section 4
+
+Link당 16 Segment와 Direction Bin당 16 Ray가 매 Build에서
+동일한 표본을 사용하며, 이에 따른 이산화 오차는 일반적인
+독립 Monte Carlo Noise와 달리 시간 누적으로 없어지지
+않는다는 주장.
+
+C19. 기타 Hand-written Values
+
+docs/heuristics.md sections 3.2~3.13 및 4~5
+
+아래 PART B의 각 후보에 언급된 상수가 현행 코드에 존재하는지,
+실행 조건과 역할이 문서의 설명과 일치하는지 확인한다.
+
+
+2. SCOPE & INVARIANTS
+
+Preserve:
+
+- LOW + HIGH Light Transport Decomposition
+- Single Flight, Explicit Higher Order 및 Learned Global의 역할
+- 경로별 Ownership과 중복 계산 방지
+- Intrinsic Response와 Geometric Coupling의 분리
+- Spatial-Angular Functional Representation
+- Position, Direction, Flux, Optical Domain 및 Endpoint 의미
+- Camera-independent Scene State
+- Object-local Persistent Patch Identity
+- Geometry Edit 및 Relighting 이후의 재사용 가능성
+- 기존 Material Support
+- 현재까지 검증된 Fidelity
+- 기존 실험 결과와 실패 기록
+
+Change ONLY:
+
+이번 요청은 독립적인 설계 검토와 기존 증거 분석에 한정한다.
+
+Do NOT tune:
+
+- 기존 Threshold
+- Patch Size 및 Partition Parameter
+- State Resolution
+- Sample Count
+- Rank 및 Network Capacity
+- Material Routing
+- Loss Weight
+- Placement Distribution
+- Scene별 임시 Parameter
+
+
+3. TASK & AGENT DISCRETION
+
+==================================================
+3.1 검토 우선순위
+==================================================
+
+다음 다섯 후보를 우선 검토한다.
+
+Priority 1:
+
+- A1. Generator Factor Dependency Decomposition
+- B2. Rate-Distortion Cost Calibration
+- B3. Sensitivity-aware Factor Reuse
+- Chain Surface Representation & Coupling
+- Source Cache Independence
+
+이 다섯 후보에 대해서만 section 5의 전체 검토 항목을 작성한다.
+
+나머지 후보는 다음 네 항목으로 간결하게 작성한다.
+
+- 전제의 타당성
+- 기존 구현 및 실험 이력
+- 예상 효용과 위험
+- 최종 판정 및 필요한 추가 증거
+
+Priority는 검토의 깊이를 의미한다.
+실제 구현 순서나 채택 여부를 지시하는 것은 아니다.
+
+
+==================================================
+PART A. ARCHITECTURE & PERFORMANCE OPTIMIZATION
+==================================================
+
+A1. Generator Factor Dependency Decomposition
+[Priority 1]
+
+현행 Global Generator의 개념적인 계산은 다음과 같다.
+
+m = Source State의 Bin별 Moment
+u = c m
+g = Σ Q u
+z = P g
+E = Modes(a z)
+
+c: Sender의 방향별 입력 변환
+Q: Sender의 Global Latent 투영
+P: Receiver의 Global Latent 복원
+a: Receiver의 방향 및 공간별 출력 변환
+
+실제 구현과의 차이는 먼저 교정한다.
+
+검토 가설:
+
+Geometry Edit 이후 방향별 Factor를 모두 재생성할 필요 없이,
+일부 고차원 Factor는 Object-local하게 유지하고
+상대적으로 작은 Q와 P에 Dynamic Geometry Dependency를
+집중시킬 수 있을 가능성이 있다.
+
+다음 후보를 독립적으로 검토한다.
+
+A. c만 Persistent하게 유지
+B. a만 Persistent하게 유지
+C. c와 a를 모두 Persistent하게 유지
+D. c와 a의 일부 Basis만 유지하고 작은 Residual을 갱신
+
+WL161A의 비용 측정이 현행에도 유효하다면 a의 재사용을
+우선 검토한다.
+
+모든 후보에서 Q와 P가 현재 Geometry, Visibility,
+Relative Configuration 및 필요한 World-space 정보를 충분히
+전달받는다는 조건을 유지한다.
+
+Generator 전체에서 Geometry 정보를 제거하지 않는다.
+
+검토할 핵심 문제:
+
+- c와 a가 실제로 담당하는 Geometry-dependent Information
+- Object-local Frame으로 옮길 수 있는 성분
+- 현재 a가 담당하는 공간적 재분배 및 방향 변화
+- Q와 P의 크기 및 Rank가 변화량을 흡수할 수 있는지
+- Factor별 재사용이 전체 Global Operator의 표현력에 미치는 영향
+- a를 유지하더라도 Token 생성 비용이 얼마나 남는지
+- Factor 생성 절감이 실제 Frame Time에 노출되는지
+
+추가 학습 없이 가능한 진단 후보:
+
+기존 Generator로 서로 다른 Placement에서 생성한
+a_old, a_new, P_new를 사용한다.
+
+기존 a_old를 고정한 상태에서 P'만 조절하여
+
+a_old P' ≈ a_new P_new
+
+를 얼마나 복원할 수 있는지 확인하는 진단이다.
+
+필요하다면 Sender에도 Q' c_old ≈ Q_new c_new를 적용한다.
+
+다음을 구분한다.
+
+- 자유로운 최소제곱 행렬로 얻는 이론적 복원 상한
+- Non-negativity 등 기존 Factor 계약을 보존한 복원 상한
+- 실제 Generator가 생성 가능한 P의 표현 범위
+- 전체 Operator에 대한 복원 오차
+- 실제 Source 및 Global Latent가 차지하는 부분공간의 복원 오차
+- 기존 a를 Object-local Frame으로 회전 정렬한 경우와
+  그대로 둔 경우의 차이
+
+현재 Generator의 Factor 분해에는 여러 동등한 표현이 존재할 수
+있으므로 개별 Factor 값의 일치 여부만으로 판정하지 않는다.
+
+이 진단이 신규 Architecture의 학습 이전에 표현력 부족을
+반증하는 수단으로 유효한지 판단한다.
+
+WL160, WL160A, WL160B에서 시도한 Position-free,
+Relative Geometry 및 기타 후보와 정확히 무엇이 다른지 밝힌다.
+
+기존 실패와 동일한 접근이라면 그 사실을 지적한다.
+
+
+A2. Dense Relation Matrix Elimination
+
+1차 목적은 Peak Memory 및 Scene Scalability 개선이다.
+Runtime 단축은 2차 목적이다.
+
+검토 가설:
+
+Generator가 실제로 요구하는 연산이 F @ Message라면
+전체 Dense P×P Matrix를 명시적으로 구성하지 않고도
+Cluster Relation에서 직접 동등한 집계를 수행할 수 있을 수 있다.
+
+후보:
+
+- Matrix-free Operator Application
+- Hierarchical Cluster Aggregation
+- Sparse Message Passing
+- Segmented Reduction
+- Fused Relation-to-Token Generation
+- 정적 Cluster Contribution의 독립적인 재사용
+
+확인할 사항:
+
+- _far, _F의 실제 생성 조건 및 Lifetime
+- 양쪽 Matrix가 모두 필요한 이유
+- 정적 항과 동적 항의 분리 가능성
+- Dense Matrix를 직접 소비하는 다른 경로
+- Gradient 및 Training 경로의 의존성
+- 기존 Form Factor의 물리적 의미와 정규화 보존 여부
+- GPU Memory Traffic과 불규칙한 접근 비용
+- Patch 수 증가에 따른 메모리 및 연산 복잡도
+
+기존 Matrix가 실제로 Dense하다면 단순 Sparse 변환을
+유효한 해결책으로 가정하지 않는다.
+
+Matrix 생성 없이 기존 집계 결과를 유지하는 방향을 우선 검토한다.
+
+
+A3. Adaptive Spatial Functional State
+
+현행 구현에는 이미 Patch별 방향 표현을 선택하는 메커니즘이
+존재한다. 이 후보는 별개의 Spatial Resolution 문제다.
+
+검토 가설:
+
+Geometry Patch Identity와 Local Parameterization을 유지하면서
+Patch 내부의 Functional State 공간 해상도만 국소적으로
+세분화할 수 있을 가능성이 있다.
+
+후보:
+
+- Hierarchical Spatial Basis
+- Adaptive Spatial Lattice
+- Local Residual State
+- Coarse State + Sparse Detail
+
+중요한 조건:
+
+기존 저해상도 State의 단순 보간으로 이미 소실된 광수송 정보를
+복원할 수 없다.
+
+고해상도 표현에는 다음 중 하나 이상을 통해 실제로 추가적인
+광수송 정보가 공급되어야 한다.
+
+- 더 정밀한 Source Encoding
+- 더 세밀한 Coupling 및 Endpoint 정보
+- 고해상도 위치에서의 추가적인 물리적 평가
+- 학습된 Operator의 적절한 Spatial Decoding
+
+WL161B에서 확인한 Oracle Refinement의 이득을 검토한다.
+
+해당 실험에서 사용한 세분화 위치의 사전 지식,
+Generator가 제외된 조건, 탐색 비용 미측정이라는 한계를 명시한다.
+
+특히 현재 Learned Global State가 더 정밀한 위치 정보를
+실제로 공급할 수 있는지 확인한다.
+
+Patch 자체의 해상도 변경과 State 해상도 변경을 구분한다.
+
+세분화 위치의 판단 기준으로 다음을 검토한다.
+
+- Patch 내부의 Visibility 변화
+- 입사광의 공간적 변화량
+- 기존 Basis로 표현한 광분포의 근사 잔차
+- 인접 Surface와의 근거리 광수송 변화
+
+판단 자체의 비용, GPU Batching 및 Memory Layout에 대한 영향,
+조명 변화에 따른 해상도 변경 비용을 함께 고려한다.
+
+
+A4. Spatial-Angular Correlation Preservation
+
+검토 가설:
+
+Direction별 총합과 Position별 총합만 감독하면 두 변수 사이의
+결합 관계를 충분히 감독하지 못할 가능성이 있다.
+
+예시:
+
+Distribution A
+Left -> Direction A
+Right -> Direction B
+
+Distribution B
+Left -> Direction B
+Right -> Direction A
+
+두 Distribution은 위치별 총합과 방향별 총합이 동일하지만
+다음 Surface에 전달하는 광분포는 다를 수 있다.
+
+WL140E의 실제 Loss가 이 차이를 검출할 수 있는지 확인한다.
+
+검토 후보:
+
+- Joint Spatial-Angular Loss
+- Low-order Cross Moment
+- Sparse Joint Supervision
+- Local Correlation Residual
+- 실제 Relation을 통한 다음 Surface의 전달 광량 감독
+
+마지막 후보는 예측된 Outgoing State와 Target State를
+동일한 Geometric Coupling에 통과시킨 후,
+다음 Receiver의 Incident Distribution 또는 Response 차이를
+감독하는 방식이다.
+
+확인할 사항:
+
+- 기존 Representation 자체가 결합 정보를 보존할 수 있는지
+- Loss만의 문제인지 Operator Capacity 문제인지
+- WL140A에서 확인한 MC Target Noise의 제약
+- Sparse Joint Target에서 발생하는 Variance
+- 기존 저장 Target만으로 진단 가능한지
+- 새로운 Target Generation 또는 재학습이 필요한지
+- Relation을 통과한 Loss가 실제로 물리적으로 중요한 차이에
+  민감하면서 특정 Placement에 과적합되지 않는지
+
+
+A5. Dependency-driven Incremental State Update
+
+WL161A에서 구현한 Sparse Recomposition은 Lighting Difference를
+탐색하고 Cluster를 통해 전달하는 과정의 비용 때문에
+기존 Full Recomposition보다 느렸다는 기록이 있다.
+
+동일한 접근을 반복하는 작업은 고려하지 않는다.
+
+다음과 같이 기존 실패 조건을 실질적으로 변경할 수 있는 경우에만
+재검토한다.
+
+- Difference 탐색 없이 변경 Dependency를 직접 알 수 있는 경우
+- State의 변경 범위가 구조적으로 제한되는 경우
+- 불규칙한 Scatter를 연속적인 Reduction으로 바꿀 수 있는 경우
+- 기존에 계산된 Partial Reduction을 정확하게 재사용할 수 있는 경우
+- Global Latent의 작은 변화량만 갱신할 수 있는 경우
+- Scene 규모 증가로 기존 상대 비용이 역전되는 경우
+
+선형 연산이 유지되는 구간에서는 다음 관계를 고려할 수 있다.
+
+y = A x
+
+Δy = A Δx + ΔA x + ΔA Δx
+
+이 식이 유효하지 않은 Nonlinear Response, Visibility 변화,
+Normalization 및 Multi-bounce 구간을 구별한다.
+
+기존 WL161A에서 이미 소진된 접근과 다른 가설을 제시할 수
+없다면 추가 검토 가치가 낮다고 판단해도 된다.
+
+
+A6. GPU Execution 및 Memory Traffic
+
+기존 Profiling에 근거하여 다음 비용이 현재도 남아 있는지 확인한다.
+
+- Intermediate Tensor Materialization
+- CPU-GPU Synchronization
+- Kernel Launch 및 Execution Schedule
+- 불필요한 Buffer 초기화와 복사
+- 반복되는 Coordinate Transformation
+- Gather / Scatter 및 Reduction
+- Host-side Allocation과 동적 Shape 처리
+- GPU Stream 간 Dependency와 실제 Critical Path
+- 고해상도 및 높은 spp에서의 First-hit Camera 비용
+
+후보:
+
+- Persistent Buffer
+- Kernel Fusion
+- CUDA Graph 또는 동등한 실행 재사용
+- Static Execution Schedule
+- State Layout 개선
+- 중복된 Geometry 및 State 계산 제거
+
+WL133~135의 과거 최적화 대상과 현행 Canonical 실행 경로를
+구분한다.
+
+WL161A 이후 이미 적용된 병렬 실행과 중복되는 제안은 제외한다.
+
+
+A7. Generator 학습 중요도
+
+Generator Supervision Coverage와 중요도 결정 기준을 독립적으로
+검토한다.
+
+현행 설정에 대한 외부 주장은 다음과 같다.
+
+- 광량의 95%를 차지하는 Patch는 매 Step 직접 감독
+- 나머지 Patch는 무작위 8그룹으로 분할
+- 매 Step 한 그룹 선택
+- 선택한 나머지 그룹은 8배의 Loss 가중치 적용
+- WL140E의 다중 Placement 학습은 Placement당 4 Step
+
+이 조합으로 한 번의 Placement 방문에서 나머지 Patch 중
+약 절반만 직접 감독될 수 있다.
+
+이것이 동일한 기대 Loss를 유지하는 표본화인지,
+실제 학습에서 Gradient Variance 및 Coverage 문제를
+발생시키는지 구분한다.
+
+직접적인 Receiver Loss를 받지 않는 Patch도 Sender 및 Global
+Latent를 통해 Gradient에 기여할 수 있으므로 이를 구분한다.
+
+WL140E Bright Floor에서 전체 광량 비율은 1.010이지만
+카메라가 읽는 기체 Patch의 오차는 23.3%였다는 결과와의
+관련성을 검토한다.
+
+해당 결과의 원인이 StepShares라고 가정하지 않는다.
+
+다음 경쟁 가설을 함께 검토한다.
+
+- Receiver Supervision Coverage 부족
+- 광량 기반 가중치에 의한 상대적 중요도 감소
+- Generator의 공간 및 방향 표현력 부족
+- Placement Distribution
+- MC Target Noise
+- Global Factor Bottleneck
+- Coupling 또는 Source Representation의 정보 손실
+
+개선 후보:
+
+현재 광량에 추가하여 다음 정보를 중요도에 반영한다.
+
+- Geometry Edit에 대한 Response 변화
+- Placement 사이에서의 광수송 변화량
+- 기존 예측 Residual
+- 해당 Patch가 다음 Surface에 전달하는 영향
+- 누적 Supervision Coverage
+
+특히 Geometry-dependent Signal과 MC Noise를 어떻게 분리할지
+검토한다.
+
+가능한 후보는 독립적으로 추적한 Target Half 간의 교차 통계,
+Placement 간 변화량의 Noise Floor 보정,
+기존 Held Record의 독립 표본을 활용하는 방식이다.
+
+광량이 작고 Noise가 큰 Patch에 과도한 중요도를 부여하지
+않아야 한다.
+
+기존 학습 데이터를 이용한 분석과 신규 Target 생성이 필요한
+분석을 구분한다.
+
+
+A8. Source Cache Independence
+[Priority 1]
+
+현재 Environment Map과 Source State의 재사용 및 일부 실행
+최적화가 연결되어 있다는 주장을 검토한다.
+
+관련 경로:
+
+- FirstHitRenderer._take_sky
+- FirstHitRenderer._update
+- StandingLight
+- KeptRays
+- Direct Source
+- SkyMap
+- Kernel Scene 및 Moving Shape 처리
+
+검토 가설:
+
+Environment Map은 Light Source의 한 종류다.
+
+정적 Geometry에 대한 Source Transport의 재사용 가능성은
+Environment Map의 존재 여부와 독립적으로 정의할 수 있을
+가능성이 있다.
+
+공통 Source Cache를 다음 의존성으로 분해하는 방향을 검토한다.
+
+1. Light / Emitter
+
+- 광원 종류
+- 위치 및 방향
+- Emission Distribution
+- Radiance 및 Spectrum
+- Sampling Distribution
+
+2. Static Visibility
+
+- 움직이지 않는 Geometry를 통과하는 경로
+- 정적인 Occlusion 및 Support
+- 재사용 가능한 Sample 및 Ray Record
+
+3. Dynamic Visibility
+
+- Moving Occluder가 빛을 가리는 부분
+- 새롭게 드러난 부분
+- 변경된 Ray Segment 및 Intersection
+
+4. Receiver Pose
+
+- Receiver의 위치와 방향
+- Local Frame
+- 입사 방향 및 Geometry Measure
+- 이동한 Receiver에서 다시 평가해야 하는 Source Response
+
+다음 상황별로 Cache Validity를 검토한다.
+
+- Environment만 존재
+- Area Emitter만 존재
+- Environment와 Area Emitter 동시 존재
+- 여러 Emitter
+- 광원 밝기만 변경
+- 광원 자체의 이동
+- Receiver 이동
+- Occluder 이동
+- 정적이던 Object가 새로 이동하는 경우
+
+검토할 사항:
+
+- 광원 종류와 무관하게 공유 가능한 계산
+- Environment와 Local Emitter의 서로 다른 Sampling Measure
+- 현재 KeptRays가 SkyMap에 실제로 의존하는 계산
+- 단순한 실행 경로 조건과 수학적 의존성의 구분
+- 정적 Visibility Cache와 Radiance Cache의 분리 가능성
+- 이동 물체가 만든 Shadow와 Disocclusion의 즉시 반영
+- 기존 Sample Weight 및 PDF의 정확성
+- 광원 변경 시 재사용 가능한 Geometry 정보
+- SkyMap 없이 Source와 Camera를 병렬화할 수 있는지
+- Cache 자체의 메모리와 갱신 비용
+- LR3의 잔여 Source 비용 약 20 ms의 가능한 구성
+
+docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md의 계획과
+정확히 무엇이 중복되고 무엇이 추가적인 설계인지 구분한다.
+
+기존 계획을 별도 Architecture로 재개발하는 것이 필요한지,
+현재 StandingLight 및 KeptRays의 의존성을 정리하는 것으로
+충분한지도 판단한다.
+
+이 항목의 목적은 LR3 전용 Fast Path를 생성하는 것이 아니다.
+
+
+==================================================
+PART B. HEURISTIC ELIMINATION
+==================================================
+
+B1. Representation Routing의 오차 정의
+
+현행 worth()가 이미 표현별 Distortion과 Cost의 합을
+최소화한다는 전제에서 검토한다.
+
+기존 표현 선택의 개념적 형태:
+
+D = Patch Area / Nominal Area × Albedo × Strayed
+
+C = Numbers + HOLDS × I(Numbers > 1)
+
+선택 기준:
+
+argmin (D + price × C)
+
+실제 수식과 다른 부분이 있다면 교정한다.
+
+검토할 쟁점:
+
+- 균일 입사광으로 측정한 평균 방향 전달 오차가 실제로
+  중요한 광수송 오차를 대표하는가?
+- 좁은 Incident Distribution과 Sharp Highlight에서는
+  평균 오차가 작아도 최대 국소 오차가 클 수 있는가?
+- Energy Preservation이 Directional Fidelity를 충분히 의미하는가?
+- 특정 입사 방향에 집중된 입력에 대한 Worst-case Response를
+  저렴하게 추정할 수 있는가?
+- Scene의 실제 광원에 종속되지 않는 평가가 가능한가?
+
+개선 후보:
+
+- Operator Projection Residual
+- Worst-case 또는 High-percentile Directional Error
+- 제한된 Probe Distribution에 대한 최대 오차
+- Response Operator의 Norm 또는 Singular Value
+- 평균 오차와 국소 최대 오차를 함께 고려하는 제약
+
+Diffuse의 정확한 Flux Marginal과 Glossy의 근사 Flux-only
+표현을 구분한다.
+
+
+B2. Rate-Distortion Cost Calibration
+[Priority 1]
+
+현행 코드가 이미 D + λC 방식으로 Representation을 선택한다는
+전제에서 출발한다.
+
+검토 대상은 목적함수 자체와 함께 다음 세 가지 결정이다.
+
+1. price = 4e-5
+
+현재 사람이 결정한 Lagrange Multiplier를
+명시적인 Memory Budget 또는 Runtime Budget에서
+도출할 수 있는지 검토한다.
+
+개념적 문제:
+
+minimize Σ D_i(r_i)
+
+subject to Σ C_i(r_i) <= Budget
+
+r_i는 Patch 또는 Operator에 할당되는 표현이다.
+
+후보:
+
+- Offline λ Search
+- Monotonic Budget Search
+- Greedy Marginal Error Reduction
+- Discrete Rate-Distortion Optimization
+- Pareto Frontier 기반 선택
+
+Discrete Setting에서는 단일 λ로 모든 Budget의 최적해를
+얻을 수 있는지 검토한다.
+
+2. HOLDS = 230
+
+현재 방향 정보를 보관하는 Patch에 적용되는 추가 비용을
+실제 메모리 사용량과 실행 비용으로부터 산정할 수 있는지
+검토한다.
+
+후보:
+
+- Representation별 실제 저장 Byte 수
+- Patch당 고정 실행 비용
+- Direction당 추가 비용
+- Kernel Launch 및 Grouping 비용
+- 메모리 대역폭과 실측 GPU 비용
+- Offline Device Calibration
+
+GPU의 Batch 크기와 Kernel Occupancy 때문에 비용의 합이
+실제 Frame Time과 일치하지 않을 수 있다.
+
+Memory Cost와 Runtime Cost에 동일한 Cost Model을 사용할 수
+있는지도 판단한다.
+
+3. Nominal Patch Area
+
+현행 worth()가 Scene 전체의 최소 설정 patch_size를
+제곱하여 정규화한다는 주장을 검토한다.
+
+이 경우 관련 없는 작은 Object 또는 세밀한 Surface가 추가될 때
+기존 Patch들의 Representation 선택까지 바뀔 가능성이 있다.
+
+후보:
+
+- 물리적인 면적 단위에 기반한 목적함수
+- Asset-local 또는 Surface-local 기준
+- 명시적인 전체 Resource Budget
+- 면적 적분 오차의 합
+- 일관된 Scale Normalization
+
+특히 모든 Patch의 Distortion에 동일한 상수가 곱해지는 효과가
+Budget에서 λ를 결정하면 상쇄되는지 분석한다.
+
+Scene Scale 변경, Asset 추가, 서로 다른 Patch Size의 혼재,
+Local Edit에 대한 Stability를 검토한다.
+
+기존 Representation 선택이 Geometry Edit마다 다시 수행될
+필요가 있는지도 확인한다.
+
+새로운 임의 가중치 여러 개를 도입하여 기존 상수의 문제를
+이동시키지 않는다.
+
+
+B3. Sensitivity-aware Factor Reuse
+[Priority 1]
+
+현행 Factor 재사용은 기본적으로 0.1의 Token 및 Frame 변화
+기준을 사용한다는 주장을 확인한다.
+
+검토 가설:
+
+동일한 Token 변화량이 실제 Global Transport에 미치는 영향은
+Patch마다 다를 수 있다.
+
+c와 a에 대해 영향의 평가 대상을 구분한다.
+
+c의 경우:
+
+- Sender Moment 변환의 변화
+- Q를 통과한 Global Latent g의 변화
+- 다른 Sender Contribution과 합성된 영향
+
+개념적으로 다음과 같은 변화를 고려한다.
+
+Δg_c = Σ Q Δc m
+
+a의 경우:
+
+- P를 통과한 Receiver Latent
+- Receiver의 Functional Incident State 변화
+- Intrinsic Response 이후의 Outgoing State 변화
+
+개념적으로 다음과 같은 변화를 고려한다.
+
+ΔE_a = Modes(Δa P g)
+
+실제로 Q, P 및 Source도 함께 변경되는 상황에서 각 Factor의
+재사용 오차를 동일한 현재 조건의 Full Regeneration에 대조하는
+방법을 검토한다.
+
+후보:
+
+- Local Jacobian Approximation
+- Offline Sensitivity Estimate
+- Lipschitz 또는 Operator Norm 기반 Bound
+- Low-dimensional Error Predictor
+- Factor별 독립적인 Invalidation 기준
+- Residual Estimation
+
+핵심 조건:
+
+- 민감도 계산 비용이 Factor 재생성 비용보다 충분히 작아야 한다.
+- 실제 Δc 또는 Δa를 구하기 위해 전체 Factor를 재생성해야 한다면
+  Runtime Invalidation으로서 효용이 제한된다.
+- 현재 광원 밝기나 현재 Source의 낮은 기여만으로 Factor 자체가
+  유효하다고 판단해서는 안 된다.
+- 현재 조명에서만 안전한 근사와 향후 Relighting에서도 유효한
+  Factor Cache를 구분한다.
+- 현재 Camera에서 보이지 않는다는 이유로 재사용을 허용하지 않는다.
+- 정확한 Dependency Tracking이 가능한 부분은 우선 활용한다.
+
+WL149, WL149A의 기존 Sweep 결과와 WL160 계열의
+실제 Factor Reuse 오차를 함께 검토한다.
+
+현재의 생성 기준 Token과 비교하는 방식이 이미 방지하고 있는
+누적 변화 문제와 새로운 정책에서 추가될 위험을 구분한다.
+
+최종적으로 기존 0.1이 충분히 합리적인 Engineering Parameter인지,
+더 직접적인 물리적 오차 기준으로 대체할 가치가 있는지 판단한다.
+
+
+B4. Error-driven Patch Partition
+
+현행 Object-local Patch와 Persistent Identity를 유지한다.
+
+검토 가설:
+
+Scene마다 수동으로 Patch Size를 지정하는 대신 명시적인
+Patch Count 또는 Memory Budget 안에서 Geometry의 국소적인
+근사 오차를 최소화할 수 있을 가능성이 있다.
+
+후보:
+
+- Surface Approximation Error
+- Curvature 및 Normal Cone
+- UV Stretch 및 Parameterization Distortion
+- Local Frame Variation
+- Material Discontinuity
+- Intrinsic Response Approximation Error
+
+개념적 알고리즘:
+
+1. 기존 Mesh Connectivity와 사용할 수 있는 UV를 활용하여
+   초기 Partition을 구성한다.
+
+2. 각 Partition을 분할했을 때 예상되는 근사 오차 감소량과
+   추가 비용을 평가한다.
+
+3. 단위 비용당 오차 감소량이 큰 영역을 우선 분할한다.
+
+4. 근사 오차 증가가 작은 영역은 필요에 따라 병합한다.
+
+5. 전체 Resource Budget을 만족하면 종료한다.
+
+Scene별 Patch Size가 결과적으로 자동 결정될 수 있는지,
+기존 AtlasOptions의 어느 조건을 이 방식으로 대체할 수 있는지
+검토한다.
+
+특정 물체의 현재 배치, 현재 카메라, 현재 조명에 종속되어
+Geometry Edit 후 Patch Identity가 달라지는 방식은 제외한다.
+
+기존 UV 품질, Seam, Crease, Disconnected Surface,
+작은 Mesh Component를 고려한다.
+
+
+B5. Chain Surface Representation & Coupling
+[Priority 1]
+
+현행 Chain Surface의 두 가지 특수 처리를 독립적으로 검토한다.
+
+1. Mirror 및 Glass State의 Flux-only 선택
+2. Receiver Link 분할 기준의 COARSE=4 완화
+
+현재 Camera가 Mirror, Glass 및 매우 좁은 Lobe를 물리적으로
+계속 추적하여 해당 Surface의 State를 직접 읽지 않는다는 점은
+중요한 조건이다.
+
+그러나 해당 Surface가 다른 Surface로 전달하는 고차 광수송의
+방향 정보는 여전히 중요할 수 있다.
+
+예시:
+
+Light -> Diffuse -> Mirror -> Diffuse -> Camera
+
+Light -> Diffuse -> Glass -> Diffuse -> Camera
+
+Light -> Glossy -> Chain Surface -> Receiver
+
+직접적인 Source Light의 Delta Chain 처리와
+기존 Incident State가 Chain Surface에서 다시 산란하는 경우의
+Ownership을 구분한다.
+
+WL158E에서 확인한 성능 개선 및 Fidelity 결과와 함께
+Original Spaceship의 다중 산란 비중이 약 1.4%였다는 제한을
+검토한다.
+
+검토 가설:
+
+Camera에서 해당 State를 직접 읽는지 여부만으로
+표현의 정밀도와 Link 분할 정도를 결정하는 것은
+충분하지 않을 수 있다.
+
+대신 해당 근사가 다음 Receiver에 발생시키는 전달 오차를
+기준으로 판단할 수 있을 가능성이 있다.
+
+개념적으로,
+
+정밀한 응답을 K,
+축소한 응답을 K_hat,
+후속 Coupling을 C,
+다음 Surface의 Response를 S라고 할 때,
+
+S C (K - K_hat) x
+
+의 크기 또는 이를 제한하는 Proxy를 고려한다.
+
+Link 분할에 대해서는
+
+S (C - C_hat) K x
+
+와의 관계도 검토한다.
+
+정확한 수식은 실제 CoFLO의 상태 공간과 연산 순서에 맞춰
+교정한다.
+
+후보:
+
+- Response의 Directional Spread
+- Receiver가 차지하는 Solid Angle
+- 다음 Receiver의 Angular Sensitivity
+- Cluster 내부의 Directional Variation
+- Low-order Moment 기반 전달 오차
+- 사전 계산 가능한 Operator Error Bound
+- 국소적인 Transport Probe
+
+확인할 핵심 사항:
+
+- 실제로 필요한 방향 정보와 이미 물리 경로가 담당하는 정보
+- Flux-only와 COARSE=4의 상호작용
+- 두 특수 처리를 각각 제거했을 때 예상되는 영향
+- Angular Error가 Spatial Error로 변환되는 과정
+- 실제 다음 Receiver의 영향을 저렴하게 추정할 수 있는지
+- 추정 과정이 정밀한 State 또는 Link를 구성하는 비용보다
+  저렴한지
+- Geometry 변경 이후 Error Estimate를 재사용할 수 있는지
+- 현재 Full 또는 Base Representation 자체의 한계
+- 동일한 규칙을 Glossy, Mirror, Glass에 적용할 수 있는지
+- Dielectric의 Entry에서 Exit까지의 전달 오차와 SSS의 산란 및
+  Ballistic 성분에도 같은 오차 기준을 적용할 수 있는지
+
+직접적인 Full Precision Transport 계산이 필요한 판단 기준은
+Runtime 대체안으로서의 효용을 별도로 평가한다.
+
+검토 시 최소한 다음 네 조건의 개념적인 비교를 고려한다.
+
+- 기존 State / 기존 Link
+- 정밀 State / 기존 Link
+- 기존 State / 정밀 Link
+- 정밀 State / 정밀 Link
+
+이미 존재하는 자료로 판정 가능한 부분을 먼저 찾는다.
+
+
+B6. Patch Boundary Continuity
+
+현재 Patch 간 공유 경계의 값을 맞추는 2회 반복 과정,
+Normal Threshold 및 Boundary Reach를 확인한다.
+
+검토 가설:
+
+동일한 연속 표면의 Patch를 연결하는 관계가 Object-local하게
+고정된다면, 경계 연속성에 필요한 제약을 전처리 단계에서
+구성하여 재사용할 수 있을 가능성이 있다.
+
+후보:
+
+- Shared Boundary Basis
+- Partition of Unity
+- Mortar-style Constraint
+- Constrained Least Squares
+- Sparse Boundary Projection
+- 공통 경계의 보간 및 투영 행렬 사전 계산
+
+예를 들어 경계의 일치 조건을
+
+B x = 0
+
+형태로 정의할 수 있다면, 적절한 가중치 아래에서 이 제약을
+만족하도록 만드는 Projection을 사전 계산할 수 있는지 검토한다.
+
+Geometry가 강체 이동하더라도 Local Connectivity와 Local Frame의
+상대 관계가 유지되면 동일한 제약 행렬을 재사용할 수 있는지
+확인한다.
+
+주의할 점:
+
+- 실제 Radiance 값은 변경될 수 있으므로 재사용 대상은
+  제약과 연산 구조다.
+- Dense Projection Matrix 생성에 따른 비용을 고려한다.
+- Flux Conservation 및 Non-negativity를 검토한다.
+- 실제 Crease와 Material Boundary는 보존한다.
+- Visibility, Shadow 및 Caustic에 의한 물리적 불연속을
+  Blur하지 않아야 한다.
+- 현재 방식보다 오히려 비용이 증가할 수 있다.
+
+WL153의 기존 반복 방식과 비교하여 수학적 근거,
+정밀도 및 실행 비용에서 실질적인 장점이 있는지 판단한다.
+
+
+B7. Fixed Sampling과 Monte Carlo Sampling
+
+두 종류의 표본을 구분한다.
+
+A. 독립적 또는 확률적인 Monte Carlo Sampling
+
+- Source Sample
+- Environment Sample
+- Chain Sample
+- 기타 확률적 적분
+
+후보:
+
+- Variance-based Allocation
+- Stratified Sampling
+- Randomized Quasi-Monte Carlo
+- Expected Contribution
+- 명시적인 Variance Budget
+
+B. 동일한 표본을 지속적으로 사용하는 Geometry Sampling
+
+- Link의 고정 Segment
+- Direction Bin의 고정 Ray
+- 고정된 Visibility Quadrature
+
+동일한 Geometry와 동일한 Sample 위치에서 반복되는 오차는
+시간 누적으로 제거되지 않는다는 점을 고려한다.
+
+후보:
+
+- Adaptive Quadrature
+- Visibility Boundary Refinement
+- Solid Angle 기반 Allocation
+- Nested Sample Set
+- Hierarchical Visibility Estimate
+- Deterministic Error Estimate
+- Low-discrepancy Spatial-Angular Coverage
+
+표본의 시간적 변경이 깜빡임과 재사용 무효화를 유발할 수
+있으므로 단순히 매 Frame 새로운 표본을 사용하는 접근도
+비용 및 Temporal Stability 관점에서 검토한다.
+
+Geometric Relation이 현재 광원에만 최적화되어 향후
+Relighting에 필요한 연결을 잃어서는 안 된다.
+
+
+B8. Rank 및 Basis 크기
+
+현재 Generator 및 Response의 고정 Rank, Channel 수,
+Spatial Mode 수, Basis 수를 확인한다.
+
+후보:
+
+- Singular Value Decay
+- Effective Rank
+- Operator Projection Residual
+- Explained Energy
+- Hierarchical Low-rank Approximation
+- Budget-constrained Basis Selection
+
+단순한 전체 에너지 비율만으로 작은 에너지의 중요한
+방향 성분이나 국소적인 Transport Mode를 제거하지 않도록 한다.
+
+학습 전 결정할 수 있는 항목과 학습 후 분석해야 하는 항목,
+고정 Shape가 GPU 효율에 필요한 항목을 구분한다.
+
+
+==================================================
+PART C. 기타 휴리스틱 전수 검토
+==================================================
+
+docs/heuristics.md의 전체 항목을 현행 코드와 대조한다.
+
+각 항목을 다음 기준으로 분류한다.
+
+1. 물리적으로 유도되는 값
+2. 다른 Discretization 또는 Representation에서 파생되는 값
+3. 수치 안정성을 위한 값
+4. 사용자 지정 Quality 또는 Resource Budget
+5. 물리적 의미가 있는 근사 오차 기준
+6. 경험적 Architecture Decision
+7. Scene 또는 Material에 종속된 예외
+8. 현행 코드에서 제거되었거나 사용되지 않는 Historical Value
+
+모든 상수를 제거하는 것이 목적은 아니다.
+
+각 휴리스틱의 결정 근거가 충분한지, 알고리즘으로 대체할 때
+어떤 비용과 새로운 불확실성이 발생하는지 검토한다.
+
+PART A와 B에서 검토한 항목은 결과를 참조하고 반복하지 않는다.
+
+다음 후보는 반드시 포함한다.
+
+
+C-A. Exposure 및 Covered Surface
+
+관련 코드:
+coflo/transport/exposure.py, exposure.cu
+reach, AROUND, floor, LIFT 등
+
+대체 후보:
+
+근접 거리 및 AROUND의 경험적 판정 대신 Mesh의
+Inside/Outside 관계, 실제 Surface Clearance,
+국소적인 가시 Solid Angle 및 적분 가능한 노출 면적을 활용한다.
+
+Closed Mesh와 Open Mesh에서 각각 어떤 판정이 가능한지,
+LR3처럼 벽과 얇은 판이 인접한 구조에서의 오판을 검토한다.
+
+LR3 소파 문제가 WL158B에서 이미 수정됐다는 주장을 확인하고,
+수정된 범위와 남은 문제를 구분하여 남은 문제만 검토한다.
+
+
+C-B. Sky 및 Chain Smoothing
+
+관련 코드:
+sky_map.py, delta_chains.py
+
+대체 후보:
+
+고정된 1σ, 1.5σ, 2σ 등의 배수 대신 추정된 신호 분산과
+Noise 분산에 따른 Wiener Shrinkage, 통계적 유의성 또는
+재구성 위험 최소화 기준으로 Detail의 유지 정도를 결정한다.
+
+표본 간 상관관계와 실제 고주파 광분포 소실 위험을 검토한다.
+
+
+C-C. Response의 1% 및 2% 기준
+
+관련 코드:
+split_states.py, lobes.py, medium_factor.py
+
+대체 후보:
+
+고정된 Singular Direction 절단 및 Diffuse 근사 기준을
+Operator Compilation의 MC Noise Floor와 잔여 응답 오차,
+허용 Transport Error Budget에 연결한다.
+
+기존 값이 이미 Sampling Noise를 근거로 선택되었다면
+자동 추정이 실질적으로 더 나은지 판단한다.
+
+
+C-D. Path Depth
+
+관련 코드:
+Explicit Order, GLOBAL_CHAIN, THROUGH,
+max_internal_hits 등
+
+대체 후보:
+
+남아 있는 전달 광량의 상한, 잔여 Throughput,
+Operator의 수축성 또는 예상 잔여 기여량으로 종료 여부를
+결정하는 방안을 검토한다.
+
+확률적 경로에는 Russian Roulette 적용 가능성을 별도로 검토한다.
+
+Energy Conservation만으로 충분한 수축이 보장되지 않는
+Mirror, Total Internal Reflection 및 고반사 환경을 고려한다.
+
+기존 Reference의 Depth 계약과 결정론적인 State Composition의
+차이도 확인한다.
+
+
+C-E. Position Encoding
+
+관련 코드:
+generator.py
+현재 Position Encoding의 Octave 수 등
+
+대체 후보:
+
+Asset 및 Scene의 실제 Spatial Resolution,
+최소한 구별해야 하는 Patch 간격, Sampling Footprint에 따라
+유효한 주파수 대역을 결정한다.
+
+Nyquist 관점의 해상도 제한과 학습에 필요한 주파수 표현력을
+구분하고, 너무 높은 주파수가 Geometry Edit 민감도를
+증가시키는지도 검토한다.
+
+WL140A 및 WL160 계열의 Position 관련 결과를 참고한다.
+
+
+C-F. Placement Distribution
+
+관련 코드:
+global_training.py 및 Scene별 Training Protocol
+
+대체 후보:
+
+Scene마다 수동으로 이동 범위를 지정하는 방식에서
+실제 허용되는 Transform Domain, Collision-free Configuration,
+Geometry Feature Coverage 및 미학습 영역의 불확실성에 기반한
+Placement Sampling으로 확장하는 방안을 검토한다.
+
+사용자가 허용하는 Edit Domain 자체와 그 Domain 내부의
+Sampling 전략은 구분한다.
+
+평가용 Sealed Motion을 학습에 유출하지 않는다.
+
+
+C-G. Reconstructor 64 spp
+
+관련 코드:
+coflo/rendering/reconstructor.py
+MOST 및 실제 활성화 조건
+
+대체 후보:
+
+고정된 64 spp를 기준으로 필터 적용 여부를 결정하는 대신
+예상 Noise, Reconstruction Confidence 및 필터로 인한 예상 Bias를
+비교하여 적용 여부 또는 혼합 비율을 결정한다.
+
+이미 높은 Sample 수에서 실제 Detail을 훼손할 위험,
+추가 Confidence 추정 비용, Scene별 Network 의존성을 검토한다.
+
+
+C-H. 기타 잔존 항목
+
+다음도 docs/heuristics.md에 존재하는 범위에서 누락 없이 분류한다.
+
+- AtlasOptions의 세부 Threshold와 Scene별 Override
+- Carrier의 Bin 및 Node 해상도
+- Training Loss Floor와 Normalization
+- Training Schedule, Gradient Clipping
+- Source Point 수와 Sampling Pass 수
+- Sun / Sky 분리 및 밝은 영역의 비율
+- Material별 Sampling Strategy 전환
+- Reconstructor Filter 크기, Pass 수 및 Scene 의존성
+- Bin 해상도에서 파생되는 Link 및 Camera 기준
+- 기타 문서에 존재하지만 위에서 개별 검토하지 않은 값
+
+모든 항목에 새로운 알고리즘을 억지로 제시할 필요는 없다.
+유지하는 것이 더 타당하면 그 근거를 설명한다.
+
+
+4. EXPERIMENT & CONTROLS
+
+이번 작업에서는 신규 실험을 수행하지 않는다.
+
+기존 코드 및 기록으로 판정 가능한 사항과 실제 측정이 필요한
+사항을 분리한다.
+
+추가 검증이 필요하다면 다음과 같이 분류한다.
+
+D0. 코드, 수식 및 기존 기록만으로 판정 가능
+
+D1. 기존 저장 결과 또는 Checkpoint를 활용한 추가 분석으로 가능
+    신규 학습 및 신규 Target Generation 불필요
+
+D2. 기존 학습 모델을 사용하는 신규 실행 또는 A/B 측정 필요
+    재학습 불필요
+
+D3. 추가적인 Target Generation 또는 데이터 수집 필요
+
+D4. Generator, Operator 또는 Reconstructor 재학습 필요
+
+복수 분류가 필요하면 함께 표시한다.
+
+이번 작업에서는 D0에 해당하는 검토만 수행한다.
+D1~D4는 실행하지 않고 진단 방법만 제안한다.
+
+Priority 1 후보에 대해서는 가능한 가장 저렴한 반증 진단을
+먼저 제시한다.
+
+각 진단에 다음을 포함한다.
+
+- 검증하려는 가설
+- 비교할 Baseline과 Candidate
+- 고정해야 할 조건
+- 필요한 정보 또는 저장 결과
+- 예상되는 Confound
+- 어떤 결과가 나오면 가설을 기각할 수 있는지
+
+기각 조건은 임의의 새로운 수치 Threshold를 만들어내지 않고,
+기존 계약과 가설의 논리적인 전제에 근거한다.
+
+기계적인 Bitwise 일치 검사를 요구하지 않는다.
+
+성능을 검토할 때는 다음 비용을 구분한다.
+
+- Asset Preprocessing
+- Training
+- Initial Compilation
+- Initial State Build
+- Geometry Edit Update
+- Relation Update
+- Source State Update
+- Generator 및 Factor Regeneration
+- State Composition
+- Camera Readout
+- Reconstruction
+- End-to-end Dynamic Frame Time
+
+GPU Stream에서 중첩되는 구간의 개별 시간을 단순 합산하지 않는다.
+
+Camera-only Frame Time을 Dynamic Frame Time의 근거로
+사용하지 않는다.
+
+Fidelity는 필요에 따라 다음 수준을 구분한다.
+
+- Operator 및 Functional State
+- 다음 Surface에 전달되는 광수송
+- 국소적인 Patch 및 Object 오차
+- 최종 영상 전체
+- Dynamic Edit 이후의 Temporal Stability
+
+평균적인 영상 지표만으로 국소적인 실패를 무시하지 않는다.
+
+
+5. EVIDENCE & EVALUATION
+
+==================================================
+5.1 Priority 1 전체 보고 항목
+==================================================
+
+다음 다섯 후보에 적용한다.
+
+- A1 Generator Factor Dependency Decomposition
+- B2 Rate-Distortion Cost Calibration
+- B3 Sensitivity-aware Factor Reuse
+- B5 Chain Surface Representation & Coupling
+- A8 Source Cache Independence
+
+각 후보에 대해 다음을 보고한다.
+
+1. Implementation Fact
+   현재 실제 코드의 동작 및 관련 파일과 함수
+
+2. Premise Verification
+   외부 제안의 전제가 맞는 부분과 틀린 부분
+
+3. Historical Evidence
+   기존에 시도한 내용과 그 결과, 실패 원인 및 제한
+
+4. Proposed Mechanism
+   적용 가능한 구체적인 알고리즘 또는 수학적 구조
+
+5. Difference from Prior Attempts
+   기존 실험 및 폐기된 접근법과 실질적으로 다른 지점
+
+6. Formulation Impact
+   기존 수학적 연산을 유지하는지, 근사를 추가하는지,
+   새로운 Representation 또는 학습이 필요한지
+
+7. Fidelity & Reusability Risk
+   광수송 정보 손실, 누적 오차, Cache Validity,
+   Relighting과 Dynamic Edit에 대한 영향
+
+8. Performance & Scalability
+   이론적 연산량, 메모리, 실제 Runtime Critical Path,
+   기대 절감 가능성 및 추가되는 비용
+
+9. Implementation Difficulty
+   변경 범위, Module Dependency, 기존 Checkpoint 호환성,
+   필요한 학습 및 유지보수 비용
+
+10. Minimum Falsification Test
+    D0~D4 분류, 최소한의 검증 방법과 기각 조건
+
+11. Verdict
+    현재 증거에 근거한 판정과 미확정 사항
+
+
+==================================================
+5.2 기타 후보의 간략 보고
+==================================================
+
+나머지 후보는 아래 네 항목을 중심으로 작성한다.
+
+- 전제의 타당성
+- 기존 이력 및 중복 여부
+- 예상 효용과 위험
+- 최종 판정, D0~D4 분류 및 필요한 경우 간단한 기각 조건
+
+휴리스틱 전수 분류는 표로 압축해도 된다.
+
+동일한 근거를 여러 항목에 반복하지 않는다.
+
+
+==================================================
+5.3 판정 원칙
+==================================================
+
+- 전제 하나가 틀렸다는 이유로 후보 전체를 종료하지 않는다.
+- 잘못된 전제를 제거한 뒤에도 유효한 개선 가설이 남는지 검토한다.
+- 이미 구현된 알고리즘과 해당 알고리즘의 미해결 한계를 구분한다.
+- 이미 해결됨으로 판정하려면 해결된 범위와 남은 범위를 함께 적는다.
+- 과거 실패가 현재 가설 전체를 반증하는지,
+  특정 구현과 특정 실험 조건만 반증하는지 구분한다.
+- 수학적으로 가능한 것과 실제 GPU에서 유리한 것을 구분한다.
+- 추가되는 판단 비용을 제외한 이론적 절감량을
+  실제 예상 성능 개선으로 보고하지 않는다.
+- 측정되지 않은 성능 향상률을 임의로 만들어내지 않는다.
+- 근거가 부족하면 확인 불가 또는 추가 검증 필요로 남긴다.
+
+
+6. STOP CONDITIONS & DO NOT
+
+이번 작업은 Independent Technical Review에 한정한다.
+
+- 코드를 작성하거나 변경하지 않는다.
+- 신규 실험 및 Benchmark를 실행하지 않는다.
+- Training과 Target Generation을 시작하지 않는다.
+- 기존 문서와 Worklog를 수정하지 않는다.
+- Commit, Push, Branch 생성 및 Merge를 수행하지 않는다.
+- 실험용 별도 Architecture를 만들지 않는다.
+- 특정 Scene, Object, Primitive에 종속되는 우회 경로를
+  범용적인 해결책으로 채택하지 않는다.
+- Functional Information을 제거하여 얻은 성능 개선을
+  동일한 Representation의 최적화로 보고하지 않는다.
+- Physical Path Tracing으로 Learned Transport의 역할을
+  대체하여 Fidelity 문제를 감추지 않는다.
+- 현재 합의되지 않은 Architecture를 임의로 확정하지 않는다.
+- 제안된 개선안을 정당화하기 위해 기존 부정적 결과를
+  축소하거나 제외하지 않는다.
+
+새로운 구조가 필요하다면 가능성과 영향을 보고하는 데서
+검토를 종료한다.
+
+
+7. TESTING & REPRODUCIBILITY
+
+이번 작업은 정적 코드 검토와 기존 증거 분석이므로
+신규 테스트 실행은 필요하지 않다.
+
+다음을 기록한다.
+
+- 검토 Branch와 Commit
+- 참조한 중심 문서
+- 관련 코드의 파일 및 주요 함수
+- 기존 Worklog 및 Evaluation 기록
+- 수치의 Scene, 측정 조건, 단위 및 비교 대상
+- 확인하지 못한 자료와 그로 인한 판단 한계
+
+과거 실험 경로를 현행 구현으로 간주하지 않는다.
+Historical Measurement와 Current Implementation을 구분한다.
+
+
+8. WORKLOG & LIVING DOCUMENTS
+
+이번 작업에서 Worklog와 Living Document를 변경하지 않는다.
+
+검토 결과는 우선 대화 응답으로 전달한다.
+
+신규 Architecture Decision 및 구현 승인은 검토 결과를 받은
+이후 사용자가 판단한다.
+
+
+9. FINAL REPORT
+
+다음 구조를 유지한다.
+
+보고는 두 번으로 나누어 전달한다.
+
+1차 보고:
+
+- A. Current Architecture Assessment
+  외부 주장 C01~C19의 판정 포함
+- Priority 1 후보 5개(A1, A8, B2, B3, B5)의 전체 검토 결과
+
+2차 보고:
+
+- B와 C의 나머지 후보 및 휴리스틱 전수 분류
+- D. Dependency & Conflict
+- E. Decision Table
+- COMPLETION CONDITION의 질문에 대한 답변
+
+1차 보고 후 사용자의 확인을 받고 2차 보고를 진행한다.
+
+A. Current Architecture Assessment
+
+- 현재 CoFLO의 실제 구조와 주요 비용 발생 위치
+- 외부 검토자가 잘못 이해한 부분
+- 외부 주장 C01~C19의 검증 결과 표
+- 현재 코드와 중심 문서 사이의 불일치
+- 확인된 사실과 미확정 가설의 구분
+
+B. Architecture Optimization Review
+
+- A1~A8 검토 결과
+- A1과 A8은 전체 보고 항목 적용
+- 나머지는 간략 보고 항목 적용
+
+C. Heuristic Inventory & Replacement Review
+
+- B1~B8 검토 결과
+- B2, B3, B5는 전체 보고 항목 적용
+- 나머지 후보 및 기타 휴리스틱 전수 분류
+- 현행 값의 근거와 실질적인 대체 가능성
+- 유지하는 편이 더 타당한 Parameter
+
+D. Dependency & Conflict
+
+다음 사항을 정리한다.
+
+- 서로 중복되는 개선안
+- 서로 충돌하는 개선안
+- 기존 실패와 사실상 동일한 접근
+- 동일한 변경으로 여러 문제를 해결할 수 있는 경우
+- 다른 후보의 타당성을 선행 검증해야 하는 경우
+- 성능 개선과 Architecture Contribution의 구분
+
+특히 다음 관계를 검토한다.
+
+- Generator Factor 분리와 Sensitivity-aware Reuse
+- Rate-Distortion 비용 결정과 Chain Surface 특수 처리
+- Adaptive Spatial State와 Patch Partition
+- Source Cache와 Geometry 및 Visibility Reuse
+- Generator Supervision과 Spatial-Angular Correlation
+- Source Cache와 GPU Stream 실행 구조
+
+또한 다음 결정을 "추가 비용 대비 광수송 오차 감소량"이라는
+공통 원칙으로 설계할 수 있는지 검토한다.
+
+- Patch 분할
+- State 해상도
+- Relation 세분화
+- Factor 재생성
+- Ray 할당
+
+오차의 단위와 전파 방식이 달라 통합이 부적절한 범위도 구분한다.
+
+E. Decision Table
+
+각 후보를 다음 기준으로 분류한다.
+
+- 이미 해결됨
+- 부분적으로 해결됨
+- 현재 구조에서 직접 적용 가능한 후보
+- 추가 검증 후 적용 가능한 후보
+- Architecture 변경이 필요한 후보
+- 예상 효용이 낮은 후보
+- 전제가 잘못되었거나 기존 증거로 반증된 후보
+- 근거 부족으로 판단 불가
+
+표에는 최소한 다음 열을 포함한다.
+
+Candidate
+Current Implementation
+Remaining Problem
+Expected Benefit
+Fidelity Risk
+Reuse Impact
+Required Evidence (D0~D4)
+Falsification Condition
+Verdict
+
+이미 해결됨으로 분류하는 경우에도 실제로 해결된 범위와
+여전히 남아 있는 문제를 명시한다.
+
+검토 우선순위와 실제 구현 우선순위를 혼동하지 않는다.
+독립적으로 후속 Batch를 시작하거나 Architecture를 변경하지 않는다.
+
+
+COMPLETION CONDITION
+
+다음 질문에 근거를 가지고 답할 수 있으면 이번 검토는 완료된다.
+
+1. 외부 설계 검토가 전제한 현행 CoFLO의 구조와 성능 관련
+   사실 중 실제로 맞는 것과 틀린 것은 무엇인가?
+
+2. 기존 CoFLO의 Functional Representation과 Light Transport
+   Formulation을 보존하면서 제거할 수 있는 구조적 비용은 무엇인가?
+
+3. 현재 재사용하지 못하는 요소 중 물리적 또는 수학적으로
+   재사용할 수 있는 성분은 무엇인가?
+
+4. 현재 Hand-written Value 중 알고리즘적인 기준으로 대체할
+   가치가 있는 항목과 유지할 가치가 있는 항목은 무엇인가?
+
+5. 기존 실험의 실패와 구별되는 새로운 가설은 무엇인가?
+
+6. 추가 학습 없이 반증할 수 있는 후보는 무엇이고,
+   새로운 학습 또는 Architecture 변경이 필요한 후보는 무엇인가?
+
+7. 실제 구현과 검증에 투자하기 전에 폐기할 수 있는 후보는
+   무엇인가?
+
+모든 후보에 긍정적인 결론을 내릴 필요는 없다.
+
+기존 구현이 더 합리적이라는 결론,
+외부 제안의 전제가 틀렸다는 결론,
+기존 실험으로 충분히 반증되었다는 결론 역시 유효한 성과다.
+
+검토의 목적은 새로운 작업을 늘리는 것이 아니라
+실제로 필요한 작업을 구별하고 불필요한 연구 비용을
+사전에 제거하는 것이다.
+</pasted_content id="1a7a">
+

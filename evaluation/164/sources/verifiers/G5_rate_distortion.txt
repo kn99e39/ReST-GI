@@ -1,0 +1,142 @@
+##### G5_rate_distortion
+## CLAIMS
+[C09.a] CORRECT :: The current choice of the directional representation already has the form D + lambda C.
+    ev: coflo/transport/split_states.py:543 :: wrong = (carrier.patch_area[patches].to(DT) / nominal * float(albedo))[:, None] * strayed[None]
+    ev: coflo/transport/split_states.py:544 :: pick = (wrong + float(price) * (numbers + HOLDS * (numbers > 1))[None]).argmin(1)
+    ev: coflo/rendering/first_hit.py:253-254 :: self.states = SplitResponse(carrier, self.operators, spatial, domains=..., price=price, unseen=None if self.chains is None else self.chains.unread)
+    ev: docs/heuristics.md 3.1 :: The form, yes: it is the Lagrangian form of rate-distortion optimisation, and it reads no light and no pose.
+    cond: Kind (b), current code 1622738e. Holds on the first-hit renderer's default path only. C is numbers + 230 for any form above the flux, not the count alone.
+    note: Three places where the rule is not what decides: chain-surface patches are set to the flux alone (split_states.py:601-603); on a non-mesh surface every patch takes the largest form any of its patches picked (:545-549); SplitResponse's own default is price=None and the Playground builds it without a price (coflo_playground/backend_coflo.py:186).
+[C09.b] CORRECT :: The default is PRICE = 4e-5.
+    ev: coflo/transport/split_states.py:66 :: PRICE = 4e-5
+    ev: coflo/rendering/first_hit.py:183 :: clusters="auto", reconstructor="auto", price=PRICE, paths=1):
+    ev: docs/worklogs/156A_WORKLOG_THE_RULE_BY_DEFAULT.md section 2 :: `FirstHitRenderer(price=4e-5)` is the default (`coflo.transport.split_states.PRICE`). `price=None` gives states with every direction, for a comparison.
+    cond: Default of FirstHitRenderer(price=); SplitResponse alone defaults to None (every direction).
+    note: Default since commit 532bb2f2 (2026-12-29); unchanged since.
+[C09.c] CORRECT :: The default is HOLDS = 230.
+    ev: coflo/transport/split_states.py:67 :: HOLDS = 230
+    ev: coflo/transport/split_states.py:544 :: (numbers + HOLDS * (numbers > 1))
+    cond: Module constant, not an argument; charged only where a form holds more than one number.
+[C09.d] CORRECT :: worth() computes the nominal area as the square of the smallest patch_size over carrier.specs.
+    ev: coflo/transport/split_states.py:541 :: nominal = min(float(s.patch_size) for s in carrier.specs) ** 2
+    note: The minimum runs over every surface of the carrier, so it is a carrier-wide unit, not a property of the patch's own surface.
+[C09.e] CORRECT :: The representation error is based on the directional transfer error under even incident light.
+    ev: coflo/transport/lobes.py:323-324 :: return float((.5 * (by_bin.abs().sum((1, 2)) * m_in).sum(1) / (rho * m_in.sum()).clamp_min(1e-12)).mean())
+    ev: coflo/transport/lobes.py:309 :: strayed: of the light that such a form sends for light that arrives evenly from all directions, the share that leaves in another direction bin than with the operator itself
+    ev: docs/worklogs/156_WORKLOG_DIRECTIONS_THAT_ARE_WORTH_IT.md section 2 :: Even light is an assumption. A glazed cup in the sun is worth more than the rule thinks
+    cond: Counts only light that leaves in another outgoing direction bin (64 bins); errors within a bin and in position are not counted; every form keeps the flux; the whole form is counted as 0.
+[C09.f] CORRECT :: There is no explicit constraint on the largest local error.
+    ev: coflo/transport/split_states.py:544 :: pick = (wrong + float(price) * (numbers + HOLDS * (numbers > 1))[None]).argmin(1)
+    ev: docs/heuristics.md 3.1 :: the error counts by the patch's area, so small patches may be far off, and silhouettes are made of small patches.
+    note: strayed is a weighted mean over incident directions and colours, and the choice is an unconstrained argmin. The only tolerances are those that define the forms (STEPS, reduce 1 %, flat test 2 %).
+[C10.a] CORRECT :: In a region of the arm of LR3's sofa, price = 4e-5 gives about 15.2 % too much light.
+    ev: docs/worklogs/158A_WORKLOG_THE_LIGHT_SAMPLE_BY_SAMPLE.md section 4 :: the rounded edge of the armrest is 15.2 % too bright with `price=4e-5`, the default, and 0.4 % too dark with 2e-5
+    ev: docs/heuristics.md 3.1 :: In LR3 the rounded edge of the sofa's armrest is 15.2 % too bright with 4e-5 and 0.4 % too dark with 2e-5, at 2.5 % more memory
+    cond: Kind (c), historical. LR3 640 x 360, 7,052 patches (the partition before WL141B), light scattered twice only (n = 2), no generator, clusters, RTX 5080, branch wl158a_four_samples (7aa8f57f to 5b8d9ac1). Percentage of the reference's light in the region.
+    note: Reference is the path-traced n = 2 image (results/lr3_bands/final/lr3_reference.npz, key n2; untracked). The raw script names a box outer_edge = rows 207-221, columns 63-78; that this box gave the 15.2 % is inferred, its output is not stored.
+[C10.b] CORRECT :: At price = 2e-5 the same region is about 0.4 % too dark.
+    ev: docs/worklogs/158A_WORKLOG_THE_LIGHT_SAMPLE_BY_SAMPLE.md section 4 :: 15.2 % too bright with `price=4e-5`, the default, and 0.4 % too dark with 2e-5; its small patches are among those whose directions the rule of worklog 156 does not keep
+    cond: Same run and conditions as C10.a.
+[C10.c] CORRECT :: The whole-image metric changed little by comparison.
+    ev: docs/worklogs/158A_WORKLOG_THE_LIGHT_SAMPLE_BY_SAMPLE.md section 4 :: In the whole image it hardly shows (blocks 7.75 and 7.69 %).
+    ev: docs/heuristics.md section 6 (line 231) :: The armrest of 3.1 changes from 15 % to under 1 % while that number moves by 0.06 points.
+    cond: Relative L2 of 8 x 8 pixel block means against the path-traced n = 2 reference, % of the image mean; same run.
+[C10.d] WRONG :: These armrest numbers are recorded in WL156 / WL156A (the sources the reviewer cites).
+    ev: docs/worklogs/156A_WORKLOG_THE_RULE_BY_DEFAULT.md section 1 :: | relative L2 of blocks of 8 x 8 pixels, % | 7.54 | 7.61 |
+    ev: docs/worklogs/156_WORKLOG_DIRECTIONS_THAT_ARE_WORTH_IT.md section 4 :: One scene and one generator. LR3 and BMW27 were not drawn with the rule.
+    note: Neither worklog mentions the armrest, 15.2 % or 0.4 %. The record is WL158A section 4 (commit dc43c291) and heuristics.md 3.1. 156A's LR3 numbers are whole-image only, every direction against the default, at another commit (532bb2f2).
+[C10.e] UNVERIFIABLE :: (Implicit premise) The armrest defect describes the current code at 1622738e.
+    ev: results/spaceship/sofa_price.log (untracked) :: lr3 7052 patches on 24 surfaces, 11 materials
+    ev: docs/worklogs/140D_WORKLOG_LR3_AND_BMW27_ON_THE_MERGED_PARTITION.md section 1 :: Traced anew for the new patches (7,152 and 17,757) with the packets of 140B.
+    note: Measured before the partition of WL141B, WL158B, WL158E and WL158F were merged. I found no later record of the armrest. PRICE itself is unchanged ("The default was not changed: the owner decides.", WL158A section 4).
+## REVIEWER_MISREADINGS
+- The armrest numbers are not from WL156 / WL156A. They are from WL158A section 4, measured on light scattered twice only, without a generator, on the LR3 partition of 7,052 patches that the current code no longer produces.
+- D is not a local error. It is one mean figure per form and material (even light, mean over incident directions and colours), scaled by the patch's area over a carrier-wide unit. Small patches therefore fall to the flux alone, which is the mechanism WL158A names for the armrest.
+- C is not the count of directions alone: a fixed 230 is added for any form above the flux, and that 230 is a frame-time fit on one scene and one card (Dining Room, RTX 5080), not a quality-derived constant.
+- 4e-5 was chosen on the Dining Room only. At adoption LR3 had been looked at for light scattered twice, BMW27 and the Spaceship not at all (WL156A section 3).
+- The rule is not applied everywhere: chain surfaces hold the flux alone by exception, analytic surfaces take one form per surface, and the Playground's SplitResponse runs without a price.
+- The LR3 whole-image figures of WL156A (7.54 / 7.61 %, every direction against default) and of WL158A (7.75 / 7.69 %, default against 2e-5) come from different commits and compare different pairs.
+## DOC_CODE_MISMATCHES
+- "No other surface enters" (worth() docstring split_states.py:537-538; docs/Architecture.md line 58; WL156 section 2) against the code: nominal is the minimum patch_size over all carrier.specs (:541), and on a non-mesh surface a patch takes the largest form that any patch of the same surface picks (:545-549).
+- docs/heuristics.md 3.1 calls the armrest numbers a "development measurement of 2026-12-30, not in a worklog yet". They are in WL158A section 4, committed in dc43c291 (02:09), before heuristics.md was first committed (1853b918, 16:27).
+- docs/heuristics.md 3.1 writes the cost as "price x (numbers held + 230)"; the code charges the 230 only where a form holds more than the flux (HOLDS * (numbers > 1)). docs/Architecture.md names only "the price of the numbers held" and no fixed term.
+- HOLDS comment (split_states.py:67) says "0.0034 ms a patch and 0.015 a thousand"; WL156 section 2 says "0.0034 ms a patch and 0.065 ms a million floats". Different units; they agree only if a direction on a patch is taken as 222 floats (my arithmetic, stated nowhere).
+- docs/heuristics.md states its code state as dc43c291 (2026-12-30); the tree is at 1622738e. PRICE, HOLDS, STEPS and HATS are unchanged since.
+- Chain-surface patches are set to the flux alone after worth() has chosen (split_states.py:601-603), so the rule of 3.1 does not decide there. heuristics.md 3.15 says so itself ("It also steps over the rule of 3.1"); consistent with the code, listed because C09 reads as if the rule decided everywhere.
+## NOT_CHECKED
+- Nothing was run. The mapping of 15.2 % / 0.4 % to the box outer_edge (rows 207-221, columns 63-78) is inferred from results/spaceship/sofa_numbers.py; its printed output is not stored.
+- The armrest on the current code and partition (7,152 patches): no record found.
+- Which four rules the HOLDS fit used, and the script of the fit: not found in results/coflo156.
+- Files under results/ are untracked and were read as they lie on disk; their link to the worklog numbers rests on names and matching values.
+- evaluation/158A figure 04 and the figures of evaluation/156 and 156A were not viewed.
+- lobes.cu and the other kernels, the Mirror class body, StateSplit.sort and Later were not read; statements on launches rest on lobes.py docstrings and constants.
+- LR3 frame time at price 2e-5: not recorded. A price sweep on the Spaceship: none found (searched worklogs 14x to 16x for 'price').
+- Worklog 157 was read in its head and sections 1 to 3 only; worklogs 162 and 163 were not read.
+- Whether any scene of the canonical path passes a sizes override below its base patch_size was not traced scene by scene (Dining Room: budget only).
+## DESIGN FACTS
+Q: 1. The exact objective of worth(): distortion, cost, constants, strayed, nominal area, forms.
+A: Objective (code): for patch p and form k, J = (A_p / nominal) x albedo x strayed_k + price x (n_k + 230 where n_k > 1); the patch takes argmin_k. A_p = carrier.patch_area; nominal = (smallest patch_size over all carrier.specs) squared; albedo = mean over RGB of mean_albedo(K), the share of the flux of even incident light that the group's compiled operator sends on.
+
+Constants: PRICE 4e-5 (split_states.py:66), HOLDS 230 (:67), STEPS .02/.04/.08/.16/.32 and HATS 1/2/3/4 (lobes.py:297-298), reduce .01 and tolerance .02 (split_states.py:556), most = 800 (lobes.py:838).
+
+strayed (lobes.py:320-324): the operator minus its projection onto the form's incident basis, summed over the nodes inside each of the 64 outgoing bins; half the L1 norm over the outgoing bins; mean over incident direction nodes weighted by their projected solid angle m_in (this is the even incident light); divided by that colour's albedo; mean over RGB. One scalar per form and material group: not per bin, not per patch, not a maximum. The whole form is entered with strayed 0 (split_states.py:598).
+
+Forms (lobes.shorter, split_states.py:594-598): the flux alone, 1 number; singular directions above t x albedo for the five STEPS (count depends on the material; 117, 142, 238, 288, 477 occur in the Dining Room); bin by bin with a x a hats per bin, 64 a^2 = 64, 256, 576, 1,024 numbers at 64 bins; the whole response, Columns at 1 % if at most 800 numbers, else Mirror with 3,136. Forms with as many numbers as the whole, or that stray no less than a shorter one, are dropped. Each number is held at 49 incident and 25 outgoing spatial nodes x RGB.
+
+An unrelated small object: nominal is a minimum over every spec, so a surface with a smaller patch_size multiplies the distortion term of all patches by (old / new)^2, the same as dividing price by it. That needs an explicit sizes override; the default spec size is the scene's patch_size and budget_sizes only enlarges. The unit test varies only another patch's area.
+   src: coflo/transport/split_states.py:524-550, 556, 594-603; coflo/transport/lobes.py:297-354, 838-842; coflo/physical/mesh_scene.py:77-78, 116, 234-235; tests/test_coflo_split_states.py:297-325; evaluation/156/summary.json (parts)
+Q: 2. When is the choice made; do pose, light or other surfaces enter; is there a bound on a largest local error?
+A: Once, at construction: FirstHitRenderer.__init__ builds SplitResponse (first_hit.py:253, the only assignment of self.states in coflo/), and SplitResponse.__init__ calls worth(). Nothing re-chooses after a rigid edit ("It holds no pose", split_states.py:554; module text :33-35).
+
+What enters: the patch's own area, the carrier's smallest patch_size, the group's compiled operator (albedo, strayed, numbers), price and HOLDS. Also: the surface kind (on a non-mesh surface all patches take the largest form that one of them picks, :545-549); unseen (patches on chain surfaces hold the flux alone whatever the rule says, :601-603; set by material, delta_chains.py:126-130); and which patches need a group's numbers, neighbours read with it included (:586-589). No light and no pose enter.
+
+No bound on a largest local error exists: the choice is an unconstrained argmin and strayed is a mean. heuristics.md 3.1: "small patches may be far off"; 3.15: "no bound either".
+   src: coflo/rendering/first_hit.py:251-254; coflo/transport/split_states.py:33-35, 545-549, 554, 586-603; coflo/transport/delta_chains.py:126-130; docs/heuristics.md 3.1, 3.15
+Q: 3. How were PRICE = 4e-5 and HOLDS = 230 chosen; sweep tables; is HOLDS derived from a measured cost?
+A: Sweep, WL156 section 1: Dining Room 512 x 512, RTX 5080, commit fdac5b8b, clusters and sky from points, 1 sample, no Reconstructor, generator of WL150. Error = rms of 8 x 8 block differences from the all-directions image, % of the image mean.
+
+| rule | floats held, M | patches with directions (of 4,055) | ms a frame | blocks off, % | 100th largest block, % | torch memory at most, GB |
+| all directions | 594.8 | 2,302 | 57.6 | 0.00 | 0.00 | 11.0 |
+| small=0.04 | 51.8 | 480 | 17.1 | 0.54 | 1.36 | 4.8 |
+| 2e-5 | 43.4 | 1,080 | 18.3 | 0.46 | 1.16 | 5.3 |
+| 4e-5 | 25.3 | 813 | 16.0 | 0.57 | 1.53 | 4.6 |
+| 7e-5 | 10.0 | 392 | 13.3 | 0.87 | 2.43 | 4.1 |
+
+The memory column is not in the worklog table; it is in evaluation/156/summary.json and the raw logs. PSNR against path tracing is equal to 0.01 dB for all directions, small and 4e-5 at 1 to 64 samples.
+
+No selection criterion is written down: "p remains a number that somebody chooses" (section 2). heuristics.md 3.1: "4e-5 on the Dining Room, from picture error against frame time". It became the default by the owner's words (WL156A); at that time LR3 had been looked at for light scattered twice only (7.54 % every direction, 7.61 % default; update 58.1 against 49.3 ms), BMW27 and the Spaceship not at all.
+
+HOLDS is derived from a measured cost, frame time: "the frame times of four rules follow 0.0034 ms a patch and 0.065 ms a million floats" (section 2); "The 230 and the frame times are those of this card" (section 4). Which four rules, and the fit script, I did not find. My arithmetic, not a record: 222 floats a direction ((49 + 25) x 3) x 0.065e-6 = 1.44e-5 ms, and 0.0034 / 1.44e-5 = 236.
+   src: docs/worklogs/156_WORKLOG_DIRECTIONS_THAT_ARE_WORTH_IT.md sections 1, 2, 4; docs/worklogs/156A_WORKLOG_THE_RULE_BY_DEFAULT.md sections 1, 3; evaluation/156/summary.json; results/coflo156/final/rules/*.log (untracked); docs/heuristics.md 3.1; coflo/transport/split_states.py:66-67
+Q: 4. The armrest numbers: quote, region, reference, whole-image metric; cost of 2e-5 in time and memory; BMW27's memory at 4e-5.
+A: Quote (WL158A section 4): "the rounded edge of the armrest is 15.2 % too bright with `price=4e-5`, the default, and 0.4 % too dark with 2e-5; its small patches are among those whose directions the rule of worklog 156 does not keep, and light spread evenly over a rounded patch is a stripe. In the whole image it hardly shows (blocks 7.75 and 7.69 %)."
+
+Conditions: LR3 640 x 360, 7,052 patches, light scattered twice, no generator, RTX 5080. Reference: path-traced n = 2 image. Raw script (untracked): region box rows 207-221, columns 63-78; light = sum of the image smoothed over 1.2 pixels in the box over the reference's, minus 1. Same paragraph: "The wall right above the sofa's back is 23 % too bright with every price; why is not known."
+
+Cost of 2e-5:
+- Dining Room, 4 samples with Reconstructor (WL158A): "changes nothing in the image (39.46 dB) and costs 3 ms a frame (18.4 to 21.5)". Raw JSON only: memory 4.45 to 5.15 GB.
+- Dining Room, WL156 (1 sample): 16.0 to 18.3 ms, 25.3 to 43.4 M floats, 4.6 to 5.3 GB.
+- LR3: torch memory 4.80 to 4.92 GB in the raw log (heuristics.md: "2.5 % more memory"); patches with directions 2,621 to 2,993. No frame time at 2e-5 is recorded for LR3.
+
+BMW27 (140D section 5, LabServer69, RTX 3090, at rest, 17,757 patches): price 4e-4: error 3.27 %, 10.9 GB at most; 4e-5: 1.68 %, 14.2 GB. On the owner's PC the default does not fit 12 GB ("an allocation of 1.01 GiB fails at 11.2 GiB"), so all BMW27 pictures of 140D and 160 used 4e-4.
+   src: docs/worklogs/158A_WORKLOG_THE_LIGHT_SAMPLE_BY_SAMPLE.md section 4; results/spaceship/sofa_price.py, sofa_numbers.py, sofa_price.log, price_time_2.json, price_time_4.json (untracked); docs/heuristics.md 3.1; docs/worklogs/140D_WORKLOG_LR3_AND_BMW27_ON_THE_MERGED_PARTITION.md section 5; evaluation/158A/04_lr3_armrest_and_the_price_of_a_direction.png (not viewed)
+Q: 5. Memory and run time as functions of the numbers held: proportional? grouping by form, launches?
+A: Time is not proportional to the numbers. WL156: 594.8 M floats take 57.6 ms, 25.3 M take 16.0, 10.0 M take 13.3. The record's model is a cost per patch that holds directions plus a cost per float (0.0034 ms and 0.065 ms a million), on top of a part that does not depend on them.
+
+Grouping by form matters on its own. WL156 section 3: forms that hold the light bin by bin share one part of the state, "5 parts in place of 11, 17.7 -> 16.1 ms, the image equal to 1e-7". In code, operators with equal Columns.shares join one Part (split_states.py:205-212), and respond() and take() loop part by part (:465, :742).
+
+Launches: the product over lit nodes fills numbers up to tiles of 32, and one launch is capped at 2^35 products (lobes.py:114, 136-140). Form crossover: "the products on the patches cost the same near 750 numbers" (WL148B 3.1), hence most = 800.
+
+There is a threshold: a state is kept from build to build only while 12 bytes x rows is at most 2^29 (split_states.py:68, 243-246). WL152: without `small` "a state takes 1.6 GB in place of 0.14 ... the build stopped for lack of memory"; larger states are no longer kept.
+
+Memory is not proportional either. Dining Room: 11.0 GB at 594.8 M floats, 4.6 at 25.3 M, 4.1 at 10.0 M. WL156A by default: 11.2 to 5.1 GB and 119.6 to 45.9 ms at 4 samples. WL148B: a full patch is 1.8 MB incident and 2.3 MB outgoing; in `near` the incident state went 661 to 76 MB and the responses 22.1 to 2.8 ms.
+   src: docs/worklogs/156_WORKLOG_DIRECTIONS_THAT_ARE_WORTH_IT.md sections 1-3; docs/worklogs/156A_WORKLOG_THE_RULE_BY_DEFAULT.md section 1; docs/worklogs/152_WORKLOG_A_FRAME_OF_THE_MOVING_DINING_ROOM_UNDER_TWENTY_MILLISECONDS.md sections 1, 3; docs/worklogs/148B_WORKLOG_STATES_THAT_HOLD_THE_NUMBERS_OF_A_LOBE.md sections 2, 3.1, 4, 6; coflo/transport/split_states.py:68, 205-212, 243-246; coflo/transport/lobes.py:114, 136-140, 838-842
+## INVENTORY
+3.1 | PRICE | 4e-5 (heuristics.md 3.1; WL156A section 2) | 4e-5 | coflo/transport/split_states.py:66; default at coflo/rendering/first_hit.py:183 | yes | yes for FirstHitRenderer; SplitResponse alone and the Playground: None | Chosen on the Dining Room; BMW27 pictures of 140D and 160 used 4e-4 for memory.
+3.1 | HOLDS | 230 (heuristics.md 3.1 writes numbers held + 230, without the condition) | 230, charged where numbers > 1 | coflo/transport/split_states.py:67, used :544 | partly: the document omits the condition | yes | Frame-time fit, Dining Room, RTX 5080 (WL156 sections 2, 4).
+3.1 | nominal patch area | area of a nominal patch: a square of the carrier's least patch size | (min patch_size over carrier.specs) ** 2 | coflo/transport/split_states.py:541 | yes | yes | Carrier-wide; conflicts with the statement that no other surface enters.
+3.1 | STEPS | named in heuristics.md 3.1, values not given | .02, .04, .08, .16, .32 of the albedo | coflo/transport/lobes.py:297 | yes | yes | 
+3.1 | HATS | WL156 section 3: 64 numbers, then 4, 9 and 16 a bin | 1, 2, 3, 4 per axis of a bin (64, 256, 576, 1,024 numbers) | coflo/transport/lobes.py:298 | yes | yes | 
+3.9 | reduce / tolerance | 1 %, 2 % (heuristics.md overview row 3.9) | .01 / .02 | coflo/transport/split_states.py:556 | yes | yes | The whole form at reduce is entered into worth() with strayed 0.
+3.1 | most (Columns or Mirror) | WL148B 3.1: equal cost near 750 numbers | 800 | coflo/transport/lobes.py:838 | yes | yes | 
+memory | KEPT | WL152 section 3: states of more than half a gigabyte are not kept | 1 << 29 bytes | coflo/transport/split_states.py:68, 243-246 | yes | yes | 

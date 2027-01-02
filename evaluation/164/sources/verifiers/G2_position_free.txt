@@ -1,0 +1,128 @@
+##### G2_position_free
+## CLAIMS
+[C04.a] CORRECT :: WL160, WL160A and WL160B are the experiments on removing the generator's position dependence.
+    ev: docs/worklogs/160_WORKLOG_A_GLOBAL_GENERATOR_THAT_READS_NO_POSITION.md §1 :: `GlobalGenerator` reads where every patch stands now: position (with ten octaves), normal, tangent.
+    ev: docs/worklogs/160A_WORKLOG_TRAINING_OVER_THE_WHOLE_FLOOR.md line 3 :: Follow-up of [160](160_WORKLOG_A_GLOBAL_GENERATOR_THAT_READS_NO_POSITION.md), whose first section says how it was divided
+    ev: docs/heuristics.md:148 :: If the generator without position is adopted (draft of worklog 160; not part of the canonical code)
+    cond: Kind of evidence: (d) experimental candidates. Code only in experiments/coflo140c (WL160, 160A) and experiments/coflo160b (WL160B); no candidate class is in coflo/.
+    note: WL160A adds no candidate: its question is the range of placements in training (BMW27).
+[C04.b] CORRECT :: The position-free generator of WL160 showed that factor reuse could improve.
+    ev: WL160 §5.15 table :: | patches whose factors are made again a frame | 104 and 19 | 0 |
+    ev: WL160 §3 :: No factor is ever made again after an edit.
+    ev: experiments/coflo160b/generators.py:595 :: _tb = Local._tb
+    cond: LR3, RTX 5080, code 422d9d56, seed 1. Zero by construction: the factors read only a fixed token. Also Dining Room 283 to 285 against 0, Spaceship 88 against 0.
+    note: WL160 §7 puts the gain at "is left to be renewed, which saves 0 to 2 ms a frame".
+[C04.c] CORRECT :: The relative-geometry generator of WL160B showed that factor reuse could improve.
+    ev: docs/worklogs/160B_WORKLOG_RELATIVE_GEOMETRY_IN_THE_LEARNED_GLOBAL_TRANSPORT.md §5 table :: | c and a made again on the car: 10 %, 15 degrees | 19, 100 | 8, 11 | 5, 3 |
+    ev: experiments/coflo160b/tests.py:19 :: gone = torch.linalg.vector_norm(t - first[k], dim=1) / torch.linalg.vector_norm(first[k], dim=1) > .1
+    cond: Share of the moved object's patches whose token moved more than 0.1: a count of what would be made again. Errors in the same tables are with all factors made anew; no error with kept factors and no frame time exists for this kind.
+    note: One test goes the other way: "| plant 80 cm | 13.4 | 11.7 | 11.5 | 32 / 42 / 7 |".
+[C04.d1] CORRECT :: WL160: the position-free design did not hold the present generator's accuracy everywhere, in the light per patch.
+    ev: WL160 §5.20 :: Behind the present kind, in the light on patches: the moved sofa of LR3 (5.6 against 3.7 %), the car of BMW27 by 10 % of its length (6.8 against 4.7), the stand of the Spaceship (44 against 19).
+    ev: WL160 §5.19 table :: | 8 held placements, all factors made anew | 6.7 | 7.2 |
+    cond: Noise-free relative L2 of the flux per patch against packet tracing; seed 1; repaired cover test. It is ahead elsewhere: LR3 held 1.74 against 2.10 %; BMW27 outside the range 16.2 / 21.5 / 7.0 against 33.8 / 48.0 / 51.9.
+[C04.d2] WAS_CORRECT_NOW_DIFFERENT :: WL160: the position-free design lost accuracy in rendered pictures.
+    ev: WL160 §5.1 (design `body`, cover test before repair) :: | at rest | +5.1 % (-1.2 .. +10.4) | **+10.2 % (+5.4 .. +15.3)** |
+    ev: WL160 §5.15 (final design, repaired cover test) :: In all six arrangements the pictures are level
+    cond: LR3 pictures, squared error against the present generator's, paired bootstrap; latest record RTX 5080, 2 x 64 samples, 4.19 against 4.25 % at rest.
+    note: §5.13 traces the earlier picture gap to the cover-test defect.
+[C04.e1] WRONG :: WL160A: the position-free design was behind the present generator given the same training over the whole floor.
+    ev: WL160A §5.12 table (present, whole floor | bodye, former range | bodyc design, whole floor) :: | at rest | 21.0 | 3.2 | 10.6 |
+    ev: WL160A §5.12 table :: | whole floor, middle of the car below the lamp, 11 | 24.7 | 22.9 | **16.2** |
+    cond: BMW27, light of all patches in %, seed 1, cover test before repair, held placements no training saw.
+[C04.e2] CORRECT :: WL160A: training the position-free design over the whole floor cost accuracy inside the former range.
+    ev: WL160A §5.12 :: So training with many distances helps where the distance is new (22.9 -> 16.2, 21.0 -> 13.4) and costs where it was not (6.9 -> 12.2).
+    cond: Former-range held placements (8): 12.2 against 6.9 (bodye, former range) and 7.1 (present, former range).
+    note: The present generator loses more: "pays for the wide range with a factor of three to four where it was good" (§5.11).
+[C04.f] CORRECT :: WL160B: the relative-geometry generator did not hold the present generator's accuracy everywhere.
+    ev: WL160B §6 :: 1. **Inside the range: not met.** LR3 holds (2.00 against 2.16 %). BMW27 does not: held placements 9.8 against 6.8, car at 10 % 8.1 against 5.2.
+    cond: Light per patch only; no pictures were made. Outside the range it is ahead in BMW27 at 50 %, 60 and 180 degrees (22.9 / 37.5 / 21.6 against 40.4 / 50.6 / 57.0) and behind at 25 % (15.3 against 10.7).
+[C04.g] CORRECT :: WL160B, BMW27, held placements: present generator 6.8 %, relative-geometry candidate 9.8 %.
+    ev: WL160B §5 table (present | relative | label alone) :: | held placements | **6.8** | 9.8 | 13.6 |
+    ev: WL160B §5 :: 6,000 steps, 24 minutes each, 17,860 patches; read 2026-12-30, 18:58. Light per patch, %, all patches:
+    ev: WL160B §3 :: Errors as in 140B and 160: relative L2, free of the tracing's noise, of the flux per patch.
+    cond: Mean over 8 held placements inside the trained range; a % of the L2 norm of the traced flux per patch, all patches; all factors made anew; seed 1; 1,500 placements; RTX 3090 (LabServer69); tree dd79ac4f + WL158B exposure rule + 141B fitted partition; `small=0.04` (train.sh). Not an image error.
+    note: Traceable to the worklog only (held.json is on the server). The test rows of the same table match experiments/coflo160b/tests_bmw27_1.json. Latest present-kind number on the current partition: 7.1 % (WL140D §4).
+[C04.h] CORRECT :: Seed: every number of the three worklogs is from one seed.
+    ev: WL160 status :: Every number below is of one training (seed 1) and was seen while the design was still changing: none is a confirmatory result.
+    ev: WL160B §6 :: Not known: whether more steps close the rest, since the relative kind learns more slowly and was still falling; how much another seed moves these numbers.
+[C04.i1] CORRECT :: Target errors: trainings of WL160 had wrong targets.
+    ev: WL160, Correction 2026-12-30 17:40 :: **Correction, 2026-12-30, 17:40: the Dining Room's trainings of this worklog had wrong answers.**
+    cond: Dining Room only (§5.6, 5.7, 5.17), both kinds alike; answers held 19.9 to 21.3 where 30.1 is right.
+[C04.i2] WRONG :: Target errors affect the LR3 / BMW27 numbers, the 6.8 against 9.8 % among them.
+    ev: WL160, Correction :: - **Not concerned:** LR3, BMW27 and the Spaceship, whose light is traced; frame times; the composed controls
+    ev: WL160B §2 :: The limit was wrong, not the light
+    cond: BMW27 trace noise 0.30 to 0.75 % (WL160B §2). LR3 has coplanar faces whose traced light takes two values (WL160 §5.16).
+[C04.j] CORRECT :: Training conditions limit what the results say.
+    ev: WL160B header :: They compare the three kinds with each other and fit no carrier of the present code.
+    ev: WL160A line 3 :: Status: development, one training each (seed 1), on the cover test as it was before its repair (160, 5.13).
+    ev: WL160 §5.13 :: The present generator hides it better, since it knows the place.
+    cond: WL160 before §5.15 and all of WL160A ran on a cover test later found defective; WL160B's partition was withdrawn by 141B afterwards.
+## REVIEWER_MISREADINGS
+- WL160 and WL160B are treated as one kind of candidate. WL160's final design replaces transport between bodies by an explicit form-factor relay and keeps learned low-rank factors only inside a rigid body; WL160B keeps the learned common-latent transport and changes only what tells patches apart.
+- WL160 did not end on an accuracy failure. Its last record has pictures level in every arrangement; it stopped because the owner had not decided whether transport by form factors is allowed (Architecture.md:33), and its protocol was never frozen.
+- 6.8 against 9.8 % is an error of the light per patch (relative L2 of the flux, all patches, mean of 8 held placements inside the trained range), not an image error. No picture exists for the relative kind, and BMW27's pictures do not tell generators apart (learned light 0.1 % of the picture, WL160 §5.19).
+- The reuse gain of WL160B is a count of patches whose token moved more than 0.1; neither an error with kept factors nor a frame time was measured. In WL160 reuse is total by construction and was valued at 0 to 2 ms a frame.
+- WL160B's numbers stand on a partition that 141B withdrew afterwards and on inputs of an older tree with `small=0.04`; the relative kind was never trained on the current partition (present kind there: 7.1 %, WL140D).
+- "Position-free" means free of the present position. The label that replaces it is the world position at load, read with the same ten octaves.
+- WL160A does not show a loss against the present generator under equal training: trained over the whole floor the present generator is worse in all four rows (21.0 / 20.7 / 24.7 / 18.4 against 10.6 / 12.2 / 16.2 / 13.4).
+- Target errors concern the Dining Room trainings of WL160 only, not the BMW27 or LR3 numbers.
+## DOC_CODE_MISMATCHES
+- docs/heuristics.md:142 lists "16 place modes, 10 octaves of the position" under `coflo/transport/generator.py`; the class defaults are `octaves=0, by_place=False` (generator.py:183). Ten octaves and places come from the training drivers in experiments/ and the checkpoint config.
+- WL160B §1 calls the label "where it stands on its own body (as it was loaded)". Code: `geometry.label, geometry.label_world, geometry.area = rest.x[:, :9], rest.bin_world, area` (experiments/coflo160b/generators.py:25): the scene-frame world position, normal and tangent at load, read with ten octaves (:105-107). It is fixed to the patch, but it is not a body-local coordinate.
+- WL160B does not say that BMW27 ran with `small=0.04` (experiments/coflo160b/train.sh: `scene bmw27 .72 26 .04`; base.py:7). That setting is gone from the current `FirstHitRenderer` (coflo/rendering/first_hit.py:183), so these frozen scripts do not run on the current code.
+- experiments/coflo160b/train_kind.py docstring names `--kind plain|labelled|carried`; the choices are all of `G.KINDS`, `relative` among them (train_kind.py:57).
+- experiments/coflo160b/generators.py header: "what is chosen goes into coflo/transport after the merge of 140A"; nothing of it is in coflo/ (git grep finds no RelayBody, Relative or Labelled there).
+## NOT_CHECKED
+- Nothing was run. Parameter counts (894,657 / 876,209), the invariance checks (9e-8, 1e-7) and every error are taken from the worklogs. Only WL160B's test rows could be compared with files in git (tests_bmw27_1.json, tests_lr3_1.json: they agree).
+- WL160B's held-placement numbers (6.8 / 9.8 / 13.6, and LR3's) come from held.json on LabServer69; not in git.
+- WL160 and WL160A raw data (LabServer69 ~/rest_coflo140/dev/free, results/position_free) are not in git; no evaluation/160, 160A or 160B folder exists. All their numbers are traceable to the worklogs only.
+- WL160B §3 quotes `labelled` in LR3 as 25.4 against 13.4 %; WL160 does not print that number.
+- The server trees (WL160: dd79ac4f; WL160B: dd79ac4f + WL158B rule + 141B partition) are not commits of their own; what ran cannot be compared with the tracked scripts.
+- Number of placements of WL160's development trainings: stated only for the draft protocol and through the 140B sets; the Dining Room's 750 placements of eight steps are confirmed by 141B, the others not separately.
+- Whether the weights used by default today carry octaves=10 was checked through the training scripts, not the checkpoint files.
+- Worklog 140A was read only in §5.4 and §10; worklogs 143, 145 and 149 only in the passages cited. Whether WL149A or 149B attribute token change on moved (not standing) patches was not read.
+## DESIGN FACTS
+Q: 1 (WL160): candidates, training, results, ending rule, limits
+A: Left early (§2): labelled (the present network reading the pose at load), local, carried, joined / relayed, alone6, relay. Final family RelayBody (body, bodye, bodys, bodyc; last trained as `rulec`): token = MLP of the label (pose at load, ten octaves), area, response, plus a learned 128-vector per patch. It reads no present pose, no world bin directions, no F-messages, no mean over patches. c, Q, P, a come from that fixed token and the bin direction in the patch frame, rank 64, the latent summed inside one rigid body. Between bodies light goes by the form factors (4 hops and a closed tail, at most 98 % handed on) with learned first / again / lay / gain; the gains read the bare share and the view per body. The present geometry enters through F, bare and open shares and the source moments only.
+Training: one run each, seed 1, code dd79ac4f, LabServer69 RTX 3090. LR3 and BMW27: light traced by packets (140B sets: 1,500 placements, 6,000 steps, 4 a record; 8 held placements in two halves). Dining Room: composed targets. Spaceship: 140C's placements, 16 held.
+Last tables (repaired cover test), present / without position. LR3: held, all patches 2.10 / 1.74 %, seen 3.12 / 2.60, moved objects 4.7 / 4.6; picture at rest 4.19 / 4.25 %; frame 62.0 to 62.7 / 62.0 to 62.9 ms; factors made again 104 and 19 / 0. BMW27: held 6.7 / 7.2; rest, 1 %, 10 %, 15 degrees 5.4, 4.6, 4.7, 5.8 / 4.4, 3.9, 6.8, 6.2; outside (25 %, 50 %, 60, 180 degrees) 10.4, 33.8, 48.0, 51.9 / 12.9, 16.2, 21.5, 7.0; pictures equal. Dining Room: 6.6 / 7.3 per patch, 39.51 / 39.53 dB, 18.2 / 17.5 ms, 283 to 285 / 0. Spaceship: read surfaces 11.8 / 13.6, stand 18.9 / 44.1, 43.30 / 43.31 dB, 88 / 0. Present kind with kept factors (tolerance 0.1): BMW27 held 7.08 (6.51 anew), car 10 % 7.5 (4.7 anew).
+Ending: no rule. Status "development, in progress"; the protocol of §6 is a draft, never frozen; the owner had not decided whether transport by form factors is allowed. WL160B: "The relay by form factors of worklog 160 is not developed further."
+Limits it names: one seed, design still changing; trainings before §5.15 on the defective cover test; covered patches wrongly left out (§5.8); Dining Room targets a third too low; the control of §3 wrong (addendum); two-valued targets on LR3's coplanar faces; BMW27's pictures cannot tell generators apart; NaN in the Spaceship renderer after a change of generator; runtime against trained form 1.1e-4, unexplained.
+   src: docs/worklogs/160_WORKLOG_A_GLOBAL_GENERATOR_THAT_READS_NO_POSITION.md §2-§7; experiments/coflo160b/generators.py:555-662 (same as experiments/coflo140c/generators.py); docs/worklogs/140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md §2, §4
+Q: 1 (WL160A): candidates, training, results, ending rule, limits
+A: No new candidate. The bodyc design (`bodycw`) and the present generator were trained on the set `wide`: BMW27, the car anywhere on the floor at any turn, 1,500 placements (59 % with the car's middle below the lamp), 16 held placements traced twice, the same placements and steps for both, seed 1, cover test before its repair. Light of all patches, %; rows: at rest / former range (8) / below the lamp (11) / beside the lamp (5). Present, former range: 4.8 / 7.1 / 72.0 / 61.2. Present, whole floor: 21.0 / 20.7 / 24.7 / 18.4. relay, former range: 4.7 / 7.8 / 22.2 / 22.9. bodye, former range: 3.2 / 6.9 / 22.9 / 21.0. bodyc design, whole floor: 10.6 / 12.2 / 16.2 / 13.4. No reuse numbers. No ending rule: the held error stands still from step 4,000 (15.95, 15.17, 15.3 %), most of it on the headlights' chrome. Limits: one seed, cover test before repair, one scene.
+   src: docs/worklogs/160A_WORKLOG_TRAINING_OVER_THE_WHOLE_FLOOR.md §5.9, 5.11, 5.12
+Q: 1 (WL160B): candidates, training, results, ending rule, limits
+A: Candidate `Relative`: the present network (3 rounds of messages, mean over patches, common latent, c, Q, P, a, rank 24). Token inputs: the label (pose at load, ten octaves) in place of the present pose, with area, response, present open share and log s_p. Messages: F v, and for 16 numbers the F-weighted offset to the senders in the patch's present frame, over s_p. c and a read the bin directions as loaded; Q and P the token. Controls: the present kind and `labelled`, on the same partition and light.
+Training: LR3 (13.5 min) and BMW27 (24 min, 17,860 patches, `small=0.04` by train.sh), 1,500 placements, 6,000 steps, 4 a record, seed 1, RTX 3090; light by 140B's packets.
+LR3 held (8), present / relative / label: all 2.16 / 2.00 / 2.08; movable objects 4.94 / 3.67 / 4.14; seen 3.28 / 2.95 / 2.99. Tests, light on the moved object: vase 30 cm 13.9 / 23.4 / 10.5; sofa turned 30 degrees (outside) 10.3 / 6.5 / 8.8; table 90 cm 4.4 / 6.8 / 7.8; table turned 90 degrees 4.5 / 6.9 / 7.8. BMW27, all patches: held 6.8 / 9.8 / 13.6; rest 6.2 / 5.5 / 6.7; 1 % 5.7 / 6.2 / 7.4; 10 % 5.2 / 8.1 / 11.5; 15 degrees 5.7 / 6.1 / 9.2; outside 25 % 10.7 / 15.3 / 20.1; 50 % 40.4 / 22.9 / 30.5; 60 degrees 50.6 / 37.5 / 78.6; 180 degrees 57.0 / 21.6 / 17.3. Shares made again: question 3. Errors are with all factors anew.
+Ending rule (§3, written before any result): "If 2 is not mended, the trial ends there and is reported." BMW27's old failure stayed, so no pictures, frame times or further scenes.
+Limits it names: one seed; the relative kind was still falling at 6,000 steps; the partition was withdrawn afterwards; LR3's old failure went "mostly not by the relative geometry" (cover test and partition changed); the vase is badly learned by all three; tests.py first ended with an error and a line was removed.
+   src: docs/worklogs/160B_WORKLOG_RELATIVE_GEOMETRY_IN_THE_LEARNED_GLOBAL_TRANSPORT.md §1-§6; experiments/coflo160b/generators.py:665-700; experiments/coflo160b/train.sh; experiments/coflo160b/train_kind.py:11; experiments/coflo160b/tests_bmw27_1.json, tests_lr3_1.json
+Q: 2. Is "persistent c and a, dynamic Q and P" tried, partly tried or not tried?
+A: Not tried in that form. What was tried:
+(1) All four fixed. RelayBody (WL160 §5) makes c, Q, P, a from a fixed per-patch token and bin directions in the patch frame: "so none is ever made again". The present geometry is carried by the explicit form-factor relay and scalar gains, not by Q or P. `carried` is alike: c, a and a matrix R per patch from the label, Q and P removed; LR3 stalled at 7 to 8 against 2.4 %.
+(2) All four follow the arrangement, without the present position: labelled, local, relative. Their tokens still take the F-messages and the mean over patches, and c and a read that token, so they change (3 to 62 % made again in WL160B). In joined / relayed c and a read that token too.
+(3) Outside this group, WL145 §1: PersistentGenerator, pose-free factors c, d, r, a over a traced relation; factors bit-equal after an edit; owner ruling "unfit" because rays were traced per edit. The file is still in coflo/transport/persistent_generator.py.
+No candidate gives c and a a fixed token while Q and P read a token of the present geometry.
+   src: experiments/coflo160b/generators.py:126-176, 555-662, 665-700; docs/worklogs/160_WORKLOG_A_GLOBAL_GENERATOR_THAT_READS_NO_POSITION.md §2, §5; docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md §1
+Q: 3. Why c and a cannot be reused after a move in the present generator; shares made again after a translation and a rotation
+A: Code: c and a are made again where the token moved more than 0.1 (relative L2) or the patch turned more than 0.1 rad; Q and P are made anew for all patches at every build (coflo/transport/kept_factors.py:136-139, 157-158; contract in docs/Architecture.md:51).
+(a) Trained on one arrangement, the cause is the position octaves. 140A §10.2: BMW27 car by 1 %, 56 and 49 % of its patches lose c and a, none with the octaves held or without octaves.
+(b) Trained on 1,500 placements, shifts mostly hold and turns never do. 140B §5.2, BMW27, seeds 1 / 2: 1 % 0.4 / 0.4 %, 10 % 13 / 14, turned 15 degrees 100 / 100: "A turn makes all of them again, as before: the directions of the bins turn." LR3 (§5.1): sofa 5 cm 6 / 10, sofa 40 cm 53 / 61, table 50 cm 57 / 71, table turned 30 degrees 100 / 100.
+(c) WL160B, present / relative / label. LR3: table 50 cm 80 / 10 / 4, sofa 40 cm 43 / 28 / 19, table turned 30 degrees 100 / 37 / 7. BMW27: 10 % 19 / 8 / 5, 15 degrees 100 / 11 / 3, 180 degrees 100 / 62 / 27 (json).
+The label arm has no present pose in its token or bin directions; its 3 to 39 % come from the F-messages, the open share and the mean over patches. These worklogs do not separate those three. WL149 §5.3 (small rooms, standing patches) does: the link relation decides, and of the means "they decide on no patch".
+   src: coflo/transport/kept_factors.py:136-139,157-158; docs/Architecture.md:51; docs/worklogs/140A_WORKLOG_TRAINING_OF_THE_GLOBAL_GENERATOR_ON_THE_MESH_SCENES.md §10.2; docs/worklogs/140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md §5.1, §5.2; docs/worklogs/160B_WORKLOG_RELATIVE_GEOMETRY_IN_THE_LEARNED_GLOBAL_TRANSPORT.md §4, §5; experiments/coflo160b/tests_bmw27_1.json; docs/worklogs/149_WORKLOG_SELECTIVE_UPDATE_OF_THE_GLOBAL_FACTORS.md §5.3
+Q: 4. Position encoding of the current generator; what WL140A and the 160 series found
+A: Class default `octaves=0` (coflo/transport/generator.py:183). With octaves the three position coordinates are also read as sin and cos of 2^k pi x for k < octaves (generator.py:236): 60 more inputs at ten. x is the patch centre in world coordinates at the present pose, less the frame's centre, over the frame's scale (generator.py:137; coflo/transport/link_coupling.py:235). The frame is the middle of the bounding box of the patch centres as loaded and half its largest side (experiments/coflo140b/fast.py:64-65): one per scene, not per object. Ten is given by the training drivers (experiments/coflo150/train.py:19, coflo140b, 140d, 140e, 160b) and kept in the checkpoint's config (coflo/training/global_training.py:1051, 1057). Normal and tangent are read as they are; c and a also read the world directions of the bins (generator.py:255).
+Findings. 140A §5.4: with octaves the error is lower "at every validation of the pair, by 0.03 to 0.14". 140A §10.2: after a move the octaves spoil the moved object's light ("The shortest octave repeats every 1.3 cm in LR3") and make its factors invalid. 140B: the failure belongs to training on one arrangement; with 1,500 placements BMW27's car at 1 % goes 46.2 to 5.1 / 4.9 %, and outside the drawn range the error doubles. WL160 §1: car by half its length 35 %, turned 180 degrees 52 %. WL160A: the present kind trained over the whole floor has 21.0 % at rest against 4.8. WL160B: relative geometry brings back a part of what the absolute position tells (13.6 to 9.8, present 6.8).
+   src: coflo/transport/generator.py:137,183,236,255; coflo/transport/link_coupling.py:235; experiments/coflo140b/fast.py:64-65; coflo/training/global_training.py:1051,1057; docs/worklogs/140A_WORKLOG_TRAINING_OF_THE_GLOBAL_GENERATOR_ON_THE_MESH_SCENES.md §5.4, §10.2; docs/worklogs/140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md §5
+## INVENTORY
+Position encoding | octaves of the position | 10 (docs/heuristics.md:142) | default 0; 10 from experiments/*/train.py DEFAULTS and checkpoint config | coflo/transport/generator.py:183, 236 |  | not the class default; applied through trained weights' config | sin and cos of 2^k pi x on the three normalised world coordinates
+Position encoding | position normalisation (frame) |  | (point - centre) / scale; centre = middle of the bounding box of patch centres as loaded, scale = half its largest side | coflo/transport/link_coupling.py:235; experiments/coflo140b/fast.py:64-65 |  |  | set by the scene adapter in experiments/, passed to FirstHitRenderer as `local`
+Factor reuse | tolerance of the kept factors | 0.1 (docs/Architecture.md:51; docs/heuristics.md 3.4) | 0.1 (relative L2 of the token; radians of turn) | coflo/transport/kept_factors.py:80, 136-139; coflo/rendering/first_hit.py:183 | yes |  | tests.py of WL160B applies the turn rule to the present kind only (tests.py:20)
+WL160B candidate | Relative: vectors | 128 (64 + 16 + 48) (WL160B §1) | 16 (64 scalars + 16 + 48 columns a round) | experiments/coflo160b/generators.py:675 | yes | experiments only | 
+WL160 candidate | RelayBody: bound, hops, rank | 0.98 per hop, number of hops, rank 64 (docs/heuristics.md:148, as not canonical) | MOST = .98; hops=4, tail=True; RHO 64 and own_of given by config | experiments/coflo160b/generators.py:403, 563 |  | experiments only | 
+Training | training settings of WL160B | 6,000 steps, 1,500 placements, seed 1 (WL160B §1, §4, §5) | steps=6000, steps_per_record=4, lr 1e-3 to 1e-5, held=8, octaves=10, by_place=True; --set many --count 1500 --seed 1 | experiments/coflo160b/train_kind.py:11; train.sh | yes |  | 
+Training | loss floor | "plus 5 % of the scene's mean" (WL160B §4.1) | floor=0.05 | coflo/transport/generator.py:396 | yes |  | 

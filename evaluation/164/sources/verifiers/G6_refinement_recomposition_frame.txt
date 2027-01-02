@@ -1,0 +1,125 @@
+##### G6_refinement_recomposition_frame
+## CLAIMS
+[C11.a] CORRECT :: WL161B: a physical explicit composition with locally finer patches showed that image quality could improve in some scenes
+    ev: docs/worklogs/161B_WORKLOG_WHAT_FINER_LIGHT_WHERE_IT_IS_NEEDED_COULD_BRING.md section 1 :: Every order of the light is composed (16), so that no generator is in the comparison
+    ev: experiments/coflo161b/orders_in.py:10 :: def every(*a, generator=None, geometry=None, **k): return K.explicit_total(*a, orders=16, **k)
+    ev: experiments/coflo161b/cut_in.py:20 :: sizes["Backdrop_In"] = float(fine)
+    ev: coflo/transport/compose.py:547 :: Diagnostic arm (not production) as one state for a reader of the sum
+    cond: Code 27b14141, RTX 5080, 2026-12-31. PSNR of frame 0 only, shown image (through the scene's Reconstructor) against path tracing; Spaceship scenes 640 x 360, Dining Room 512 x 512.
+    note: Kind (c), a past measurement, and an upper bound: the places were chosen knowing where finer patches help. What was made finer is the patch size of chosen surfaces at setup, on the diagnostic arm explicit_total, not on the production composition.
+[C11.b] CORRECT :: At 4 spp some scenes gained about 1.1 dB
+    ev: WL161B section 2, table :: | pillars, floor of 0.5 (middle in 1.22 m) | 35.69 / 37.04 / 37.83 | 17.7 | **36.91 / 38.95 / 40.35** | 18.3 |
+    ev: WL161B section 2, table :: | Dining Room (26 of 53 surfaces, half as wide) | 38.48 | 11.0 to 11.2 | **39.59** | 14.1 |
+    ev: WL161B section 6 :: about 1.1 dB at 4 samples in two scenes of four, more with more samples (2.5 dB at 16), .4 in the third, nothing in the original Spaceship.
+    cond: dB = PSNR gain of frame 0 at 4 samples, no generator on either side: +1.22 (pillars with floor albedo 0.5), +1.11 (Dining Room), +0.35 (pillars). ms = frame in motion at 4 samples, no generator, with the Reconstructor.
+    note: Two of four scenes. Section 6 is labelled the author's own assessment, not a verdict.
+[C11.c] CORRECT :: The original Spaceship showed no real improvement
+    ev: WL161B section 2, table :: | original Spaceship (the same) | 39.84 | 13.9 (one floor) | 39.87 | not measured warm |
+    cond: 4 samples, frame 0, 640 x 360, no generator; +0.03 dB.
+    note: The frame time of the finer variant was not measured warm in this scene.
+[C11.d] CORRECT :: An actual Adaptive Functional State was not implemented
+    ev: WL161B header :: **Measurement only.** Nothing of `coflo/` is changed, C is not built, no criterion was set. Code: canonical, `27b14141`.
+    ev: git diff --stat 27b14141 HEAD -- coflo/ :: coflo/physical/scene_kernel.cu | 51 +; coflo/physical/scene_kernel.py | 11 +; coflo/training/medium_training.py | 60 (commit 4c0b7bd0 only)
+    ev: docs/Architecture.md:66 :: This is the required meaning of the current patch-fitting direction, **not adaptive resolution or mesh-topology segmentation**.
+    note: Still true at HEAD 1622738e. The only per-patch variable resolution in coflo/ is in the chain maps (delta_chains.py:70 "FINEST, COARSEST = 7, 2"), which the camera reads; it is not the functional state.
+[C11.e] CORRECT :: The cost of finding where to refine was not measured
+    ev: WL161B section 1 :: **An upper bound:** C would have to find these places by itself, at every build, and the time for that is not in the numbers.
+    ev: WL161B section 6 :: Its price is the finer places (.6 to 3 ms here) and the search for them, which nobody has measured.
+    note: Measured: the frame time with the finer patches in place. Section 3 only counts the cells a bound would ask for (835), taking a fine trial as the truth; it is not a cost.
+[C11.f] CORRECT :: The connection to the learned Global state was not measured
+    ev: WL161B section 6 :: how the learned Global light, which knows whole patches, gets onto the finer places.
+    ev: WL161B section 2 :: ms: a frame in motion at 4 samples, no generator, with the Reconstructor
+    note: No generator took part in any 161B comparison of patch sizes. The generator appears only in the separate Full HD table of section 5.
+[C12.a] CORRECT :: Selective recomposition had a theoretical saving (WL161, WL158E)
+    ev: docs/worklogs/161_WORKLOG_WHAT_A_SELECTIVE_RECOMPOSITION_COULD_SAVE.md section 3 :: | Dining Room, five groups move | 18.3 | 10.1 | 8.2 | 12.6 % | 325 of 1,602 thousand |
+    ev: WL161 section 3 :: | Spaceship with its generator | 37.5 | 21.1 | 16.4 | 13.0 % | 366 of 639 thousand |
+    ev: docs/worklogs/158E_WORKLOG_THE_FIXED_COST_OF_THE_SPACESHIP.md section 5 :: | Dining Room | 15.7 | 14.3 | 13.7 |
+    ev: WL158E section 5 :: Most of that is gone by sections 2 and 3.
+    cond: WL161: commit 07a6f0b2, 4 samples with the Reconstructor, RTX 5080; a floor with the state not composed at all. WL158E: branch up to f2fd2e95, launches with only the lanes B would leave; search cost not taken off.
+    note: Both are bounds; nothing was built in either. The bound was 8.2 / 16.4 ms (Dining Room / Spaceship with generator) in WL161, but only 1.4 / 0.6 ms on the code B was then built on. WL157 section 3 had given 1.0 ms at most for the Dining Room.
+[C12.b] CORRECT :: In the real implementation the search for changes, irregular memory access and the aggregation of cluster differences cost more
+    ev: docs/worklogs/161A_WORKLOG_ONLY_WHAT_CHANGED_AND_STEPS_BESIDE_EACH_OTHER.md section 3 :: Finding the differences by texel took .26 ms, taking them up by the clusters .54 where the whole sum takes .14, the links .18 in place of .39.
+    ev: WL161A section 3 :: The whole sums are read in order from small tables; the differences are scattered.
+    cond: Dining Room, 4 samples, RTX 5080, development branch wl161a_only_what_changed (from 66f49087).
+    note: The link step itself became cheaper (.18 against .39). By my sum the net is +.26 +.40 -.21 = +.45 ms, which matches the +.34 to +.49 ms measured. The candidate was exact to a provable 8-bit bound, so it failed on time, not on the image.
+[C12.c] CORRECT :: Dining Room: about 15.55 to 15.61 ms as it was against about 15.95 to 16.04 ms for the candidate
+    ev: WL161A section 3 :: The Dining Room at 4 samples took **15.95 and 16.04 ms with it, 15.61 and 15.55 without**.
+    cond: 4 samples, Dining Room by default (512 x 512, five groups moving), RTX 5080. "Without" is the same development code with the option off, not the 16.19 ms of "before" (66f49087).
+    note: Section 3 does not restate resolution or frame count. The values agree with the "one line" runs of section 5 (15.53, 15.57).
+[C12.d] CORRECT :: WL161A section 4 is part of the sparse recomposition failure
+    ev: WL161A section 4 :: the generator's steps took .2 ms more in both scenes, the frames .6 (Dining Room) and 1.6 ms (Spaceship) more than without it.
+    ev: WL161A section 4 :: But c is the small part of the making (.06 to .09 ms of .66 and 1.48 ms), a, which every patch needs, the large one; to list the bins cost more
+    note: It is a different mechanism: making the generator's factor c only for direction bins that have light, not recomposing the state. Built, same numbers, slower, dropped. The quote's "ms" after 1.48 is mine for clarity; the worklog reads "of .66 and 1.48)".
+[C12.e] CORRECT :: Part of the gain WL161A secured comes from running steps in parallel
+    ev: WL161A section 5, table :: | Dining Room | 15.53, 15.57 | 15.21, 15.22 | 14.59 | **14.26** |
+    ev: WL161A section 5, table :: | Spaceship with its generator | 20.43, 20.63 | 19.23, 19.27, 19.62 | 19.32 | **18.36** |
+    ev: coflo/rendering/first_hit.py:142 :: self.of = {name: torch.cuda.Stream(priority=0 if name == "camera" else -1) for name in ("build", "chains", "source", "camera")}
+    cond: ms a frame, medians of 96, 4 samples, RTX 5080, in turns within a run. Columns: one line, camera beside, and the generator, and chains and source. Dining Room 512 x 512; Spaceship 640 x 360.
+    note: Streams: -1.27 to -1.31 ms (Dining Room), -2.07 to -2.27 ms (Spaceship). The code is in the canonical path since merge 27b14141. The gain needs update(view=): "Without a view the relation, chains and source state take as long beside each other".
+[C12.f] WRONG :: Part of the gain WL161A secured comes from sparse recomposition itself
+    ev: WL161A header :: Two ways to reuse more were built, are exact or bounded, and lost time: sections 3 and 4.
+    ev: WL161A header :: **What kind of progress this is:** **Runtime Optimization**, all that is kept of it.
+    ev: git grep -i kept_light -- coflo (no hit); git ls-files :: experiments/coflo161a/dropped/kept_light.py; experiments/coflo161a/dropped/lit_bins_and_tokens_beside.patch
+    ev: docs/Architecture.md:54 :: composed again; no radiance value is carried over but that of the light past the shapes that stand (rows above)
+    note: The reviewer's sentence only asks to tell the two apart; the record gives sparse recomposition a share of zero. The rest of before to now (Dining Room 16.19 to 15.53, Spaceship 21.4 to 20.43 / 20.63 in one line) is host work before the first launch and standing work not done again.
+## REVIEWER_MISREADINGS
+- C12 can be read as a large theoretical saving lost to overhead. The 8.2 / 16.4 ms bound of WL161 belongs to commit 07a6f0b2. Other optimisations (WL158E sections 2 and 3) removed most of what B would have skipped, leaving 1.4 ms (Dining Room) and 0.6 ms (Spaceship) before any search cost when B was built.
+- C12 lists WL158E and WL161 beside WL161A as sources of the failure. Neither built anything; the built-and-dropped candidates are only in WL161A sections 3 and 4, and section 4 is about the generator's factor c, not about recomposing the state.
+- The 15.55-15.61 against 15.95-16.04 ms pair compares one development build with the option on and off. It is not the before and after of WL161A (16.19 to 14.43 ms), which contains no sparse recomposition.
+- C11 says an improvement was confirmed. WL161B is an oracle upper bound on a diagnostic arm without the generator, on frame 0 only. In the Dining Room refining all patches by 0.7 gave nearly the same gain (39.45 dB) at less time (13.7 ms) than the 26 chosen surfaces (39.59 dB, 14.1 ms).
+- The stream gain of WL161A holds only for update(view=) in scenes with maps of the sky, on one card and one driver. LR3 gets almost none of it.
+## DOC_CODE_MISMATCHES
+- WL161A header says "Not merged into Canonical_CoFLO" and WL158E says "Not merged". Both are ancestors of HEAD (merges 27b14141 and 66f49087). True when written, not now.
+- docs/Architecture.md:56 (Order of the steps) does not state that the source-state and camera streams exist only with maps of the sky. Code: first_hit.py:493 "and self.points.sky is not None" and first_hit.py:381-382 "the scene has no environment". The plan ROOM_LIT_BY_LAMPS_FRAME_TIME.md section 2 item 3 does state it.
+- coflo/physical/stages.py:14-15 says "So stages that follow each other add up to the time of the whole". With update(view=) stages in different streams overlap (WL161A section 7 cites `Stages` for this), but the module text, last changed in ef1fa8f8, does not mention it.
+- docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md labels the stage `coupling` as "relation". In code the relation is brought to the poses in stage "update" (first_hit.py:482, 531), while "coupling" is the two couplings of the composition (compose.py:511, 526).
+- The task text expects stage times of our method in WL163. WL163 holds whole-frame times only, plus "Of the 63 ms without OptiX 36 are the light of the lamp". The stage table is in the plan, which is not a worklog and states no commit.
+## NOT_CHECKED
+- No Python, test or render was run (forbidden); stream overlap and all timings are taken from the records and the code text only.
+- Raw data (results/coflo161, coflo161a, coflo162, results/spaceship, C:/Projects/Baseline_Benchmark) is untracked or outside the repository. Numbers trace only to the worklogs, evaluation/161A and 161B summary.json, and evaluation/163/results.csv.
+- evaluation/161, 161A, 161B, 158E and 157 index.html / index.pdf and figures were not opened.
+- Bodies of experiments/coflo161a/dropped/kept_light_and_spots.patch and lit_bins_and_tokens_beside.patch were not read; kept_light.py only to line 40.
+- The commit of the 2027-01-01 stage table is not stated in the plan. I infer coflo/ at 27b14141, because git shows no coflo/ change between it and 4c0b7bd0 (2027-01-01 20:30).
+- Resolution and frame count for WL161 section 3 and WL161A section 3 are not restated there; I matched them to the default 512 x 512 and 640 x 360 runs by their frame times.
+- WL161B's "1,890 of the 8,119 patches": rank.py prints both as patches added ("%d patches more (all: %d)"); the worklog sentence does not say so.
+- The bodies in cluster_relation.py / coupling_kernel.py behind "what stands or has no direction is not done again" were not read; only the commit 689e608b file list.
+- WL129 and WL124 (earlier adaptive-resolution records) were not read beyond the plan's status line.
+- experiments/camera_sample_cost pilots (2027-01-01) were not read. Their only numbers seen are in commit message 7a20b6ff (Full HD Spaceship, 4 spp: 45.50 against 44.90 ms), which is experimental and not canonical.
+- A Reconstructor stage time is not recorded anywhere I read. The .93 to .98 ms figures are my subtraction of results.csv rows.
+## DESIGN FACTS
+Q: Q1. WL161B: what exactly was made finer
+A: The patches, by per-surface patch size at setup; not the lattice of a state inside a patch. Spaceship scenes: the floor was cut into two meshes, the middle 12.2 m and the rest, and the middle got its own patch size (5 m down to 2.44, 1.22, 0.61 m). Dining Room: 26 of 53 surfaces got patches half as wide. Section 3 separately counts how a quadtree of cells (5 x 5 bilinear nodes each) would cut the floor's middle under a half-step 8-bit bound: 835 cells from 1.52 to 0.19 m. That is a count from leaves.py, not a build.
+   src: WL161B sections 1 to 3; experiments/coflo161b/cut_in.py:20; experiments/coflo161b/dining_sizes.py:13-20; experiments/coflo161b/leaves.py:1-2
+Q: Q1. How the places were chosen, and whether the learned Global state took part
+A: With knowledge of the error. Spaceship: by hand, where ship and pillars stand. Dining Room: surfaces ranked by the measured drop of squared image error per added patch against the path-traced reference (rank.py), keeping those that make 80 % of the gain. The learned Global state took no part: every run used explicit_total(orders=16) with no generator.
+   src: WL161B section 1: "By trials that already know where finer patches help."; experiments/coflo161b/rank.py:1; experiments/coflo161b/orders_in.py:10
+Q: Q1. Scenes, gains at 4 spp, and which costs were measured
+A: PSNR of frame 0 at 4 samples, present to finer: pillars with floor 0.5: 35.69 to 36.91 dB (17.7 to 18.3 ms); pillars: 38.07 to 38.42 (17.5 to 18.3 ms); original Spaceship: 39.84 to 39.87 (13.9 ms, finer not measured warm); Dining Room: 38.48 to 39.59 (11.0-11.2 to 14.1 ms). Measured: frame time with the finer patches. In the Dining Room uniform refinement was no dearer: all patches x 0.7 gave 39.45 dB at 13.7 ms, x 0.5 gave 39.70 dB at 17.6 ms; the 26 surfaces mostly move and cost 1.5 us a patch against .8. Not measured: the search, the cost of a bound, the learned state on finer places, motion (PSNR is frame 0 only).
+   src: WL161B section 2 table and bullets; WL161B section 6
+Q: Q1. Other adaptive-resolution records and code
+A: WL161B is not the only record. WL129 (Adaptive Patch Fitting) is closed and not adopted: "APF-H1 CONTRACT_FAILED, APF-H2 CONTRACT_FAILED, APF-H3 NOT_SUPPORTED". Architecture excludes adaptive resolution from the patch-fitting contract. In canonical code only the chain maps have a per-patch level (2^2 to 2^7 cells, by 32 arrivals a node and a noise test on detail).
+   src: docs/plans/ADAPTIVE_SPATIAL_CARRIER_WL129.md:3; docs/Architecture.md:66; coflo/transport/delta_chains.py:70-71, 583-589
+Q: Q2. The bound estimated in WL161 and its later values
+A: WL161 (07a6f0b2, 4 samples, Reconstructor): at most 8.2 of 18.3 ms (Dining Room, five groups), 7.8 of 17.6 (one lamp), 16.4 of 37.5 (Spaceship with generator), 4.7 of 23.9 (without). Expected after the share of new links: 5 to 6, 5 and 2 ms, labelled estimates. Image no obstacle (82 to 107 dB against the full composition). With the existing kernels the Dining Room got slower: 18.5 to 19.5 ms against 18.3. WL158E re-measured on its own code: Dining Room 15.7 whole, 14.3 B at most; Spaceship 21.4, 20.8.
+   src: WL161 sections 3 to 6; WL158E section 5; WL157 section 3
+Q: Q2. What WL161A built, its numbers, what stayed and what was dropped
+A: Built and dropped: (1) kept differences per cluster and link (KeptLight), Dining Room 15.95 / 16.04 ms against 15.61 / 15.55; reason: scattered differences against ordered small tables. (2) factor c only for lit bins: +.6 ms Dining Room, +1.6 ms Spaceship; reason: c is the small part, listing bins costs more. Kept and merged (27b14141): streams (Dining Room 15.53 / 15.57 to 14.26; Spaceship 20.43 / 20.63 to 18.36); poses sent as arrays (1.33 to .85 ms Spaceship, .69 to .56 Dining Room); camera sent off while the host waits for covered points (.33 ms); standing or direction-free work not repeated (no separate ms). Totals, 4 samples: Dining Room 16.19 to 14.43; Spaceship 21.4 to 18.4 with generator, 16.2 to 13.5 without. The Dining Room "now" also carries the 141B partition and weights.
+   src: WL161A sections 1, 3, 4, 5; evaluation/161A/summary.json "steps"; experiments/coflo161a/dropped/kept_light.py:1-20
+Q: Q3. Dining Room: latest stage times of a dynamic frame
+A: 512 x 512, 4 samples, RTX 5080, 2027-01-01, development motion, medians of 50, all groups moving, generator on, steps by update() without a view so they follow each other (ms): update (poses, scene for kernels, relation's rays) 3.3; source 1.8; coupling 3.9; responses 0.9; generator 0.7; geometry, chains, assembling 1.4; build by the clock 12.2; image 3.0; frame by update(view=) 13.6. Sealed motion (coflo 27b14141): 14.89 with generator and Reconstructor, 13.96 without denoiser, 10.32 / 11.28 without generator. The Reconstructor has no stage of its own; the row difference is .93 ms (my subtraction).
+   src: docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md section 2 table; WL163 section 7; evaluation/163/results.csv rows dining,ours / ours_raw / ours_plain
+Q: Q3. Original Spaceship: latest times
+A: No stage table exists after WL158E / 161A. 640 x 360, 4 samples, RTX 5080, whole frame: sealed motion 19.21 ms (generator, Reconstructor), 18.25 without denoiser, 13.51 / 14.40 without generator (27b14141); development motion 18.4 / 13.5 (def1a9d5). Pieces: camera, 4 samples, two directions, awaited 3.90 ms; chain walk 1.05 ms (f2fd2e95); making the factors 1.48 ms; host before the first launch .85 ms; about .7 ms a sample; generator costs 4.9 ms a frame (WL162). Full HD (27b14141): 22.9 / 29.5 / 44.4 ms at 1 / 2 / 4 samples without generator, 27.8 / 33.8 / 47.2 with; 7 ms a sample.
+   src: WL163 section 7; evaluation/163/results.csv rows ship,ours*; WL161A sections 1, 4, 5; WL158E sections 1, 2; WL162 line 47; WL161B section 5
+Q: Q3. LR3 and BMW27
+A: LR3, 640 x 360, 7,152 patches, 4 samples, RTX 5080, 2027-01-01, with / without generator (ms): source 35.6 / 32.8; update 9.6 / 9.6; coupling 7.9 / 3.6; responses 3.4 / 1.2; generator 1.5 / -; geometry, chains, assembling 2.3 / 1.5; build 60.0 / 48.2; image 2.7 / 2.6; frame by update(view=) 62.6 / 50.7. Sealed: 62.78 / 50.62 raw, 64.05 through OptiX. No Reconstructor. BMW27: no dynamic frame or stage time found ("BMW27 not measured").
+   src: docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md sections 1, 2; WL163 sections 6, 7; docs/worklogs/140B_WORKLOG_MOVED_OBJECTS_IN_THE_FAST_PATH_AND_TRAINING_ON_MANY_PLACEMENTS.md:212
+Q: Q3. Which steps overlap, so that their times must not be added
+A: With update(view=), all on kernels, and maps of the sky: four streams, build (relation and composition), chains, source, camera; the camera starts after chains and source. The generator's tokens and factors have their own stream beside the first response and first coupling, with or without a view. Covered points are asked in a further stream. Without a view all is one line. Without an environment (LR3) source state and camera are not beside the build; only the chains have a line. Evidence: Dining Room 12.2 + 3.0 > 13.6; LR3 60.0 + 2.7 = 62.7 against 62.6.
+   src: coflo/rendering/first_hit.py:142, 463-465, 489, 493-495, 505, 518; coflo/transport/kept_factors.py:115-129; coflo/transport/exposure.py:322; WL161A section 7: "their sum is more than the frame"
+Q: Q4. What WL148A, 152, 157, 158E and 161A already removed
+A: WL148A: Dr.Jit kernel recording at every launch (CUDA C++ by NVRTC, own OptiX programs); host waits 82-110 to 4 a build; read-backs of known sizes; stage sync (events). WL152: a build waits for nothing (launch width from the last build plus an eighth, checked once); relation rays sent before host preparation; double-precision addresses. WL157: kernel call a quarter cheaper for the host; one kernel for the learned state's coefficients; tensor cores for tokens. WL158E: OptiX 8 context, hit objects, rays sorted (camera 6.68 to 3.90 ms, walk 1.84 to 1.05); addresses from the hit (.68 ms); joins in fewer launches. WL161A: streams; poses as arrays; camera sent during the wait for covered points.
+   src: WL148A sections 2 to 4; WL152 section 2 items 4 to 6; WL157 section 2; WL158E sections 2, 3; WL161A section 5
+Q: Q4. What the records name as still left, and what was tried without gain
+A: Left: host time before the first launch .6 to .9 ms and the launches of the generator's networks (WL161A section 7); a build is "some 200 launches, many of them small"; the host waits for the device twice for covered points; LR3's update 9.6 ms "not looked at yet" and 7.7 ms more if Mitsuba's scene is moved along; poses compared exactly (a 1.5e-13 m rounding cost 10 ms); light samples of all launches kept until the device is waited for; 5.9 to 6.3 GB reserved with streams. No gain: tensor cores for all products (couplings slower); leaving out patches the camera does not read in the last coupling; fewer senders with existing kernels. WL157 found the device does not wait for the host: the idle 2 ms lie between some 650 pieces.
+   src: WL161A sections 5, 7; coflo/transport/exposure.py:300; docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md section 2; WL161 addendum; WL157 section 3; docs/worklogs/155A_WORKLOG_THE_RECONSTRUCTOR_BY_DEFAULT.md:79
