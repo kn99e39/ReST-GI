@@ -6,7 +6,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parent / "coflo156"), str(HERE.parent / "coflo158")]
 from report156 import STYLE, plt, print_pdf, table                      # noqa: E402
 from measures import measures, shown                                    # noqa: E402
-LOG = "docs/worklogs/178_WORKLOG_PAIR_TABLES_HELD_SPARSE_SAVE_THEIR_MEMORY_AND_COST_LR3_THREE_MILLISECONDS_A_FRAME.md"
+LOG = "docs/worklogs/178_WORKLOG_PAIR_TABLES_HELD_SPARSE_SAVE_THEIR_MEMORY_AND_COST_ONE_TO_THREE_MILLISECONDS_A_FRAME.md"
 TITLE = dict(lr3="Living Room 3", pillars="Spaceship among pillars", dining="Dining Room", bmw27="BMW27")
 WAYS = dict(dense="dense tables (the default)", sparse="sparse pairs", exact="control: dense tables, products in full float32")
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Path); ap.add_argument("--commit", required=True); ap.add_argument("--log", default=LOG); a = ap.parse_args(); out = a.out; out.mkdir(parents=True, exist_ok=True)
@@ -186,6 +186,27 @@ for i, s in enumerate(scenes):
     fig.colorbar(h, ax=axes, orientation="horizontal", fraction=.02, pad=.03, aspect=80, extend="both").set_label("difference of the shown images, 0 to 1 (sRGB), mean of the colours; one scale in all panels and all figures")
     f = f"0{i + 1}_{s}_dense_against_sparse_arrangement_{k}.png"; fig.savefig(out / f, dpi=75, bbox_inches="tight"); plt.close(fig)
     figs.append((f, f"{TITLE[s]}, arrangement {k} of the measured motion, {d.shape[1]} x {d.shape[0]}" + (f", shown with white at {white:.2f}" if white != 1 else "") + ". The patches are the same in all arms."))
+# ---------------------------------------------------------------------------------------------------- the first form of the sparse update (before a006aca2): the defect that the control arm found, kept as evidence
+first = [O / "frames_lr3_first_sparse_sparse_0.npz", O / "first/frames_lr3_dense_0.npz", O / "first/frames_lr3_exact_0.npz", O / "first/frames_lr3.json"]
+if all(f.is_file() for f in first):
+    src += first
+    sp0, d0, x0 = (np.load(f) for f in first[:3])
+    white = float(np.percentile(f64(d0["dense_0_0"]), 99.5)); look = lambda x: shown(f64(x) / white)
+    rel = lambda x, y: float(np.linalg.norm(f64(x) - f64(y)) / np.linalg.norm(f64(y)))
+    old_rows = {r["arm"]: r for r in json.loads(first[3].read_text())}
+    summary["lr3_first_form"] = dict(sparse_dense={k: dict(relative_l2=rel(sp0[f"sparse_0_{k}"], d0[f"dense_0_{k}"]), largest=float(np.abs(f64(sp0[f"sparse_0_{k}"]) - f64(d0[f"dense_0_{k}"])).max())) for k in (0, 5, 9)},
+                                     control_dense={k: dict(relative_l2=rel(x0[f"exact_0_{k}"], d0[f"dense_0_{k}"]), largest=float(np.abs(f64(x0[f"exact_0_{k}"]) - f64(d0[f"dense_0_{k}"])).max())) for k in (0, 5, 9)},
+                                     rows={a: {q: r.get(q) for q in ("ms_4", "ms_1", "tokens_ms", "renewed")} | dict(peak_gib=r["peaks"]["images"]["allocated"], renewed_a_build=mean(r["renewed_a_build"])) for a, r in old_rows.items()})
+    d, sp, x = look(d0["dense_0_0"]), look(sp0["sparse_0_0"]), look(x0["exact_0_0"])
+    panels = [("the FIRST form of the sparse update - dense (launch of 20:40)", sp - d), ("the same, ten times enlarged", 10 * (sp - d)), ("the control of that launch - dense, ten times enlarged", 10 * (x - d))]
+    fig, axes = plt.subplots(1, 3, figsize=(17, 1.6 + 5.7 * d.shape[0] / d.shape[1]), gridspec_kw=dict(wspace=.02))
+    for ax, (t, v) in zip(axes, panels):
+        h = ax.imshow(v.mean(2), interpolation="nearest", cmap="RdBu_r", vmin=-SCALE, vmax=SCALE); ax.set_title(t, loc="left", fontsize=10.5); ax.set_xticks([]), ax.set_yticks([])
+    fig.colorbar(h, ax=axes, orientation="horizontal", fraction=.04, pad=.05, aspect=80, extend="both").set_label("difference of the shown images, 0 to 1 (sRGB), mean of the colours; the scale of all figures")
+    f = f"0{len(figs) + 1}_lr3_first_form_of_the_sparse_update_against_dense.png"; fig.savefig(out / f, dpi=75, bbox_inches="tight"); plt.close(fig)
+    e = summary["lr3_first_form"]
+    figs.append((f, f"Living Room 3, arrangement 0: the defect of the first form of the sparse update, which the control arm told apart from the tensor cores' rounding (relative L2 {e['sparse_dense'][0]['relative_l2']:.1e} against "
+                    f"{e['control_dense'][0]['relative_l2']:.1e} of the control). It is repaired (a006aca2): the figure of Living Room 3 above is of the form in force."))
 if images:
     tb += ("<h2>The image: relative L2 of the difference (largest difference of a pixel, radiance), the same random numbers in every arm (128 samples, no Reconstructor)</h2>"
            + table(["", "sparse - dense", "dense - dense (two processes)", "sparse - sparse (two processes)", "sparse - control", "control - dense", "brightest pixel", "PSNR against path tracing, dB"], images))
