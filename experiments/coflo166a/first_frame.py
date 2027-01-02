@@ -1,4 +1,4 @@
-"""first_frame.py MODE OUT ARM ORDER [SPP]: worklog 166A: LR3 (the scene of worklogs 163 and 166: scene_lr3_shelf.xml, carrier and generator of results/coflo140d/shelf; 640 x 360, the generator, no Reconstructor) when a
+"""first_frame.py MODE OUT ARM ORDER [SPP [stay]]: worklog 166A: LR3 (the scene of worklogs 163 and 166: scene_lr3_shelf.xml, carrier and generator of results/coflo140d/shelf; 640 x 360, the generator, no Reconstructor) when a
 thing that stood begins to move. With the lamp's light kept (the default since worklog 166) the light past the shapes that stand is then gathered again (StandingLight: 8 passes at once, one more a build up to 64).
 
   ARM     kept (the default) | anew (sky=None: every point asks the lamp at every build) | anew1 (sky=None, seed=1 of the renderer) | guarded (kept, with a trial patched in from outside: the kept rays skip
@@ -9,7 +9,9 @@ thing that stood begins to move. With the lamp's light kept (the default since w
           builds. One first frame a thing a process: that is why every order and number of samples is a process of its own.
           look: the same run without a clock. At frames 1, 2, 8, 32, 70 of every thing: the image without camera noise (16 x 16 samples, the same numbers of the camera in every arm) and the source state asked once
           more (flux a patch and a direction bin; as experiments/coflo166/same_light.py, with the chains' unread patches). An asking more is a pass more of the gathering: the passes at each are in OUT.json.
-          With ARM anew: the state as the mean of 24 askings with other numbers, and each of them (what one asking is off by)."""
+          With ARM anew: the state as the mean of 24 askings with other numbers, and each of them (what one asking is off by).
+  stay    a thing that has had its turn stays where its last frame left it (step 8 of its motion) in place of going back to where the scene has it: so nothing but the new thing changes its place in the
+          first frame of the next thing."""
 import json, os, sys, time
 from pathlib import Path
 M = "C:/Projects/ReST-GI"
@@ -18,7 +20,7 @@ from first import ROOT, helper, device_gb                               # (first
 helper("coflo140", "coflo140c")
 from scene import *                                                     # noqa: E402,F401,F403
 import generators as G                                                  # noqa: E402
-MODE, OUT, ARM, ORDER = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4].split(","); SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 4
+MODE, OUT, ARM, ORDER = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4].split(","); SPP = int(sys.argv[5]) if len(sys.argv) > 5 else 4; STAY, had = len(sys.argv) > 6 and sys.argv[6] == "stay", []
 HOW = dict(kept={}, guarded={}, anew=dict(sky=None), anew1=dict(sky=None, seed=1))[ARM]; LOOK, FINE, ASKED = (1, 2, 8, 32, 70), [1000 + 7 * j for j in range(16)], 24
 assert Path(sys.modules["coflo"].__file__).resolve().is_relative_to(ROOT)
 s = Scene("lr3").compile(); s.place({}); G.bodies(s.objects); sync, now = torch.cuda.synchronize, time.perf_counter
@@ -30,8 +32,9 @@ rest = {n: np.eye(4) for d in MOVES["lr3"]["groups"].values() for n in d["shapes
 def place(thing=None, k=0, mitsuba=False):
     """The thing at step k of its motion (1 to 12, then again from 1); everything else where the scene has it."""
     poses, j = dict(rest), 1 + (k - 1) % 12
-    if thing == "sofa": poses.update(s.poses({"sofa": ([0, 0, -.01 * j], 0.)}))
-    if thing == "table": poses.update(s.poses({"table": ([0, 0, 0], 2. * j)}))
+    for what, at in [*((q, 1 + 79 % 12) for q in had if STAY and q != thing), (thing, j)]:
+        if what == "sofa": poses.update(s.poses({"sofa": ([0, 0, -.01 * at], 0.)}))
+        if what == "table": poses.update(s.poses({"table": ([0, 0, 0], 2. * at)}))
     if thing == "lamp": rest[lamp[0]] = np.eye(4); poses[lamp[0]] = np.array([[1, 0, 0, .01 * j], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.]])
     s.adapter.place(s.carrier, poses, mitsuba=mitsuba)
 
@@ -43,7 +46,7 @@ if ARM == "guarded":                                                    # a tria
 place(mitsuba=True)
 r = FirstHitRenderer(s.adapter, s.carrier, s.operators, s.spatial, model, (s.features, s.frame), clusters=True, reconstructor=None, **HOW); p = r.points
 passes = lambda: None if p.standing is None else int(p.standing.count)
-row = dict(mode=MODE, arm=ARM, order=ORDER, spp=SPP, patches=int(s.carrier.NP), lamp=lamp[0], two_parts=p.sky is not None, standing=p.standing is not None, points_a_build=int(sum((p.side // k) ** 2 for k in p.step)), points=int(s.carrier.NP) * int(p.cells),
+row = dict(mode=MODE, arm=ARM, order=ORDER, stay=STAY, spp=SPP, patches=int(s.carrier.NP), lamp=lamp[0], two_parts=p.sky is not None, standing=p.standing is not None, points_a_build=int(sum((p.side // k) ** 2 for k in p.step)), points=int(s.carrier.NP) * int(p.cells),
            coflo=str(Path(sys.modules["coflo"].__file__).resolve()), phases={})
 say(MODE, ARM, ORDER, f"{SPP} sample(s) | two parts:", row["two_parts"], "| standing light:", row["standing"], "| points a build", row["points_a_build"], "of", row["points"], "| the lamp:", lamp[0], "|", r.unmapped or "-")
 moving = lambda: [str(r.tracer.shape_ids[q]) for q in r.tracer.loose]
@@ -89,7 +92,7 @@ for thing in ORDER:
         e["error"] = dict(frame=len(e["passes"]) + 1, kind=type(x).__name__, text=str(x)[:300], where=[f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in traceback.extract_tb(x.__traceback__)[-4:]])
         say(f"{ARM}, {thing} begins to move: THE RENDERER STOPS at frame {e['error']['frame']}: {e['error']['kind']}: {e['error']['text']} | {e['error']['where']}")
         json.dump(row, open(OUT.with_suffix(".json"), "w"), indent=1); break
-    e["moving"] = moving()
+    e["moving"] = moving(); had.append(thing)
     if MODE == "time":
         t = e["ms"]; e.update(first=t[0], gathering=float(np.median(t[1:56])), settled=float(np.median(t[60:])), slowest_later=float(np.max(t[1:])))
         say(f"{ARM}, {thing} begins to move ({SPP} sample(s)): first frame {t[0]:.1f} ms, second {t[1]:.1f}, frames 2 to 56 median {e['gathering']:.1f}, frames 61 to 80 median {e['settled']:.1f}; passes after frame 1: {e['passes'][0]}, at the end {e['passes'][-1]}; moving shapes {len(e['moving'])}")

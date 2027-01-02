@@ -24,3 +24,8 @@ echo "100 $A/lego_every.log coflo166a/lego_light.py every $A/lego_every" > $A/li
 { f 100 look kept $S; t 80 test_coflo_kernel_camera; t 45 test_coflo_representatives; f 75 time guarded $S A 4; f 100 look guarded $S; echo "90 $A/lego_every.log coflo166a/lego_light.py every $A/lego_every"
   echo "45 $A/lego_anew_75.log coflo166a/lego_light.py anew $A/lego_anew_75 .75 short"; echo "45 $A/lego_kept_75b.log coflo166a/lego_light.py kept $A/lego_kept_75b .75 short"; } > $A/lists/g.txt
 echo "g: $(awk '{s+=$1} END {print s}' $A/lists/g.txt) s in $(wc -l < $A/lists/g.txt) runs"
+# h  (23:03) LR3: look kept in the order table, sofa, lamp: is what the first frame of the table shows in the order sofa, table, lamp the table's, or that of the second thing to begin
+{ f 100 look kept $T B; } > $A/lists/h.txt
+# i  (01-03 01:00) LR3, order table, sofa with "stay": the table stays where its last frame left it when the sofa begins. Is the one frame in which the image of the default differs (the first frame of the
+#    second thing, list h) there when nothing but the new thing changes its place in it? All three arms, since these placements have no image yet.
+for arm in kept anew anew1; do echo "$([ $arm = kept ] && echo 75 || echo 90) $A/lr3_look_${arm}_stay.log coflo166a/first_frame.py look $A/lr3_look_${arm}_stay $arm table,sofa 4 stay"; done > $A/lists/i.txt

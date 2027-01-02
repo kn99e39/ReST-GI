@@ -99,6 +99,14 @@ if T:
             if "error" in e: stops.append([thing, r["spp"], ARMS[r["arm"]], name, f"frame {e['error']['frame']}: {e['error']['kind']}: {e['error']['text']} ({'; '.join(e['error']['where'][-2:])})"])
             if "first" not in e: continue
             S.setdefault((thing, r["spp"], r["arm"]), []).append(dict(run=name, begins_as=place_ + 1, first=e["first"], second=e["ms"][1], gathering=e["gathering"], settled=e["settled"], passes_first=e["passes"][0], passes_last=e["passes"][-1], steps_first=e.get("steps_1"), steps_last=e.get("steps_80"), rest=r["rest"]["ms"]))
+    for name, r in T.items():
+        for thing in r["order"]:
+            if thing not in r["phases"] and not any("error" in e for e in r["phases"].values()):
+                stops.append([thing, r["spp"], ARMS[r["arm"]], name, "the process ended at this thing's first frame with the same error (the trace is in the run's log; this run was made before the script caught the stop)"])
+    for q in ("kept", "kept_B"):
+        if (O / f"lr3_look_{q}.json").is_file():
+            for thing, e in json.loads((O / f"lr3_look_{q}.json").read_text(encoding="utf8"))["phases"].items():
+                if "error" in e: stops.append([thing, "-", ARMS["kept"], f"look_{q}", f"frame {e['error']['frame']}: {e['error']['kind']}: {e['error']['text']} ({'; '.join(e['error']['where'][-2:])})"])
     for (thing, spp, arm), runs in sorted(S.items(), key=lambda x: (x[0][1] != 4, ("sofa", "table", "lamp").index(x[0][0]), x[0][2] != "kept")):
         for q in runs:
             rows.append([thing, spp, ARMS[arm], f"{q['begins_as']}.", f"{q['first']:.1f}", f"{q['second']:.1f}", f"{q['gathering']:.1f}", f"{q['settled']:.1f}", f"{q['passes_first']} .. {q['passes_last']}" if q["passes_first"] is not None else "-",
@@ -131,7 +139,9 @@ if T:
         for ax, thing in zip(np.atleast_1d(axes), things):
             for arm, colour in (("anew", "#c0392b"), ("kept", "#3b6fb6")):
                 ms = four[arm]["phases"].get(thing, {}).get("ms", []); ax.plot(range(1, len(ms) + 1), ms, color=colour, lw=1.4, marker="o", ms=2.5, label=ARMS[arm])
-                if "error" in four[arm]["phases"].get(thing, {}): ax.annotate(f"{ARMS[arm]}:\nthe renderer stops at the first frame", (.35, .55), xycoords="axes fraction", color=colour, fontsize=10)
+                if arm == "kept" and ("error" in four[arm]["phases"].get(thing, {}) or thing not in four[arm]["phases"]): ax.annotate(f"{ARMS[arm]}:\nthe renderer stops at the first frame", (.35, .55), xycoords="axes fraction", color=colour, fontsize=10)
+            if "guarded" in four and thing == "lamp" and "ms" in four["guarded"]["phases"].get(thing, {}):
+                ms = four["guarded"]["phases"][thing]["ms"]; ax.plot(range(1, len(ms) + 1), ms, color="#3b6fb6", lw=1.2, ls="--", label="kept, with a guard patched in from outside (a trial)"); ax.legend(fontsize=8, loc="upper right")
             ax.axvline(57, color="#999999", lw=.8, ls=":"); ax.set_yscale("log"); ax.set_title(f"the {thing} begins to move", loc="left", fontsize=11.5); ax.set_xlabel("frame after it began (dotted: 64 passes gathered)"); ax.grid(alpha=.25, which="both")
         np.atleast_1d(axes)[0].set_ylabel("ms a frame, 4 samples (logarithmic)"); np.atleast_1d(axes)[0].legend(fontsize=9)
         f = "03_lr3_frame_times_after_a_thing_begins_to_move.png"; fig.savefig(out / f, dpi=80, bbox_inches="tight"); plt.close(fig)
@@ -147,6 +157,11 @@ if all(q in K for q in THREE):
             if arm == "guarded" and key in Z["kept"].files: continue        # (the guard changes nothing while a lamp stands: only what the default cannot do is shown of it)
             e, n = apart(Z[arm][key], Z["anew"][key]), apart(Z["anew1"][key], Z["anew"][key]); summary["lr3_image"][f"{key}, {arm}"] = dict(kept=e, noise=n, passes=K[arm]["phases"][thing]["passes"][int(k) - 1])
             rows.append([thing + (" (the trial with a guard)" if arm == "guarded" else ""), k, summary["lr3_image"][f"{key}, {arm}"]["passes"], *cells(e), *cells(n)])
+    if (O / "lr3_look_kept_B.npz").is_file():                          # the other order: the placements of a thing's frames are the same, so the arm that asks anew of the first order is what it is held against
+        KB, ZB = read("lr3_look_kept_B.json"), np.load(O / "lr3_look_kept_B.npz"); src.append(O / "lr3_look_kept_B.npz")
+        for key in ZB.files:
+            thing, k = key.split("_"); e, n = apart(ZB[key], Z["anew"][key]), apart(Z["anew1"][key], Z["anew"][key]); summary["lr3_image"][f"{key}, kept, order table, sofa, lamp"] = dict(kept=e, noise=n, passes=KB["phases"][thing]["passes"][int(k) - 1])
+            rows.append([thing + " (order table, sofa, lamp)", k, KB["phases"][thing]["passes"][int(k) - 1], *cells(e), *cells(n)])
     tb += "<h2>Living Room 3: the image of these frames, the light kept against every point anew, beside what two askings differ by (256 samples, the same numbers of the camera)</h2>" + table(
         ["thing that began to move", "frame after it began", "passes of the light that stands", "kept / anew: light", "pixels, %", "blocks of 8 x 8, %", "shown, dB", "largest block, shown range", "anew seed 1 / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block"], rows)
     for i, key in enumerate(("sofa_1", "table_1", "lamp_1")):
@@ -156,6 +171,27 @@ if all(q in K for q in THREE):
         panels(f"0{4 + i}_lr3_first_frame_of_the_{thing}{'' if arm == 'kept' else '_trial_with_a_guard'}.png", [("every point anew (sky=None), 256 samples", shown(n), None), (f"{what}: the first frame after the {thing} began to move", shown(k), None),
                ("kept - every point anew", shown(k) - shown(n), 1), ("every point anew with seed 1 - every point anew (what two askings differ by)", shown(n1) - shown(n), 1),
                ("kept - every point anew, ten times enlarged", 10 * (shown(k) - shown(n)), 1), ("seed 1 - every point anew, ten times enlarged", 10 * (shown(n1) - shown(n)), 1)], f"Living Room 3, the first frame after the {thing} began to move, 640 x 360. No path-traced image of these placements was made.", size=(17, 15.5))
+    if (O / "lr3_look_kept_B.npz").is_file():                          # the first frame of the thing that begins SECOND in the other order (another thing goes back to its place in that frame)
+        key = f"{KB['order'][1]}_1"; thing = key.split("_")[0]; k, n, n1 = f64(ZB[key]), f64(Z["anew"][key]), f64(Z["anew1"][key])
+        panels(f"07_lr3_first_frame_of_the_{thing}_when_it_begins_second.png", [("every point anew (sky=None), 256 samples", shown(n), None), (f"the lamp's light kept (the default): the first frame after the {thing} began to move, as the second thing", shown(k), None),
+               ("kept - every point anew", shown(k) - shown(n), 1), ("every point anew with seed 1 - every point anew (what two askings differ by)", shown(n1) - shown(n), 1),
+               ("kept - every point anew, ten times enlarged", 10 * (shown(k) - shown(n)), 1), ("seed 1 - every point anew, ten times enlarged", 10 * (shown(n1) - shown(n)), 1)],
+               f"Living Room 3, order {', '.join(KB['order'])}: the first frame after the {thing} began to move; in this frame the {KB['order'][0]} goes back to where the scene has it. 640 x 360. No path-traced image of these placements was made.", size=(17, 15.5))
+    if all((O / f"lr3_look_{arm}_stay.npz").is_file() for arm in THREE):     # "stay": the thing that moved before stays where its last frame left it, so only the new thing changes its place in its first frame
+        KS = {arm: read(f"lr3_look_{arm}_stay.json") for arm in THREE}; ZS = {arm: np.load(O / f"lr3_look_{arm}_stay.npz") for arm in THREE}; src += [O / f"lr3_look_{arm}_stay.npz" for arm in THREE]; rows = []; summary["lr3_stay"] = dict(order=KS["kept"]["order"])
+        first = KS["kept"]["order"][0]
+        if (O / "lr3_look_kept_B.npz").is_file():                       # a check of the run: the first thing's frames are those of the other order's first thing (the same placements, the same run up to there)
+            summary["lr3_stay"]["first thing against list h"] = {key: apart(ZS["kept"][key], ZB[key]) for key in ZS["kept"].files if key.startswith(first) and key in ZB.files}
+        for key in ZS["kept"].files:
+            thing, k = key.split("_"); e, n = apart(ZS["kept"][key], ZS["anew"][key]), apart(ZS["anew1"][key], ZS["anew"][key]); summary["lr3_stay"][key] = dict(kept=e, noise=n, passes=KS["kept"]["phases"][thing]["passes"][int(k) - 1])
+            rows.append([thing, "1st" if thing == first else "2nd", k, summary["lr3_stay"][key]["passes"], *cells(e), *cells(n)])
+        tb += (f"<h2>Living Room 3, order {', '.join(KS['kept']['order'])}, the thing that moved before stays where its last frame left it: the image, the light kept against every point anew, beside what two askings differ by</h2>" + table(
+            ["thing that began to move", "begins as", "frame after it began", "passes of the light that stands", "kept / anew: light", "pixels, %", "blocks of 8 x 8, %", "shown, dB", "largest block, shown range", "anew seed 1 / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block"], rows))
+        key = f"{KS['kept']['order'][1]}_1"; thing = key.split("_")[0]; k, n, n1 = f64(ZS["kept"][key]), f64(ZS["anew"][key]), f64(ZS["anew1"][key])
+        panels(f"08_lr3_first_frame_of_the_{thing}_as_the_second_thing_while_the_{first}_stays.png", [("every point anew (sky=None), 256 samples", shown(n), None), (f"the lamp's light kept (the default): the first frame after the {thing} began to move, as the second thing", shown(k), None),
+               ("kept - every point anew", shown(k) - shown(n), 1), ("every point anew with seed 1 - every point anew (what two askings differ by)", shown(n1) - shown(n), 1),
+               ("kept - every point anew, ten times enlarged", 10 * (shown(k) - shown(n)), 1), ("seed 1 - every point anew, ten times enlarged", 10 * (shown(n1) - shown(n)), 1)],
+               f"Living Room 3, order {', '.join(KS['kept']['order'])}: the first frame after the {thing} began to move, while the {first} stays where its last frame left it (nothing but the {thing} changes its place in this frame). 640 x 360. No path-traced image of these placements was made.", size=(17, 15.5))
     if (O / "lr3_look_kept_states.npz").is_file() and (O / "lr3_look_anew_states.npz").is_file():
         A, B = dict(np.load(O / "lr3_look_kept_states.npz")), np.load(O / "lr3_look_anew_states.npz"); src += [O / "lr3_look_kept_states.npz", O / "lr3_look_anew_states.npz"]; rows = []; summary["lr3_state"] = {}; trial = set()
         if (O / "lr3_look_guarded_states.npz").is_file():
@@ -168,13 +204,26 @@ if all(q in K for q in THREE):
                 e[name] = dict(patches=int(on.sum()), light=float(x[on].sum() / mean[on].sum()), kept=off(x, mean, on), kept_by_bin=off(f64(A[key]), f64(B[key + "|bins"]), on), one_anew=float(np.median(single)), one_anew_most=float(np.max(single)), mean_noise=float(np.median(single) / np.sqrt(len(ys))))
             summary["lr3_state"][key] = e; w, m = e["what stands"], e["the thing" if thing != "lamp" else "the sofa and the table"]
             rows.append([thing + (" (the trial with a guard)" if key in trial else ""), k, e["passes"], w["patches"], f"{w['light']:.4f}", f"{w['kept']:.2f}", f"{w['one_anew']:.2f} ({w['one_anew_most']:.2f})", m["patches"], f"{m['light']:.4f}", f"{m['kept']:.2f}", f"{m['one_anew']:.2f} ({m['one_anew_most']:.2f})"])
+        if (O / "lr3_look_kept_B_states.npz").is_file():                # the other order, held against the same askings anew (the placements of a thing's frames are the same)
+            AB = np.load(O / "lr3_look_kept_B_states.npz"); src.append(O / "lr3_look_kept_B_states.npz")
+            for key in [q for q in AB.files if q not in ("stands", "sofa", "table")]:
+                thing, k = key.split("_"); x, ys = f64(AB[key]).sum(1), f64(B[key]); mean = ys.mean(0); lit = mean > 1e-4 * mean.max(); e = dict(passes=KB["phases"][thing]["look"][k]["state_passes"], trial=False, order=KB["order"])
+                for name, on in (("what stands", lit & AB["stands"]), ("the thing", lit & AB[thing]), ("the other thing", lit & AB["table" if thing == "sofa" else "sofa"])):
+                    single = [off(ys[j], (ys.sum(0) - ys[j]) / (len(ys) - 1), on) for j in range(len(ys))]
+                    e[name] = dict(patches=int(on.sum()), light=float(x[on].sum() / mean[on].sum()), kept=off(x, mean, on), kept_by_bin=off(f64(AB[key]), f64(B[key + "|bins"]), on), one_anew=float(np.median(single)), one_anew_most=float(np.max(single)), mean_noise=float(np.median(single) / np.sqrt(len(ys))))
+                summary["lr3_state"][f"{key}, order table, sofa, lamp"] = e; w, m = e["what stands"], e["the thing"]
+                rows.append([thing + " (order table, sofa, lamp)", k, e["passes"], w["patches"], f"{w['light']:.4f}", f"{w['kept']:.2f}", f"{w['one_anew']:.2f} ({w['one_anew_most']:.2f})", m["patches"], f"{m['light']:.4f}", f"{m['kept']:.2f}", f"{m['one_anew']:.2f} ({m['one_anew_most']:.2f})"])
+            for key in [q for q in A if q not in ("stands", "sofa", "table") and q not in trial]:           # (the first order: the other of the two things, which the table above does not have)
+                thing, k = key.split("_"); x, ys = f64(A[key]).sum(1), f64(B[key]); mean = ys.mean(0); on = (mean > 1e-4 * mean.max()) & A["table" if thing == "sofa" else "sofa"]
+                single = [off(ys[j], (ys.sum(0) - ys[j]) / (len(ys) - 1), on) for j in range(len(ys))]
+                summary["lr3_state"][key]["the other thing"] = dict(patches=int(on.sum()), light=float(x[on].sum() / mean[on].sum()), kept=off(x, mean, on), one_anew=float(np.median(single)), one_anew_most=float(np.max(single)))
         tb += "<h2>Living Room 3: the source state of these frames, flux a patch: one asking with the light kept against the mean of 24 askings anew, beside what one asking anew is off from the mean of the other 23</h2>" + table(
             ["thing that began to move", "frame", "passes at this asking", "what stands: lit patches", "light", "kept, one asking, %", "one asking anew, %: median (most)", "the thing (lamp: sofa and table): lit patches", "light", "kept, one asking, %", "one asking anew, %: median (most)"], rows)
 pics = "".join(f'<figure><img src="{p}" alt="{q}"><figcaption>{q}</figcaption></figure>' for p, q in figs)
 (out / "index.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL166A: Lego and the first moving frame</title><style>{STYLE}</style></head><body><h1>WL166A: Lego and the first moving frame under the lamp light kept by default</h1>'
-    f'<p>2027-01-02, local RTX 5080, canonical code {a.commit}. Since worklog 166 a scene without an environment keeps the light of its lamps (<code>FirstHitRenderer(sky="auto")</code>); <code>sky=None</code> asks every point anew at every build. '
+    f'<p>2027-01-02 and 01-03, local RTX 5080, canonical code {a.commit}. Since worklog 166 a scene without an environment keeps the light of its lamps (<code>FirstHitRenderer(sky="auto")</code>); <code>sky=None</code> asks every point anew at every build. '
     f'Two things that worklog 166 left unmeasured: Lego, which got the default too, and the frames of Living Room 3 right after a thing that stood begins to move, when the light past the standing shapes is gathered again. '
     f'Images are compared without a Reconstructor, with the same numbers of the camera in every arm. Numbers, conditions and limits: {LOG}.</p>{tb}{pics}</body></html>', encoding="utf-8")
 print_pdf(out / "index.html", out / "index.pdf")
-(out / "summary.json").write_text(json.dumps(dict(worklog=LOG, commit=a.commit, date="2027-01-02", machine="local RTX 5080", **summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+(out / "summary.json").write_text(json.dumps(dict(worklog=LOG, commit=a.commit, date="2027-01-02 and 01-03", machine="local RTX 5080", **summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 (out / "manifest.json").write_text(json.dumps(dict(worklog=LOG, files={p.name: sha(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}, made_from={str(p).replace("\\", "/"): sha(p) for p in src}), indent=1)); print("OK")
