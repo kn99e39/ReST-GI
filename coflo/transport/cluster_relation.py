@@ -405,9 +405,12 @@ class ClusterRelation:
         they are asked for again."""
         held = self._settled()
         if self._sparse is not None:
+            if not held:                                                        # (the relation itself was made anew: how many places it fills is asked, not taken from the one that was cut short)
+                self._sparse.forget()
+                return False
             known = self._sparse.short
             if not self._sparse.settle():
-                self.version += held and not known
+                self.version += not known
                 return False
         return held
 
@@ -465,8 +468,9 @@ class ClusterRelation:
         if self.pairs == "sparse":
             if self._sparse is None or self._sparse.P != P:
                 self._sparse, self._known = Pairs(self, P), False
-            if not self._known:
+            if not self._known:                                                 # (what stands is another set of links: the rest is too, and how many places it fills is asked as at the first time)
                 self._sparse.stand()
+                self._sparse.forget()
                 self._known = True
             self._sparse.move()
             while self._waits and not self._sparse.settle():
@@ -506,7 +510,9 @@ class Pairs:
 
     Two parts, as the tables are two. What the links between things that stand bring with nothing in their way that moves (``stand``: made once for a division of the scene into bodies, and kept through every
     edit), and what an update made: the entries of the near patches, what the reviewed links bring more or less, the links of the moving shapes (``move``: every update; room as for the last one and an eighth
-    more, and settle() says whether that was enough).
+    more, and settle() says whether that was enough). The host asks how many places there are, and waits for the answer, the first time, when what stands has changed, and after an update of the relation
+    or of these places that had too little room. An update that was cut short is composed once more by the renderer, and what the learned factors took from the first composition they keep within their
+    tolerance (KeptFactors): the fewer such compositions, the better.
 
     F @ x for x [P, d] (float32, no gradient), F.sum(1) and F.to(..) are what the generator asks of the table (coflo.transport.generator.GlobalGenerator.tokens, LinkCoupling.form_factors, PatchGeometry.from_dict)."""
 
@@ -556,6 +562,10 @@ class Pairs:
         run.pairs_sums(P, self.begin1, room, self.val1, self.sums0, self.sums)
         self._answer = Told(self.begin1[P:], self._answer)
         self._pending, self.short = room, False
+
+    def forget(self):
+        """Nothing is known any more of how many places an update fills: the next move() asks the device, and waits for it."""
+        self.total, self.short, self._pending = None, False, None
 
     def settle(self):
         """Waits until the device has said how many places the last move() found. Returns whether it had room for them; if not, the next one has."""
