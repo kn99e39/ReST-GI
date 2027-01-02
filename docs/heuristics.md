@@ -2,7 +2,7 @@
 
 Which numbers in the present code were set by a person, what each one does, whether a paper can defend it, and with what literature.
 
-- **State of the code:** `Canonical_CoFLO` at `dc43c291` (2026-12-30), `coflo/` and [Architecture.md](Architecture.md); entries 3.14, 3.15 and the points of section 4 as worklogs 165 and 166 (2027-01-02) left them. What else differs from the present code is listed in worklog 164, section 8, and not corrected here yet. Collected by reading the module constants, the default arguments and the module texts, not by a tool that proves completeness: a value written into the middle of a function may be missing. Entries 3.14 and 3.15 and the ray for unseen patches in section 4 are from `f2fd2e95` (worklog 158E).
+- **State of the code:** `Canonical_CoFLO` at `dc43c291` (2026-12-30), `coflo/` and [Architecture.md](Architecture.md); entries 3.14, 3.15 and the points of section 4 as worklogs 165 and 166 (2027-01-02) left them; what worklogs 170, 174, 178 and 179 brought (2027-01-03) is in 3.1 and section 4. What else differs from the present code is listed in worklog 164, section 8, and not corrected here yet. Collected by reading the module constants, the default arguments and the module texts, not by a tool that proves completeness: a value written into the middle of a function may be missing. Entries 3.14 and 3.15 and the ray for unseen patches in section 4 are from `f2fd2e95` (worklog 158E).
 - **This file decides nothing.** It changes no value, and nothing in it is a plan. Gradings ("exposed", "can be defended") are my reading, not a verdict of a reviewer or of an experiment.
 - **Living document.** When a value goes or its reason changes, its entry goes or changes with it.
 
@@ -55,7 +55,7 @@ A plain engineering threshold is accepted as well when it is stated: ReSTIR reje
 - **How it was chosen.** 4e-5 on the Dining Room, from picture error against frame time (worklog 156); 230 from the frame times of four rules on the same scene. When it became the default LR3 had been looked at in part, BMW27 and the Spaceship not at all (156A).
 - **Can it be defended?** The form, yes: it is the Lagrangian form of rate-distortion optimisation, and it reads no light and no pose. The value, not as it stands. In LR3 the rounded edge of the sofa's armrest is 15.2 % too bright with 4e-5 and 0.4 % too dark with 2e-5, at 2.5 % more memory; the error of the whole picture hardly shows it (7.75 against 7.69 %; light scattered twice, worklog 158A section 4). There is a cause in the form as well: the error counts by the patch's area, so small patches may be far off, and silhouettes are made of small patches.
 - **Cite.** Ortega and Ramchandran [5] for the trade by a Lagrange multiplier, and for finding it from a budget instead of by hand. Ng et al. [6] for keeping the largest terms of light in a basis. Lightcuts [1] if the value is turned into a bound on a visible error.
-- **Missing.** Values of a half and of twice on every scene, with the worst patch beside the mean. If the argument of [1] is wanted: how an error on a patch relates to an error in the picture. Its 2 % is a share of the pixel, ours is a share of what falls on a nominal patch.
+- **Missing.** Values of a half and of twice on every scene, with the worst patch beside the mean. A budget of floats can take the place of the guess (`budget=`, worklog 170: it finds the price and reproduces its forms), but the peak memory does not follow the floats across scenes (the states are 0.2 to 3.9 % of it), so a budget in bytes has no base yet. If the argument of [1] is wanted: how an error on a patch relates to an error in the picture. Its 2 % is a share of the pixel, ours is a share of what falls on a nominal patch.
 
 ### 3.2 Patch size
 
@@ -205,12 +205,19 @@ These need to be stated, not defended: more of them costs time and takes away no
 | --- | --- | --- |
 | 2^21 points a build, dealt out by area; 36 x 36 cells a patch, of which one in 1, 4 or 9 is asked; 16 rays on glossy patches | `direct_source.py`, `kept_rays.py` (`STEPS`) | how many rays ask for the light straight from the sources (worklog 158: 2^20 to 2^22 give the same error without noise). Since worklog 166 also in scenes without an environment. Not noise alone: the cells asked are the same at every build, so on a patch that moves the flux is off by a fixed 0.6 % (LR3's sofa; 0.1 % with every cell, at 29.0 in place of 25.8 ms a frame), while the image is the same to 74 dB. Kept by the owner's decision of 2027-01-02 |
 | 64 passes, 8 at the start | `standing_light.py` | how long the light on what stands is gathered |
+| 64 directions asked of a candidate's response | `mesh_scene.py` (`MaterialGroups._answers`) | at setup: whether a patch that is to stand for its material answers at all (worklog 179: a patch under a face of its own surface answered nothing). 512 directions give the same on all 8,505 candidates of seven carriers |
 | 64 and 4 rays into each of 32 x 16 fields, 1 on moving patches of chain surfaces, whose light the generator alone asks for; 2 % of a field's light always asked | `sky_map.py` (`look`, `again`, `dull`, `open`), `sky_light.py` | where rays to the sky go; the 2 % keep the estimate free of bias |
 | 4 directions to the sun, 2 without one | `sky_map.py` (`suns`) | noise of shadows (worklogs 152, 158A) |
 | 2^22 start points, 4 directions a cell | `delta_chains.py` | noise of caustics |
 | non-diffuse from 2 % of the reflected flux, looked for within 22.5° | `transport_camera.py` (`COAT`), `response_sampling.py` (`CONE`) | when the camera estimates direct light in two ways |
 
-Two are not quite free of bias and should be named when they matter: the 16 segments of a link and the 16 rays of a direction bin (`cluster_relation.py`) decide visibility by sixteenths and are the same at every build, so their error does not average out over frames.
+Two are not quite free of bias and should be named when they matter: the 16 segments of a link and the 16 rays of a direction bin (`cluster_relation.py`) decide visibility by sixteenths and are the same at every build, so their error does not average out over frames. Worklog 174 measured them against finer sets (LR3, Spaceship among pillars; every order composed, no generator): 64 and 256 segments are nowhere nearer to path tracing; 256 rays a bin are nearer in LR3 by 0.03 of 5.35 points, at 68.9 in place of 25.8 ms a frame, and not among the pillars.
+
+Behind options that are off by default, chosen by hand as well:
+
+- **`budget=` (worklog 170, `split_states.within`).** Among steps of equal price the order is the index of the patch in the carrier (patches of equal area and material cannot be told apart otherwise; of two equal objects the first in the scene file gets directions first); what is left of the budget goes to every later step that still fits; `HOLDS` stays in the order of the steps (with 0 the frames were slower in two of three scenes).
+- **`ClusterRelation(segments=, rays=, partial=)` (worklog 174).** The sets that can be asked (16 to 256 segments, 16, 64 or 256 rays), the one pattern by which the finer places hold the coarser ones, and the rule for `clear` with more rays (half of a cell's rays). None was varied.
+- **`ClusterRelation(pairs="sparse")` (worklog 178).** The room of the moving places: those of the last update and an eighth more and 4,096; time and memory only.
 
 ## 5. Values that follow from something else
 
