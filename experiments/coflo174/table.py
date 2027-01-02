@@ -75,9 +75,9 @@ for a in arms:
     out["among_arms"][a] = {other: {k: numbers(img[a], img[other], m) for k, m in regions.items()} for other in (base, last) if other != a and other in arms}
     print(a.ljust(12) + " | ".join(f"against {o}: " + " ".join(f"{k} {v['blocks']:.3f} {v['pixels']:.3f}" for k, v in d.items()) for o, d in out["among_arms"][a].items()))
 print("\nincident light of the patches that the relation brings, against 16,16: sum %, relative L2 over the patches %, patches off by more than 1 % / 5 % / 20 % of their own light (patches with light)")
-E0 = z[f"{base}_incident"].astype(np.float64).sum(1)
+E0 = z[f"{base}_incident"].astype(np.float64).sum(1); known = np.isfinite(E0); E0 = np.where(known, E0, 0.)          # (the patches whose state holds the flux itself)
 for a in arms:
-    E = z[f"{a}_incident"].astype(np.float64).sum(1); lit = E0 > 1e-9 * E0.max(); rel = np.abs(E - E0)[lit] / E0[lit]
+    E = np.where(known, z[f"{a}_incident"].astype(np.float64).sum(1), 0.); lit = E0 > 1e-9 * E0.max(); rel = np.abs(E - E0)[lit] / E0[lit]
     out["incident"][a] = dict(sum=100 * float(E.sum() / E0.sum() - 1), l2=100 * float(np.linalg.norm(E - E0) / np.linalg.norm(E0)), over_1=int((rel > .01).sum()), over_5=int((rel > .05).sum()), over_20=int((rel > .2).sum()), patches=int(lit.sum()),
                               median=100 * float(np.median(rel)), p99=100 * float(np.quantile(rel, .99)))
     if a != base: print(a.ljust(12) + "  ".join(f"{k} {round(v, 3) if isinstance(v, float) else v}" for k, v in out["incident"][a].items()))

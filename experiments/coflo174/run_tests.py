@@ -10,7 +10,10 @@ for name in sys.argv[1:]:
         suite = unittest.defaultTestLoader.loadTestsFromName("tests." + name)
     except Exception as e:
         bad.append(f"{name}: not loaded: {e}"); continue
-    r = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, "w")).run(suite); ran += r.testsRun
+    class Timed(unittest.TextTestResult):                                 # (a line a test as it ends: a run that is cut off says where it stood)
+        def startTest(self, test): self._t = time.time(); super().startTest(test)
+        def stopTest(self, test): print(f"   {time.time() - self._t:6.1f} s  {test.id().split('.')[-1]}", flush=True); super().stopTest(test)
+    r = unittest.TextTestRunner(verbosity=0, stream=open(os.devnull, "w"), resultclass=Timed).run(suite); ran += r.testsRun
     for case, text in [*r.failures, *r.errors]: bad.append(f"{case.id()}: {' | '.join(text.strip().splitlines()[-4:])[:900]}")
     for case, text in r.skipped: print("   skipped:", case.id(), text[:300], flush=True)
     print(f"{name}: {r.testsRun} tests, {len(r.failures)} failures, {len(r.errors)} errors, {len(r.skipped)} skipped, {time.time() - t0:.0f} s", flush=True); gc.collect()

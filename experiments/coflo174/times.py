@@ -35,7 +35,7 @@ for arm in arms:
             row[f"ms_{spp}"], row[f"slowest_{spp}"] = float(np.median(t)), float(np.max(t))
             row[f"steps_{spp}"] = {q: round(1e3 * float(np.median([v.get(q, 0.) for v in laps[4:]])), 2) for q in laps[-1]}
         rel = r.coupling.rel
-        row.update(stats={k: int(v) for k, v in rel.stats.items()}, relation_gb=rel.nbytes() / 2 ** 30, masks_gb=0. if rel.masks is None else rel.masks.numel() * 4 / 2 ** 30, spots_gb=rel._stood_spots.numel() * 4 / 2 ** 30,
+        row.update(stats={k: int(v) for k, v in rel.stats.items()}, relation_gb=rel.nbytes() / 2 ** 30, masks_gb=0. if rel.masks is None else rel.masks.numel() * 4 / 2 ** 30, spots_gb=0. if rel._stood_spots is None else rel._stood_spots.numel() * 4 / 2 ** 30,
                    hits_gb=(2 * rel.hits.numel() + rel.away.numel()) * 4 / 2 ** 30, gb=torch.cuda.max_memory_allocated() / 2 ** 30, reserved=torch.cuda.max_memory_reserved() / 2 ** 30)
     except torch.OutOfMemoryError as e:
         row = dict(arm=arm, fits=False, why=str(e)[:200])

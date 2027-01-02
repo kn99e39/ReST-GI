@@ -81,9 +81,10 @@ class RelationSamplesTest(unittest.TestCase):
                 self.relation(**settings)
 
     def test_the_finer_segments_hold_the_sixteen(self):
-        """A link of the default is a link of every finer set, whose first sixteen segments say what the default's say; the first 32 of 64 say what 32 say; and a link brings the share of all its segments that pass."""
+        """A link of the default is a link of every finer set, whose first sixteen segments say what the default's say; the first 64 of 256 say what 64 say; and a link brings the share of all its segments that pass.
+        (Every set of segments or rays is a program of its own, compiled once: the test keeps to few of them.)"""
         coarse, found = self.relation(), {}
-        for segments in (32, 64, 256):
+        for segments in (64, 256):
             found[segments] = fine = self.relation(segments=segments)
             self.assertEqual(tuple(fine.masks.shape[1:]), (3 * segments // 32,))
             mine, theirs = self.keyed(coarse), self.keyed(fine)
@@ -106,11 +107,11 @@ class RelationSamplesTest(unittest.TestCase):
             self.assertTrue(bool((counts[:, 1, -1] <= counts[:, 0, -1]).all()) and bool((counts[:, 0, -1] <= segments).all()))
             # a link that no segment of the finer set passes is not kept; some pass none of the sixteen and are kept
             self.assertTrue(bool((counts[:, 1, -1] > 0).all()))
-        a, b = self.keyed(found[32]), self.keyed(found[64])
+        a, b = self.keyed(found[64]), self.keyed(found[256])
         rows = [(a[k], b[k]) for k in a if k in b]
-        self.assertGreater(len(rows), 100)
+        self.assertEqual(len(rows), len(a))
         rows = torch.tensor(rows, device="cuda")
-        self.assertTrue(torch.equal(found[32].segment_counts()[rows[:, 0]][:, :, 1], found[64].segment_counts()[rows[:, 1]][:, :, 1]))
+        self.assertTrue(torch.equal(found[64].segment_counts()[rows[:, 0]], found[256].segment_counts()[rows[:, 1]][:, :, :3]))
         # more segments see more of what is seen in part: the sets do not say the same of every link
         counts = found[256].segment_counts()
         self.assertTrue(bool((counts[:, 1, 0] * 16 != counts[:, 1, -1]).any()))
@@ -138,10 +139,10 @@ class RelationSamplesTest(unittest.TestCase):
 
     @mock.patch.object(scene_kernel, "BODIES", 0)                                                   # (as in test_coflo_cluster_relation)
     def test_an_update_leaves_what_a_new_start_finds(self):
-        for settings in (dict(segments=64), dict(rays=64), dict(segments=256, rays=256), dict(segments=64, partial=True)):
+        for settings in (dict(segments=64, rays=64), dict(segments=256, partial=True)):
             self.put()
             rel, moved = self.relation(**settings), []
-            for step in (dict(ball=shift(.4, .2, 0)), dict(ball=shift(.5, .3, 0), block=shift(.3, -.5, 0, 30)), dict(ball=shift(-.3, 0, .1), block=shift(.1, 0, 0, 80)), {}):
+            for step in (dict(ball=shift(.4, .2, 0)), dict(ball=shift(.5, .3, 0), block=shift(.3, -.5, 0, 30)), {}):
                 self.put(**step)
                 moved = sorted({*moved, *step})
                 kept = rel.update()

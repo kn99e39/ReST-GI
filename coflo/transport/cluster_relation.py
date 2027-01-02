@@ -275,9 +275,9 @@ class ClusterRelation:
         self._stood_links = self._stood_links[order].contiguous()
         self._stood_masks, self.masks = None if masks is None else masks[keep.bool()][order].contiguous(), None
         del masks
-        self._spots, self._stood_spots = None, torch.empty((max(self.stood, 1), 2, self.segments), dtype=torch.int32, device=dev)              # where their segments end is a matter of the clusters at rest: found once
-        for first in range(0, self.stood, 1 << 22):
-            run.aim_stood(min(self.stood - first, 1 << 22), self._given[1], self._stood_links, first, self._stood_spots)
+        self._spots, self._stood_spots = None, None
+        if self.segments == SEGMENTS:
+            self._aim_stood()                                                   # (with more segments: when a shape that moves first asks for them. They are 2 KB a link with 256)
         self._known, self._blank, self._used = False, False, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
         run.mark(self.stood, self._stood_links, self.clusters.N, self._used)
         # near: what the rays of the standing patches meet of what stands
@@ -301,6 +301,12 @@ class ClusterRelation:
         self._pairs_given, self._moves_given = upload(self._pairs_moved, torch.int32), upload(self._moves, torch.int32)
         self._loose = upload(np.flatnonzero(kinds[surface] != STANDING), torch.long)
         self._near_now, self._told = torch.zeros(self.P, dtype=torch.uint8, device=dev), None                     # (as many lanes as at the last update do not say anything of this one)
+
+    def _aim_stood(self):
+        """Where the segments of the links between things that stand end: a matter of the clusters at rest, found once."""
+        self._stood_spots = torch.empty((max(self.stood, 1), 2, self.segments), dtype=torch.int32, device=self.car.device)
+        for first in range(0, self.stood, 1 << 22):
+            self.program.aim_stood(min(self.stood - first, 1 << 22), self._given[1], self._stood_links, first, self._stood_spots)
 
     def _reach_around(self):
         """How far from a standing patch something of a moving shape can matter to what its rays find near it: as far as the farthest near thing that one of them meets of what stands (it could come before that), and as far as a patch of
@@ -345,7 +351,7 @@ class ClusterRelation:
             low, high = np.minimum.reduceat(boxes[order, :3], first)[rows], np.maximum.reduceat(boxes[order, 3:], first)[rows]
             balls[own, :3], balls[own, 3] = (low + high) / 2, np.sqrt(((high - low) ** 2).sum(1)) / 2
         self._outlook = self.program.struct("Outlook", kind=self._kind, free=self._free, ball=upload(balls, torch.float32))
-        self._movers = self.program.struct("Bodies", boxes=upload(boxes, torch.float32) if len(boxes) else None, kind=self._box_kinds, count=len(boxes), moving=moving)
+        self._movers, self._boxes = self.program.struct("Bodies", boxes=upload(boxes, torch.float32) if len(boxes) else None, kind=self._box_kinds, count=len(boxes), moving=moving), len(boxes)
         self._near, self._near_many = torch.empty(self.P, dtype=torch.int32, device=self.car.device), torch.zeros(1, dtype=torch.int32, device=self.car.device)
         self.program.reached(self.P, self._given[1], self._around, self._movers, self._near_now, self._near, self._near_many)
 
@@ -369,6 +375,8 @@ class ClusterRelation:
         tally, near = self._counts(len(self._pairs_moved)), self.P if self._told is None else min(self.P, self._told[NEAR] + self._told[NEAR] // 4 + 64)
         tally[NEAR] = self._near_many[0]                                        # (found once for these poses, also where the launches are sent off a second time)
         list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, self.P * rays))
+        if self._stood_spots is None and self._boxes:                           # (no link is reviewed where no shape moves: nobody reads them then)
+            self._aim_stood()
         run.pick(near * rays, C, self.rays, self._near, self._limit, movers, self.hits_stood, self.away, self.hits, picked, tally)
         run.review(stood, C, self._kind, self.links, movers, list_, tally)
         if self._told is None:                                                  # nothing is known of this scene yet: the host asks, once, rather than make room for every link that stands

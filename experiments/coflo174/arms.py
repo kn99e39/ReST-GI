@@ -6,10 +6,11 @@
           sN: seed N of the renderer and of the camera's numbers (default 0: the same in every arm, so that two arms differ by their relation alone)
 
 Every arm is a renderer built anew at the state: all that stands is found once there, so the segments of every link are known one by one. Kept for every arm (OUT.npz, OUT.json): the image without noise (16 x 16
-samples), the incident light of every patch that the relation brings (all orders from the second on; compose.explicit_total's sum before the last response), what the relation holds and the memory. For arms with
+samples), the incident light that the relation brings to every patch whose state holds the flux itself (all orders from the second on; compose.explicit_total's sum before the last response; nan on the patches
+that hold directions), what the relation holds and the memory. For arms with
 more than sixteen segments and all of them asked, from the one relation (the coarser sets are the first segments of the finer one): how many links each set sees, in part, not at all; the share of every patch's
 directions that its links fill by each set (far_factors on the links with the coefficient of that set), and the part of it through links that the sixteen do not see, through links seen in part, through
-narrow ways (a visible share of at most one sixteenth); the same weighted by the light that falls on the senders (their albedo left out). Once: which patch every pixel shows."""
+narrow ways (a visible share of at most one sixteenth); the same weighted by the light that falls on the senders (their albedo left out; senders that hold directions count as dark there). Once: which patch every pixel shows."""
 import os, sys
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import first                                                            # noqa: F401  (first)
@@ -41,8 +42,9 @@ got, respond = {}, K._respond
 
 
 def responded(*a, **k):                                                 # (the last response of explicit_total is the one that is given what the camera reads: the sum of the incident light is its state)
-    if len(a) >= 10:
-        got["incident"] = a[0].marginal(torch.arange(NP, device=car.device)).sum(1).double()
+    if len(a) >= 10:                                                    # .. on the patches whose state holds the flux itself; not a number (nan) on those that hold the numbers of directions
+        E = torch.full((NP, 3), float("nan"), dtype=torch.float64, device=car.device)
+        E[a[0].split.flat_patches] = a[0].flat.sum(1).double(); got["incident"] = E
     return respond(*a, **k)
 
 
@@ -68,20 +70,34 @@ def first_patch():
     return patch.view(H, W).cpu().numpy()
 
 
+def shares_of(rel):
+    """(keys, shares) of a relation's links, by key: receiver and sender as one number; the visible share that the link has now (its coefficient over its reach)."""
+    links = rel.links[:rel.held]; key = links[:, 0].long() << 32 | links[:, 1].long(); order = torch.argsort(key)
+    reach = links[:, 4].contiguous().view(torch.float32).double(); coef = links[:, 6].contiguous().view(torch.float32).double()
+    return key[order], (coef / reach.clamp_min(1e-300))[order]
+
+
 @torch.no_grad()
-def links_of(rel, light):
-    """What the sets of segments within the relation's say of its links (see the module text). light [NP]: what falls on every patch, as a weight of what it sends."""
+def links_of(rel, light, now):
+    """What the sets of segments within the relation's say of its links (see the module text). light [NP]: what falls on every patch, as a weight of what it sends. now {segments: shares_of(the arm with so many)}:
+    a link between things that stand keeps the segments that pass what stands, and a shape of another body in its way (the ship before a pillar) is asked at every update and not kept by segment: for such links
+    the share by the first 16 (64) segments is taken from the arm with 16 (64), which has the same links with these very segments; the share by all of them is the link's own."""
     c, held, dev = rel.segment_counts(), rel.held, car.device
     links, levels = rel.links[:held].clone(), c.shape[2]
     reach, run, C = links[:, 4].contiguous().view(torch.float32).double(), rel.program, rel._given[1]
-    share = c[:, 1].double() / c[:, 0].double().clamp_min(1)            # [held, levels]: the visible share by the first 16, 32, .. segments
+    share = c[:, 1].double() / c[:, 0].double().clamp_min(1)            # [held, levels]: the visible share by the first 16, 32, .. segments, past what stands
+    mine, replaced = links[:, 0].long() << 32 | links[:, 1].long(), {}
+    share[:, -1] = links[:, 6].contiguous().view(torch.float32).double() / reach.clamp_min(1e-300)
+    for n, (keys, values) in now.items():
+        k = (n // 16).bit_length() - 1; at = torch.searchsorted(keys, mine).clamp_max(len(keys) - 1); there = keys[at] == mine
+        new = torch.where(there, values[at], 0.); replaced[n] = dict(differ=int(((new - share[:, k]).abs() > 1e-6).sum()), absent=int((~there).sum()), absent_with_share=int((~there & (share[:, k] > 0)).sum())); share[:, k] = new
     M = torch.empty((NP, NP), dtype=torch.float32, device=dev); radiance = (light / car.patch_area.double()).float()
 
     def brought(coef):                                                  # ([NP] the share of each patch's directions that the links fill with these coefficients, [NP] the same times what the senders hold)
         links[:, 6] = coef.float().view(torch.int32); M.zero_(); run.far_factors(held, C, links, M); torch.cuda.synchronize()
         return M.sum(1).double().cpu().numpy(), (M @ radiance).double().cpu().numpy()
     sets = [16 << k for k in range(levels)]; fine = share[:, -1]; first16 = share[:, 0]
-    row = dict(links=int(held), sets=sets, facing={n: float(c[:, 0, k].double().mean()) for k, n in enumerate(sets)})
+    row = dict(links=int(held), sets=sets, facing={n: float(c[:, 0, k].double().mean()) for k, n in enumerate(sets)}, taken_from_arms=replaced)
     kept = {}
     for k, n in enumerate(sets):
         v = share[:, k]; f, e = brought(reach * v); kept[f"filled_{n}"], kept[f"lit_{n}"] = f, e
@@ -106,7 +122,7 @@ def save():
     np.savez_compressed(out + ".npz", **kept); json.dump(rows, open(out + ".json", "w"), indent=1)
 
 
-kept, rows = {}, []
+kept, rows, now = {}, [], {}
 for arm in arms:
     segments, rays, *more = arm.split(","); partial, seed = "p" in more, next((int(m[1:]) for m in more if m.startswith("s")), 0)
     gc.collect(); torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats(); t0 = time.time(); put()
@@ -118,10 +134,11 @@ for arm in arms:
         image = np.mean([r.image(SPP, 1000 + 7 * j + 100000 * seed)[0].cpu().numpy().reshape(H, W, 3).astype(np.float64) for j in range(IMAGES)], 0)
         incident = got["incident"].clone(); kept[f"{arm}_image"], kept[f"{arm}_incident"] = image.astype(np.float32), incident.cpu().numpy()
         row = dict(arm=arm, fits=True, patches=NP, built=built, stats={k: int(v) for k, v in rel.stats.items()}, relation_gb=rel.nbytes() / 2 ** 30,
-                   masks_gb=0. if rel.masks is None else rel.masks.numel() * 4 / 2 ** 30, spots_gb=rel._stood_spots.numel() * 4 / 2 ** 30, hits_gb=(2 * rel.hits.numel() + rel.away.numel()) * 4 / 2 ** 30,
-                   gb=torch.cuda.max_memory_allocated() / 2 ** 30, reserved=torch.cuda.max_memory_reserved() / 2 ** 30, light=float(image.sum()), incident=float(incident.sum()))
+                   masks_gb=0. if rel.masks is None else rel.masks.numel() * 4 / 2 ** 30, spots_gb=0. if rel._stood_spots is None else rel._stood_spots.numel() * 4 / 2 ** 30, hits_gb=(2 * rel.hits.numel() + rel.away.numel()) * 4 / 2 ** 30,
+                   gb=torch.cuda.max_memory_allocated() / 2 ** 30, reserved=torch.cuda.max_memory_reserved() / 2 ** 30, light=float(image.sum()), incident=float(incident.nansum()), flux_patches=int(incident[:, 0].isfinite().sum()))
+        if int(rays) == 16 and not partial and seed == 0 and int(segments) < 256: now[int(segments)] = shares_of(rel)
         if int(segments) > 16 and not partial:
-            row["links"], more = links_of(rel, incident.sum(1)); kept.update({f"{arm}_{k}": v.astype(np.float32) for k, v in more.items()})
+            row["links"], more = links_of(rel, incident.sum(1).nan_to_num(0.), now); kept.update({f"{arm}_{k}": v.astype(np.float32) for k, v in more.items()})
         row["seconds"] = time.time() - t0
     except torch.OutOfMemoryError as e:                                 # (an arm that does not fit the card is left out and said)
         row = dict(arm=arm, fits=False, why=str(e)[:200])
