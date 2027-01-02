@@ -1,0 +1,747 @@
+{
+ "worklog": "docs/worklogs/180_WORKLOG_WHERE_THE_SHIP_GENERATORS_ARE_OFF_BY_LIGHT_BY_COUNT_OF_COMPARISONS_AND_BY_CHANGE_OVER_PLACEMENTS.md",
+ "commit": "d1685e08",
+ "date": "2027-01-03",
+ "machine": "local RTX 5080",
+ "scenes": {
+  "original": {
+   "patches": 4516,
+   "bright_set_mean": 884.3373333333333,
+   "always": 623,
+   "never": 2594,
+   "all": {
+    "patches": 4439,
+    "light_share": 0.699071124689222,
+    "compared": 0.1859227865934372,
+    "error": 0.19729004999813982,
+    "spread": 0.04387784459941507,
+    "noise": 0.014626428215003392
+   },
+   "by_class": [
+    {
+     "name": "ship, read by the camera",
+     "patches": 568,
+     "light_share": 0.039400415128107304,
+     "compared": 0.10427229851484299,
+     "error": 0.12360444022719987,
+     "spread": 0.012586726361203567,
+     "noise": 0.0467463851667677
+    },
+    {
+     "name": "ship, chain surfaces",
+     "patches": 3001,
+     "light_share": 0.17608911648251555,
+     "compared": 0.1076456755399704,
+     "error": 0.1627996528618678,
+     "spread": 0.00442260766182389,
+     "noise": 0.054472200296189634
+    },
+    {
+     "name": "ground and backdrop",
+     "patches": 870,
+     "light_share": 0.48358159307859905,
+     "compared": 0.5092413425445557,
+     "error": 0.19884795101139618,
+     "spread": 0.04593664705083009,
+     "noise": 0.010859643000452841
+    },
+    {
+     "name": "canopy boundary",
+     "patches": 77,
+     "light_share": 0.30092887531077817,
+     "compared": 0.7665714621543884,
+     "error": 0.06451821362217308,
+     "spread": 0.007213560162595193,
+     "noise": 0.027827315227885414
+    }
+   ],
+   "by_compared": [
+    {
+     "name": "never (f = 0)",
+     "patches": 2583,
+     "light_share": 0.010806469342038114,
+     "compared": 0.0,
+     "error": 0.5199987724358607,
+     "spread": 0.009068100472849432,
+     "noise": 0.1223542003577285
+    },
+    {
+     "name": "seldom (0 < f < 0.5)",
+     "patches": 1050,
+     "light_share": 0.04367959413054128,
+     "compared": 0.043708570301532745,
+     "error": 0.2799990722576972,
+     "spread": 0.003754069109113931,
+     "noise": 0.14597817352729578
+    },
+    {
+     "name": "often (0.5 <= f < 1)",
+     "patches": 235,
+     "light_share": 0.05242614250196442,
+     "compared": 0.8868823051452637,
+     "error": 0.19237961121573624,
+     "spread": 0.007688408577721418,
+     "noise": 0.10295763130631337
+    },
+    {
+     "name": "always (f = 1)",
+     "patches": 571,
+     "light_share": 0.5921589187146781,
+     "compared": 1.0,
+     "error": 0.19720522826381226,
+     "spread": 0.044076974381886985,
+     "noise": 0.013037110148071776
+    }
+   ],
+   "by_flux_quartile": [
+    {
+     "name": "quartile 1 of the mean flux",
+     "patches": 1110,
+     "light_share": 4.6458411115833354e-05,
+     "compared": 0.0,
+     "error": 20.26912861521904,
+     "spread": 0.8916382378183789,
+     "noise": 1.1018437394779055
+    },
+    {
+     "name": "quartile 2 of the mean flux",
+     "patches": 1109,
+     "light_share": 0.002190537457507469,
+     "compared": 0.00013585812121164054,
+     "error": 2.2027582309910034,
+     "spread": 0.04933060143651777,
+     "noise": 0.45502434437469647
+    },
+    {
+     "name": "quartile 3 of the mean flux",
+     "patches": 1110,
+     "light_share": 0.0238462878188204,
+     "compared": 0.0036792794708162546,
+     "error": 0.3509083340714347,
+     "spread": 0.007293516153636395,
+     "noise": 0.21348009053268355
+    },
+    {
+     "name": "quartile 4 of the mean flux",
+     "patches": 1110,
+     "light_share": 0.6729878410017782,
+     "compared": 0.7397087812423706,
+     "error": 0.19724047881374093,
+     "spread": 0.04389177390249697,
+     "noise": 0.014388552919403705
+    }
+   ],
+   "by_spread_over_placements": [
+    {
+     "name": "quartile 1 of spread / mean over placements",
+     "patches": 1110,
+     "light_share": 0.5286536881085703,
+     "compared": 0.6236084699630737,
+     "error": 0.07353569741326615,
+     "spread": 0.0023932295829170174,
+     "noise": 0.023999871926357136
+    },
+    {
+     "name": "quartile 2 of spread / mean over placements",
+     "patches": 1109,
+     "light_share": 0.09151692556183881,
+     "compared": 0.11200480908155441,
+     "error": 0.2588438293360861,
+     "spread": 0.057954951578202796,
+     "noise": 0.016822754587684063
+    },
+    {
+     "name": "quartile 3 of spread / mean over placements",
+     "patches": 1110,
+     "light_share": 0.07842501285359005,
+     "compared": 0.007780781481415033,
+     "error": 0.19712934223916417,
+     "spread": 0.05196482752105118,
+     "noise": 0.010869462888406891
+    },
+    {
+     "name": "quartile 4 of spread / mean over placements",
+     "patches": 1110,
+     "light_share": 0.00047549816522263915,
+     "compared": 0.00023063064145389944,
+     "error": 1.1956858634279253,
+     "spread": 0.2793016565411314,
+     "noise": 0.9052655158177539
+    }
+   ],
+   "by_state": [
+    {
+     "name": "flat (flux alone)",
+     "patches": 4351,
+     "light_share": 0.6710743341002045,
+     "compared": 0.1822885125875473,
+     "error": 0.19802831973149024,
+     "spread": 0.04455671341150947,
+     "noise": 0.013902548258077106
+    },
+    {
+     "name": "holds directions or is full",
+     "patches": 88,
+     "light_share": 0.02799679058901722,
+     "compared": 0.3656136691570282,
+     "error": 0.11841009240784164,
+     "spread": 0.013351241182194681,
+     "noise": 0.04445265801637009
+    }
+   ],
+   "strata": [
+    {
+     "surface": "ship, read by the camera",
+     "quartile": 4,
+     "always": 23,
+     "seldom": 33,
+     "error_always": 0.11754262364284125,
+     "error_seldom": 0.2795600980916166,
+     "difference": 0.16201747444877534,
+     "spread": 0.018498799903725383,
+     "noise_always": 0.03991210016915039,
+     "noise_seldom": 0.09818217009534963,
+     "flux_always": 0.003135201391793134,
+     "flux_seldom": 0.00027759208995950654
+    },
+    {
+     "surface": "ship, chain surfaces",
+     "quartile": 4,
+     "always": 142,
+     "seldom": 269,
+     "error_always": 0.15267724139101874,
+     "error_seldom": 0.26596031377267143,
+     "difference": 0.1132830723816527,
+     "spread": 0.005668176405751888,
+     "noise_always": 0.04169144755735305,
+     "noise_seldom": 0.12412276488669659,
+     "flux_always": 0.0018153416963468127,
+     "flux_seldom": 0.00026257821631806477
+    }
+   ],
+   "rule": {
+    "strata": 2,
+    "seldom_higher_beyond_spread": 2,
+    "seldom_lower_beyond_spread": 0,
+    "verdict": "supported"
+   },
+   "regression": {
+    "patches": 3703,
+    "r2": 0.35124270885341047,
+    "standardised": {
+     "compared": 0.1154424825830773,
+     "log_flux": -0.8019661309712016,
+     "log_noise": -0.47609161205852846,
+     "spread_over_placements": 0.23370188893463165,
+     "holds_directions": 0.023442768752664954,
+     "is ship, read by the camera": 0.23715714229113383,
+     "is ship, chain surfaces": 0.35663503118538536
+    },
+    "alone": {
+     "compared": -0.3596723141869038,
+     "log_flux": -0.5325472265540695,
+     "log_noise": 0.38158288277202823,
+     "spread_over_placements": 0.4597541720888317,
+     "holds_directions": 0.024525245811943795,
+     "is ship, read by the camera": 0.07398457832610464,
+     "is ship, chain surfaces": 0.17555194439014712
+    }
+   }
+  },
+  "pillars": {
+   "patches": 8228,
+   "bright_set_mean": 3011.943333333333,
+   "always": 2851,
+   "never": 4579,
+   "all": {
+    "patches": 8151,
+    "light_share": 0.9048441324952606,
+    "compared": 0.36068546772003174,
+    "error": 0.09371819659260275,
+    "spread": 0.007832885051078788,
+    "noise": 0.012459053673140603
+   },
+   "by_class": [
+    {
+     "name": "ship, read by the camera",
+     "patches": 568,
+     "light_share": 0.013011192268315463,
+     "compared": 0.05292605236172676,
+     "error": 0.12440973157843305,
+     "spread": 0.016047087236915853,
+     "noise": 0.08145349694049962
+    },
+    {
+     "name": "ship, chain surfaces",
+     "patches": 3001,
+     "light_share": 0.06846793462945643,
+     "compared": 0.07433322072029114,
+     "error": 0.17141487226062097,
+     "spread": 0.003991317240846089,
+     "noise": 0.07300418280098472
+    },
+    {
+     "name": "ground and backdrop",
+     "patches": 870,
+     "light_share": 0.2512881439704288,
+     "compared": 0.4395049810409546,
+     "error": 0.09667115679282974,
+     "spread": 0.008415126824708064,
+     "noise": 0.005080078103101977
+    },
+    {
+     "name": "pillars",
+     "patches": 3712,
+     "light_share": 0.5720768616270598,
+     "compared": 0.6208087205886841,
+     "error": 0.02906387803299928,
+     "spread": 0.0010468453839747904,
+     "noise": 0.033627923417518704
+    },
+    {
+     "name": "canopy boundary",
+     "patches": 77,
+     "light_share": 0.09515586750473942,
+     "compared": 0.9350129961967468,
+     "error": 0.07910901369901407,
+     "spread": 0.006681917537596492,
+     "noise": 0.04833556189900533
+    }
+   ],
+   "by_compared": [
+    {
+     "name": "never (f = 0)",
+     "patches": 4574,
+     "light_share": 0.028790135526111538,
+     "compared": 0.0,
+     "error": 0.21983826667156825,
+     "spread": 0.0020760768045196346,
+     "noise": 0.08790332690229223
+    },
+    {
+     "name": "seldom (0 < f < 0.5)",
+     "patches": 651,
+     "light_share": 0.023164433731582633,
+     "compared": 0.05058576911687851,
+     "error": 0.2514605857174929,
+     "spread": 0.006646527583152362,
+     "noise": 0.13683877290525473
+    },
+    {
+     "name": "often (0.5 <= f < 1)",
+     "patches": 145,
+     "light_share": 0.016935166009234538,
+     "compared": 0.8690757751464844,
+     "error": 0.17491447650309958,
+     "spread": 0.009002557980767847,
+     "noise": 0.08643812558586654
+    },
+    {
+     "name": "always (f = 1)",
+     "patches": 2781,
+     "light_share": 0.8359543972283321,
+     "compared": 1.0,
+     "error": 0.09342698971470621,
+     "spread": 0.00789873705068762,
+     "noise": 0.011758027827918054
+    }
+   ],
+   "by_flux_quartile": [
+    {
+     "name": "quartile 1 of the mean flux",
+     "patches": 2038,
+     "light_share": 0.0002996761576454104,
+     "compared": 1.9627086658147164e-06,
+     "error": 6.821433448058144,
+     "spread": 0.1279292993488505,
+     "noise": 0.7712237494302183
+    },
+    {
+     "name": "quartile 2 of the mean flux",
+     "patches": 2037,
+     "light_share": 0.013630955957362155,
+     "compared": 0.00019113074813503772,
+     "error": 0.26758511946083596,
+     "spread": 0.005224078191076888,
+     "noise": 0.15472245205102586
+    },
+    {
+     "name": "quartile 3 of the mean flux",
+     "patches": 2038,
+     "light_share": 0.18410387305109568,
+     "compared": 0.44237980246543884,
+     "error": 0.07603034491721246,
+     "spread": 0.0013120258141564474,
+     "noise": 0.04894103968566872
+    },
+    {
+     "name": "quartile 4 of the mean flux",
+     "patches": 2038,
+     "light_share": 0.7068096273291574,
+     "compared": 0.9999921321868896,
+     "error": 0.09392364740916716,
+     "spread": 0.007972189017445995,
+     "noise": 0.010941188493693117
+    }
+   ],
+   "by_spread_over_placements": [
+    {
+     "name": "quartile 1 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.4930989625598208,
+     "compared": 0.8412018418312073,
+     "error": 0.02965187917237306,
+     "spread": 0.0012120774517215224,
+     "noise": 0.02208934148375143
+    },
+    {
+     "name": "quartile 2 of spread / mean over placements",
+     "patches": 2037,
+     "light_share": 0.2612608886543748,
+     "compared": 0.5270519256591797,
+     "error": 0.04779160026467806,
+     "spread": 0.001305001976768325,
+     "noise": 0.03982556266272893
+    },
+    {
+     "name": "quartile 3 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.14891161217636903,
+     "compared": 0.07440759241580963,
+     "error": 0.09953926228915821,
+     "spread": 0.008562477281856318,
+     "noise": 0.007833233450217117
+    },
+    {
+     "name": "quartile 4 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.0015726691046960793,
+     "compared": 0.0001622505660634488,
+     "error": 1.2066522307180063,
+     "spread": 0.03848610207287178,
+     "noise": 0.5206066495630471
+    }
+   ],
+   "by_state": [
+    {
+     "name": "flat (flux alone)",
+     "patches": 8063,
+     "light_share": 0.8955111899885372,
+     "compared": 0.36170515418052673,
+     "error": 0.09364356354785883,
+     "spread": 0.00787135932417476,
+     "noise": 0.011821750319153066
+    },
+    {
+     "name": "holds directions or is full",
+     "patches": 88,
+     "light_share": 0.009332942506723375,
+     "compared": 0.26725757122039795,
+     "error": 0.11913309372544995,
+     "spread": 0.017835083449450083,
+     "noise": 0.07836819333244455
+    }
+   ],
+   "strata": [
+    {
+     "surface": "ship, chain surfaces",
+     "quartile": 3,
+     "always": 65,
+     "seldom": 616,
+     "error_always": 0.16708011106790524,
+     "error_seldom": 0.2684667228113002,
+     "difference": 0.10138661174339494,
+     "spread": 0.004753566191281256,
+     "noise_always": 0.06982495132270043,
+     "noise_seldom": 0.12092397260276795,
+     "flux_always": 0.0022675808456253995,
+     "flux_seldom": 0.0005077681926154086
+    },
+    {
+     "surface": "ground and backdrop",
+     "quartile": 3,
+     "always": 118,
+     "seldom": 63,
+     "error_always": 0.0489895247969212,
+     "error_seldom": 0.06383826131884658,
+     "difference": 0.01484873652192538,
+     "spread": 0.002135093085827912,
+     "noise_always": 0.014044839770023985,
+     "noise_seldom": 0.025305398213181028,
+     "flux_always": 0.0019451592400256674,
+     "flux_seldom": 0.0008731689960652858
+    },
+    {
+     "surface": "pillars",
+     "quartile": 3,
+     "always": 562,
+     "seldom": 396,
+     "error_always": 0.029039834780912644,
+     "error_seldom": 0.03186858644203923,
+     "difference": 0.002828751661126585,
+     "spread": 0.022813546829358537,
+     "noise_always": 0.03780342436024111,
+     "noise_seldom": 0.1203176914296172,
+     "flux_always": 0.0024763651485621026,
+     "flux_seldom": 0.00026983754308972053
+    }
+   ],
+   "rule": {
+    "strata": 3,
+    "seldom_higher_beyond_spread": 2,
+    "seldom_lower_beyond_spread": 0,
+    "verdict": "not decided"
+   },
+   "regression": {
+    "patches": 7073,
+    "r2": 0.420890861033268,
+    "standardised": {
+     "compared": 0.21060900072960181,
+     "log_flux": -0.8167425624785981,
+     "log_noise": -0.802741129698038,
+     "spread_over_placements": 0.27662846685228826,
+     "holds_directions": 0.004899362364423447,
+     "is ship, read by the camera": 0.32996958298280377,
+     "is ship, chain surfaces": 0.6747180837491226,
+     "is pillars": -0.08471342854784185
+    },
+    "alone": {
+     "compared": -0.33080363272593544,
+     "log_flux": -0.46707621117942655,
+     "log_noise": 0.3887658524110823,
+     "spread_over_placements": 0.46570596338212766,
+     "holds_directions": 0.06438206069912986,
+     "is ship, read by the camera": 0.16598077393918326,
+     "is ship, chain surfaces": 0.4743045598757099,
+     "is pillars": -0.5395030011562214
+    }
+   }
+  },
+  "floor": {
+   "patches": 8228,
+   "bright_set_mean": 2196.9493333333335,
+   "always": 1281,
+   "never": 5363,
+   "all": {
+    "patches": 8151,
+    "light_share": 0.9862577778786584,
+    "compared": 0.2614021301269531,
+    "error": 0.028410994047221295,
+    "spread": 0.0026725507398619205,
+    "noise": 0.005893379868530963
+   },
+   "by_class": [
+    {
+     "name": "ship, read by the camera",
+     "patches": 568,
+     "light_share": 0.0016167950358510596,
+     "compared": 0.016639672219753265,
+     "error": 0.2269410784151748,
+     "spread": 0.009721726282871442,
+     "noise": 0.052157329124712826
+    },
+    {
+     "name": "ship, chain surfaces",
+     "patches": 3001,
+     "light_share": 0.011335186692930595,
+     "compared": 0.014408530667424202,
+     "error": 0.24050661633583645,
+     "spread": 0.006978797093994616,
+     "noise": 0.0449926797205193
+    },
+    {
+     "name": "ground and backdrop",
+     "patches": 870,
+     "light_share": 0.8418388909538471,
+     "compared": 0.5270298719406128,
+     "error": 0.028285880879563456,
+     "spread": 0.002699061034336107,
+     "noise": 0.005633715941200517
+    },
+    {
+     "name": "pillars",
+     "patches": 3712,
+     "light_share": 0.1314669051960296,
+     "compared": 0.4362827241420746,
+     "error": 0.033113737369671915,
+     "spread": 0.0005677244135516638,
+     "noise": 0.03351317276530803
+    },
+    {
+     "name": "canopy boundary",
+     "patches": 77,
+     "light_share": 0.01374222212134142,
+     "compared": 0.8605281114578247,
+     "error": 0.11339912538128888,
+     "spread": 0.0035224759086353525,
+     "noise": 0.03250573908319484
+    }
+   ],
+   "by_compared": [
+    {
+     "name": "never (f = 0)",
+     "patches": 5354,
+     "light_share": 0.026091904012424668,
+     "compared": 0.0,
+     "error": 0.13763524882552122,
+     "spread": 0.0011743621388934876,
+     "noise": 0.05671600660029323
+    },
+    {
+     "name": "seldom (0 < f < 0.5)",
+     "patches": 653,
+     "light_share": 0.0236012378115088,
+     "compared": 0.1384982168674469,
+     "error": 0.051236502717689196,
+     "spread": 0.0007807941156653551,
+     "noise": 0.0399483906770668
+    },
+    {
+     "name": "often (0.5 <= f < 1)",
+     "patches": 922,
+     "light_share": 0.045538115511991425,
+     "compared": 0.8874722123146057,
+     "error": 0.035370462056696896,
+     "spread": 0.0009062617873520808,
+     "noise": 0.038232302968857296
+    },
+    {
+     "name": "always (f = 1)",
+     "patches": 1222,
+     "light_share": 0.8910265205427337,
+     "compared": 1.0,
+     "error": 0.028343426616356575,
+     "spread": 0.002685423138395918,
+     "noise": 0.00568771560956276
+    }
+   ],
+   "by_flux_quartile": [
+    {
+     "name": "quartile 1 of the mean flux",
+     "patches": 2038,
+     "light_share": 5.7211815333305006e-05,
+     "compared": 0.0,
+     "error": 11.631313672168561,
+     "spread": 1.1285729192707783,
+     "noise": 0.6494325776162022
+    },
+    {
+     "name": "quartile 2 of the mean flux",
+     "patches": 2037,
+     "light_share": 0.005431526977669642,
+     "compared": 0.0,
+     "error": 0.39562336699259765,
+     "spread": 0.004130831363318298,
+     "noise": 0.09786122425475081
+    },
+    {
+     "name": "quartile 3 of the mean flux",
+     "patches": 2038,
+     "light_share": 0.048803501171181304,
+     "compared": 0.07490546256303787,
+     "error": 0.0634925300241925,
+     "spread": 0.0008803670334333012,
+     "noise": 0.04254052268154931
+    },
+    {
+     "name": "quartile 4 of the mean flux",
+     "patches": 2038,
+     "light_share": 0.9319655379144741,
+     "compared": 0.9705747365951538,
+     "error": 0.02835003520682512,
+     "spread": 0.0026820632870141236,
+     "noise": 0.005794429151632098
+    }
+   ],
+   "by_spread_over_placements": [
+    {
+     "name": "quartile 1 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.8332117878191694,
+     "compared": 0.7731170654296875,
+     "error": 0.01567292940272583,
+     "spread": 0.0006487102819257793,
+     "noise": 0.006769643990470718
+    },
+    {
+     "name": "quartile 2 of spread / mean over placements",
+     "patches": 2037,
+     "light_share": 0.14215996336710252,
+     "compared": 0.265895277261734,
+     "error": 0.040549301468498736,
+     "spread": 0.004526496929953367,
+     "noise": 0.004049327627868444
+    },
+    {
+     "name": "quartile 3 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.010718819963110523,
+     "compared": 0.006598298903554678,
+     "error": 0.1813110329418837,
+     "spread": 0.0063318580356377845,
+     "noise": 0.1153807268784016
+    },
+    {
+     "name": "quartile 4 of spread / mean over placements",
+     "patches": 2038,
+     "light_share": 0.0001672067292762208,
+     "compared": 0.0,
+     "error": 5.002708465706013,
+     "spread": 0.33510003694503515,
+     "noise": 0.44888371222932116
+    }
+   ],
+   "by_state": [
+    {
+     "name": "flat (flux alone)",
+     "patches": 8063,
+     "light_share": 0.9851063681804768,
+     "compared": 0.263082891702652,
+     "error": 0.028389561168033563,
+     "spread": 0.0026749559847411655,
+     "noise": 0.005887875292177808
+    },
+    {
+     "name": "holds directions or is full",
+     "patches": 88,
+     "light_share": 0.001151409698181799,
+     "compared": 0.10740151256322861,
+     "error": 0.2161712216007474,
+     "spread": 0.009022909397752748,
+     "noise": 0.04981002188165297
+    }
+   ],
+   "strata": [],
+   "rule": {
+    "strata": 0,
+    "seldom_higher_beyond_spread": 0,
+    "seldom_lower_beyond_spread": 0,
+    "verdict": "no stratum holds both kinds"
+   },
+   "regression": {
+    "patches": 6813,
+    "r2": 0.4961452237941403,
+    "standardised": {
+     "compared": 0.0960429031232048,
+     "log_flux": -1.0122110101350694,
+     "log_noise": -0.853365289992083,
+     "spread_over_placements": 0.27890270494961417,
+     "holds_directions": 0.06413348341976884,
+     "is ship, read by the camera": 0.12393130945237862,
+     "is ship, chain surfaces": 0.26513696895879674,
+     "is pillars": -0.33198828477760756
+    },
+    "alone": {
+     "compared": -0.30222622639098784,
+     "log_flux": -0.5403730271772299,
+     "log_noise": 0.43359239273395894,
+     "spread_over_placements": 0.48349453678891585,
+     "holds_directions": 0.1197222964396561,
+     "is ship, read by the camera": 0.21135681735832706,
+     "is ship, chain surfaces": 0.5212319810989282,
+     "is pillars": -0.5862803232437054
+    }
+   }
+  }
+ }
+}
