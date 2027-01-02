@@ -762,3 +762,105 @@ KERNEL far_changes(unsigned n, Clusters c, const int *links, const int *list, co
     const float less = __int_as_float(l[COEF]) - (bits >> 16 ? __int_as_float(l[REACH]) * number(bits & 0xffff) / number(bits >> 16) : 0.f);
     if (less != 0) share_out(c, l, less, F);
 }
+
+// ------------------------------------------------------------------------------------------------- the same shares without the table of all pairs (cluster_relation.py, Pairs)
+// Row after row of the patch that receives: for every place of F that something fills the patch that sends (col) and the share (val). A pair may stand there more than once: its shares add up, as they do in the table. The
+// kernels above are asked twice: first how many places each row needs (count [P + 1], zeros before; for row r at r + 1: its sums from the front are where the rows begin), then for the places themselves (next [P]: where the
+// next one of each row goes; none is written from ``room`` on, and who reads the rows stops there).
+template <class Take> FN void each_share(const Clusters &c, const int *l, float coef, Take take) {          // (share_out, for whoever takes the shares)
+    const Four a = unpacked(l[WAY_TO], c.T), b = unpacked(l[WAY_FROM], c.T);
+    const auto shows = [&](int node, int row, const Four &f) {
+        float x = 0;
+        for (int k = 0; k < 4; ++k) x += f.w[k] * c.seen[row_at(c, node, f.k[k], row)];
+        return x;
+    };
+    const int p = l[TO];
+    const float up = shows(p, 0, a) * coef / (c.area[p] * NEAR_PI);
+    if (up == 0) return;
+    for (int j = 0; j < c.size[l[FROM]]; ++j) {
+        const float down = shows(l[FROM], j, b);
+        if (down > 0) take(c.patch[c.begin[l[FROM]] + j], up * down);
+    }
+}
+// What a link brings. list: null: the links of these lanes, all that they bring (far_factors); else the links that this update has reviewed, what they bring more or less than with nothing in their way (far_changes). 0: nothing
+FN float brought(const int *&l, unsigned lane, const int *links, const int *list, const int *tally) {
+    if (!list) {
+        l = links + size_t(lane) * LINK;
+        const float coef = __int_as_float(l[COEF]);
+        return coef > 0 ? coef : 0.f;
+    }
+    if (int(lane) >= tally[OPEN]) return 0;
+    l = links + size_t(list[lane]) * LINK;
+    const unsigned bits = l[BITS];
+    return __int_as_float(l[COEF]) - (bits >> 16 ? __int_as_float(l[REACH]) * __popc(bits & 0xffff) / __popc(bits >> 16) : 0.f);
+}
+KERNEL near_pairs_count(unsigned n, const int *entries, int NB, int *count) {
+    LANE(n);
+    const int *e = entries + size_t(lane) * WIDTH;
+    if (e[0] >= 0) atomicAdd(count + e[0] / NB + 1, 1);
+}
+KERNEL near_pairs(unsigned n, const int *entries, int NB, const float *projected, int *next, int room, unsigned short *col, float *val) {
+    LANE(n);
+    const int *e = entries + size_t(lane) * WIDTH, r = e[0] / NB;
+    if (e[0] < 0) return;
+    const int k = atomicAdd(next + r, 1);
+    if (k < room) col[k] = (unsigned short)(e[1] / NB), val[k] = projected[e[0] - r * NB] * __int_as_float(e[5]) / NEAR_PI;
+}
+KERNEL far_pairs_count(unsigned n, Clusters c, const int *links, const int *list, const int *tally, int *count) {
+    LANE(n);
+    const int *l;
+    const float coef = brought(l, lane, links, list, tally);
+    if (coef == 0) return;
+    int many = 0;
+    each_share(c, l, coef, [&](int, float) { ++many; });
+    if (many) atomicAdd(count + l[TO] + 1, many);
+}
+KERNEL far_pairs(unsigned n, Clusters c, const int *links, const int *list, const int *tally, int *next, int room, unsigned short *col, float *val) {
+    LANE(n);
+    const int *l;
+    const float coef = brought(l, lane, links, list, tally);
+    if (coef == 0) return;
+    const int p = l[TO];
+    each_share(c, l, coef, [&](int s, float share) {
+        const int k = atomicAdd(next + p, 1);
+        if (k < room) col[k] = (unsigned short)s, val[k] = share;
+    });
+}
+// out [P]: the sums of the rows, and ``before`` [P] where that is given
+KERNEL pairs_sums(unsigned n, const int *begin, int room, const float *val, const float *before, float *out) {
+    LANE(n);
+    double sum = before ? before[lane] : 0.;
+    for (int k = begin[lane], end = least(begin[lane + 1], room); k < end; ++k) sum += val[k];
+    out[lane] = float(sum);
+}
+// y [P, d] = F x for x [P, d], F in two parts (what stands, and what this update made; rows as above). A lane is a row of y and four of its columns (d: a multiple of four; x and y begin at a multiple of sixteen bytes):
+// the lanes of a row read the same places of x side by side
+FN void row_times(float4 &sum, int k, int end, const unsigned short *col, const float *val, const float *x, size_t d, int at) {
+    for (; k + 1 < end; k += 2) {           // (two at a time: the second place of x is asked for before the first one is there)
+        const float w0 = val[k], w1 = val[k + 1];
+        const float4 a = *(const float4 *)(x + col[k] * d + at), b = *(const float4 *)(x + col[k + 1] * d + at);
+        sum.x += w0 * a.x + w1 * b.x, sum.y += w0 * a.y + w1 * b.y, sum.z += w0 * a.z + w1 * b.z, sum.w += w0 * a.w + w1 * b.w;
+    }
+    if (k < end) {
+        const float w = val[k];
+        const float4 a = *(const float4 *)(x + col[k] * d + at);
+        sum.x += w * a.x, sum.y += w * a.y, sum.z += w * a.z, sum.w += w * a.w;
+    }
+}
+KERNEL pairs_times(unsigned n, int d, const int *begin0, const unsigned short *col0, const float *val0, const int *begin1, int room, const unsigned short *col1, const float *val1, const float *x, float *y) {
+    LANE(n);
+    const int per = d / 4, r = lane / per, at = 4 * (lane % per);
+    float4 sum = {0, 0, 0, 0};
+    row_times(sum, begin0[r], begin0[r + 1], col0, val0, x, d, at);
+    row_times(sum, begin1[r], least(begin1[r + 1], room), col1, val1, x, d, at);
+    *(float4 *)(y + size_t(lane) * 4) = sum;
+}
+// .. for any d: a lane is one number of y
+KERNEL pairs_times_one(unsigned n, int d, const int *begin0, const unsigned short *col0, const float *val0, const int *begin1, int room, const unsigned short *col1, const float *val1, const float *x, float *y) {
+    LANE(n);
+    const int r = lane / d, at = lane % d;
+    float sum = 0;
+    for (int k = begin0[r]; k < begin0[r + 1]; ++k) sum += val0[k] * x[col0[k] * size_t(d) + at];
+    for (int k = begin1[r], end = least(begin1[r + 1], room); k < end; ++k) sum += val1[k] * x[col1[k] * size_t(d) + at];
+    y[lane] = sum;
+}

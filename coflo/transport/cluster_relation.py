@@ -75,13 +75,15 @@ class ClusterRelation:
     those that face each other; those of them that pass (for links between things that stand: what stands); those asked again at the last update.
 
     data [count, 12], fans [count, 4]: the near part, entries as KernelLinkRelation holds them. links [held, 8]: the far one (cluster_relation.cu): the first ``stood`` between things that stand.
-    version counts the states of both. wide, wide_links: rows of the two that a launch goes through: at least as many as there are, and those behind them hold nothing."""
+    version counts the states of both. wide, wide_links: rows of the two that a launch goes through: at least as many as there are, and those behind them hold nothing.
+    pairs: how shares() holds the share of every patch's directions that every other one fills: "dense": two tables [P, P] (8 P P bytes: 2.5 GB for 17,757 patches); "sparse": the places that something fills alone, and
+    never a table (Pairs)."""
 
     angles, ordered, first = True, False, None
     by_size = True                                                              # the coefficient of an entry counts the cells that see its sender by their size
     r0 = max_r = vis_level = cover_level = 0                                    # an entry lands on the whole patch, where its fan says
 
-    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16, unseen=None, coarse=COARSE, segments=SEGMENTS, rays=SEGMENTS, partial=False):
+    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16, unseen=None, coarse=COARSE, segments=SEGMENTS, rays=SEGMENTS, partial=False, pairs="dense"):
         car, self.scene, self.exposure, address = carrier, scene, exposure, mesh_address(carrier)
         if why := unclustered(car):
             raise ValueError(f"links between clusters: {why}")
@@ -108,7 +110,10 @@ class ClusterRelation:
         self._open_all, self._state, self._division, self._spots = torch.full((self.P,), 0xffff, dtype=torch.int32, device=dev), None, None, None
         self._link_room, self._entry_room, self._surveyed, self.version = 1 << 16, 1 << 14, None, 0
         self._pending, self._answer, self._counted, self._stats, self._told, self.wide, self.wide_links = None, None, None, None, None, 0, 0
+        if pairs not in ("dense", "sparse"):
+            raise ValueError(f"pairs: 'dense' or 'sparse', not {pairs!r}")
         self._far = self._F = self._ahead = self._sorted = None                                # (shares)
+        self.pairs, self._sparse, self._waits = pairs, None, True              # (shares, without the tables: the Pairs; whether the last update waited for the device)
         self._known = self._blank = False                                       # whether _far is that of the present division; whether _F is a copy of it
         self.update()
 
@@ -121,7 +126,7 @@ class ClusterRelation:
         """Sends off what of update() asks the poses alone, the rays of the links and of the patches: work for a device that has none yet, while the host prepares the rest of a build. update() goes on from
         there. Nothing where more than that has to be done. poses=False: only what does not even ask these, before they are on the device."""
         scene = self.scene
-        if self._known and not self._blank:
+        if self._known and not self._blank and self._F is not None:
             self._F.copy_(self._far)
             self._blank = True
         if scene is None or not poses:
@@ -141,6 +146,7 @@ class ClusterRelation:
         car, scene, ex = self.car, self.scene, self.exposure
         if scene is None:
             raise ValueError("links between clusters need the scene for kernels, which does not know the present one")
+        self._waits = wait
         scene.follow()
         if ex is not None:
             ex.update()
@@ -421,7 +427,20 @@ class ClusterRelation:
 
     def settle(self):
         """Waits until the device has come to the end of the last update. Returns whether its launches had lanes and room for all that they found. If not the relation is made anew, now with enough of them,
-        and whoever used it since has to ask again."""
+        and whoever used it since has to ask again. The same of the places of shares() without the tables (Pairs): where the last ones had too little room, the relation counts as another one (version), so that
+        they are asked for again."""
+        held = self._settled()
+        if self._sparse is not None:
+            if not held:                                                        # (the relation itself was made anew: how many places it fills is asked, not taken from the one that was cut short)
+                self._sparse.forget()
+                return False
+            known = self._sparse.short
+            if not self._sparse.settle():
+                self.version += not known
+                return False
+        return held
+
+    def _settled(self):
         first = True
         for _ in range(ROUNDS):
             if self._pending is None:
@@ -470,7 +489,19 @@ class ClusterRelation:
 
     def shares(self, P):
         """F [P, P]: the share of the directions of patch r, in projected solid angle, that patch s fills (LinkCoupling.form_factors). The same tensor at every call: a call writes over what the one before returned, and so
-        does ahead() (a gigabyte for 16,000 patches)."""
+        does ahead() (a gigabyte for 16,000 patches). With pairs="sparse": a Pairs, always the same one, which a call fills anew: the places that something fills, with the same products F @ x and sums F.sum(1) but
+        for the order in which the numbers are added. After an update that did not wait for the device, settle() says whether it had room for them."""
+        if self.pairs == "sparse":
+            if self._sparse is None or self._sparse.P != P:
+                self._sparse, self._known = Pairs(self, P), False
+            if not self._known:                                                 # (what stands is another set of links: the rest is too, and how many places it fills is asked as at the first time)
+                self._sparse.stand()
+                self._sparse.forget()
+                self._known = True
+            self._sparse.move()
+            while self._waits and not self._sparse.settle():
+                self._sparse.move()
+            return self._sparse
         run, C, (list_, tally, open_) = self.program, self._given[1], self._reviewed
         if self._F is None or len(self._F) != P:
             self._far = self._F = None
@@ -511,6 +542,125 @@ class ClusterRelation:
             bits = ((some.view(len(some), 3, words)[:, :2, :, None] >> torch.arange(32, device=dev)) & 1).view(len(some), 2, words * 32).cumsum(2)
             out.append(bits[:, :, [SEGMENTS * (1 << k) - 1 for k in range(levels)]].long())
         return torch.cat(out) if out else torch.zeros((0, 2, levels), dtype=torch.long, device=dev)
+
+
+class Pairs:
+    """F [P, P] of ClusterRelation.shares without its empty places, and without ever making the table: for every patch that receives (a row) the patches that send (col, 16 bits) and their shares (val), one after
+    the other; ``begin`` [P + 1] says where the rows begin. The kernels that fill the table are asked twice, first for how many places each row needs. A pair may stand there more than once (two entries of one
+    patch in two direction bins of the other): the shares add up in the product as they do in the table. Six bytes a place: BMW27 (17,757 patches, a tenth of the pairs filled) 0.2 GB in place of 2.5.
+
+    Two parts, as the tables are two. What the links between things that stand bring with nothing in their way that moves (``stand``: made once for a division of the scene into bodies, and kept through every
+    edit), and what an update made: the entries of the near patches, what the reviewed links bring more or less, the links of the moving shapes (``move``: every update; room as for the last one and an eighth
+    more, and settle() says whether that was enough). The host asks how many places there are, and waits for the answer, the first time, when what stands has changed, and after an update of the relation
+    or of these places that had too little room. An update that was cut short is composed once more by the renderer, and what the learned factors took from the first composition they keep within their
+    tolerance (KeptFactors): the fewer such compositions, the better.
+
+    F @ x for x [P, d] (float32, no gradient), F.sum(1) and F.to(..) are what the generator asks of the table (coflo.transport.generator.GlobalGenerator.tokens, LinkCoupling.form_factors, PatchGeometry.from_dict)."""
+
+    def __init__(self, rel, P):
+        dev = rel.car.device
+        if P > 1 << 16:
+            raise ValueError(f"the number of a patch has sixteen bits here: {P} patches are too many")
+        self.rel, self.P, self.shape, self.dtype, self.device = rel, P, (P, P), torch.float32, dev
+        self.begin0 = self.col0 = self.val0 = self.sums0 = self.col1 = self.val1 = None
+        self.begin1, self._count = (torch.zeros(P + 1, dtype=torch.int32, device=dev) for _ in range(2))
+        self._next, self.sums = torch.zeros(P, dtype=torch.int32, device=dev), torch.zeros(P, dtype=torch.float32, device=dev)
+        self.stood, self.total, self.short, self._pending, self._answer = 0, None, False, None, None      # places of what stands; of the last update that is known; whether those had too little room
+
+    def stand(self):
+        """The places of the links between things that stand (ClusterRelation._stood_links). Waits for the device, to know how many they are."""
+        rel, run, C, dev = self.rel, self.rel.program, self.rel._given[1], self.device
+        count = torch.zeros(self.P + 1, dtype=torch.int32, device=dev)
+        run.far_pairs_count(rel.stood, C, rel._stood_links, None, None, count)
+        self.begin0 = torch.cumsum(count, 0, dtype=torch.int32)
+        self.col0 = self.val0 = None
+        self.stood = n = int(self.begin0[-1])
+        self.col0, self.val0, self.sums0 = torch.empty(max(n, 1), dtype=torch.int16, device=dev), torch.empty(max(n, 1), dtype=torch.float32, device=dev), torch.empty(self.P, dtype=torch.float32, device=dev)
+        self._next.copy_(self.begin0[:-1])
+        run.far_pairs(rel.stood, C, rel._stood_links, None, None, self._next, n, self.col0, self.val0)
+        run.pairs_sums(self.P, self.begin0, n, self.val0, None, self.sums0)
+
+    def move(self):
+        """The places of what the last update of the relation made. Does not wait for the device where the number of the last ones is known."""
+        rel, run, C, dev, P = self.rel, self.rel.program, self.rel._given[1], self.device, self.P
+        (list_, tally, open_), moved, made = rel._reviewed, rel.links[rel.stood:], rel.wide_links - rel.stood
+        run.near_pairs_count(rel.wide, rel.data, rel.NB, self._count.zero_())
+        run.far_pairs_count(open_, C, rel.links, list_, tally, self._count)
+        run.far_pairs_count(made, C, moved, None, None, self._count)
+        torch.cumsum(self._count, 0, dtype=torch.int32, out=self.begin1)
+        if self.total is None:                                                  # nothing is known of this scene yet: the host asks, once
+            self.total = int(self.begin1[-1])
+        want = self.total + self.total // 8 + 4096
+        if self.col1 is None or len(self.col1) < want or len(self.col1) > 4 * want + (1 << 20):
+            torch.cuda.synchronize()                                            # (whoever reads the old ones in another stream)
+            self.col1 = self.val1 = None
+            self.col1, self.val1 = torch.empty(want + want // 8, dtype=torch.int16, device=dev), torch.empty(want + want // 8, dtype=torch.float32, device=dev)
+        room = len(self.col1)
+        self._next.copy_(self.begin1[:-1])
+        run.near_pairs(rel.wide, rel.data, rel.NB, rel._projected, self._next, room, self.col1, self.val1)
+        run.far_pairs(open_, C, rel.links, list_, tally, self._next, room, self.col1, self.val1)
+        run.far_pairs(made, C, moved, None, None, self._next, room, self.col1, self.val1)
+        run.pairs_sums(P, self.begin1, room, self.val1, self.sums0, self.sums)
+        self._answer = Told(self.begin1[P:], self._answer)
+        self._pending, self.short = room, False
+
+    def forget(self):
+        """Nothing is known any more of how many places an update fills: the next move() asks the device, and waits for it."""
+        self.total, self.short, self._pending = None, False, None
+
+    def settle(self):
+        """Waits until the device has said how many places the last move() found. Returns whether it had room for them; if not, the next one has."""
+        if self._pending is not None:
+            room, self._pending = self._pending, None
+            self.total = int(self._answer.numbers()[0])
+            self.short = self.total > room
+        return not self.short
+
+    def __matmul__(self, x):
+        if x.dim() != 2 or len(x) != self.P or x.dtype != torch.float32 or not x.is_cuda:
+            raise TypeError(f"the pairs of {self.P} patches times [{self.P}, d] numbers of float32 on the device, not {tuple(x.shape)} of {x.dtype} on {x.device}")
+        if x.requires_grad and torch.is_grad_enabled():
+            raise RuntimeError("no gradient passes the pairs without their table (ClusterRelation(pairs='dense') has one)")
+        x, d = x.detach().contiguous(), x.shape[1]
+        y = torch.empty_like(x)
+        parts = self.begin0, self.col0, self.val0, self.begin1, len(self.col1), self.col1, self.val1, x, y
+        if d % 4 == 0 and x.data_ptr() % 16 == 0 and y.data_ptr() % 16 == 0:
+            self.rel.program.pairs_times(self.P * (d // 4), d, *parts)
+        else:
+            self.rel.program.pairs_times_one(self.P * d, d, *parts)
+        return y
+
+    def sum(self, dim):
+        if dim not in (1, -1):
+            raise ValueError("the pairs have the sums of their rows alone")
+        return self.sums.clone()
+
+    def to(self, *args, **kwargs):
+        return self
+
+    def float(self):
+        return self
+
+    @property
+    def places(self):
+        """How many places are filled (a pair that stands there twice counts twice). Waits for the device."""
+        if not self.settle():
+            raise RuntimeError("the pairs had too little room: shares() once more")
+        return self.stood + self.total
+
+    def dense(self):
+        """The table [P, P] itself, for comparisons: this makes it."""
+        P, F = self.P, torch.zeros(self.P ** 2, dtype=torch.float32, device=self.device)
+        for begin, col, val, n in ((self.begin0, self.col0, self.val0, self.stood), (self.begin1, self.col1, self.val1, self.places - self.stood)):
+            rows = torch.repeat_interleave(torch.arange(P, device=self.device), (begin[1:] - begin[:-1]).long())
+            F.index_add_(0, rows * P + (col[:n].long() & 0xffff), val[:n])
+        return F.view(P, P)
+
+    def cpu(self):
+        return self.dense().cpu()
+
+    def nbytes(self):
+        return sum(x.numel() * x.element_size() for x in (self.begin0, self.col0, self.val0, self.sums0, self.begin1, self.col1, self.val1, self._count, self._next, self.sums) if x is not None)
 
 
 # ---------------------------------------------------------------------------------------------------- on tensors, for dense states: the reference of the kernels
