@@ -220,12 +220,21 @@ if all(f.is_file() for f in first):
 if images:
     tb += ("<h2>The image: relative L2 of the difference (largest difference of a pixel, radiance), the same random numbers in every arm (128 samples, no Reconstructor)</h2>"
            + table(["", "sparse - dense", "dense - dense (two processes)", "sparse - sparse (two processes)", "sparse - control", "control - dense", "brightest pixel", "PSNR against path tracing, dB"], images))
+verdict = ""
+if summary.get("lr3", {}).get("gap_ms_4") and "fall_peak_through_edits_gib" in summary.get("bmw27_tables", {}):
+    g4, g1, b = summary["lr3"]["gap_ms_4"], summary["lr3"]["gap_ms_1"], summary["bmw27_tables"]
+    verdict = (f"<p><b>Against the rejection condition</b> (written down before the numbers; the worklog, section 2). R2: the frame of Living Room 3 is slower with the sparse form by {g4[0]:.2f} ms at 4 samples and by {g1[0]:.2f} at 1 "
+               f"(two runs of an arm differ by {g4[1]:.2f} and {g1[1]:.2f}); the limit was 0.3 ms: met. R1: on BMW27 the peak falls by {b['fall_peak_through_edits_gib']:.3f} GiB with the car moving "
+               f"({b['fall_peak_at_rest_gib']:.3f} at rest) and the tables are {b['dense_tables_gib']:.3f} GiB: by the letter met as well; what is short at rest is what the sparse form itself holds there "
+               f"({summary['bmw27']['sparse_gib']:.3f} GiB; {b['sparse_gib']:.3f} with the car moved). "
+               f"By the condition the form is not worth an option for its own sake and stays one for scenes that do not fit otherwise. With it BMW27 with its generator builds at rest, which it does not with the tables; "
+               f"it still runs out of memory at the first edit. The default is unchanged.</p>")
 pics = "".join(f'<figure><img src="{p}" alt="{q}"><figcaption>{q}</figcaption></figure>' for p, q in figs)
 (out / "index.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL178: sparse pair tables</title><style>{STYLE}</style></head><body><h1>WL178: the relation\'s pair tables held sparse, never built dense</h1>'
     f'<p>2027-01-02 and 01-03, local RTX 5080, code {a.commit}. With a generator the relation among the patches holds the share of every patch\'s directions that every other one fills in two tables of P x P numbers. '
     f'ClusterRelation(pairs="sparse") (in the renderer: clusters=dict(pairs="sparse")) holds the places that something fills alone, six bytes each, filled from the links without ever making a table; the default is unchanged. '
     f'Below: what that changes in memory, in the time of a frame and in the image. The control arm has the dense tables and makes the three products in full float32, as the sparse form does: what it differs by from the default is '
-    f'the rounding of the tensor cores, not the storage. Numbers, conditions, the rejection condition and limits: {a.log}.</p>{tb}{pics}</body></html>', encoding="utf-8")
+    f'the rounding of the tensor cores, not the storage. Numbers, conditions, the rejection condition and limits: {a.log}.</p>{verdict}{tb}{pics}</body></html>', encoding="utf-8")
 print_pdf(out / "index.html", out / "index.pdf")
 (out / "summary.json").write_text(json.dumps(dict(worklog=a.log, commit=a.commit, date="2027-01-02 to 2027-01-03", machine="local RTX 5080", scenes=summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 (out / "manifest.json").write_text(json.dumps(dict(worklog=a.log, files={p.name: sha(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}, made_from={str(p).replace("\\", "/"): sha(p) for p in src}), indent=1)); print("OK")

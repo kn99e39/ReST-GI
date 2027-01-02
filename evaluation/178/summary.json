@@ -1,0 +1,3899 @@
+{
+ "worklog": "docs/worklogs/178_WORKLOG_PAIR_TABLES_HELD_SPARSE_SAVE_THEIR_MEMORY_AND_COST_ONE_TO_THREE_MILLISECONDS_A_FRAME.md",
+ "commit": "c1f0bbf5",
+ "date": "2027-01-02 to 2027-01-03",
+ "machine": "local RTX 5080",
+ "scenes": {
+  "probe_lr3": {
+   "moved": {
+    "patches": 7152,
+    "filled": 8633079,
+    "filled_sparse": 8633079,
+    "places": 10352960,
+    "places_standing": 7374062,
+    "share": 0.1688,
+    "table_difference": 3.2782554626464844e-07,
+    "table_largest": 0.9705122113227844,
+    "product_difference": 4.76837158203125e-06,
+    "product_one_difference": 3.814697265625e-06,
+    "product_tensor_cores_difference": 0.001493692398071289,
+    "product_largest": 3.3133342266082764,
+    "sums_difference": 4.172325134277344e-07,
+    "sums_largest": 1.1211647987365723,
+    "sparse_mb": 67.1,
+    "dense_mb": 409.2,
+    "links": 1911295,
+    "links_standing": 1169615,
+    "entries": 442837,
+    "row_mean": 1447.6,
+    "row_most": 6275,
+    "first_sparse_ms": 16.52,
+    "ms": {
+     "sparse_fill": 0.877,
+     "sparse_product": 1.249,
+     "sparse_product_one": 1.352,
+     "dense_product_tensor_cores": 0.299,
+     "dense_product": 0.387,
+     "cusparse_product": 1.015,
+     "tokens_dense_tensor_cores": 1.242,
+     "tokens_dense": 1.757,
+     "tokens_sparse": 4.371,
+     "dense_fill": 0.798,
+     "dense_fill_copy_alone": 0.512
+    },
+    "cusparse_difference": 2.86102294921875e-06,
+    "tokens_sparse_against_dense": 0.0011412175372242928,
+    "tokens_tensor_cores_against_dense": 0.0011025058338418603
+   },
+   "moved again": {
+    "patches": 7152,
+    "filled": 8629050,
+    "filled_sparse": 8629050,
+    "places": 10363472,
+    "places_standing": 7374062,
+    "share": 0.1687,
+    "table_difference": 4.172325134277344e-07,
+    "table_largest": 0.9705121517181396,
+    "product_difference": 3.337860107421875e-06,
+    "product_one_difference": 5.4836273193359375e-06,
+    "product_tensor_cores_difference": 0.001493215560913086,
+    "product_largest": 3.3133339881896973,
+    "sums_difference": 5.364418029785156e-07,
+    "sums_largest": 1.12239408493042,
+    "sparse_mb": 67.1,
+    "dense_mb": 409.2,
+    "links": 1908487,
+    "links_standing": 1169615,
+    "entries": 441775,
+    "row_mean": 1449.0,
+    "row_most": 6161,
+    "first_sparse_ms": 15.56,
+    "ms": {
+     "sparse_fill": 0.883,
+     "sparse_product": 1.298,
+     "sparse_product_one": 1.387,
+     "dense_product_tensor_cores": 0.298,
+     "dense_product": 0.385,
+     "cusparse_product": 1.014,
+     "tokens_dense_tensor_cores": 1.236,
+     "tokens_dense": 1.753,
+     "tokens_sparse": 4.259,
+     "dense_fill": 0.803,
+     "dense_fill_copy_alone": 0.512
+    },
+    "cusparse_difference": 1.9073486328125e-06,
+    "tokens_sparse_against_dense": 0.0010424938518553972,
+    "tokens_tensor_cores_against_dense": 0.0010295443935319781
+   }
+  },
+  "lr3": {
+   "rows": [
+    {
+     "scene": "lr3",
+     "arm": "dense_0",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 7152,
+     "price": null,
+     "before_gib": 1.3186240196228027,
+     "peaks": {
+      "made": {
+       "allocated": 5.180648326873779,
+       "reserved": 7.515625,
+       "now": 4.885859489440918
+      },
+      "rest": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "image": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "first edit": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.904296875,
+       "now": 6.870797157287598
+      },
+      "frames 4": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.331122398376465
+      },
+      "frames 1": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.33058500289917
+      },
+      "steps": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.337362766265869
+      },
+      "images": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.343080997467041
+      }
+     },
+     "fits": true,
+     "links": 1324709,
+     "links_standing": 1324709,
+     "entries": 444669,
+     "state_mb": 225,
+     "tables_mb": 409.2,
+     "dense_tables_mb": 409.2,
+     "rest": {
+      "error": 3.2215925705910524,
+      "standard_error": 0.1052160029996386,
+      "light": 100.58332709268367,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\lr3_rest.npz"
+     },
+     "warm_builds": 56,
+     "ms_4": 25.491800000054354,
+     "ms_4_quarters": [
+      25.395499999831372,
+      25.571350000006987
+     ],
+     "ms_4_slowest": 26.26490000011472,
+     "ms_1": 24.24634999999853,
+     "ms_1_quarters": [
+      24.13667500002248,
+      24.409375000118416
+     ],
+     "ms_1_slowest": 25.170800000068994,
+     "renewed_a_build": [
+      99,
+      146,
+      190,
+      158,
+      140,
+      131,
+      154,
+      156,
+      378,
+      102,
+      163,
+      130,
+      100,
+      145,
+      191,
+      160,
+      139,
+      131,
+      154,
+      156
+     ],
+     "steps": {
+      "update": 6.022,
+      "chains": 1.102,
+      "source": 2.446,
+      "geometry": 0.729,
+      "generator": 1.565,
+      "response": 2.571,
+      "coupling": 8.043,
+      "assemble": 0.852
+     },
+     "renewed": {
+      "patches": 7152,
+      "renewed": 156,
+      "largest_change": 0.09995556622743607,
+      "mean_change": 0.011348055675625801
+     },
+     "tokens_ms": 1.242,
+     "product_ms": 0.297,
+     "shares_ms": 0.8
+    },
+    {
+     "scene": "lr3",
+     "arm": "sparse_0",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 7152,
+     "price": null,
+     "before_gib": 1.3186240196228027,
+     "peaks": {
+      "made": {
+       "allocated": 5.180648326873779,
+       "reserved": 7.515625,
+       "now": 4.885859489440918
+      },
+      "rest": {
+       "allocated": 7.964695453643799,
+       "reserved": 8.974609375,
+       "now": 6.21965217590332
+      },
+      "image": {
+       "allocated": 7.964695453643799,
+       "reserved": 8.974609375,
+       "now": 6.21965217590332
+      },
+      "first edit": {
+       "allocated": 7.964695453643799,
+       "reserved": 9.462890625,
+       "now": 6.549182415008545
+      },
+      "frames 4": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.38671875,
+       "now": 7.010092735290527
+      },
+      "frames 1": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.38671875,
+       "now": 7.008159160614014
+      },
+      "steps": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.38671875,
+       "now": 7.014598846435547
+      },
+      "images": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.38671875,
+       "now": 7.019168853759766
+      }
+     },
+     "fits": true,
+     "links": 1324709,
+     "links_standing": 1324709,
+     "entries": 444669,
+     "state_mb": 225,
+     "tables_mb": 66.9,
+     "dense_tables_mb": 409.2,
+     "rest": {
+      "error": 3.221562590842106,
+      "standard_error": 0.1052115826589614,
+      "light": 100.58338768353887,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\lr3_rest.npz"
+     },
+     "places": 10369082,
+     "places_standing": 7374062,
+     "warm_builds": 56,
+     "ms_4": 28.522749999865482,
+     "ms_4_quarters": [
+      28.40522499997178,
+      28.708924999875762
+     ],
+     "ms_4_slowest": 29.573400000117545,
+     "ms_1": 27.269699999919794,
+     "ms_1_quarters": [
+      27.0884999999339,
+      27.519525000172962
+     ],
+     "ms_1_slowest": 27.982999999949243,
+     "renewed_a_build": [
+      99,
+      146,
+      191,
+      158,
+      139,
+      131,
+      154,
+      155,
+      378,
+      103,
+      163,
+      130,
+      99,
+      145,
+      191,
+      161,
+      138,
+      131,
+      154,
+      155
+     ],
+     "steps": {
+      "update": 6.065,
+      "chains": 1.1,
+      "source": 2.654,
+      "geometry": 1.097,
+      "generator": 1.548,
+      "response": 3.301,
+      "coupling": 9.461,
+      "assemble": 0.85
+     },
+     "renewed": {
+      "patches": 7152,
+      "renewed": 155,
+      "largest_change": 0.09993243217468262,
+      "mean_change": 0.011356010101735592
+     },
+     "tokens_ms": 4.21,
+     "product_ms": 1.261,
+     "shares_ms": 0.897
+    },
+    {
+     "scene": "lr3",
+     "arm": "exact_0",
+     "way": "exact",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 7152,
+     "price": null,
+     "before_gib": 1.3186240196228027,
+     "peaks": {
+      "made": {
+       "allocated": 5.180648326873779,
+       "reserved": 7.515625,
+       "now": 4.885859489440918
+      },
+      "rest": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "image": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "first edit": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.904296875,
+       "now": 6.870797157287598
+      },
+      "frames 4": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.331122398376465
+      },
+      "frames 1": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.33058500289917
+      },
+      "steps": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.337362766265869
+      },
+      "images": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.343080997467041
+      }
+     },
+     "fits": true,
+     "links": 1324709,
+     "links_standing": 1324709,
+     "entries": 444669,
+     "state_mb": 225,
+     "tables_mb": 409.2,
+     "dense_tables_mb": 409.2,
+     "rest": {
+      "error": 3.2215773957746747,
+      "standard_error": 0.10521142041611013,
+      "light": 100.58340006056427,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\lr3_rest.npz"
+     },
+     "warm_builds": 56,
+     "ms_4": 25.83534999996573,
+     "ms_4_quarters": [
+      25.675150000040503,
+      26.018000000021857
+     ],
+     "ms_4_slowest": 27.086299999837138,
+     "ms_1": 24.559699999940676,
+     "ms_1_quarters": [
+      24.451400000089052,
+      24.72400000010566
+     ],
+     "ms_1_slowest": 25.243799999998373,
+     "renewed_a_build": [
+      99,
+      146,
+      191,
+      158,
+      139,
+      131,
+      154,
+      155,
+      378,
+      103,
+      163,
+      129,
+      100,
+      145,
+      192,
+      160,
+      138,
+      131,
+      154,
+      155
+     ],
+     "steps": {
+      "update": 6.029,
+      "chains": 1.101,
+      "source": 2.805,
+      "geometry": 0.728,
+      "generator": 1.567,
+      "response": 2.595,
+      "coupling": 7.95,
+      "assemble": 0.85
+     },
+     "renewed": {
+      "patches": 7152,
+      "renewed": 155,
+      "largest_change": 0.09993243217468262,
+      "mean_change": 0.011356471106410027
+     },
+     "tokens_ms": 1.557,
+     "product_ms": 0.389,
+     "shares_ms": 0.794
+    },
+    {
+     "scene": "lr3",
+     "arm": "dense_1",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 1,
+     "patches": 7152,
+     "price": null,
+     "before_gib": 1.3186240196228027,
+     "peaks": {
+      "made": {
+       "allocated": 5.180648326873779,
+       "reserved": 7.515625,
+       "now": 4.885859489440918
+      },
+      "rest": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "image": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.416015625,
+       "now": 6.550434589385986
+      },
+      "first edit": {
+       "allocated": 8.295159816741943,
+       "reserved": 9.904296875,
+       "now": 6.870797157287598
+      },
+      "frames 4": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.331122398376465
+      },
+      "frames 1": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.33058500289917
+      },
+      "steps": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.337362766265869
+      },
+      "images": {
+       "allocated": 8.295159816741943,
+       "reserved": 10.794921875,
+       "now": 7.343080997467041
+      }
+     },
+     "fits": true,
+     "links": 1324709,
+     "links_standing": 1324709,
+     "entries": 444669,
+     "state_mb": 225,
+     "tables_mb": 409.2,
+     "dense_tables_mb": 409.2,
+     "rest": {
+      "error": 3.2216027505110203,
+      "standard_error": 0.1052162027705673,
+      "light": 100.58333491403934,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\lr3_rest.npz"
+     },
+     "warm_builds": 56,
+     "ms_4": 25.510350000104154,
+     "ms_4_quarters": [
+      25.390525000091202,
+      25.621900000146525
+     ],
+     "ms_4_slowest": 26.545100000021193,
+     "ms_1": 24.25655000001825,
+     "ms_1_quarters": [
+      24.137049999922056,
+      24.515175000146883
+     ],
+     "ms_1_slowest": 25.135800000043673,
+     "renewed_a_build": [
+      99,
+      146,
+      190,
+      158,
+      140,
+      131,
+      154,
+      156,
+      378,
+      102,
+      163,
+      130,
+      100,
+      145,
+      191,
+      160,
+      139,
+      131,
+      154,
+      156
+     ],
+     "steps": {
+      "update": 6.04,
+      "chains": 1.093,
+      "source": 2.409,
+      "geometry": 0.733,
+      "generator": 1.567,
+      "response": 2.497,
+      "coupling": 8.253,
+      "assemble": 0.848
+     },
+     "renewed": {
+      "patches": 7152,
+      "renewed": 156,
+      "largest_change": 0.09995556622743607,
+      "mean_change": 0.011348549276590347
+     },
+     "tokens_ms": 1.245,
+     "product_ms": 0.298,
+     "shares_ms": 0.795
+    },
+    {
+     "scene": "lr3",
+     "arm": "sparse_1",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 1,
+     "patches": 7152,
+     "price": null,
+     "before_gib": 1.3186240196228027,
+     "peaks": {
+      "made": {
+       "allocated": 5.180648326873779,
+       "reserved": 7.515625,
+       "now": 4.885859489440918
+      },
+      "rest": {
+       "allocated": 7.964695453643799,
+       "reserved": 8.974609375,
+       "now": 6.21965217590332
+      },
+      "image": {
+       "allocated": 7.964695453643799,
+       "reserved": 8.974609375,
+       "now": 6.21965217590332
+      },
+      "first edit": {
+       "allocated": 7.964695453643799,
+       "reserved": 9.462890625,
+       "now": 6.549182415008545
+      },
+      "frames 4": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.353515625,
+       "now": 7.008626937866211
+      },
+      "frames 1": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.353515625,
+       "now": 7.008089542388916
+      },
+      "steps": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.353515625,
+       "now": 7.013952732086182
+      },
+      "images": {
+       "allocated": 7.964695453643799,
+       "reserved": 10.353515625,
+       "now": 7.019186019897461
+      }
+     },
+     "fits": true,
+     "links": 1324709,
+     "links_standing": 1324709,
+     "entries": 444669,
+     "state_mb": 225,
+     "tables_mb": 66.9,
+     "dense_tables_mb": 409.2,
+     "rest": {
+      "error": 3.2215590060416956,
+      "standard_error": 0.10521149437977464,
+      "light": 100.58338045399795,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\lr3_rest.npz"
+     },
+     "places": 10369082,
+     "places_standing": 7374062,
+     "warm_builds": 56,
+     "ms_4": 28.621850000263294,
+     "ms_4_quarters": [
+      28.35945000015272,
+      28.82512500013945
+     ],
+     "ms_4_slowest": 29.225100000076054,
+     "ms_1": 27.314400000022943,
+     "ms_1_quarters": [
+      27.128599999855396,
+      27.566774999968402
+     ],
+     "ms_1_slowest": 28.172799999993003,
+     "renewed_a_build": [
+      99,
+      146,
+      191,
+      158,
+      139,
+      131,
+      154,
+      155,
+      378,
+      103,
+      163,
+      130,
+      99,
+      145,
+      192,
+      160,
+      138,
+      131,
+      154,
+      155
+     ],
+     "steps": {
+      "update": 6.046,
+      "chains": 1.101,
+      "source": 2.641,
+      "geometry": 1.104,
+      "generator": 1.556,
+      "response": 3.301,
+      "coupling": 9.252,
+      "assemble": 0.86
+     },
+     "renewed": {
+      "patches": 7152,
+      "renewed": 155,
+      "largest_change": 0.09995162487030029,
+      "mean_change": 0.011356400325894356
+     },
+     "tokens_ms": 4.245,
+     "product_ms": 1.261,
+     "shares_ms": 0.897
+    }
+   ],
+   "last_stage_both_reached": "images",
+   "gap_ms_4": [
+    3.0712249999851338,
+    0.09910000039781153
+   ],
+   "gap_ms_1": [
+    3.0405999999629785,
+    0.04470000010314834
+   ],
+   "gap_ms_4_exact": [
+    0.3342749998864747,
+    0.018550000049799564
+   ],
+   "gap_tokens": [
+    2.984,
+    0.03500000000000014
+   ],
+   "gap_shares": [
+    0.09949999999999992,
+    0.0050000000000000044
+   ],
+   "gap_steps": [
+    2.583500000000001,
+    0.21499999999999986
+   ],
+   "gap_peak_gib": [
+    -0.33046436309814453,
+    0.0
+   ],
+   "dense_tables_gib": 0.3811054229736328,
+   "sparse_gib": 0.06230548024177552,
+   "images": {
+    "0": {
+     "white": 1.0444229006767274,
+     "sparse_dense": {
+      "largest": 0.0002620518207550049,
+      "relative_l2": 9.111135603968233e-06,
+      "largest_shown": 0.00026915221237078235,
+      "brightest": 1.315680980682373
+     },
+     "dense_dense": {
+      "largest": 0.00025798380374908447,
+      "relative_l2": 4.906571346462312e-06,
+      "largest_shown": 0.00026497258123969747,
+      "brightest": 1.315680980682373
+     },
+     "sparse_sparse": {
+      "largest": 4.5180320739746094e-05,
+      "relative_l2": 3.1882518514838997e-06,
+      "largest_shown": 2.6535677830730187e-05,
+      "brightest": 1.3156805038452148
+     },
+     "sparse_exact": {
+      "largest": 4.673004150390625e-05,
+      "relative_l2": 2.449133438341393e-06,
+      "largest_shown": 3.705111237461978e-05,
+      "brightest": 1.3156797885894775
+     },
+     "exact_dense": {
+      "largest": 0.0002613067626953125,
+      "relative_l2": 9.358932143480119e-06,
+      "largest_shown": 0.00026838670888329474,
+      "brightest": 1.315680980682373
+     }
+    },
+    "5": {
+     "white": 1.0444229006767274,
+     "sparse_dense": {
+      "largest": 0.000263407826423645,
+      "relative_l2": 8.948756929801843e-06,
+      "largest_shown": 0.00026965810540580115,
+      "brightest": 1.3162178993225098
+     },
+     "dense_dense": {
+      "largest": 0.0002610534429550171,
+      "relative_l2": 4.946048758887531e-06,
+      "largest_shown": 0.0002672470492502965,
+      "brightest": 1.3162178993225098
+     },
+     "sparse_sparse": {
+      "largest": 4.374980926513672e-05,
+      "relative_l2": 3.2359513954544023e-06,
+      "largest_shown": 2.3935842146438624e-05,
+      "brightest": 1.3162167072296143
+     },
+     "sparse_exact": {
+      "largest": 4.476308822631836e-05,
+      "relative_l2": 2.5969918650819194e-06,
+      "largest_shown": 3.810939652182377e-05,
+      "brightest": 1.3162193298339844
+     },
+     "exact_dense": {
+      "largest": 0.00026269257068634033,
+      "relative_l2": 9.41158042649446e-06,
+      "largest_shown": 0.00026892563111002854,
+      "brightest": 1.3162178993225098
+     }
+    },
+    "9": {
+     "white": 1.0444229006767274,
+     "sparse_dense": {
+      "largest": 0.00026670098304748535,
+      "relative_l2": 8.963986921439433e-06,
+      "largest_shown": 0.00027008201204448135,
+      "brightest": 1.316907286643982
+     },
+     "dense_dense": {
+      "largest": 0.0002639293670654297,
+      "relative_l2": 5.0220960963990575e-06,
+      "largest_shown": 0.0002672743274779732,
+      "brightest": 1.316907286643982
+     },
+     "sparse_sparse": {
+      "largest": 4.5359134674072266e-05,
+      "relative_l2": 3.1954815893801016e-06,
+      "largest_shown": 3.392305896821046e-05,
+      "brightest": 1.3169007301330566
+     },
+     "sparse_exact": {
+      "largest": 4.443526268005371e-05,
+      "relative_l2": 2.565970717987927e-06,
+      "largest_shown": 3.589736442910496e-05,
+      "brightest": 1.3169032335281372
+     },
+     "exact_dense": {
+      "largest": 0.00026610493659973145,
+      "relative_l2": 9.041199994931118e-06,
+      "largest_shown": 0.00026947820725853333,
+      "brightest": 1.316907286643982
+     }
+    }
+   }
+  },
+  "pillars": {
+   "rows": [
+    {
+     "scene": "pillars",
+     "arm": "dense_0",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.361351013183594
+      },
+      "rest": {
+       "allocated": 6.048589706420898,
+       "reserved": 8.240234375,
+       "now": 5.7436909675598145
+      },
+      "image": {
+       "allocated": 6.973742485046387,
+       "reserved": 8.240234375,
+       "now": 5.767608165740967
+      },
+      "first edit": {
+       "allocated": 6.973742485046387,
+       "reserved": 8.240234375,
+       "now": 5.767616271972656
+      },
+      "frames 4": {
+       "allocated": 6.973742485046387,
+       "reserved": 9.046875,
+       "now": 5.836242198944092
+      },
+      "frames 1": {
+       "allocated": 6.973742485046387,
+       "reserved": 9.046875,
+       "now": 5.8364739418029785
+      },
+      "steps": {
+       "allocated": 6.973742485046387,
+       "reserved": 9.046875,
+       "now": 5.84281587600708
+      },
+      "images": {
+       "allocated": 7.080478191375732,
+       "reserved": 9.046875,
+       "now": 5.850430965423584
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 541.6,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "warm_builds": 48,
+     "ms_4": 24.100849999740603,
+     "ms_4_quarters": [
+      23.130800000217278,
+      25.212075000126788
+     ],
+     "ms_4_slowest": 31.371700000818237,
+     "ms_1": 23.09380000042438,
+     "ms_1_quarters": [
+      21.11697499958609,
+      24.086549999537965
+     ],
+     "ms_1_slowest": 27.949100000114413,
+     "renewed_a_build": [
+      224,
+      331,
+      347,
+      1564,
+      1083,
+      639,
+      431,
+      1571,
+      1404,
+      551,
+      1523,
+      736,
+      922,
+      541,
+      1490,
+      696,
+      167,
+      773,
+      333,
+      336
+     ],
+     "steps": {
+      "update": 6.328,
+      "chains": 2.174,
+      "source": 2.896,
+      "geometry": 0.966,
+      "generator": 1.312,
+      "response": 1.082,
+      "coupling": 5.241,
+      "assemble": 0.236
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 336,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028093162924051285
+     },
+     "tokens_ms": 1.621,
+     "product_ms": 0.391,
+     "shares_ms": 1.098
+    },
+    {
+     "scene": "pillars",
+     "arm": "sparse_0",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.362555027008057
+      },
+      "rest": {
+       "allocated": 5.615238189697266,
+       "reserved": 7.986328125,
+       "now": 5.310507297515869
+      },
+      "image": {
+       "allocated": 6.539609432220459,
+       "reserved": 7.986328125,
+       "now": 5.334421157836914
+      },
+      "first edit": {
+       "allocated": 6.539609432220459,
+       "reserved": 7.986328125,
+       "now": 5.3344292640686035
+      },
+      "frames 4": {
+       "allocated": 6.539609432220459,
+       "reserved": 8.79296875,
+       "now": 5.4027886390686035
+      },
+      "frames 1": {
+       "allocated": 6.539609432220459,
+       "reserved": 8.79296875,
+       "now": 5.403564929962158
+      },
+      "steps": {
+       "allocated": 6.539609432220459,
+       "reserved": 8.79296875,
+       "now": 5.407851696014404
+      },
+      "images": {
+       "allocated": 6.6449360847473145,
+       "reserved": 8.79296875,
+       "now": 5.414957523345947
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 70.7,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "places": 10337382,
+     "places_standing": 5078259,
+     "warm_builds": 48,
+     "ms_4": 24.959800000033283,
+     "ms_4_quarters": [
+      24.44012499972814,
+      25.577875000635686
+     ],
+     "ms_4_slowest": 30.275400000391528,
+     "ms_1": 23.44805000029737,
+     "ms_1_quarters": [
+      22.92370000077426,
+      24.298374999034422
+     ],
+     "ms_1_slowest": 29.273899999679998,
+     "renewed_a_build": [
+      224,
+      329,
+      347,
+      1564,
+      1083,
+      637,
+      433,
+      1571,
+      1403,
+      552,
+      1522,
+      735,
+      923,
+      545,
+      1487,
+      694,
+      167,
+      776,
+      332,
+      338
+     ],
+     "steps": {
+      "update": 6.208,
+      "chains": 2.211,
+      "source": 3.615,
+      "geometry": 1.287,
+      "generator": 1.967,
+      "response": 0.925,
+      "coupling": 5.555,
+      "assemble": 0.23
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 338,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028074027970433235
+     },
+     "tokens_ms": 3.794,
+     "product_ms": 1.156,
+     "shares_ms": 1.076
+    },
+    {
+     "scene": "pillars",
+     "arm": "exact_0",
+     "way": "exact",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.361981391906738
+      },
+      "rest": {
+       "allocated": 6.051307201385498,
+       "reserved": 8.240234375,
+       "now": 5.746576309204102
+      },
+      "image": {
+       "allocated": 6.975678443908691,
+       "reserved": 8.240234375,
+       "now": 5.770253658294678
+      },
+      "first edit": {
+       "allocated": 6.975678443908691,
+       "reserved": 8.240234375,
+       "now": 5.770261764526367
+      },
+      "frames 4": {
+       "allocated": 6.975678443908691,
+       "reserved": 9.046875,
+       "now": 5.83900785446167
+      },
+      "frames 1": {
+       "allocated": 6.975678443908691,
+       "reserved": 9.046875,
+       "now": 5.840195178985596
+      },
+      "steps": {
+       "allocated": 6.975678443908691,
+       "reserved": 9.046875,
+       "now": 5.847395420074463
+      },
+      "images": {
+       "allocated": 7.08321475982666,
+       "reserved": 9.046875,
+       "now": 5.85390567779541
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 541.6,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "warm_builds": 48,
+     "ms_4": 23.361800000202493,
+     "ms_4_quarters": [
+      22.622100000262435,
+      23.90957499983415
+     ],
+     "ms_4_slowest": 28.61789999951725,
+     "ms_1": 21.311249999598658,
+     "ms_1_quarters": [
+      20.764449999660428,
+      22.376474999873608
+     ],
+     "ms_1_slowest": 27.116799999930663,
+     "renewed_a_build": [
+      224,
+      329,
+      346,
+      1565,
+      1084,
+      636,
+      432,
+      1572,
+      1404,
+      550,
+      1523,
+      735,
+      924,
+      543,
+      1488,
+      694,
+      166,
+      776,
+      332,
+      340
+     ],
+     "steps": {
+      "update": 6.271,
+      "chains": 2.175,
+      "source": 3.375,
+      "geometry": 0.952,
+      "generator": 0.338,
+      "response": 1.539,
+      "coupling": 5.241,
+      "assemble": 0.244
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 340,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028052303940057755
+     },
+     "tokens_ms": 2.01,
+     "product_ms": 0.543,
+     "shares_ms": 1.095
+    },
+    {
+     "scene": "pillars",
+     "arm": "dense_1",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 1,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.3623785972595215
+      },
+      "rest": {
+       "allocated": 6.052129745483398,
+       "reserved": 8.240234375,
+       "now": 5.747398853302002
+      },
+      "image": {
+       "allocated": 6.976500988006592,
+       "reserved": 8.240234375,
+       "now": 5.771076202392578
+      },
+      "first edit": {
+       "allocated": 6.976500988006592,
+       "reserved": 8.240234375,
+       "now": 5.771084308624268
+      },
+      "frames 4": {
+       "allocated": 6.976500988006592,
+       "reserved": 9.046875,
+       "now": 5.8399763107299805
+      },
+      "frames 1": {
+       "allocated": 6.976500988006592,
+       "reserved": 9.046875,
+       "now": 5.840434551239014
+      },
+      "steps": {
+       "allocated": 6.976500988006592,
+       "reserved": 9.046875,
+       "now": 5.847721576690674
+      },
+      "images": {
+       "allocated": 7.083543300628662,
+       "reserved": 9.046875,
+       "now": 5.854231834411621
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 541.6,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "warm_builds": 48,
+     "ms_4": 22.65685000020312,
+     "ms_4_quarters": [
+      22.06220000016401,
+      23.46537499988699
+     ],
+     "ms_4_slowest": 27.951699999903212,
+     "ms_1": 20.798399999875983,
+     "ms_1_quarters": [
+      20.31527500048469,
+      21.585849999610218
+     ],
+     "ms_1_slowest": 26.654499999494874,
+     "renewed_a_build": [
+      224,
+      331,
+      347,
+      1564,
+      1083,
+      639,
+      431,
+      1571,
+      1404,
+      551,
+      1523,
+      736,
+      922,
+      541,
+      1490,
+      696,
+      167,
+      773,
+      333,
+      336
+     ],
+     "steps": {
+      "update": 6.273,
+      "chains": 2.184,
+      "source": 2.869,
+      "geometry": 0.955,
+      "generator": 1.459,
+      "response": 1.051,
+      "coupling": 4.987,
+      "assemble": 0.233
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 336,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028093114495277405
+     },
+     "tokens_ms": 1.596,
+     "product_ms": 0.389,
+     "shares_ms": 1.09
+    },
+    {
+     "scene": "pillars",
+     "arm": "sparse_1",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 1,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.361729145050049
+      },
+      "rest": {
+       "allocated": 5.611043930053711,
+       "reserved": 7.986328125,
+       "now": 5.306145191192627
+      },
+      "image": {
+       "allocated": 6.536135673522949,
+       "reserved": 7.986328125,
+       "now": 5.329901695251465
+      },
+      "first edit": {
+       "allocated": 6.536135673522949,
+       "reserved": 7.986328125,
+       "now": 5.32995080947876
+      },
+      "frames 4": {
+       "allocated": 6.536135673522949,
+       "reserved": 8.79296875,
+       "now": 5.398072242736816
+      },
+      "frames 1": {
+       "allocated": 6.536135673522949,
+       "reserved": 8.79296875,
+       "now": 5.398850440979004
+      },
+      "steps": {
+       "allocated": 6.536135673522949,
+       "reserved": 8.79296875,
+       "now": 5.404512405395508
+      },
+      "images": {
+       "allocated": 6.6401777267456055,
+       "reserved": 8.79296875,
+       "now": 5.410854816436768
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 70.7,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "places": 10337382,
+     "places_standing": 5078259,
+     "warm_builds": 48,
+     "ms_4": 25.010449999172124,
+     "ms_4_quarters": [
+      24.513525000656955,
+      25.74064999998882
+     ],
+     "ms_4_slowest": 29.992899999342626,
+     "ms_1": 23.3858000001419,
+     "ms_1_quarters": [
+      23.047124999720836,
+      24.13174999946932
+     ],
+     "ms_1_slowest": 27.865899999596877,
+     "renewed_a_build": [
+      224,
+      329,
+      347,
+      1564,
+      1083,
+      637,
+      433,
+      1571,
+      1403,
+      552,
+      1522,
+      735,
+      923,
+      545,
+      1487,
+      694,
+      167,
+      776,
+      332,
+      338
+     ],
+     "steps": {
+      "update": 6.191,
+      "chains": 2.156,
+      "source": 3.578,
+      "geometry": 1.291,
+      "generator": 1.92,
+      "response": 0.941,
+      "coupling": 5.481,
+      "assemble": 0.223
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 338,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028073761612176895
+     },
+     "tokens_ms": 3.773,
+     "product_ms": 1.149,
+     "shares_ms": 1.067
+    },
+    {
+     "scene": "pillars",
+     "arm": "dense_2",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 2,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.360538005828857
+      },
+      "rest": {
+       "allocated": 6.051490306854248,
+       "reserved": 8.240234375,
+       "now": 5.74641752243042
+      },
+      "image": {
+       "allocated": 6.976410388946533,
+       "reserved": 8.240234375,
+       "now": 5.770488739013672
+      },
+      "first edit": {
+       "allocated": 6.976410388946533,
+       "reserved": 8.240234375,
+       "now": 5.770496845245361
+      },
+      "frames 4": {
+       "allocated": 6.976410388946533,
+       "reserved": 9.046875,
+       "now": 5.838240623474121
+      },
+      "frames 1": {
+       "allocated": 6.976410388946533,
+       "reserved": 9.046875,
+       "now": 5.839427471160889
+      },
+      "steps": {
+       "allocated": 6.976410388946533,
+       "reserved": 9.046875,
+       "now": 5.8452653884887695
+      },
+      "images": {
+       "allocated": 7.08212423324585,
+       "reserved": 9.046875,
+       "now": 5.850747585296631
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 541.6,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "warm_builds": 48,
+     "ms_4": 22.731049999492825,
+     "ms_4_quarters": [
+      22.008225000718085,
+      23.22212499939269
+     ],
+     "ms_4_slowest": 27.772499999628053,
+     "ms_1": 20.963049999409122,
+     "ms_1_quarters": [
+      20.168099999864353,
+      21.89252500056682
+     ],
+     "ms_1_slowest": 26.075800000398885,
+     "renewed_a_build": [
+      224,
+      331,
+      347,
+      1564,
+      1083,
+      639,
+      431,
+      1571,
+      1404,
+      551,
+      1523,
+      736,
+      922,
+      541,
+      1490,
+      696,
+      167,
+      773,
+      333,
+      336
+     ],
+     "steps": {
+      "update": 6.28,
+      "chains": 2.198,
+      "source": 2.832,
+      "geometry": 0.958,
+      "generator": 1.157,
+      "response": 1.054,
+      "coupling": 5.072,
+      "assemble": 0.239
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 336,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.02809317409992218
+     },
+     "tokens_ms": 1.597,
+     "product_ms": 0.389,
+     "shares_ms": 1.088
+    },
+    {
+     "scene": "pillars",
+     "arm": "sparse_2",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 2,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.362397193908691
+      },
+      "rest": {
+       "allocated": 5.614218235015869,
+       "reserved": 7.986328125,
+       "now": 5.309487342834473
+      },
+      "image": {
+       "allocated": 6.5385894775390625,
+       "reserved": 7.986328125,
+       "now": 5.333401203155518
+      },
+      "first edit": {
+       "allocated": 6.5385894775390625,
+       "reserved": 7.986328125,
+       "now": 5.333409309387207
+      },
+      "frames 4": {
+       "allocated": 6.5385894775390625,
+       "reserved": 8.79296875,
+       "now": 5.402298927307129
+      },
+      "frames 1": {
+       "allocated": 6.5385894775390625,
+       "reserved": 8.79296875,
+       "now": 5.402756690979004
+      },
+      "steps": {
+       "allocated": 6.5385894775390625,
+       "reserved": 8.79296875,
+       "now": 5.407354354858398
+      },
+      "images": {
+       "allocated": 6.645157814025879,
+       "reserved": 8.79296875,
+       "now": 5.413942337036133
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 70.7,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "places": 10337382,
+     "places_standing": 5078259,
+     "warm_builds": 48,
+     "ms_4": 24.970800000119198,
+     "ms_4_quarters": [
+      24.41622499964069,
+      25.68550000023606
+     ],
+     "ms_4_slowest": 29.921199999080272,
+     "ms_1": 23.223450000841694,
+     "ms_1_quarters": [
+      22.692200001074525,
+      24.170525000499765
+     ],
+     "ms_1_slowest": 28.379200000927085,
+     "renewed_a_build": [
+      224,
+      328,
+      348,
+      1564,
+      1084,
+      635,
+      434,
+      1571,
+      1404,
+      550,
+      1523,
+      735,
+      924,
+      543,
+      1487,
+      695,
+      167,
+      776,
+      332,
+      339
+     ],
+     "steps": {
+      "update": 6.186,
+      "chains": 2.181,
+      "source": 3.597,
+      "geometry": 1.288,
+      "generator": 1.941,
+      "response": 0.943,
+      "coupling": 5.486,
+      "assemble": 0.219
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 339,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028057623654603958
+     },
+     "tokens_ms": 3.747,
+     "product_ms": 1.111,
+     "shares_ms": 1.07
+    },
+    {
+     "scene": "pillars",
+     "arm": "dense_3",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 3,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.360548496246338
+      },
+      "rest": {
+       "allocated": 6.0515007972717285,
+       "reserved": 8.240234375,
+       "now": 5.746431350708008
+      },
+      "image": {
+       "allocated": 6.976420879364014,
+       "reserved": 8.240234375,
+       "now": 5.77050256729126
+      },
+      "first edit": {
+       "allocated": 6.976420879364014,
+       "reserved": 8.240234375,
+       "now": 5.770510673522949
+      },
+      "frames 4": {
+       "allocated": 6.976420879364014,
+       "reserved": 9.046875,
+       "now": 5.838639736175537
+      },
+      "frames 1": {
+       "allocated": 6.976420879364014,
+       "reserved": 9.046875,
+       "now": 5.83942174911499
+      },
+      "steps": {
+       "allocated": 6.976420879364014,
+       "reserved": 9.046875,
+       "now": 5.845052719116211
+      },
+      "images": {
+       "allocated": 7.081881999969482,
+       "reserved": 9.046875,
+       "now": 5.850185394287109
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 541.6,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "warm_builds": 48,
+     "ms_4": 22.769350000089617,
+     "ms_4_quarters": [
+      22.316199999750097,
+      23.46324999962235
+     ],
+     "ms_4_slowest": 27.930000000196742,
+     "ms_1": 20.952250000846107,
+     "ms_1_quarters": [
+      20.31112500026211,
+      21.751575000507728
+     ],
+     "ms_1_slowest": 26.732100001026993,
+     "renewed_a_build": [
+      224,
+      331,
+      347,
+      1564,
+      1083,
+      639,
+      431,
+      1571,
+      1404,
+      551,
+      1523,
+      736,
+      922,
+      541,
+      1490,
+      696,
+      167,
+      773,
+      333,
+      336
+     ],
+     "steps": {
+      "update": 6.281,
+      "chains": 2.154,
+      "source": 2.864,
+      "geometry": 0.956,
+      "generator": 1.163,
+      "response": 1.057,
+      "coupling": 5.125,
+      "assemble": 0.231
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 336,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028093215078115463
+     },
+     "tokens_ms": 1.607,
+     "product_ms": 0.389,
+     "shares_ms": 1.092
+    },
+    {
+     "scene": "pillars",
+     "arm": "sparse_3",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 3,
+     "patches": 8228,
+     "price": null,
+     "before_gib": 1.543454647064209,
+     "peaks": {
+      "made": {
+       "allocated": 4.837368011474609,
+       "reserved": 7.591796875,
+       "now": 4.362163066864014
+      },
+      "rest": {
+       "allocated": 5.6145453453063965,
+       "reserved": 7.986328125,
+       "now": 5.309814453125
+      },
+      "image": {
+       "allocated": 6.53891658782959,
+       "reserved": 7.986328125,
+       "now": 5.333728313446045
+      },
+      "first edit": {
+       "allocated": 6.53891658782959,
+       "reserved": 7.986328125,
+       "now": 5.333736419677734
+      },
+      "frames 4": {
+       "allocated": 6.53891658782959,
+       "reserved": 8.79296875,
+       "now": 5.401146411895752
+      },
+      "frames 1": {
+       "allocated": 6.53891658782959,
+       "reserved": 8.79296875,
+       "now": 5.401920795440674
+      },
+      "steps": {
+       "allocated": 6.53891658782959,
+       "reserved": 8.79296875,
+       "now": 5.406585693359375
+      },
+      "images": {
+       "allocated": 6.643683910369873,
+       "reserved": 8.79296875,
+       "now": 5.412989616394043
+      }
+     },
+     "fits": true,
+     "links": 1245027,
+     "links_standing": 870889,
+     "entries": 770022,
+     "state_mb": 10,
+     "tables_mb": 70.7,
+     "dense_tables_mb": 541.6,
+     "rest": null,
+     "places": 10337382,
+     "places_standing": 5078259,
+     "warm_builds": 48,
+     "ms_4": 25.763999999981024,
+     "ms_4_quarters": [
+      24.9984250003763,
+      26.07257499903426
+     ],
+     "ms_4_slowest": 30.441300001257332,
+     "ms_1": 24.229599999671336,
+     "ms_1_quarters": [
+      23.428925000644085,
+      25.499649999801477
+     ],
+     "ms_1_slowest": 33.97250000125496,
+     "renewed_a_build": [
+      225,
+      328,
+      346,
+      1565,
+      1083,
+      637,
+      432,
+      1572,
+      1403,
+      551,
+      1523,
+      735,
+      923,
+      544,
+      1488,
+      694,
+      167,
+      776,
+      332,
+      337
+     ],
+     "steps": {
+      "update": 6.233,
+      "chains": 2.197,
+      "source": 3.546,
+      "geometry": 1.287,
+      "generator": 1.962,
+      "response": 0.93,
+      "coupling": 5.685,
+      "assemble": 0.222
+     },
+     "renewed": {
+      "patches": 8228,
+      "renewed": 337,
+      "largest_change": 0.09999668598175049,
+      "mean_change": 0.028084585443139076
+     },
+     "tokens_ms": 3.811,
+     "product_ms": 1.132,
+     "shares_ms": 1.076
+    }
+   ],
+   "last_stage_both_reached": "images",
+   "gap_ms_4": [
+    2.1117374999448657,
+    1.443999999537482
+   ],
+   "gap_ms_1": [
+    2.119850000099177,
+    2.2954000005483977
+   ],
+   "gap_ms_4_exact": [
+    0.2972750003209512,
+    1.443999999537482
+   ],
+   "gap_tokens": [
+    2.176,
+    0.06400000000000006
+   ],
+   "gap_shares": [
+    -0.019750000000000156,
+    0.010000000000000009
+   ],
+   "gap_steps": [
+    1.953750000000003,
+    0.4450000000000003
+   ],
+   "gap_peak_gib": [
+    -0.43851804733276367,
+    0.0049800872802734375
+   ],
+   "dense_tables_gib": 0.5044041872024536,
+   "sparse_gib": 0.06584450602531433,
+   "images": {
+    "0": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 5.424022674560547e-06,
+      "relative_l2": 2.0282020522817367e-07,
+      "largest_shown": 2.7156689962143377e-05,
+      "brightest": 3.942441940307617
+     },
+     "dense_dense": {
+      "largest": 5.21540641784668e-07,
+      "relative_l2": 1.740805276375871e-08,
+      "largest_shown": 9.142254544514117e-07,
+      "brightest": 3.942441940307617
+     },
+     "sparse_sparse": {
+      "largest": 2.7194619178771973e-07,
+      "relative_l2": 3.137175986287064e-08,
+      "largest_shown": 7.65832595617244e-07,
+      "brightest": 3.9424426555633545
+     },
+     "sparse_exact": {
+      "largest": 1.3113021850585938e-06,
+      "relative_l2": 4.740486515802498e-08,
+      "largest_shown": 5.710664334995785e-06,
+      "brightest": 3.9424426555633545
+     },
+     "exact_dense": {
+      "largest": 4.112720489501953e-06,
+      "relative_l2": 1.9313297991958666e-07,
+      "largest_shown": 2.144602562714759e-05,
+      "brightest": 3.942441940307617
+     },
+     "against_path_tracing": {
+      "dense_0": {
+       "psnr": 38.41122553580366,
+       "error": 0.004765325479967073,
+       "ssim": 0.986036505552907
+      },
+      "dense_1": {
+       "psnr": 38.41122554180862,
+       "error": 0.00476532542019676,
+       "ssim": 0.9860365057157713
+      },
+      "dense_2": {
+       "psnr": 38.411225518573815,
+       "error": 0.004765325542700273,
+       "ssim": 0.9860365057311941
+      },
+      "dense_3": {
+       "psnr": 38.41122552294705,
+       "error": 0.004765325595186338,
+       "ssim": 0.9860365054182283
+      },
+      "exact_0": {
+       "psnr": 38.41122650338188,
+       "error": 0.004765327294534158,
+       "ssim": 0.9860365056926319
+      },
+      "sparse_0": {
+       "psnr": 38.41122635320488,
+       "error": 0.004765327477290127,
+       "ssim": 0.9860365052394425
+      },
+      "sparse_1": {
+       "psnr": 38.41122641170954,
+       "error": 0.004765326393212221,
+       "ssim": 0.9860365055309581
+      },
+      "sparse_2": {
+       "psnr": 38.41122563171642,
+       "error": 0.004765327075356354,
+       "ssim": 0.9860365047321393
+      },
+      "sparse_3": {
+       "psnr": 38.41122573388384,
+       "error": 0.004765328762320777,
+       "ssim": 0.9860365048933685
+      }
+     }
+    },
+    "16": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 2.205371856689453e-06,
+      "relative_l2": 1.2593060885356992e-07,
+      "largest_shown": 1.1308918480459895e-05,
+      "brightest": 3.886280059814453
+     },
+     "dense_dense": {
+      "largest": 2.980232238769531e-07,
+      "relative_l2": 2.1985774064347733e-08,
+      "largest_shown": 5.888765021166975e-07,
+      "brightest": 3.886280059814453
+     },
+     "sparse_sparse": {
+      "largest": 9.238719940185547e-07,
+      "relative_l2": 3.327900988022091e-08,
+      "largest_shown": 1.8891809551724315e-06,
+      "brightest": 3.886280059814453
+     },
+     "sparse_exact": {
+      "largest": 6.556510925292969e-07,
+      "relative_l2": 3.0630382102922874e-08,
+      "largest_shown": 2.1748027750484455e-06,
+      "brightest": 3.886280059814453
+     },
+     "exact_dense": {
+      "largest": 2.3245811462402344e-06,
+      "relative_l2": 1.2541175448471955e-07,
+      "largest_shown": 1.334143516364128e-05,
+      "brightest": 3.886280059814453
+     },
+     "against_path_tracing": {
+      "dense_0": {
+       "psnr": 38.48385757654181,
+       "error": 0.004757780651231772,
+       "ssim": 0.9867770290017629
+      },
+      "dense_1": {
+       "psnr": 38.4838580323074,
+       "error": 0.004757779581339621,
+       "ssim": 0.9867770294094587
+      },
+      "dense_2": {
+       "psnr": 38.483857941495984,
+       "error": 0.004757779751712551,
+       "ssim": 0.9867770294942626
+      },
+      "dense_3": {
+       "psnr": 38.483858019043694,
+       "error": 0.004757780141673224,
+       "ssim": 0.9867770292395258
+      },
+      "exact_0": {
+       "psnr": 38.48385545599066,
+       "error": 0.004757776349126166,
+       "ssim": 0.9867770245704136
+      },
+      "sparse_0": {
+       "psnr": 38.4838551158027,
+       "error": 0.004757777639263634,
+       "ssim": 0.9867770238802692
+      },
+      "sparse_1": {
+       "psnr": 38.4838550483022,
+       "error": 0.004757776947641652,
+       "ssim": 0.986777023809881
+      },
+      "sparse_2": {
+       "psnr": 38.48385467417765,
+       "error": 0.004757778057155813,
+       "ssim": 0.986777023826571
+      },
+      "sparse_3": {
+       "psnr": 38.4838552786005,
+       "error": 0.004757777623698997,
+       "ssim": 0.9867770244388182
+      }
+     }
+    },
+    "32": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 2.2649765014648438e-06,
+      "relative_l2": 1.1032215773440828e-07,
+      "largest_shown": 9.696354620267189e-06,
+      "brightest": 3.886280059814453
+     },
+     "dense_dense": {
+      "largest": 4.3213367462158203e-07,
+      "relative_l2": 2.8143529700831916e-08,
+      "largest_shown": 1.2476101011182905e-06,
+      "brightest": 3.886280059814453
+     },
+     "sparse_sparse": {
+      "largest": 3.5762786865234375e-07,
+      "relative_l2": 3.35120607258889e-08,
+      "largest_shown": 6.78819160132571e-07,
+      "brightest": 3.886280059814453
+     },
+     "sparse_exact": {
+      "largest": 2.384185791015625e-07,
+      "relative_l2": 3.1788919156475267e-08,
+      "largest_shown": 7.299629289359011e-07,
+      "brightest": 3.886280059814453
+     },
+     "exact_dense": {
+      "largest": 2.205371856689453e-06,
+      "relative_l2": 1.186288228395816e-07,
+      "largest_shown": 1.0302109151247296e-05,
+      "brightest": 3.886280059814453
+     },
+     "against_path_tracing": {
+      "dense_0": {
+       "psnr": 38.19702092939651,
+       "error": 0.004728497715174152,
+       "ssim": 0.9860524465263267
+      },
+      "dense_1": {
+       "psnr": 38.19702001534781,
+       "error": 0.004728500426782973,
+       "ssim": 0.9860524457558435
+      },
+      "dense_2": {
+       "psnr": 38.197020945217794,
+       "error": 0.004728498025051675,
+       "ssim": 0.9860524470207483
+      },
+      "dense_3": {
+       "psnr": 38.19702102766281,
+       "error": 0.004728498166096502,
+       "ssim": 0.9860524469477508
+      },
+      "exact_0": {
+       "psnr": 38.197021035806486,
+       "error": 0.004728493563933669,
+       "ssim": 0.9860524450686677
+      },
+      "sparse_0": {
+       "psnr": 38.19702021745264,
+       "error": 0.004728495436389088,
+       "ssim": 0.9860524433419255
+      },
+      "sparse_1": {
+       "psnr": 38.197021055226024,
+       "error": 0.004728493321843642,
+       "ssim": 0.9860524445415435
+      },
+      "sparse_2": {
+       "psnr": 38.19702118722435,
+       "error": 0.004728493195717782,
+       "ssim": 0.986052445025286
+      },
+      "sparse_3": {
+       "psnr": 38.19702088754482,
+       "error": 0.004728493440630378,
+       "ssim": 0.9860524445598454
+      }
+     }
+    }
+   }
+  },
+  "dining": {
+   "rows": [
+    {
+     "scene": "dining",
+     "arm": "dense_0",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 4107,
+     "price": null,
+     "before_gib": 0.8581905364990234,
+     "peaks": {
+      "made": {
+       "allocated": 2.8828210830688477,
+       "reserved": 4.251953125,
+       "now": 2.726367950439453
+      },
+      "rest": {
+       "allocated": 4.054035186767578,
+       "reserved": 5.033203125,
+       "now": 3.5131478309631348
+      },
+      "image": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.5283756256103516
+      },
+      "first edit": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.581662178039551
+      },
+      "frames 4": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.44140625,
+       "now": 3.679083824157715
+      },
+      "frames 1": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.6783461570739746
+      },
+      "steps": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.68173885345459
+      },
+      "images": {
+       "allocated": 5.084510803222656,
+       "reserved": 6.775390625,
+       "now": 3.685269832611084
+      }
+     },
+     "fits": true,
+     "links": 1222523,
+     "links_standing": 1160782,
+     "entries": 403583,
+     "state_mb": 39,
+     "tables_mb": 134.9,
+     "dense_tables_mb": 134.9,
+     "rest": null,
+     "warm_builds": 56,
+     "ms_4": 13.634500000080152,
+     "ms_4_quarters": [
+      13.549999999668216,
+      13.76315000015893
+     ],
+     "ms_4_slowest": 14.049500001419801,
+     "ms_1": 12.873800000306801,
+     "ms_1_quarters": [
+      12.767224999606697,
+      13.018599999668368
+     ],
+     "ms_1_slowest": 13.541500000428641,
+     "renewed_a_build": [
+      204,
+      248,
+      239,
+      237,
+      268,
+      260,
+      265,
+      259,
+      248,
+      204,
+      211,
+      237,
+      145,
+      82,
+      61,
+      177,
+      201,
+      230,
+      235,
+      255
+     ],
+     "steps": {
+      "update": 3.334,
+      "chains": 0.768,
+      "source": 1.772,
+      "geometry": 0.38,
+      "generator": 0.575,
+      "response": 0.772,
+      "coupling": 3.982,
+      "assemble": 0.335
+     },
+     "renewed": {
+      "patches": 4107,
+      "renewed": 255,
+      "largest_change": 0.0995371863245964,
+      "mean_change": 0.005325423553586006
+     },
+     "tokens_ms": 0.752,
+     "product_ms": 0.133,
+     "shares_ms": 0.3
+    },
+    {
+     "scene": "dining",
+     "arm": "sparse_0",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 4107,
+     "price": null,
+     "before_gib": 0.8581905364990234,
+     "peaks": {
+      "made": {
+       "allocated": 2.8828210830688477,
+       "reserved": 4.251953125,
+       "now": 2.726367950439453
+      },
+      "rest": {
+       "allocated": 3.960726261138916,
+       "reserved": 5.033203125,
+       "now": 3.421346664428711
+      },
+      "image": {
+       "allocated": 4.819790363311768,
+       "reserved": 5.689453125,
+       "now": 3.435227394104004
+      },
+      "first edit": {
+       "allocated": 4.819790363311768,
+       "reserved": 5.689453125,
+       "now": 3.4918594360351562
+      },
+      "frames 4": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.39453125,
+       "now": 3.5891642570495605
+      },
+      "frames 1": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.400390625,
+       "now": 3.5884265899658203
+      },
+      "steps": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.400390625,
+       "now": 3.5936264991760254
+      },
+      "images": {
+       "allocated": 4.996343612670898,
+       "reserved": 6.728515625,
+       "now": 3.5974907875061035
+      }
+     },
+     "fits": true,
+     "links": 1222523,
+     "links_standing": 1160782,
+     "entries": 403583,
+     "state_mb": 39,
+     "tables_mb": 37.2,
+     "dense_tables_mb": 134.9,
+     "rest": null,
+     "places": 5858332,
+     "places_standing": 4614285,
+     "warm_builds": 56,
+     "ms_4": 15.481150000596244,
+     "ms_4_quarters": [
+      15.33200000085344,
+      15.641275000689348
+     ],
+     "ms_4_slowest": 16.427300000941614,
+     "ms_1": 14.090950000536395,
+     "ms_1_quarters": [
+      14.016425000136223,
+      14.240099999369704
+     ],
+     "ms_1_slowest": 14.815700000326615,
+     "renewed_a_build": [
+      204,
+      247,
+      239,
+      237,
+      268,
+      260,
+      265,
+      259,
+      248,
+      203,
+      212,
+      237,
+      144,
+      82,
+      61,
+      177,
+      201,
+      230,
+      236,
+      254
+     ],
+     "steps": {
+      "update": 3.319,
+      "chains": 0.784,
+      "source": 2.138,
+      "geometry": 0.659,
+      "generator": 1.325,
+      "response": 0.686,
+      "coupling": 4.202,
+      "assemble": 0.332
+     },
+     "renewed": {
+      "patches": 4107,
+      "renewed": 254,
+      "largest_change": 0.09992863237857819,
+      "mean_change": 0.005375064443796873
+     },
+     "tokens_ms": 2.398,
+     "product_ms": 0.699,
+     "shares_ms": 0.496
+    },
+    {
+     "scene": "dining",
+     "arm": "exact_0",
+     "way": "exact",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 4107,
+     "price": null,
+     "before_gib": 0.8581905364990234,
+     "peaks": {
+      "made": {
+       "allocated": 2.8828210830688477,
+       "reserved": 4.251953125,
+       "now": 2.726367950439453
+      },
+      "rest": {
+       "allocated": 4.054035186767578,
+       "reserved": 5.033203125,
+       "now": 3.5131478309631348
+      },
+      "image": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.5283756256103516
+      },
+      "first edit": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.581662178039551
+      },
+      "frames 4": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.44140625,
+       "now": 3.679083824157715
+      },
+      "frames 1": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.6783461570739746
+      },
+      "steps": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.68173885345459
+      },
+      "images": {
+       "allocated": 5.084510803222656,
+       "reserved": 6.775390625,
+       "now": 3.685269832611084
+      }
+     },
+     "fits": true,
+     "links": 1222523,
+     "links_standing": 1160782,
+     "entries": 403583,
+     "state_mb": 39,
+     "tables_mb": 134.9,
+     "dense_tables_mb": 134.9,
+     "rest": null,
+     "warm_builds": 56,
+     "ms_4": 13.73775000047317,
+     "ms_4_quarters": [
+      13.650824999785982,
+      13.861075000477285
+     ],
+     "ms_4_slowest": 14.12979999986419,
+     "ms_1": 12.923049999699288,
+     "ms_1_quarters": [
+      12.820550000469666,
+      13.142750000042724
+     ],
+     "ms_1_slowest": 13.930900000559632,
+     "renewed_a_build": [
+      204,
+      248,
+      239,
+      237,
+      268,
+      260,
+      265,
+      259,
+      248,
+      203,
+      212,
+      237,
+      144,
+      82,
+      61,
+      177,
+      201,
+      230,
+      236,
+      254
+     ],
+     "steps": {
+      "update": 3.334,
+      "chains": 0.761,
+      "source": 1.82,
+      "geometry": 0.387,
+      "generator": 0.657,
+      "response": 0.878,
+      "coupling": 3.889,
+      "assemble": 0.333
+     },
+     "renewed": {
+      "patches": 4107,
+      "renewed": 254,
+      "largest_change": 0.09992863982915878,
+      "mean_change": 0.005351819097995758
+     },
+     "tokens_ms": 0.804,
+     "product_ms": 0.158,
+     "shares_ms": 0.302
+    },
+    {
+     "scene": "dining",
+     "arm": "dense_1",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 1,
+     "patches": 4107,
+     "price": null,
+     "before_gib": 0.8581905364990234,
+     "peaks": {
+      "made": {
+       "allocated": 2.8828210830688477,
+       "reserved": 4.251953125,
+       "now": 2.726367950439453
+      },
+      "rest": {
+       "allocated": 4.054035186767578,
+       "reserved": 5.033203125,
+       "now": 3.5131478309631348
+      },
+      "image": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.5283756256103516
+      },
+      "first edit": {
+       "allocated": 4.911591529846191,
+       "reserved": 5.736328125,
+       "now": 3.581662178039551
+      },
+      "frames 4": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.44140625,
+       "now": 3.679083824157715
+      },
+      "frames 1": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.6783461570739746
+      },
+      "steps": {
+       "allocated": 4.911591529846191,
+       "reserved": 6.447265625,
+       "now": 3.68173885345459
+      },
+      "images": {
+       "allocated": 5.084510803222656,
+       "reserved": 6.775390625,
+       "now": 3.685269832611084
+      }
+     },
+     "fits": true,
+     "links": 1222523,
+     "links_standing": 1160782,
+     "entries": 403583,
+     "state_mb": 39,
+     "tables_mb": 134.9,
+     "dense_tables_mb": 134.9,
+     "rest": null,
+     "warm_builds": 56,
+     "ms_4": 13.726099999985308,
+     "ms_4_quarters": [
+      13.56190000069546,
+      13.8225999999122
+     ],
+     "ms_4_slowest": 14.075199998842436,
+     "ms_1": 13.00580000042828,
+     "ms_1_quarters": [
+      12.860950000231242,
+      13.106600000355684
+     ],
+     "ms_1_slowest": 14.092899999013753,
+     "renewed_a_build": [
+      204,
+      248,
+      239,
+      237,
+      268,
+      260,
+      265,
+      259,
+      248,
+      204,
+      211,
+      237,
+      145,
+      82,
+      61,
+      177,
+      201,
+      230,
+      235,
+      255
+     ],
+     "steps": {
+      "update": 3.345,
+      "chains": 0.771,
+      "source": 1.78,
+      "geometry": 0.384,
+      "generator": 0.679,
+      "response": 0.893,
+      "coupling": 3.791,
+      "assemble": 0.338
+     },
+     "renewed": {
+      "patches": 4107,
+      "renewed": 255,
+      "largest_change": 0.09953564405441284,
+      "mean_change": 0.005328312050551176
+     },
+     "tokens_ms": 0.752,
+     "product_ms": 0.134,
+     "shares_ms": 0.304
+    },
+    {
+     "scene": "dining",
+     "arm": "sparse_1",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 1,
+     "patches": 4107,
+     "price": null,
+     "before_gib": 0.8581905364990234,
+     "peaks": {
+      "made": {
+       "allocated": 2.8828210830688477,
+       "reserved": 4.251953125,
+       "now": 2.726367950439453
+      },
+      "rest": {
+       "allocated": 3.960726261138916,
+       "reserved": 5.033203125,
+       "now": 3.421346664428711
+      },
+      "image": {
+       "allocated": 4.819790363311768,
+       "reserved": 5.689453125,
+       "now": 3.435227394104004
+      },
+      "first edit": {
+       "allocated": 4.819790363311768,
+       "reserved": 5.689453125,
+       "now": 3.4918594360351562
+      },
+      "frames 4": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.39453125,
+       "now": 3.5891642570495605
+      },
+      "frames 1": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.400390625,
+       "now": 3.5884265899658203
+      },
+      "steps": {
+       "allocated": 4.819790363311768,
+       "reserved": 6.400390625,
+       "now": 3.5936264991760254
+      },
+      "images": {
+       "allocated": 4.996343612670898,
+       "reserved": 6.728515625,
+       "now": 3.5974907875061035
+      }
+     },
+     "fits": true,
+     "links": 1222523,
+     "links_standing": 1160782,
+     "entries": 403583,
+     "state_mb": 39,
+     "tables_mb": 37.2,
+     "dense_tables_mb": 134.9,
+     "rest": null,
+     "places": 5858332,
+     "places_standing": 4614285,
+     "warm_builds": 56,
+     "ms_4": 15.436000000590866,
+     "ms_4_quarters": [
+      15.34207499889817,
+      15.53204999981972
+     ],
+     "ms_4_slowest": 16.058900000643916,
+     "ms_1": 14.161349999994854,
+     "ms_1_quarters": [
+      14.011750001373002,
+      14.323449999665172
+     ],
+     "ms_1_slowest": 14.963400000851834,
+     "renewed_a_build": [
+      204,
+      248,
+      239,
+      237,
+      268,
+      260,
+      265,
+      259,
+      248,
+      203,
+      212,
+      237,
+      144,
+      82,
+      61,
+      177,
+      201,
+      230,
+      236,
+      254
+     ],
+     "steps": {
+      "update": 3.327,
+      "chains": 0.773,
+      "source": 2.103,
+      "geometry": 0.659,
+      "generator": 1.278,
+      "response": 0.686,
+      "coupling": 4.134,
+      "assemble": 0.348
+     },
+     "renewed": {
+      "patches": 4107,
+      "renewed": 254,
+      "largest_change": 0.09992829710245132,
+      "mean_change": 0.005369167309254408
+     },
+     "tokens_ms": 2.385,
+     "product_ms": 0.687,
+     "shares_ms": 0.493
+    }
+   ],
+   "last_stage_both_reached": "images",
+   "gap_ms_4": [
+    1.778275000560825,
+    0.09159999990515644
+   ],
+   "gap_ms_1": [
+    1.1863499998980842,
+    0.1320000001214794
+   ],
+   "gap_ms_4_exact": [
+    0.05745000044043991,
+    0.09159999990515644
+   ],
+   "gap_tokens": [
+    1.6394999999999997,
+    0.013000000000000345
+   ],
+   "gap_shares": [
+    0.1925,
+    0.0040000000000000036
+   ],
+   "gap_steps": [
+    1.4269999999999996,
+    0.13700000000000045
+   ],
+   "gap_peak_gib": [
+    -0.08816719055175781,
+    0.0
+   ],
+   "dense_tables_gib": 0.12567228823900223,
+   "sparse_gib": 0.0346451997756958,
+   "images": {
+    "0": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 3.463029861450195e-05,
+      "relative_l2": 8.917921368429195e-07,
+      "largest_shown": 3.2488480091852345e-05,
+      "brightest": 11.406639099121094
+     },
+     "dense_dense": {
+      "largest": 2.9578804969787598e-06,
+      "relative_l2": 1.2764734441082258e-07,
+      "largest_shown": 1.0259034763926422e-05,
+      "brightest": 11.406639099121094
+     },
+     "sparse_sparse": {
+      "largest": 1.8477439880371094e-06,
+      "relative_l2": 9.791258980903589e-08,
+      "largest_shown": 1.674902094517261e-06,
+      "brightest": 11.406637191772461
+     },
+     "sparse_exact": {
+      "largest": 2.9206275939941406e-06,
+      "relative_l2": 3.3767558108626e-07,
+      "largest_shown": 2.6258989763716656e-06,
+      "brightest": 11.406637191772461
+     },
+     "exact_dense": {
+      "largest": 3.173947334289551e-05,
+      "relative_l2": 8.06645873289147e-07,
+      "largest_shown": 2.986258111548068e-05,
+      "brightest": 11.406639099121094
+     }
+    },
+    "16": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 1.5407800674438477e-05,
+      "relative_l2": 5.992778279713078e-07,
+      "largest_shown": 1.4930898765974643e-05,
+      "brightest": 25.017820358276367
+     },
+     "dense_dense": {
+      "largest": 4.090368747711182e-06,
+      "relative_l2": 1.4624583868256167e-07,
+      "largest_shown": 1.3227577374430588e-05,
+      "brightest": 25.017820358276367
+     },
+     "sparse_sparse": {
+      "largest": 1.9073486328125e-06,
+      "relative_l2": 8.599259644485825e-08,
+      "largest_shown": 9.18179559938892e-07,
+      "brightest": 25.017822265625
+     },
+     "sparse_exact": {
+      "largest": 2.9206275939941406e-06,
+      "relative_l2": 3.4687947200906387e-07,
+      "largest_shown": 2.6463322114755883e-06,
+      "brightest": 25.017822265625
+     },
+     "exact_dense": {
+      "largest": 1.2606382369995117e-05,
+      "relative_l2": 5.774809573234617e-07,
+      "largest_shown": 1.6536177137205232e-05,
+      "brightest": 25.017820358276367
+     }
+    },
+    "32": {
+     "white": 1.0,
+     "sparse_dense": {
+      "largest": 1.1742115020751953e-05,
+      "relative_l2": 5.504882740652542e-07,
+      "largest_shown": 1.3404499325742059e-05,
+      "brightest": 7.850414752960205
+     },
+     "dense_dense": {
+      "largest": 3.729015588760376e-06,
+      "relative_l2": 1.2927291216873393e-07,
+      "largest_shown": 1.271501456023838e-05,
+      "brightest": 7.850414752960205
+     },
+     "sparse_sparse": {
+      "largest": 2.384185791015625e-06,
+      "relative_l2": 1.716252491186092e-07,
+      "largest_shown": 1.834584277271567e-06,
+      "brightest": 7.850415229797363
+     },
+     "sparse_exact": {
+      "largest": 4.112720489501953e-06,
+      "relative_l2": 4.0036736824135496e-07,
+      "largest_shown": 2.8430393873568605e-06,
+      "brightest": 7.850415229797363
+     },
+     "exact_dense": {
+      "largest": 8.58306884765625e-06,
+      "relative_l2": 4.6393849346471944e-07,
+      "largest_shown": 1.2683257625101252e-05,
+      "brightest": 7.850414752960205
+     }
+    }
+   }
+  },
+  "bmw27": {
+   "rows": [
+    {
+     "scene": "bmw27",
+     "arm": "dense_0",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 17757,
+     "price": 6e-05,
+     "before_gib": 1.5709953308105469,
+     "peaks": {
+      "made": {
+       "allocated": 9.320258140563965,
+       "reserved": 13.19140625,
+       "now": 8.491988182067871
+      }
+     },
+     "fits": false,
+     "failed_at": "builds at rest",
+     "out_of_memory": "CUDA out of memory. Tried to allocate 452.00 MiB",
+     "torch_says": "Of the allocated memory 13.07 GiB is allocated by PyTorch, and 263.00 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting ",
+     "where": [
+      "compose.py:303 add",
+      "delta_chains.py:654 incident",
+      "standing_chains.py:223 bring",
+      "standing_chains.py:233 _stands_on",
+      "delta_chains.py:677 _project"
+     ],
+     "in_use_gib": 13.065425395965576,
+     "largest": [
+      {
+       "mb": 1261,
+       "name": "r.coupling._kernel._bends[0]._far",
+       "shape": [
+        17757,
+        17757
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1261,
+       "name": "r.coupling._kernel._bends[0]._F",
+       "shape": [
+        17757,
+        17757
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1167,
+       "name": "r.factors.full",
+       "shape": [
+        5937,
+        64,
+        3,
+        16,
+        16
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1091,
+       "name": "r.factors.c",
+       "shape": [
+        17757,
+        64,
+        3,
+        16,
+        5
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 828,
+       "name": "r.points._tables[0]",
+       "shape": [
+        207117648
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 318,
+       "name": "r.coupling._kernel._bends[0]._stood_spots",
+       "shape": [
+        2484973,
+        2,
+        16
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 272,
+       "name": "r.points.standing.sum.flat",
+       "shape": [
+        11820,
+        49,
+        3
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 244,
+       "name": "r.factors.states._weighs[0].product",
+       "shape": [
+        5542,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 203,
+       "name": "r.read.lobes[0].weigh.product",
+       "shape": [
+        4608,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 189,
+       "name": "r.coupling._kernel._bends[0].clusters.seen",
+       "shape": [
+        47188480
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 174,
+       "name": "r.factors.states.matrix",
+       "shape": [
+        11820,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 174,
+       "name": "r.factors.states._uneven",
+       "shape": [
+        11820,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits_stood",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      }
+     ],
+     "reached_mb": 10230
+    },
+    {
+     "scene": "bmw27",
+     "arm": "sparse_0",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 17757,
+     "price": 6e-05,
+     "before_gib": 1.5709953308105469,
+     "peaks": {
+      "made": {
+       "allocated": 9.320258140563965,
+       "reserved": 13.19140625,
+       "now": 8.491988182067871
+      },
+      "rest": {
+       "allocated": 12.392397403717041,
+       "reserved": 13.19140625,
+       "now": 10.64691686630249
+      },
+      "image": {
+       "allocated": 12.392397403717041,
+       "reserved": 13.19140625,
+       "now": 10.64691686630249
+      }
+     },
+     "fits": false,
+     "links": 2484973,
+     "links_standing": 2484973,
+     "entries": 1870209,
+     "state_mb": 272,
+     "tables_mb": 195.0,
+     "dense_tables_mb": 2522.5,
+     "rest": {
+      "error": 1.8669124543822813,
+      "standard_error": 0.13228567552643414,
+      "light": 99.4722455437813,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\bmw27_rest.npz"
+     },
+     "places": 31924855,
+     "places_standing": 30054646,
+     "failed_at": "the first edit",
+     "out_of_memory": "CUDA out of memory. Tried to allocate 262.00 MiB",
+     "torch_says": "Of the allocated memory 12.08 GiB is allocated by PyTorch, and 1.22 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PY",
+     "where": [
+      "link_coupling.py:183 update",
+      "exposure.py:327 update",
+      "exposure.py:346 _update",
+      "exposure.py:200 sample",
+      "exposure.py:186 _points"
+     ],
+     "in_use_gib": 12.082320213317871,
+     "largest": [
+      {
+       "mb": 1167,
+       "name": "r.factors.full",
+       "shape": [
+        5937,
+        64,
+        3,
+        16,
+        16
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1091,
+       "name": "r.factors.c",
+       "shape": [
+        17757,
+        64,
+        3,
+        16,
+        5
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 828,
+       "name": "r.points._tables[0]",
+       "shape": [
+        207117648
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 318,
+       "name": "r.coupling._kernel._bends[0]._stood_spots",
+       "shape": [
+        2484973,
+        2,
+        16
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 272,
+       "name": "r.points.standing.sum.flat",
+       "shape": [
+        11820,
+        49,
+        3
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 244,
+       "name": "r.state.readout.response._weighs[0].product",
+       "shape": [
+        5542,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 203,
+       "name": "r.state.readout.lobes[0].weigh.product",
+       "shape": [
+        4608,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 189,
+       "name": "r.coupling._kernel._bends[0].clusters.seen",
+       "shape": [
+        47188480
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 174,
+       "name": "r.state.readout.response.matrix",
+       "shape": [
+        11820,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 174,
+       "name": "r.state.readout.response._uneven",
+       "shape": [
+        11820,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 158,
+       "name": "r.points._kept.held['start']",
+       "shape": [
+        9846639,
+        4
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 158,
+       "name": "r.points._kept.held['along']",
+       "shape": [
+        9846639,
+        4
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits_stood",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      }
+     ],
+     "reached_mb": 11895
+    }
+   ],
+   "last_stage_both_reached": "made",
+   "gap_ms_4": null,
+   "gap_ms_1": null,
+   "gap_ms_4_exact": null,
+   "gap_tokens": null,
+   "gap_shares": null,
+   "gap_steps": null,
+   "gap_peak_gib": [
+    0.0,
+    NaN
+   ],
+   "dense_tables_gib": 2.3492503836750984,
+   "sparse_gib": 0.1816079020500183
+  },
+  "bmw27_8e-5": {
+   "rows": [
+    {
+     "scene": "bmw27",
+     "arm": "dense_0",
+     "way": "dense",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 17757,
+     "price": 8e-05,
+     "before_gib": 1.5709953308105469,
+     "peaks": {
+      "made": {
+       "allocated": 9.295998096466064,
+       "reserved": 13.19921875,
+       "now": 8.467522621154785
+      }
+     },
+     "fits": false,
+     "failed_at": "builds at rest",
+     "out_of_memory": "CUDA out of memory. Tried to allocate 452.00 MiB",
+     "torch_says": "Of the allocated memory 12.88 GiB is allocated by PyTorch, and 461.06 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting ",
+     "where": [
+      "compose.py:303 add",
+      "delta_chains.py:654 incident",
+      "standing_chains.py:223 bring",
+      "standing_chains.py:233 _stands_on",
+      "delta_chains.py:677 _project"
+     ],
+     "in_use_gib": 12.883725643157959,
+     "largest": [
+      {
+       "mb": 1261,
+       "name": "r.coupling._kernel._bends[0]._far",
+       "shape": [
+        17757,
+        17757
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1261,
+       "name": "r.coupling._kernel._bends[0]._F",
+       "shape": [
+        17757,
+        17757
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1142,
+       "name": "r.factors.full",
+       "shape": [
+        5808,
+        64,
+        3,
+        16,
+        16
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1091,
+       "name": "r.factors.c",
+       "shape": [
+        17757,
+        64,
+        3,
+        16,
+        5
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 828,
+       "name": "r.points._tables[0]",
+       "shape": [
+        207117648
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 318,
+       "name": "r.coupling._kernel._bends[0]._stood_spots",
+       "shape": [
+        2484973,
+        2,
+        16
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 251,
+       "name": "r.factors.states._weighs[0].product",
+       "shape": [
+        5695,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 235,
+       "name": "r.points.standing.sum.flat",
+       "shape": [
+        11949,
+        49,
+        3
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 203,
+       "name": "r.read.lobes[0].weigh.product",
+       "shape": [
+        4608,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 189,
+       "name": "r.coupling._kernel._bends[0].clusters.seen",
+       "shape": [
+        47188480
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 176,
+       "name": "r.factors.states.matrix",
+       "shape": [
+        11949,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 176,
+       "name": "r.factors.states._uneven",
+       "shape": [
+        11949,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits_stood",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      }
+     ],
+     "reached_mb": 10162
+    },
+    {
+     "scene": "bmw27",
+     "arm": "sparse_0",
+     "way": "sparse",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 17757,
+     "price": 8e-05,
+     "before_gib": 1.5709953308105469,
+     "peaks": {
+      "made": {
+       "allocated": 9.295998096466064,
+       "reserved": 13.19921875,
+       "now": 8.467522621154785
+      },
+      "rest": {
+       "allocated": 12.297684669494629,
+       "reserved": 13.19921875,
+       "now": 10.551916599273682
+      },
+      "image": {
+       "allocated": 12.297684669494629,
+       "reserved": 13.19921875,
+       "now": 10.551916599273682
+      }
+     },
+     "fits": false,
+     "links": 2484973,
+     "links_standing": 2484973,
+     "entries": 1870209,
+     "state_mb": 235,
+     "tables_mb": 195.0,
+     "dense_tables_mb": 2522.5,
+     "rest": {
+      "error": 1.9006191781888653,
+      "standard_error": 0.13125121789967562,
+      "light": 99.54215975213515,
+      "reference": "C:\\Projects\\ReST-GI_wt144\\results\\position_free\\data\\refs\\bmw27_rest.npz"
+     },
+     "places": 31924855,
+     "places_standing": 30054646,
+     "failed_at": "the first edit",
+     "out_of_memory": "CUDA out of memory. Tried to allocate 262.00 MiB",
+     "torch_says": "Of the allocated memory 11.96 GiB is allocated by PyTorch, and 1.33 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PY",
+     "where": [
+      "link_coupling.py:183 update",
+      "exposure.py:327 update",
+      "exposure.py:346 _update",
+      "exposure.py:200 sample",
+      "exposure.py:186 _points"
+     ],
+     "in_use_gib": 11.963093757629395,
+     "largest": [
+      {
+       "mb": 1142,
+       "name": "r.factors.full",
+       "shape": [
+        5808,
+        64,
+        3,
+        16,
+        16
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 1091,
+       "name": "r.factors.c",
+       "shape": [
+        17757,
+        64,
+        3,
+        16,
+        5
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 828,
+       "name": "r.points._tables[0]",
+       "shape": [
+        207117648
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 318,
+       "name": "r.coupling._kernel._bends[0]._stood_spots",
+       "shape": [
+        2484973,
+        2,
+        16
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 251,
+       "name": "r.state.readout.response._weighs[0].product",
+       "shape": [
+        5695,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 235,
+       "name": "r.points.standing.sum.flat",
+       "shape": [
+        11949,
+        49,
+        3
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 203,
+       "name": "r.state.readout.lobes[0].weigh.product",
+       "shape": [
+        4608,
+        147,
+        75
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 189,
+       "name": "r.coupling._kernel._bends[0].clusters.seen",
+       "shape": [
+        47188480
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 176,
+       "name": "r.state.readout.response.matrix",
+       "shape": [
+        11949,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 176,
+       "name": "r.state.readout.response._uneven",
+       "shape": [
+        11949,
+        3,
+        25,
+        49
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 157,
+       "name": "r.points._kept.held['start']",
+       "shape": [
+        9806666,
+        4
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 157,
+       "name": "r.points._kept.held['along']",
+       "shape": [
+        9806666,
+        4
+       ],
+       "type": "float32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits_stood",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      },
+      {
+       "mb": 145,
+       "name": "r.coupling._kernel._bends[0].hits",
+       "shape": [
+        17757,
+        1024,
+        2
+       ],
+       "type": "int32"
+      }
+     ],
+     "reached_mb": 11804
+    }
+   ],
+   "last_stage_both_reached": "made",
+   "gap_ms_4": null,
+   "gap_ms_1": null,
+   "gap_ms_4_exact": null,
+   "gap_tokens": null,
+   "gap_shares": null,
+   "gap_steps": null,
+   "gap_peak_gib": [
+    0.0,
+    NaN
+   ],
+   "dense_tables_gib": 2.3492503836750984,
+   "sparse_gib": 0.1816079020500183
+  },
+  "bmw27_tables": {
+   "rows": [
+    {
+     "scene": "bmw27",
+     "arm": "dense_0",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 17757,
+     "price": 6e-05,
+     "fits": true,
+     "dense_tables_mb": 2522.5,
+     "made": {
+      "peak_gib": 9.320258140563965,
+      "now_gib": 8.491988182067871
+     },
+     "base_gib": 8.491988182067871,
+     "rest": {
+      "now_gib": 10.855811595916748,
+      "rise_gib": 2.363823413848877,
+      "peak_gib": 10.924322605133057,
+      "peak_rise_gib": 2.4323344230651855
+     },
+     "edits": {
+      "now_gib": 11.318401336669922,
+      "rise_gib": 2.826413154602051,
+      "peak_gib": 11.734726428985596,
+      "peak_rise_gib": 3.2427382469177246
+     },
+     "tables_mb": 2522.5,
+     "links": 4264727,
+     "links_standing": 1600067,
+     "entries": 1870264,
+     "filled": 30256291,
+     "product_ms": 1.792,
+     "tokens_ms": 6.107,
+     "shares_ms": 4.717,
+     "after_products": {
+      "now_gib": 11.326868534088135,
+      "rise_gib": 2.8348803520202637,
+      "peak_gib": 11.734726428985596,
+      "peak_rise_gib": 3.2427382469177246
+     }
+    },
+    {
+     "scene": "bmw27",
+     "arm": "sparse_0",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 17757,
+     "price": 6e-05,
+     "fits": true,
+     "dense_tables_mb": 2522.5,
+     "made": {
+      "peak_gib": 9.320258140563965,
+      "now_gib": 8.491988182067871
+     },
+     "base_gib": 8.491988182067871,
+     "rest": {
+      "now_gib": 8.688951015472412,
+      "rise_gib": 0.19696283340454102,
+      "peak_gib": 8.75700044631958,
+      "peak_rise_gib": 0.265012264251709
+     },
+     "edits": {
+      "now_gib": 9.126147270202637,
+      "rise_gib": 0.6341590881347656,
+      "peak_gib": 9.568565845489502,
+      "peak_rise_gib": 1.0765776634216309
+     },
+     "tables_mb": 237.9,
+     "links": 4264727,
+     "links_standing": 1600067,
+     "entries": 1870264,
+     "places": 34344706,
+     "places_standing": 14735061,
+     "product_ms": 3.798,
+     "tokens_ms": 11.992,
+     "shares_ms": 3.255,
+     "after_products": {
+      "now_gib": 9.13461446762085,
+      "rise_gib": 0.6426262855529785,
+      "peak_gib": 9.568565845489502,
+      "peak_rise_gib": 1.0765776634216309
+     }
+    }
+   ],
+   "dense_tables_gib": 2.3492503836750984,
+   "fall_held_at_rest_gib": 2.166860580444336,
+   "fall_peak_at_rest_gib": 2.1673221588134766,
+   "fall_held_through_edits_gib": 2.192254066467285,
+   "fall_peak_through_edits_gib": 2.1661605834960938,
+   "sparse_gib": 0.22156164050102234
+  },
+  "lr3_tables": {
+   "rows": [
+    {
+     "scene": "lr3",
+     "arm": "dense_0",
+     "pairs": "dense",
+     "run": 0,
+     "patches": 7152,
+     "price": null,
+     "fits": true,
+     "dense_tables_mb": 409.2,
+     "made": {
+      "peak_gib": 5.180648326873779,
+      "now_gib": 4.885859489440918
+     },
+     "base_gib": 4.885859489440918,
+     "rest": {
+      "now_gib": 5.273655891418457,
+      "rise_gib": 0.38779640197753906,
+      "peak_gib": 5.300801753997803,
+      "peak_rise_gib": 0.41494226455688477
+     },
+     "edits": {
+      "now_gib": 5.416593074798584,
+      "rise_gib": 0.530733585357666,
+      "peak_gib": 5.602784633636475,
+      "peak_rise_gib": 0.7169251441955566
+     },
+     "tables_mb": 409.2,
+     "links": 1907252,
+     "links_standing": 1169615,
+     "entries": 440820,
+     "filled": 8624260,
+     "product_ms": 0.296,
+     "tokens_ms": 1.243,
+     "shares_ms": 0.801,
+     "after_products": {
+      "now_gib": 5.4202494621276855,
+      "rise_gib": 0.5343899726867676,
+      "peak_gib": 5.845341205596924,
+      "peak_rise_gib": 0.9594817161560059
+     }
+    },
+    {
+     "scene": "lr3",
+     "arm": "sparse_0",
+     "pairs": "sparse",
+     "run": 0,
+     "patches": 7152,
+     "price": null,
+     "fits": true,
+     "dense_tables_mb": 409.2,
+     "made": {
+      "peak_gib": 5.180648326873779,
+      "now_gib": 4.885859489440918
+     },
+     "base_gib": 4.885859489440918,
+     "rest": {
+      "now_gib": 4.943098545074463,
+      "rise_gib": 0.05723905563354492,
+      "peak_gib": 4.970244407653809,
+      "peak_rise_gib": 0.08438491821289062
+     },
+     "edits": {
+      "now_gib": 5.097751617431641,
+      "rise_gib": 0.21189212799072266,
+      "peak_gib": 5.272064208984375,
+      "peak_rise_gib": 0.38620471954345703
+     },
+     "tables_mb": 66.9,
+     "links": 1907252,
+     "links_standing": 1169615,
+     "entries": 440820,
+     "places": 10369082,
+     "places_standing": 7374062,
+     "product_ms": 1.292,
+     "tokens_ms": 4.29,
+     "shares_ms": 0.874,
+     "after_products": {
+      "now_gib": 5.101408004760742,
+      "rise_gib": 0.21554851531982422,
+      "peak_gib": 5.272064208984375,
+      "peak_rise_gib": 0.38620471954345703
+     }
+    }
+   ],
+   "dense_tables_gib": 0.3811054229736328,
+   "fall_held_at_rest_gib": 0.33055734634399414,
+   "fall_peak_at_rest_gib": 0.33055734634399414,
+   "fall_held_through_edits_gib": 0.31884145736694336,
+   "fall_peak_through_edits_gib": 0.3307204246520996,
+   "sparse_gib": 0.06230548024177552
+  },
+  "lr3_first_form": {
+   "sparse_dense": {
+    "0": {
+     "relative_l2": 0.0021772946651746226,
+     "largest": 0.019343793392181396
+    },
+    "5": {
+     "relative_l2": 0.0021744821575971694,
+     "largest": 0.0199013352394104
+    },
+    "9": {
+     "relative_l2": 0.0021655611663668837,
+     "largest": 0.01908135414123535
+    }
+   },
+   "control_dense": {
+    "0": {
+     "relative_l2": 8.249247533867512e-06,
+     "largest": 0.00013935565948486328
+    },
+    "5": {
+     "relative_l2": 8.327122836977559e-06,
+     "largest": 0.00015813112258911133
+    },
+    "9": {
+     "relative_l2": 7.795005257386607e-06,
+     "largest": 0.00014412403106689453
+    }
+   },
+   "rows": {
+    "dense_0": {
+     "ms_4": 25.775600000997656,
+     "ms_1": 24.3989499995223,
+     "tokens_ms": 1.229,
+     "renewed": {
+      "patches": 7152,
+      "renewed": 156,
+      "largest_change": 0.09995556622743607,
+      "mean_change": 0.011347228661179543
+     },
+     "peak_gib": 8.295159816741943,
+     "renewed_a_build": 156.15
+    },
+    "sparse_0": {
+     "ms_4": 28.77219999936642,
+     "ms_1": 27.389400000174646,
+     "tokens_ms": 4.314,
+     "renewed": {
+      "patches": 7152,
+      "renewed": 151,
+      "largest_change": 0.09995162487030029,
+      "mean_change": 0.015857797116041183
+     },
+     "peak_gib": 7.964695453643799,
+     "renewed_a_build": 154.65
+    },
+    "exact_0": {
+     "ms_4": 26.078900000356953,
+     "ms_1": 24.681700000655837,
+     "tokens_ms": 1.564,
+     "renewed": {
+      "patches": 7152,
+      "renewed": 155,
+      "largest_change": 0.09993243217468262,
+      "mean_change": 0.011352474801242352
+     },
+     "peak_gib": 8.295159816741943,
+     "renewed_a_build": 155.9
+    },
+    "dense_1": {
+     "ms_4": 25.72515000065323,
+     "ms_1": 24.443750002319575,
+     "tokens_ms": 1.261,
+     "renewed": {
+      "patches": 7152,
+      "renewed": 156,
+      "largest_change": 0.09995556622743607,
+      "mean_change": 0.0113472118973732
+     },
+     "peak_gib": 8.295159816741943,
+     "renewed_a_build": 156.15
+    },
+    "sparse_1": {
+     "ms_4": 28.877099999590428,
+     "ms_1": 27.378549999411916,
+     "tokens_ms": 4.294,
+     "renewed": {
+      "patches": 7152,
+      "renewed": 149,
+      "largest_change": 0.09996137022972107,
+      "mean_change": 0.015831483528017998
+     },
+     "peak_gib": 7.964695453643799,
+     "renewed_a_build": 154.6
+    }
+   }
+  }
+ }
+}
