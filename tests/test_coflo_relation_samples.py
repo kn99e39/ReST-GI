@@ -163,7 +163,9 @@ class RelationSamplesTest(unittest.TestCase):
         self.assertGreater(int(in_part.sum()), 10)
         self.assertTrue(torch.equal(full[in_part], part[in_part]))
         self.assertTrue(torch.equal(part[~in_part][:, :, -1], part[~in_part][:, :, 0]))            # the others are what their sixteen say
-        self.assertTrue(torch.equal(some.links[:some.held][rows[:, 1]][~in_part][:, 6], coarse.links[:coarse.held][torch.tensor([self.keyed(coarse)[k] for k in b], device="cuda")][~in_part][:, 6]))
+        c = self.keyed(coarse)                                                                     # (once: it walks every link on the host)
+        self.assertEqual(set(b), set(c))                                                           # the links of the default, and no other
+        self.assertTrue(torch.equal(some.links[:some.held][rows[:, 1]][~in_part][:, 6], coarse.links[:coarse.held][torch.tensor([c[k] for k in b], device="cuda")][~in_part][:, 6]))
         missed = len(a) - len(b)
         self.assertGreaterEqual(missed, 0)
 

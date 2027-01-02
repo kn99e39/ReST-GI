@@ -6,6 +6,22 @@ STATES = (("lr3", "rest", "LR3, rest"), ("lr3", "sofa", "LR3, sofa moved"), ("pi
 NAME = {"16,16": "16, 16 (**the default**)", "16,16,s1": "the default, seed 1 (renderer and camera)", "16,16,r1": "the default, seed 1 (renderer alone)", "64,16": "64 segments", "256,16": "256 segments", "256,16,p": "256 segments, partial",
         "16,64": "64 rays", "16,256": "256 rays", "256,256": "256 segments, 256 rays"}
 T = {(s, k): json.loads((O / f"table_{s}_{k}.json").read_text()) for s, k, _ in STATES if (O / f"table_{s}_{k}.json").is_file()}
+LAUNCH = {"lr3": "11.9 GB of the device allowed", "lr3_b": "13.5 GB allowed", "pillars": "11.9 GB of the device allowed"}
+
+
+def times_rows(O, s):
+    """Every row of times.py for a scene, launch by launch (times_S.json, times_S_b.json), each with the name of its launch; an arm asked twice in a launch says so."""
+    rows = []
+    for key in (s, s + "_b"):
+        p = O / f"times_{key}.json"
+        if not p.is_file(): continue
+        seen = {}
+        for r in json.loads(p.read_text()):
+            seen[r["arm"]] = seen.get(r["arm"], 0) + 1
+            rows.append(dict(r, launch=LAUNCH.get(key, key) + (", asked again at the end" if seen[r["arm"]] > 1 else ""), file=p.name))
+    return rows
+
+
 head = lambda cells: "| " + " | ".join(cells) + " |\n| " + " | ".join("---" for _ in cells) + " |"
 line = lambda cells: "| " + " | ".join(str(c) for c in cells) + " |"
 cols = [(k, n) for (s, q, n) in STATES for k in [(s, q)] if k in T]
@@ -28,10 +44,10 @@ for region, title in (("whole", "whole image"), ("half", "region (a): at least h
         print(line([name, *cells]))
     print(line(["pixels of the region", *(f"{T[k]['regions'][region]:,}" for k, _ in cols)]))
 
-print("\n### our own arms against the default, whole image: blocks, % / pixels, %\n"); print(head(["segments, rays", *(n for _, n in cols)]))
+print("\n### our own arms against the default, whole image: blocks, % / pixels, % / the largest difference of a block of the shown pictures (0 to 1)\n"); print(head(["segments, rays", *(n for _, n in cols)]))
 for a, name in NAME.items():
     if a == "16,16": continue
-    print(line([name, *(f"{v['blocks']:.3f} / {v['pixels']:.3f}" if v else "does not fit" for v in (T[k]["among_arms"].get(a, {}).get("16,16", {}).get("whole") for k, _ in cols))]))
+    print(line([name, *(f"{v['blocks']:.3f} / {v['pixels']:.3f} / {v['largest']:.4f}" if v else "does not fit" for v in (T[k]["among_arms"].get(a, {}).get("16,16", {}).get("whole") for k, _ in cols))]))
 
 print("\n### incident light of the receivers against the default: sum, % / L2 over the patches, % / patches off by more than 5 % / by more than 20 %\n"); print(head(["segments, rays", *(n for _, n in cols)]))
 for a, name in NAME.items():
@@ -71,14 +87,15 @@ for a, name in NAME.items():
     print(line([name, *cells]))
 
 for s, title in (("lr3", "LR3, the sofa moving"), ("pillars", "pillars, the measured motion")):
-    p = O / f"times_{s}.json"
-    if not p.is_file(): continue
-    rows = {r["arm"]: r for r in json.loads(p.read_text())}                             # (times_S_b.json: arms run again with more device memory allowed; they take the place of the first run's)
-    if (O / f"times_{s}_b.json").is_file(): rows.update({r["arm"]: dict(r, again=True) for r in json.loads((O / f"times_{s}_b.json").read_text())})
+    rows = times_rows(O, s)
+    if not rows: continue
     print(f"\n### a frame in motion, {title}: with the scene's generator, no Reconstructor, from the edit to the idle device, medians of 40 frames\n")
-    print(head(["segments, rays", "4 samples, ms", "1 sample, ms", "of it the step update, ms", "first build, s", "torch at most, GB", "relation with bits and segment ends, GB", "links asked an update", "rays asked an update"]))
-    for r in rows.values():
-        if not r.get("fits"): print(line([NAME.get(r["arm"], r["arm"]), "does not fit", "", "", "", "", "", "", ""])); continue
+    print(head(["segments, rays (the launch)", "4 samples, ms", "1 sample, ms", "of it the step update, ms", "first build, s", "torch at most, GB", "relation with bits and segment ends, GB", "links asked an update", "rays asked an update"]))
+    for r in rows:
+        name = NAME.get(r["arm"], r["arm"]) + f" ({r['launch']})"
+        if not r.get("fits"): print(line([name, "does not fit", "", "", "", "", "", "", ""])); continue
         step = f"{r['steps_4'].get('update', 0.):.1f}"
-        print(line([NAME.get(r["arm"], r["arm"]) + (" (13.5 GB allowed)" if r.get("again") else ""), f"{r['ms_4']:.1f}", f"{r['ms_1']:.1f}", step, f"{r['built']:.1f}", f"{r['gb']:.1f}", f"{r['relation_gb'] + r['masks_gb'] + r['spots_gb']:.2f}", f"{r['stats']['links_asked']:,}", f"{r['stats']['rays_asked']:,}"]))
-    print("\nsteps of the default at 4 samples, ms:", rows["16,16"].get("steps_4"))
+        print(line([name, f"{r['ms_4']:.1f}", f"{r['ms_1']:.1f}", step, f"{r['built']:.1f}", f"{r['gb']:.1f}", f"{r['relation_gb'] + r['masks_gb'] + r['spots_gb']:.2f}", f"{r['stats']['links_asked']:,}", f"{r['stats']['rays_asked']:,}"]))
+    base = [r for r in rows if r["arm"] == "16,16" and r.get("fits")]
+    print("\nsteps of the default at 4 samples, ms:", base[0].get("steps_4"))
+    if len(base) > 1: print(f"\nthe default asked {len(base)} times: {', '.join(format(r['ms_4'], '.2f') for r in base)} ms at 4 samples, {', '.join(format(r['ms_1'], '.2f') for r in base)} ms at 1 sample")

@@ -2,7 +2,7 @@
 (results/coflo174/PROGRESS.md). No device is used.
 
   e(arm)   relative L2 against path tracing of means over blocks of 8 x 8 pixels, in linear light, over the pixels of a region (a block counts by its pixels in the region); also pixel by pixel, the light
-           (sum over sum) and the PSNR of the shown images
+           (sum over sum), the PSNR of the shown images, and the largest difference of a block of the shown images (0 to 1; a step of an 8-bit picture is 0.0039)
   regions  whole: the pixels whose middle shows a patch of the carrier;  half: those whose patch gets at least half of what its links fill of its directions through links that the finest set (256 segments)
            sees in part;  tenth: the tenth of the carrier's pixels with the largest such share
   gain     e(16,16) - e(arm): above zero where the finer arm is nearer to path tracing
@@ -41,7 +41,8 @@ def blocks(v, m):
 def numbers(x, y, m):
     (a, n), (b, _) = blocks(x, m), blocks(y, m)
     return dict(blocks=100 * float(np.sqrt((n[..., None] * (a - b) ** 2).sum() / (n[..., None] * b ** 2).sum())), pixels=100 * float(np.linalg.norm((x - y)[m]) / np.linalg.norm(y[m])),
-                light=100 * float(x[m].sum() / y[m].sum() - 1), db=float(-10 * np.log10(((show(x) - show(y))[m] ** 2).mean() + 1e-30)))
+                light=100 * float(x[m].sum() / y[m].sum() - 1), db=float(-10 * np.log10(((show(x) - show(y))[m] ** 2).mean() + 1e-30)),
+                largest=float(np.abs(show(a) - show(b)).mean(2)[n == 64].max()) if (n == 64).any() else 0.)            # of the shown pictures, over the blocks that lie in the region whole
 
 
 # the regions lit through gaps, from the finest set of segments within our own relation
