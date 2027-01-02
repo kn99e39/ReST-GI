@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parent / "coflo156")]
 from report156 import STYLE, held_figure, plt, print_pdf, table         # noqa: E402
-LOG = "docs/worklogs/170_WORKLOG_A_BUDGET_OF_FLOATS_FINDS_THE_PRICE_AND_THE_PEAK_MEMORY_DOES_NOT_FOLLOW_THE_FLOATS_ALONE.md"
+LOG = "docs/worklogs/170_WORKLOG_A_BUDGET_OF_FLOATS_FINDS_THE_PRICE_BUT_THE_PEAK_MEMORY_DOES_NOT_FOLLOW_THE_FLOATS_ACROSS_SCENES.md"
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Path); ap.add_argument("--commit", required=True); ap.add_argument("--log", default=LOG); a = ap.parse_args(); out = a.out; out.mkdir(parents=True, exist_ok=True)
 O, figs, src, SCALE = Path("C:/Projects/ReST-GI/results/coflo170"), [], [], .03
 TITLE = dict(dining="Dining Room (4,107 patches, 512 x 512)", pillars="Spaceship among pillars (8,228 patches, 640 x 360)", lr3="Living Room 3 (7,152 patches, 640 x 360)")
