@@ -43,7 +43,7 @@ from ..physical.scene_kernel import REST, STANDING
 from .clusters import CELLS, LIFT, Clusters
 from .links import DT, Elements, ap_max, azimuth_sectors, rest_frames, rest_poses
 
-LINK, COEF, WIDTH, SEGMENTS = 8, 6, 12, 16      # cluster_relation.cu
+LINK, COEF, WIDTH, SEGMENTS = 8, 6, 12, 16      # cluster_relation.cu (SEGMENTS: of a link, and the rays of a direction bin, by default)
 MADE, OPEN, ASKED, LOOKED, ENTRIES, NEAR, QUEUE = range(7) # what an update counts (there)
 EVERYTHING, OWN, OTHERS = range(3)              # whom a ray asks (there)
 STEPS, ROUNDS = 12, 24                          # steps of a lane of ``descend``; rounds of it, at most
@@ -69,6 +69,10 @@ def unclustered(carrier):
 class ClusterRelation:
     """The relation of a carrier's surfaces in a KernelScene (see the module text). eps, eps_r, lobe_s: as LinkRelation's. exposure: the Exposure of the carrier, for the covered parts of patches.
     unseen: of every surface whether nobody ever looks at its state: where its patches receive, what stands as one link may fill ``coarse`` times the solid angle.
+    segments: of a link (16, 32, 64, 128, 256); rays: of a direction bin (16, 64, 256: one, four, sixteen from every cell of a patch). The fixed samples of the relation, for comparisons (worklog 174): the finer sets
+    hold the sixteen (segments 0 .. 15 and rays 0 .. 15 are those of the default, so what the default found of a link or a bin stays true in them). partial: with more than 16 segments, only a link that its first
+    sixteen see in part is asked the others; a link of which all sixteen are stopped stays dark though a way be open. ``masks`` [rows of links, 3, segments / 32] (more than 16 segments): the segments as bits:
+    those that face each other; those of them that pass (for links between things that stand: what stands); those asked again at the last update.
 
     data [count, 12], fans [count, 4]: the near part, entries as KernelLinkRelation holds them. links [held, 8]: the far one (cluster_relation.cu): the first ``stood`` between things that stand.
     version counts the states of both. wide, wide_links: rows of the two that a launch goes through: at least as many as there are, and those behind them hold nothing."""
@@ -77,13 +81,17 @@ class ClusterRelation:
     by_size = True                                                              # the coefficient of an entry counts the cells that see its sender by their size
     r0 = max_r = vis_level = cover_level = 0                                    # an entry lands on the whole patch, where its fan says
 
-    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16, unseen=None, coarse=COARSE):
+    def __init__(self, scene, carrier, eps=1., eps_r=1., lobe_s=None, exposure=None, directions=16, unseen=None, coarse=COARSE, segments=SEGMENTS, rays=SEGMENTS, partial=False):
         car, self.scene, self.exposure, address = carrier, scene, exposure, mesh_address(carrier)
         if why := unclustered(car):
             raise ValueError(f"links between clusters: {why}")
+        if segments not in (16, 32, 64, 128, 256) or rays not in (16, 64, 256) or (partial and segments == SEGMENTS):
+            raise ValueError(f"segments of a link: 16, 32, 64, 128 or 256 (not {segments}); rays of a direction bin: 16, 64 or 256 (not {rays}); partial: with more than 16 segments")
         self.car, self.P, self.NB, dev = car, int(car.NP), int(car.NB), car.device
         self.eps, self.eps_r, self.surf, self.area = eps, eps_r, car.patch_surface, car.patch_area.to(DT)
-        self.program, self.clusters = Program(Path(__file__).with_suffix(".cu")), Clusters(car, directions)
+        self.segments, self.per_bin, self.partial, self._words, self.masks = int(segments), int(rays), bool(partial), 3 * (segments // 32) if segments > SEGMENTS else 0, None
+        finer = dict(**({} if segments == SEGMENTS else dict(LINK_SEGMENTS=int(segments))), **({} if rays == SEGMENTS else dict(BIN_RAYS=int(rays))))       # (nothing by default: the program is the one that it was)
+        self.program, self.clusters = Program(Path(__file__).with_suffix(".cu"), **finer), Clusters(car, directions)
         obin, tree = 2 * math.pi / self.NB, self.clusters.tree
         lobes = torch.ones(len(car.specs), dtype=DT) if lobe_s is None else torch.as_tensor(lobe_s, dtype=DT).cpu().clamp(1e-6, 1.)
         self._fine, self._wide = lobes.numpy() * eps * obin, eps_r * obin
@@ -224,8 +232,12 @@ class ClusterRelation:
     def _spots_for(self, n):
         if self._spots is None or len(self._spots) < n or len(self._spots) > 4 * n + (1 << 20):         # (the first update of a scene can need many times what the later ones do)
             self._spots = None
-            self._spots = torch.empty((n + n // 4 + 1024, 2, SEGMENTS), dtype=torch.int32, device=self.car.device)
+            self._spots = torch.empty((n + n // 4 + 1024, 2, self.segments), dtype=torch.int32, device=self.car.device)
         return self._spots
+
+    def _masks_for(self, n):
+        """Room for the segments of n links as bits, or None with sixteen segments (they are in the link then)."""
+        return torch.zeros((n, self._words), dtype=torch.int32, device=self.car.device) if self._words else None
 
     def _stand(self):
         """What is found once: the links between the shapes of one body and what of it the segments of each pass; what the rays of its patches meet of it."""
@@ -246,12 +258,12 @@ class ClusterRelation:
             if told[MADE] <= self._link_room and max(told[QUEUE:]) <= queue_room:
                 break
             self._link_room, queue_room = max(self._link_room, told[MADE] + told[MADE] // 8), max(queue_room, 2 * max(told[QUEUE:]))
-        made = told[MADE]
-        for first in range(0, made, LINKS):
-            n = min(made - first, LINKS)
+        made, masks, at_once = told[MADE], self._masks_for(told[MADE]), LINKS * SEGMENTS // self.segments
+        for first in range(0, made, at_once):
+            n = min(made - first, at_once)
             tally[MADE], spots = n, self._spots_for(n)
             run.aim(n, self._given[1], links, first, tally, spots)
-            self._see(n, *self._given, self._kind, links, first, tally, spots, LIFT, OWN)
+            self._see(n, *self._given, self._kind, links, first, tally, spots, LIFT, OWN, None if masks is None else masks[first:], int(self.partial))
         keep = torch.zeros(made, dtype=torch.int32, device=dev)
         run.kept(made, links, keep)
         place = torch.cumsum(keep, 0, dtype=torch.int32)
@@ -259,17 +271,20 @@ class ClusterRelation:
         self._stood_links = torch.empty((self.stood, LINK), dtype=torch.int32, device=dev)
         run.gather_links(made, links, keep, place, self._stood_links)
         # receiver after receiver, and there by the direction from which the light comes: the lanes of the coupling that write at one place then lie together (0.54 -> 0.43 ms a frame, Dining Room)
-        self._stood_links = self._stood_links[torch.argsort(self._stood_links[:, 0].long() << 32 | self._stood_links[:, 2].long() & 0xffffffff)].contiguous()
-        self._spots, self._stood_spots = None, torch.empty((max(self.stood, 1), 2, SEGMENTS), dtype=torch.int32, device=dev)              # where their segments end is a matter of the clusters at rest: found once
+        order = torch.argsort(self._stood_links[:, 0].long() << 32 | self._stood_links[:, 2].long() & 0xffffffff)
+        self._stood_links = self._stood_links[order].contiguous()
+        self._stood_masks, self.masks = None if masks is None else masks[keep.bool()][order].contiguous(), None
+        del masks
+        self._spots, self._stood_spots = None, torch.empty((max(self.stood, 1), 2, self.segments), dtype=torch.int32, device=dev)              # where their segments end is a matter of the clusters at rest: found once
         for first in range(0, self.stood, 1 << 22):
             run.aim_stood(min(self.stood - first, 1 << 22), self._given[1], self._stood_links, first, self._stood_spots)
         self._known, self._blank, self._used = False, False, torch.zeros((2, self.clusters.N), dtype=torch.bool, device=dev)
         run.mark(self.stood, self._stood_links, self.clusters.N, self._used)
         # near: what the rays of the standing patches meet of what stands
         self._still, self._moves = np.flatnonzero(kinds[surface]), np.flatnonzero(kinds[surface] == 0)
-        rays = self.NB * SEGMENTS
+        rays, looks = self.NB * self.per_bin, max(LOOKS * SEGMENTS // self.per_bin, 1)
         self.hits_stood, self.away = torch.full((self.P, rays, 2), -1, dtype=torch.int32, device=dev), torch.zeros((self.P, rays), dtype=torch.float32, device=dev)
-        for some in np.array_split(self._still, -(-len(self._still) // LOOKS) or 1):
+        for some in np.array_split(self._still, -(-len(self._still) // looks) or 1):
             self._look_from(len(some) * rays, upload(some, torch.int32), None, None, OWN, None, None, self.hits_stood, self.away)
         self.hits = self.hits_stood.clone()
         # .. and which ways lead out of their body (of the shapes that never moved: all around them; nothing is outside)
@@ -316,7 +331,7 @@ class ClusterRelation:
     def _begin(self):
         """What the rays of the moving patches meet (no more than the poses is asked for it: the device has this to do meanwhile), the boxes of the shapes, and which patches have one of another body in their reach, now or at the last
         update."""
-        self._look_from(len(self._moves) * self.NB * SEGMENTS, self._moves_given, None, None, EVERYTHING, None, None, self.hits)
+        self._look_from(len(self._moves) * self.NB * self.per_bin, self._moves_given, None, None, EVERYTHING, None, None, self.hits)
         boxes, shapes, moving = self.scene.body_boxes(2 * LIFT)
         if self._sorted is None or self._sorted[0] is not shapes:                                       # the boxes body after body: (whose they are, their order, the bodies, the first of each)
             kinds = self.scene.kinds[shapes]
@@ -341,13 +356,16 @@ class ClusterRelation:
     def _send(self):
         """The links and the rays that the moving shapes concern. The launches are as wide as those of the last update and an eighth more. Returns what _gather asks."""
         dev, run, stood, C = self.car.device, self.program, self.stood, self._given[1]
-        movers, rays = self._movers, self.NB * SEGMENTS
+        movers, rays = self._movers, self.NB * self.per_bin
         wide = lambda k, most, first=None: min(most, first or most) if self._told is None else min(most, self._told[k] + self._told[k] // 4 + 8192)
-        made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, self.P * rays, LOOKS * SEGMENTS)
+        made, open_, asked, looked = wide(MADE, 1 << 26, MOVED), wide(OPEN, stood), wide(ASKED, stood), wide(LOOKED, self.P * rays, LOOKS * self.per_bin)
         queue = MOVED if self._told is None else max(MOVED, 2 * max(self._told[QUEUE:]))
         if self.links is None or len(self.links) < stood + made:
             self.links = torch.empty((stood + made + made // 4, LINK), dtype=torch.int32, device=dev)
             self.links[:stood] = self._stood_links
+            if self._words:
+                self.masks = self._masks_for(len(self.links))
+                self.masks[:stood] = self._stood_masks
         tally, near = self._counts(len(self._pairs_moved)), self.P if self._told is None else min(self.P, self._told[NEAR] + self._told[NEAR] // 4 + 64)
         tally[NEAR] = self._near_many[0]                                        # (found once for these poses, also where the launches are sent off a second time)
         list_, some, picked = (torch.empty(max(k, 1), dtype=torch.int32, device=dev) for k in (stood, stood, self.P * rays))
@@ -360,11 +378,11 @@ class ClusterRelation:
         if len(self._pairs_moved):
             self._descend(self._pairs_given, self.links, stood, tally, max(queue, len(self._pairs_moved)), [len(self._pairs_moved)] + queues, self._outlook)
         spots = self._spots_for(made)[:made]
-        run.aim_again(open_, C, self._kind, self.links, list_, movers, tally, self._stood_spots, some)
+        run.aim_again(open_, C, self._kind, self.links, list_, movers, tally, self._stood_spots, some, self.masks)
         run.aim(made, C, self.links, stood, tally, spots)
         self._look_from(looked, None, picked, tally, OTHERS, self.away, self.hits_stood, self.hits)
-        self._see_again(asked, *self._given, self._kind, self.links, some, tally, self._stood_spots, LIFT)
-        self._see(made, *self._given, self._kind, self.links, stood, tally, spots, LIFT, EVERYTHING)
+        self._see_again(asked, *self._given, self._kind, self.links, some, tally, self._stood_spots, LIFT, self.masks)
+        self._see(made, *self._given, self._kind, self.links, stood, tally, spots, LIFT, EVERYTHING, None if self.masks is None else self.masks[stood:], int(self.partial))
         return tally, (list_, tally, open_), dict(made=made, open=open_, asked=asked, looked=looked, near=near, queues=queues, rounds=rounds)
 
     def _gather(self, tally, reviewed, pending):
@@ -411,7 +429,7 @@ class ClusterRelation:
             if enough:
                 self._counted = self.stood + told[MADE], told[ENTRIES]
                 self._stats = dict(links=self._counted[0], links_kept=self.stood, links_made=told[MADE], links_asked=told[ASKED] + told[MADE], links_reviewed=told[OPEN], entries=self._counted[1],
-                                   leaves=self._counted[0], rays_asked=told[LOOKED] + len(self._moves) * self.NB * SEGMENTS)
+                                   leaves=self._counted[0], rays_asked=told[LOOKED] + len(self._moves) * self.NB * self.per_bin)
                 return first
             first = False
             self._move()
@@ -470,6 +488,21 @@ class ClusterRelation:
     def nbytes(self):
         held = (self.data, self.fans, self.links, self._stood_links, self.hits, self.hits_stood, self.away, self.clusters.seen, self.clusters.cells, self.clusters.shows)
         return sum(x.numel() * x.element_size() for x in held)
+
+    def segment_counts(self):
+        """[held, 2, levels] int64: of every link how many of its segments face each other and how many of them pass, as the first 16, 32, .. of them say (the coarser sets within the finer one: levels = 1 with
+        sixteen segments). For the links between things that stand: what stands alone is in their way here."""
+        self.settle()
+        links, dev = self.links[:self.held], self.car.device
+        if not self._words:
+            bits = links[:, 5].long() & 0xffffffff
+            count = lambda half: ((half[:, None] >> torch.arange(SEGMENTS, device=dev)) & 1).sum(1)
+            return torch.stack((count(bits >> 16), count(bits & 0xffff)), 1)[:, :, None]
+        words, levels, out = self._words // 3, (self.segments // SEGMENTS).bit_length(), []
+        for some in self.masks[:self.held].split(1 << 16):                      # (a bit becomes a number here: not all links at once)
+            bits = ((some.view(len(some), 3, words)[:, :2, :, None] >> torch.arange(32, device=dev)) & 1).view(len(some), 2, words * 32).cumsum(2)
+            out.append(bits[:, :, [SEGMENTS * (1 << k) - 1 for k in range(levels)]].long())
+        return torch.cat(out) if out else torch.zeros((0, 2, levels), dtype=torch.long, device=dev)
 
 
 # ---------------------------------------------------------------------------------------------------- on tensors, for dense states: the reference of the kernels
