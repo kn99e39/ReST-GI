@@ -166,6 +166,6 @@ With the chain surfaces answering nothing to the state's light (dark, 4), agains
 - `results/coflo165/` (not tracked): `arms_*.npz` and `.json`, `dark_*`, `parts_*`, `times_*.json`, `where_they_differ.json`, logs; `probe_original*.log` with the two arms that did not fit.
 - `docs/heuristics.md` 3.14 and 3.15 carry the result.
 
-## Added 2027-01-02, 18:00: the owner's decision
+## Added 2027-01-02, 17:45: the owner's decision
 
 Asked whether the canopy's flux with flux stays: "결정 자체는 성능을 더 중시하도록 해. 네 목표는 결국 동시간대에서 baseline 대비 더 뛰어난 품질을 얻는거니까." The three treatments stay as they are: none of them is further from path tracing than the finer arms by more than seeds differ, and together they are 11.7 ms of a frame. `docs/heuristics.md` 3.15 says so.

@@ -116,6 +116,6 @@ All 66 files of `tests/` pass on the code of this record: 620 tests, no failure,
 - `experiments/coflo166/`: `source_time.py` (the five ways), `same_light.py`, `image_check.py`, `report166.py`, `all_tests.py`, `run.sh`.
 - `docs/Architecture.md` (camera readout; the table of what depends on what; order of the steps), `docs/heuristics.md` (section 4), `docs/plans/ROOM_LIT_BY_LAMPS_FRAME_TIME.md`.
 
-## Added 2027-01-02, 18:00: the owner's decision
+## Added 2027-01-02, 17:45: the owner's decision
 
 Asked whether a build's share of the points stays on patches that move (a fixed 0.6 % of their flux, 25.8 against 29.0 ms a frame): "결정 자체는 성능을 더 중시하도록 해. 네 목표는 결국 동시간대에서 baseline 대비 더 뛰어난 품질을 얻는거니까." It stays: the image is the same within what two askings differ by. `docs/heuristics.md`, section 4, and the plan for the room lit by lamps say so.
