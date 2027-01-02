@@ -42,7 +42,7 @@ Living Room 3 (LR3) takes three to five times as long a frame as the other scene
 1. **The relation, 8.1 ms**, is now the largest step; 3.6 without a generator.
 2. **`update`, 6.1 ms** against 3.3 in the Dining Room: not looked at yet.
 3. **What the steps do more with a generator:** relation 4.3 ms, responses 2.2 (measured before worklog 166).
-4. **A build's share of the points** asks the same cells at every build. On the patches of a moving thing the flux is then off by a fixed 0.6 % (0.1 % with every cell, at 29.0 in place of 25.8 ms a frame); the image does not show it. Whether that is to stay is open.
+4. **A build's share of the points** asks the same cells at every build. On the patches of a moving thing the flux is then off by a fixed 0.6 % (0.1 % with every cell, at 29.0 in place of 25.8 ms a frame); the image does not show it. It stays (owner, 2027-01-02: where the image does not show a difference, the frame time decides).
 5. **Steps beside each other bring 0.4 ms here**, 1.3 in the Dining Room: the source state that went beside the build is short now.
 
 Each step has to leave the image as it is: the same light on the patches within the noise of the gathering, and the pictures of the other scenes unchanged.
