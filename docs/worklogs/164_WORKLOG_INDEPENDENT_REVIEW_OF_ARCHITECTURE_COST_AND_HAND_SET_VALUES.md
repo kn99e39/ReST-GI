@@ -2,7 +2,7 @@
 
 Append-only record. A new number: the review is the start of a line of work (165: chain surfaces, 166: source cache without an environment), not a follow-up of 163. The owner classifies.
 
-- Date: 2027-01-02, 13:10 to 15:50. Machine: the local PC; nothing was run on a GPU.
+- Date: 2027-01-02, 13:10 to 15:25. Machine: the local PC; nothing was run on a GPU.
 - Authority: the owner's directive of 2027-01-02, "Canonical CoFLO Architecture Optimization & Heuristic Elimination, Independent Technical Review" (`evaluation/164/sources/00_directive.txt`). It carried the proposals and 19 factual claims (C01 to C19) of an external design reviewer, to be checked and not to be taken over.
 - Code: `Canonical_CoFLO` at `1622738e`, clean. `coflo/` is the same as at `7a20b6ff`, the state the external reviewer had read. `docs/heuristics.md` describes `dc43c291`.
 - **Static review only (class D0).** No code was changed, nothing was rendered, trained or timed. Every number below is a past measurement, traced to the worklog or plan that is named; raw data under `results/` is mostly deleted or untracked, and no checkpoint was opened.
