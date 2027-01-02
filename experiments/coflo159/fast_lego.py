@@ -67,7 +67,7 @@ def run(output, mode):
     parts = [medium, *s.glass()]
     s.place(path_of(0), mitsuba=True)
     renderer = s.renderer(None, parts, chains=dict(count=1 << 20))
-    torch.cuda.empty_cache()
+    s.lean()
     renderer.update()
     renderer.image(4, CAMERA_SEEDS[0])
     target, rows, images = references(), [], {}

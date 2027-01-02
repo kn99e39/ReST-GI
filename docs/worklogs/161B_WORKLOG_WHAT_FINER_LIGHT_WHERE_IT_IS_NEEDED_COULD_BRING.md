@@ -54,3 +54,14 @@ Not equal conditions: the Reconstructor was trained at 640 x 360, NRC's settings
 - C is worth something where much of the light is indirect and things stand on or beside large surfaces: about 1.1 dB at 4 samples in two scenes of four, more with more samples (2.5 dB at 16), .4 in the third, nothing in the original Spaceship.
 - Its price is the finer places (.6 to 3 ms here) and the search for them, which nobody has measured.
 - Two things are open before anything is built: whether the error can be bounded from above at a usable cost, and how the learned Global light, which knows whole patches, gets onto the finer places.
+
+## Addendum, 2027-01-02: section 5 on the partition in force
+
+The runs of ours in section 5 were made with `experiments/coflo158/ship.py`, which reads a carrier from before worklog 141B (4,551 patches, borders along mesh edges) and a Reconstructor trained on it. That partition had been given up the evening before. The same script on the carrier, weights and Reconstructor in force (4,516 patches, `Three("original")` of worklog 162; `experiments/coflo161b/in_force.py`), RTX 5080, code of `1622738e`:
+
+| | ms a frame | PSNR, dB | mean error | SSIM |
+| --- | --- | --- | --- | --- |
+| ours, no generator, 1 / 2 / 4 samples | 21.6 / 28.8 / 43.6 | 35.69 / 39.54 / 41.19 | 0.00465 / 0.00322 / 0.00273 | 0.9751 / 0.9883 / 0.9911 |
+| ours, generator, 1 / 2 / 4 samples | 26.5 / 32.7 / 46.2 | 35.77 / 39.73 / 41.48 | 0.00462 / 0.00317 / 0.00268 | 0.9751 / 0.9884 / 0.9912 |
+
+These rows take the place of the two of section 5; those of path tracing and NRC know no patches and stay. What section 5 says of them holds. A sample a pixel more costs 7.3 ms without the generator and 6.6 with it.

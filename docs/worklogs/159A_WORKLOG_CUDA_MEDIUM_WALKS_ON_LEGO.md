@@ -47,3 +47,7 @@ the atlas entry patch, bin and coordinate distributions.
 Review renders, full timing rows, checkpoint and carrier hashes are indexed in
 [`evaluation/159A/manifest.json`](../../evaluation/159A/manifest.json).
 Raw weights and linear images are kept at `results/lego/sss_fast/{fast_ab,kept_ab}`.
+
+Addendum, 2027-01-02: the pictures, PSNR and frame times above are of a partition
+that had been given up (worklog 141B). [Worklog 159B](159B_WORKLOG_LEGO_ON_THE_PARTITION_IN_FORCE.md)
+has them on the partition in force.

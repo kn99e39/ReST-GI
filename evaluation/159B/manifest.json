@@ -1,0 +1,27 @@
+{
+ "worklog": "docs/worklogs/159B_WORKLOG_LEGO_ON_THE_PARTITION_IN_FORCE.md",
+ "files": {
+  "lego_frame16_reference_and_ours.png": {
+   "source": "results/codex_review/lego_figure.py",
+   "sha256": "11d5bb4d3c6667a31967f435fbfdd13b64e292ebd110669b72918a0590688873"
+  },
+  "results.json": {
+   "source": "results/lego/sss_fast/now_141b/results.json",
+   "sha256": "110c53e2a6a62b7205814c66ef2e57b23ac2f8bdd75460caa8007509f5b0e665"
+  },
+  "lego_00.png": {
+   "source": "results/lego/sss_fast/now_141b/lego_00.png",
+   "sha256": "4b06123b59a183b39618b9f2a958a1beba3188958bbb785f855cc2f3bc5591f2"
+  },
+  "lego_16.png": {
+   "source": "results/lego/sss_fast/now_141b/lego_16.png",
+   "sha256": "85871a03abbdd8b9922142fdc514400397519a128ddb7ed83d961560b87b244c"
+  },
+  "lego_32.png": {
+   "source": "results/lego/sss_fast/now_141b/lego_32.png",
+   "sha256": "bf3a860ba177d391a5bd7fcff0c630ff0abe3128df45fd97c497e42dd711d878"
+  }
+ },
+ "carrier": "results/lego/kept_141b/carrier.pt",
+ "medium_kernel_sha256": "bc54fdfdfd2f46d9bebebddecda1fcac6ba09cffcd5cade4cc20a85c57777409"
+}
