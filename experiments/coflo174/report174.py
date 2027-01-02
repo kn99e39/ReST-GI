@@ -8,9 +8,10 @@ from report156 import STYLE, plt, print_pdf, table                      # noqa: 
 from measures import shown                                              # noqa: E402
 LOG = "docs/worklogs/174_WORKLOG_SIXTEEN_FIXED_SAMPLES_OF_THE_RELATION_AGAINST_FINER_SETS.md"
 STATES = (("lr3", "rest", "LR3 at rest"), ("lr3", "sofa", "LR3, the sofa 40 cm further back"), ("pillars", "0", "Spaceship among pillars, frame 0"), ("pillars", "16", "Spaceship among pillars, frame 16"))
-NAME = {"16,16": "16 segments, 16 rays (the default)", "16,16,s1": "the default with other random numbers (seed 1)", "64,16": "64 segments", "256,16": "256 segments", "16,64": "64 rays a bin", "16,256": "256 rays a bin",
+NAME = {"16,16": "16 segments, 16 rays (the default)", "16,16,s1": "the default, seed 1 of renderer and camera", "16,16,r1": "the default, seed 1 of the renderer alone", "64,16": "64 segments", "256,16": "256 segments", "16,64": "64 rays a bin", "16,256": "256 rays a bin",
         "256,256": "256 segments and 256 rays", "256,16,p": "256 segments only for links that 16 see in part"}
-REGION = dict(whole="all pixels that show a patch", half="patches lit mostly through links seen in part", tenth="the tenth of the pixels lit most through such links")
+REGION = dict(whole="all pixels that show a patch", half="at least half through links seen in part", tenth="the tenth most through links seen in part", narrow="(beside the rule) the tenth most through narrow ways",
+              unseen="(beside the rule) the tenth most through links that 16 do not see")
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Path); ap.add_argument("--commit", required=True); ap.add_argument("--date", required=True); a = ap.parse_args(); out = a.out; out.mkdir(parents=True, exist_ok=True)
 O, figs, src, SCALE, summary, tb = Path("C:/Projects/ReST-GI/results/coflo174"), [], [], .03, {}, ""
 f64 = lambda v: v.astype(np.float64)
@@ -25,7 +26,7 @@ for i, (scene, state, title) in enumerate(STATES):
     x = f64(z["16,16_image"]); have = lambda k: f"{k}_image" in z; d = lambda k: shown(f64(z[f"{k}_image"])) - shown(x)
     panels = [(f"path traced ({' + '.join(str(n) for n in T['samples_of_reference'])} samples a pixel)", shown(y), None), ("ours, every order composed, 256 samples: 16 segments a link, 16 rays a bin (the default)", shown(x), None),
               ("the default - path traced", shown(x) - shown(y), 1)]
-    panels += [(f"{NAME[k]} - the default, ten times enlarged", 10 * d(k), 1) for k in ("256,16", "16,256", "16,16,s1") if have(k)]
+    panels += [(f"{NAME[k]} - the default, ten times enlarged", 10 * d(k), 1) for k in ("256,16", "16,256", "16,16,r1" if have("16,16,r1") else "16,16,s1") if have(k)]
     fig, axes = plt.subplots(3, 2, figsize=(17, 15.5), gridspec_kw=dict(wspace=.02, hspace=.1))
     for ax, (n, v, e) in zip(axes.ravel(), panels):
         h = ax.imshow(v if e is None else v.mean(2), interpolation="nearest", **({} if e is None else dict(cmap="RdBu_r", vmin=-SCALE, vmax=SCALE))); ax.set_title(n, loc="left", fontsize=11.5); ax.set_xticks([]), ax.set_yticks([])
@@ -35,11 +36,12 @@ for i, (scene, state, title) in enumerate(STATES):
     # the regions and the links
     g = O / f"regions_{scene}_{state}.npy"; L = T["rows"].get("256,16", {}).get("links")
     if g.is_file() and L:
-        src.append(g); share, half, tenth = np.load(g)
+        src.append(g); share, half, tenth, narrow, unseen = np.load(g)
         fig, axes = plt.subplots(2, 2, figsize=(17, 10.5), gridspec_kw=dict(wspace=.08, hspace=.18))
-        h = axes[0, 0].imshow(np.where(share < 0, np.nan, share), vmin=0, vmax=1, cmap="viridis", interpolation="nearest"); axes[0, 0].set_title("share of what a patch's links fill of its directions that comes through links seen in part (256 segments)", loc="left", fontsize=10.5)
+        h = axes[0, 0].imshow(np.where(share < 0, np.nan, share), vmin=0, vmax=1, cmap="viridis", interpolation="nearest"); axes[0, 0].set_title("share of a patch's far directions filled through links seen in part (256 segments)", loc="left", fontsize=10.5)
         fig.colorbar(h, ax=axes[0, 0], fraction=.025, pad=.01)
-        axes[0, 1].imshow(half + 2 * tenth * (1 - half), vmin=0, vmax=2, cmap="magma", interpolation="nearest"); axes[0, 1].set_title(f"regions lit through gaps: at least half ({int(half.sum()):,} pixels, bright); the tenth with the largest share ({int(tenth.sum()):,}, both tones)", loc="left", fontsize=10.5)
+        axes[0, 1].imshow(half + narrow + 2 * unseen, vmin=0, vmax=4, cmap="magma", interpolation="nearest")
+        axes[0, 1].set_title(f"regions: at least half through links seen in part ({int(half.sum()):,} pixels); brighter: most through narrow ways ({int(narrow.sum()):,}), through links that 16 do not see ({int(unseen.sum()):,})", loc="left", fontsize=9.5)
         for ax in axes[0]: ax.set_xticks([]), ax.set_yticks([])
         k = np.arange(17); w = .4
         axes[1, 0].bar(k - w / 2, np.array(L["seen_16"]["histogram"]) / L["links"], w, label="by the first 16 segments (what the default reads)", color="#4477aa")
@@ -54,23 +56,30 @@ for i, (scene, state, title) in enumerate(STATES):
     arms = [k for k in NAME if k in T["against_path_tracing"]]; regions = list(T["regions"])
     tb += f"<h2>{title}</h2><p>{T['regions']['whole']:,} of {T['pixels']:,} pixels show a patch" + "".join(f"; {REGION[k]}: {T['regions'][k]:,}" for k in regions if k != "whole") + ".</p>"
     tb += table(["against path tracing: blocks of 8 x 8, % / pixels, % / light, %", *(REGION[k] for k in regions)], [[NAME[k], *(f"{v['blocks']:.3f} / {v['pixels']:.2f} / {v['light']:+.2f}" for v in (T["against_path_tracing"][k][q] for q in regions))] for k in arms])
-    tb += table(["gain over the default (blocks, percentage points; above zero: nearer to path tracing) / noise / verdict", *(REGION[k] for k in regions)],
-                [[NAME[k], *(f"{v['gain']:+.4f} / {v['noise']:.4f} / {'nearer' if v['nearer'] else 'not nearer'}" for v in (T["gain"][k][q] for q in regions))] for k in arms if k in T["gain"]])
+    tb += table(["gain over the default (blocks, percentage points; above zero: nearer to path tracing) / noise of the stated rule / noise of the state alone / verdict by the stated rule", *(REGION[k] for k in regions)],
+                [[NAME[k], *(f"{v['gain']:+.4f} / {v['noise']:.4f} / {'-' if v['noise_of_state'] is None else format(max(v['noise_of_state'], v['noise_of_reference']), '.4f')} / {'nearer' if v['nearer'] else 'not nearer'}" for v in (T["gain"][k][q] for q in regions))]
+                 for k in arms if k in T["gain"]])
     tb += table(["against the default, our own arms: blocks, % / pixels, %", *(REGION[k] for k in regions), "incident light of the patches: sum, % / L2, %"],
                 [[NAME[k], *(f"{v['blocks']:.3f} / {v['pixels']:.3f}" for v in (T["among_arms"][k]["16,16"][q] for q in regions)), f"{T['incident'][k]['sum']:+.3f} / {T['incident'][k]['l2']:.3f}"] for k in arms if k != "16,16"])
     if L:
         whole, lit = L["seen_256"]["filled"], L["seen_256"]["lit"]; pc = lambda v: f"{100 * v:.3f}"
         tb += table(["the links of the relation with 256 segments, by the sets within it", "not seen", "seen in part", "seen whole", "directions filled against 256, %", "the same by the light on the senders, %"],
-                    [[f"first {n} segments", *(f"{L[f'seen_{n}'][q]:,} ({100 * L[f'seen_{n}'][q] / L['links']:.2f} %)" for q in ("none", "part", "whole")), f"{100 * (L[f'seen_{n}']['filled'] / whole - 1):+.3f}", f"{100 * (L[f'seen_{n}']['lit'] / lit - 1):+.3f}"] for n in L["sets"]])
+                    [[f"first {n} segments", *(f"{L[f'seen_{n}'][q]:,} ({100 * L[f'seen_{n}'][q] / L['links']:.2f} %)" for q in ("none", "part", "whole")), f"{100 * (L[f'seen_{n}']['filled'] / whole - 1):+.3f}", f"{100 * (L[f'seen_{n}']['lit'] / lit - 1):+.3f}"] for n in (16, 64, 256)])
         kinds = dict(unseen_by_16="all 16 stopped, a way open by 256", part="seen in part by 256", narrow="visible share of at most 1/16 by 256", narrow_unseen_by_16="of these: all 16 stopped", whole_by_16_not_fine="all 16 pass, not all 256",
                      part_by_16="seen in part by 16")
         tb += table(["kinds of links", "links", "% of the links", "% of the directions filled", "% by the light on the senders"], [[n, f"{L[k]['links']:,}", pc(L[k]["links"] / L["links"]), pc(L[k]["filled"] / whole), pc(L[k]["lit"] / lit)] for k, n in kinds.items()]
                     + [["the rule 'the rest only for links that 16 see in part', against all 256", "", "", f"{100 * (L['partial_rule']['filled'] / whole - 1):+.4f}", f"{100 * (L['partial_rule']['lit'] / lit - 1):+.4f}"]])
-times = {s: json.loads(p.read_text()) for s in ("lr3", "pillars") if (p := O / f"times_{s}.json").is_file()}; src += [O / f"times_{s}.json" for s in times]; summary["times"] = times
+times = {}
+for s in ("lr3", "pillars"):                                             # (times_S_b.json: arms run again with more device memory allowed; they take the place of the first run's)
+    d = {}
+    for p in (O / f"times_{s}.json", O / f"times_{s}_b.json"):
+        if p.is_file(): d.update({r["arm"]: dict(r, again=p.stem.endswith("_b")) for r in json.loads(p.read_text())}); src.append(p)
+    if d: times[s] = list(d.values())
+summary["times"] = times
 for s, rows in times.items():
     tb += f"<h2>What a frame costs: {'LR3, the sofa moving' if s == 'lr3' else 'Spaceship among pillars, the measured motion'} (with the scene's generator, no Reconstructor)</h2>" + table(
-        ["", "frame at 4 samples, ms", "frame at 1 sample, ms", "first build, s", "peak device memory, GB", "the relation's arrays, GB", "links", "entries"],
-        [[NAME.get(r["arm"], r["arm"]), f"{r['ms_4']:.1f}", f"{r['ms_1']:.1f}", f"{r['built']:.1f}", f"{r['gb']:.2f}", f"{r['relation_gb'] + r['masks_gb'] + r['spots_gb'] + r['hits_gb'] / 3:.2f}", f"{r['stats']['links']:,}", f"{r['stats']['entries']:,}"] if r.get("fits")
+        ["", "frame at 4 samples, ms", "frame at 1 sample, ms", "of it the step update, ms", "peak device memory, GB", "the relation with bits and segment ends, GB", "links", "entries"],
+        [[NAME.get(r["arm"], r["arm"]) + (" (13.5 GB allowed)" if r.get("again") else ""), f"{r['ms_4']:.1f}", f"{r['ms_1']:.1f}", f"{r['steps_4'].get('update', 0.):.1f}", f"{r['gb']:.2f}", f"{r['relation_gb'] + r['masks_gb'] + r['spots_gb']:.2f}", f"{r['stats']['links']:,}", f"{r['stats']['entries']:,}"] if r.get("fits")
          else [NAME.get(r["arm"], r["arm"]), "does not fit", "", "", "", "", "", ""] for r in rows])
 for n in ("room_before.log", "room_now.log", "tests_samples.log", "tests_cluster_relation.log", "tests_others.log"):
     if (O / n).is_file(): src.append(O / n); summary[n] = (O / n).read_text(encoding="utf8", errors="replace").splitlines()[-12:]

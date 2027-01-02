@@ -3,7 +3,8 @@
   SCENE   lr3 (experiments/coflo140c/scene.py, the scene of worklog 166) or pillars (experiments/coflo162/three.py)
   STATE   lr3: rest, or sofa (the sofa 40 cm further back: "sofa 40 cm" of experiments/coflo140c/moves.json);  pillars: the frame of the measured motion (0, 16)
   ARM     SEGMENTS,RAYS[,p][,sN]: segments of a link and rays of a direction bin (ClusterRelation(segments=, rays=)); p: only links that the first sixteen see in part are asked the other segments (partial);
-          sN: seed N of the renderer and of the camera's numbers (default 0: the same in every arm, so that two arms differ by their relation alone)
+          sN: seed N of the renderer and of the camera's numbers (default 0: the same in every arm, so that two arms differ by their relation alone);  rN: seed N of the renderer alone, the camera's
+          numbers as in every other arm (what two askings of the state differ by, without the camera's noise)
 
 Every arm is a renderer built anew at the state: all that stands is found once there, so the segments of every link are known one by one. Kept for every arm (OUT.npz, OUT.json): the image without noise (16 x 16
 samples), the incident light that the relation brings to every patch whose state holds the flux itself (all orders from the second on; compose.explicit_total's sum before the last response; nan on the patches
@@ -124,11 +125,11 @@ def save():
 
 kept, rows, now = {}, [], {}
 for arm in arms:
-    segments, rays, *more = arm.split(","); partial, seed = "p" in more, next((int(m[1:]) for m in more if m.startswith("s")), 0)
+    segments, rays, *more = arm.split(","); partial, seed = "p" in more, next((int(m[1:]) for m in more if m.startswith("s")), 0); asked = next((int(m[1:]) for m in more if m.startswith("r")), seed)
     gc.collect(); torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats(); t0 = time.time(); put()
     if "patch" not in kept: kept["patch"] = first_patch()
     try:
-        r = make(clusters=dict(segments=int(segments), rays=int(rays), partial=partial), seed=seed); built = time.time() - t0
+        r = make(clusters=dict(segments=int(segments), rays=int(rays), partial=partial), seed=asked); built = time.time() - t0
         for _ in range(3): r.update()
         rel = r.coupling.rel; torch.cuda.synchronize()
         image = np.mean([r.image(SPP, 1000 + 7 * j + 100000 * seed)[0].cpu().numpy().reshape(H, W, 3).astype(np.float64) for j in range(IMAGES)], 0)
@@ -136,7 +137,7 @@ for arm in arms:
         row = dict(arm=arm, fits=True, patches=NP, built=built, stats={k: int(v) for k, v in rel.stats.items()}, relation_gb=rel.nbytes() / 2 ** 30,
                    masks_gb=0. if rel.masks is None else rel.masks.numel() * 4 / 2 ** 30, spots_gb=0. if rel._stood_spots is None else rel._stood_spots.numel() * 4 / 2 ** 30, hits_gb=(2 * rel.hits.numel() + rel.away.numel()) * 4 / 2 ** 30,
                    gb=torch.cuda.max_memory_allocated() / 2 ** 30, reserved=torch.cuda.max_memory_reserved() / 2 ** 30, light=float(image.sum()), incident=float(incident.nansum()), flux_patches=int(incident[:, 0].isfinite().sum()))
-        if int(rays) == 16 and not partial and seed == 0 and int(segments) < 256: now[int(segments)] = shares_of(rel)
+        if int(rays) == 16 and not partial and seed == 0 and asked == 0 and int(segments) < 256: now[int(segments)] = shares_of(rel)
         if int(segments) > 16 and not partial:
             row["links"], more = links_of(rel, incident.sum(1).nan_to_num(0.), now); kept.update({f"{arm}_{k}": v.astype(np.float32) for k, v in more.items()})
         row["seconds"] = time.time() - t0

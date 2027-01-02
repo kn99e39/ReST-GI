@@ -197,8 +197,12 @@ FN void aimed(const Clusters &c, int node, int way, int *to) {
     for (; next < SEGMENTS; ++next) { const int share = share_of(next % SHARES); to[share * CELLS + next / SHARES] = share ? last : last_middle; }
 }
 
-// the segment from a place of the one node ends at this one of the other: the sixteenths as in the default, the shares each at another one (an odd factor: one to one, and the middles at the middles)
-FN int partner(int k) { const int at = k % CELLS; return SEGMENTS + (k / CELLS * (2 * at + 1)) % SHARES * CELLS + (7 * at + 3) % CELLS; }
+// the segment from a place of the one node ends at this one of the other: the sixteenths as in the default, the shares each at another one of those that came with it (the middle; the edge; the two quarters; the four
+// eighths; ..: an odd factor within each of these groups is one to one), so that the segments of a coarser set are among themselves the same in every finer one
+FN int partner(int k) {
+    const int at = k % CELLS, share = k / CELLS, first = share ? 1 << (31 - __clz(share)) : 0, many = share ? first : 1;
+    return SEGMENTS + (first + (share - first) * (2 * at + 1) % many) * CELLS + (7 * at + 3) % CELLS;
+}
 #endif
 FN int number(unsigned half) {                  // of a link's BITS: how many segments one half of them names
 #if LINK_SEGMENTS == 16
