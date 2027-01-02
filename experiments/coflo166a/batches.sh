@@ -1,0 +1,18 @@
+#!/bin/bash
+# batches.sh: writes the lists of runs of worklogs 166A and 179 to results/coflo166a/lists (a to e), each made for ONE taking of the GPU lock (many.sh SECONDS LIST; the seconds of a list add up to less than 600):
+#   a  Lego kept; LR3: times kept (order sofa, table, lamp; 4 samples), look kept, times anew; five test files
+#   b  Lego anew, anew with seed 1, kept with torch at 75 % of the card; LR3: times kept and anew in the order table, sofa, lamp, and at 1 sample
+#   c  LR3: look anew, look anew with seed 1; four test files
+#   d  three long test files      e  six test files; LR3: look kept again (the first run of list a stopped with the lamp, before the script caught that), and the trial arm guarded: times and look
+# Run them with: bash experiments/coflo166a/many.sh 590 C:/Projects/ReST-GI/results/coflo166a/lists/a.txt   (and b to e), one at a time.
+W=$(cd "$(dirname "$0")/../.." && pwd -W); A=C:/Projects/ReST-GI/results/coflo166a; O=C:/Projects/ReST-GI/results/coflo179; mkdir -p $A/lists $O/tests
+t() { echo "$1 $O/tests/$2.log coflo179/one_test.py $W $2"; }
+l() { echo "$1 $A/lego_$2${3:+_75}.log coflo166a/lego_light.py $2 $A/lego_$2${3:+_75} ${3:-}"; }
+f() { echo "$1 $A/lr3_$2_$3${5:+_$5}${6:+_$6}.log coflo166a/first_frame.py $2 $A/lr3_$2_$3${5:+_$5}${6:+_$6} $3 $4 ${6:-}"; }      # seconds, mode, arm, order, its letter, samples
+S=sofa,table,lamp; T=table,sofa,lamp
+{ l 100 kept; f 80 time kept $S A 4; f 100 look kept $S; f 80 time anew $S A 4; t 60 test_coflo_scene_kernel; t 30 test_coflo_direct_source; t 35 test_coflo_even_packets; t 35 test_coflo_first_hit_renderer; t 35 test_coflo_light_kernels; } > $A/lists/a.txt
+{ l 90 anew; l 90 anew1; l 90 kept .75; f 75 time kept $T B 4; f 75 time anew $T B 4; f 75 time kept $S A 1; f 75 time anew $S A 1; } > $A/lists/b.txt
+{ f 110 look anew $S; f 100 look anew1 $S; t 100 test_coflo_first_hit; t 85 test_coflo_first_hit_tracer; t 85 test_coflo_delta_chains; t 65 test_coflo_cluster_relation; } > $A/lists/c.txt
+{ t 290 test_coflo_medium_first_hit; t 165 test_coflo_reconstructor; t 110 test_coflo_sky_map; } > $A/lists/d.txt
+{ t 60 test_coflo_kernel_camera; t 40 test_coflo_links; t 30 test_coflo_records; t 30 test_coflo_hit_address; t 35 test_coflo_angular_compile; t 40 test_coflo_representatives; f 100 look kept $S; f 80 time guarded $S A 4; f 100 look guarded $S; } > $A/lists/e.txt
+for x in a b c d e; do echo "$x: $(awk '{s+=$1} END {print s}' $A/lists/$x.txt) s in $(wc -l < $A/lists/$x.txt) runs"; done

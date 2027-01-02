@@ -492,14 +492,54 @@ class MaterialGroups:
         si = self.adapter.scene.ray_intersect(mi.Ray3f(to_dr3(p + n * 1e-3, mi.Point3f), to_dr3(-n)))
         return bool_torch(si.is_valid()) & (index_torch(self.adapter.shape_index(si)) == car.patch_surface[patch])
 
-    def representatives(self, per_group=1, seed=0, candidates=16):
+    def _answers(self, patch, q, directions=64):
+        """Whether the response that operator compilation asks at these points gives any light: the hit of the probe
+        ray as coflo.physical.response_sampling.point_response makes it (from 1e-3 above the point along -n, oriented
+        by ``facing``), the adapter's own response in importance mode, asked for ``directions`` directions of the
+        patch's side (a fixed lattice, by projected solid angle; no number of a generator is used). False where all
+        of them are refused or weigh nothing: a patch of a one-sided material whose surface shows its back to the
+        patch's side (the shading normal against the patch's normal) refuses every one of them."""
+        import math
+        import torch
+        from .interop import bool_torch, rng, to_dr3, to_torch_rgb
+        from .tracing import facing, sided
+        mi, car, a = self.adapter.mi, self.carrier, self.adapter
+        N, D = len(patch), int(directions)
+        if not N:
+            return torch.zeros(0, dtype=torch.bool, device=car.device)
+        p, _, _ = car.rays(patch, torch.zeros_like(patch), q)
+        _, _, _, t, b, nn = car.locate(car.patch_surface[patch], p, patch=patch)
+        k = torch.arange(D, dtype=torch.float64, device=car.device)
+        r, phi = torch.sqrt((k + .5) / D), 2 * math.pi * torch.frac(k * (math.sqrt(5.) - 1) / 2)
+        local = torch.stack((r * torch.cos(phi), r * torch.sin(phi), torch.sqrt(1 - r * r)), 1)           # [D, 3]
+        world = (local[None, :, 0, None] * t[:, None] + local[None, :, 1, None] * b[:, None] + local[None, :, 2, None] * nn[:, None]).reshape(N * D, 3)
+        origin, down = (p + nn * 1e-3)[:, None].expand(N, D, 3).reshape(N * D, 3), (-nn)[:, None].expand(N, D, 3).reshape(N * D, 3)
+        ray = mi.Ray3f(to_dr3(origin, mi.Point3f), to_dr3(down))
+        si = a.scene.ray_intersect(ray)
+        active = si.is_valid()
+        if sided(a):
+            si = facing(a, si, a.shape_index(si), ray.d)
+        wi = si.to_local(to_dr3(world))
+        gen = rng(N * D, 179)
+        _, _, weight, valid = a.bind(si, active).sample(wi, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()), active & (wi.z > 1e-7), importance=True)
+        lit = bool_torch(valid & active) & (to_torch_rgb(weight).sum(1) > 0)
+        return lit.view(N, D).any(1)
+
+    def representatives(self, per_group=1, seed=0, candidates=16, answering=True):
         """{group: [(patch, q, scale)]}: patch-centre points among the group's largest patches (seeded order), taking
-        the first candidates whose probe ray lands on the group's own surface. Groups for which none of the candidates
-        does are listed in ``unverified`` (their first candidates are used)."""
+        the first candidates whose probe ray lands on the group's own surface and whose response answers there
+        (``_answers``), then those that land and answer nothing, then the rest. Groups for which none of the candidates
+        lands are listed in ``unverified`` (their first candidates are used); groups whose first representative
+        answers nothing (a material that gives no light back: a null surface, a black one; or no candidate that lands
+        shows its front) in ``silent``.
+
+        A candidate that lands and answers keeps its place among those that do: where the representatives of a group
+        all answered, they are the same as with ``answering=False``, which is the order of before worklog 179 (the
+        first candidates that land, whether they answer or not)."""
         import torch
         car = self.carrier
         gen = torch.Generator(device=car.device).manual_seed(int(seed))
-        out, self.unverified = {}, []
+        out, self.unverified, self.silent = {}, [], []
         for g, patches in self.coverage():
             if not len(patches):
                 continue
@@ -510,7 +550,14 @@ class MaterialGroups:
             good = self._lands(pick, q)
             if int(good.sum()) < min(per_group, len(pick)):
                 self.unverified.append(g)
-            order = torch.cat((torch.nonzero(good)[:, 0], torch.nonzero(~good)[:, 0]))[:per_group]
+            order = torch.cat((torch.nonzero(good)[:, 0], torch.nonzero(~good)[:, 0]))
+            if answering:
+                lit = torch.zeros_like(good)
+                lit[good] = self._answers(pick[good], q[good])
+                order = torch.cat((torch.nonzero(lit)[:, 0], torch.nonzero(good & ~lit)[:, 0], torch.nonzero(~good)[:, 0]))
+                if not bool(lit[order[0]]):
+                    self.silent.append(g)
+            order = order[:per_group]
             pick, q = pick[order], q[order]
             _, scale = self.group_scale(pick, q)
             out[g] = [(int(p), [.5, .5, .5, .5], s.tolist()) for p, s in zip(pick, scale)]
