@@ -159,9 +159,15 @@ class SkyLightTest(unittest.TestCase):
         torch.testing.assert_close((L / pdf[:, None]).double().mean(0), 4 * math.pi * torch.tensor([.3, .4, .6], dtype=DT, device="cuda"), rtol=5e-3, atol=0)
         del scene, adapter, carrier, light
         gc.collect()
-        scene, adapter, carrier = made(self.folder, sky=None)
-        with self.assertRaisesRegex(ValueError, "no sky"):
-            SkyLight(sk.KernelScene(adapter, carrier))
+        scene, adapter, carrier = made(self.folder, sky=None)                                                # no environment: the emitters alone, and a sky that sends nothing
+        ks = sk.KernelScene(adapter, carrier)
+        light = SkyLight(ks)
+        self.assertEqual((light.has_sky, light.sun_cells, light.asks, light.others), (False, 0, True, True))
+        torch.testing.assert_close(light.members["chance"].double().cpu(), torch.as_tensor(ks.parts.members["glow"].cpu().numpy()[:, sk.G_CHANCE], dtype=DT))
+        d, L, pdf, lamp = light.suns(p, r)
+        self.assertTrue(bool((lamp[pdf > 0] >= 0).all()) and float((pdf > 0).double().mean()) > .5)                 # (a point that an emitter faces away from gets nothing from it)
+        _, L, pdf = light.skies(torch.arange(1, light.fields + 1, device="cuda") / light.fields, r[:, :2].contiguous())
+        self.assertEqual(float(L.abs().max()), 0.)                                                           # (whatever direction is drawn: nothing comes from there)
 
 
 def smoothed(E, Q, rays, side):
@@ -932,21 +938,148 @@ class SkyInTheImageTest(unittest.TestCase):
         self.assertEqual(dense.unmapped, "")
         self.assertLess(abs(float(dense.image(64, 9)[1]["L1"].mean() / a.mean()) - 1), .02)
 
-    def test_without_an_environment_the_default_asks_every_emitter_and_the_option_is_refused(self):
+    def test_without_an_environment_the_light_of_the_lamps_is_kept_and_the_camera_asks_as_before(self):
+        """Worklog 166: a scene lit by lamps alone has its light in two parts too (a sky that sends nothing), so what is kept under a sky is kept there; the camera is given no map and asks every emitter itself."""
         folder = tempfile.mkdtemp()
         try:
             _, adapter, carrier = made(folder, sky=None)
             groups = MaterialGroups(adapter, carrier)
             self.assertEqual(len(groups), len(self.groups))
             make = lambda **how: fh.FirstHitRenderer(adapter, carrier, self.operators, SpatialWeights(carrier, 7, 5, groups.group_scale, per_node=64, seed=2, stratified=True), None, None, links=LINKS, **how)
-            r = make()
-            self.assertEqual((r.unmapped, r.points.sky, r.points.standing), ("the scene has no environment", None, None))
-            r.update()
-            self.assertGreater(float(r.image(4, 1)[0].mean()), 0)
-            with self.assertRaisesRegex(ValueError, "no environment"):
-                make(sky="points")
+            r, plain = make(), make(sky=None)
+            self.assertEqual((r.unmapped, r.points.sky.has_sky, r.points.sky.rays, r.points.standing.passes), ("", False, 0, 64))
+            self.assertEqual((plain.unmapped, plain.points.sky, plain.points.standing), ("they were not asked for", None, None))
+            self.assertIs(make(sky="points").points.sky.has_sky, False)
+            shift = np.eye(4)
+            for k in range(3):                                                                               # at rest, then with the box moving
+                shift[:3, 3] = .1 * k, -.05 * k, 0
+                adapter.place(carrier, dict(box=shift.copy()))
+                for one in (r, plain):
+                    one.update()
+                self.assertIsNone(r._camera(r._view(1, 1), r.chains).sky)
+                (x, a), (y, b) = (one.image(64, 9) for one in (r, plain))
+                self.assertLess(float((a["L1"] - b["L1"]).abs().max()), 1e-6 * float(b["L1"].max()))             # the light that the camera asks itself: the same rays
+                self.assertGreater(float(y.mean()), 0)
+                self.assertLess(abs(float(x.mean() / y.mean()) - 1), .02)                                    # .. and the states are two estimates of one light
+            self.assertTrue(bool((~r.points.standing.stands).any()) and r.points._kept.made > 0)
+            adapter.place(carrier, dict(box=np.eye(4)))
         finally:
             shutil.rmtree(folder, ignore_errors=True)
+
+
+@GPU
+class LampsAloneTest(unittest.TestCase):
+    """Worklog 166: the light of emitters in a scene without an environment, kept past the shapes that stand as under a sky (coflo.physical.sky_light, ``has_sky`` False)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.mkdtemp()
+        cls.scene, cls.adapter, cls.carrier = made(cls.folder, sky=None)
+        cls.kernels = sk.KernelScene(cls.adapter, cls.carrier)
+        cls.light = SkyLight(cls.kernels)
+        cls.adapter.place(cls.carrier, cls.at(.05, 0))
+        cls.kernels.follow()                                                                                 # from here on the box is a shape that moves
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
+        cls.scene = cls.adapter = cls.carrier = cls.kernels = cls.light = None
+        gc.collect()
+
+    @staticmethod
+    def at(x, y):
+        return dict(box=np.array([[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, 0], [0, 0, 0, 1]], np.float64))
+
+    def asked(self, keep=True, **settings):
+        source = DirectSource(self.carrier, scene=self.kernels, **settings)
+        if keep:
+            source.sky = sm.SkyMap(source, self.light)
+        return source
+
+    def state(self):
+        if getattr(self, "_split", None) is None:
+            self._split = StateSplit(self.carrier, torch.ones(int(self.carrier.NP), dtype=torch.bool, device="cuda"), [])
+        return SplitField(self._split, 7, 7, moments=True)
+
+    def test_no_ray_goes_to_a_sky_that_is_not_there(self):
+        source = self.asked()
+        sky = source.sky
+        self.assertEqual((sky.has_sky, sky.rays, sky.fine, source._ways(1), source._ways(source.rays)), (False, 0, 0, (1, 0), (source.rays, 0)))
+        sky.aim()
+        self.assertEqual((tuple(sky.view.shape), float(sky.view.abs().max())), ((int(self.carrier.NP), self.light.fields), 0.))
+        state = source.add(self.adapter, self.state())
+        self.assertGreater(float(state.received.sum()), 0)
+        self.assertEqual((float(sky.node.abs().max()), float(sky.block.abs().max()), sky.taken), (0., 0., None))
+
+    def test_a_ray_is_one_of_the_two(self):
+        """Now = past the shapes that stand - taken by the moving ones, ray by ray and to the bit, also for the light in two parts without a sky."""
+        self.assertEqual(self.kernels.moving_surfaces, [self.carrier.index["box"]])
+        source = self.asked()
+        source.sky.aim()
+        now, stood, taken = (torch.stack(source.ask_apart(5, None, 2, 0, k)[:3], -1) for k in (0, 1, 2))
+        self.assertTrue(torch.equal(now, stood - taken))
+        lost = taken.view(int(self.carrier.NP), -1).sum(1)
+        self.assertGreater(float(lost.sum()), 1e-4 * float(stood.sum()))
+        self.assertGreater(int((lost == 0).sum()), int(self.carrier.NP) // 2)
+
+    def test_the_rays_that_are_kept_bring_the_state_of_those_that_are_asked_anew(self):
+        """coflo.transport.kept_rays without an environment: the rays that brought the lamps' light past the shapes that stand, less those that the box stops, and the light on the box's own patches."""
+        sources = [self.asked() for _ in range(2)]
+        for s in sources:
+            s.standing = StandingLight(s, passes=3, first=3)
+        sources[1]._kept.serves = lambda *_: False
+        gap = lambda x, y: float((x - y).abs().max() / y.abs().max())
+        for n, (x, y) in enumerate(((-.4, -.3), (.1, -.6), (-.9, .5), (-.4, -.3))):
+            self.adapter.place(self.carrier, self.at(x, y))
+            a, b = (s.add(self.adapter, self.state(), seed=2) for s in sources)
+            kept = sources[0]._kept
+            self.assertGreater(kept.made, n)
+            self.assertGreater(kept.near, 0)
+            for name, u, v in (("flat", a.flat, b.flat), ("moments", a.moments, b.moments), ("received", a.received, b.received)):
+                self.assertGreater(float(v.abs().max()), 0)
+                self.assertLess(gap(u, v), 2e-5, (n, name))
+            self.assertIsNone(sources[0].sky.taken)
+        self.assertGreater(kept.stopped, 0)
+
+    def test_it_is_the_light_of_a_source_that_asks_every_emitter(self):
+        """In the mean, with the box at several places: the light kept and the light asked as one whole at every build (DirectSource without ``sky``)."""
+        kept, plain = self.asked(), self.asked(keep=False)
+        kept.standing = StandingLight(kept, passes=32, first=32)
+        for x, y in ((-.4, -.3), (.6, .2)):
+            self.adapter.place(self.carrier, self.at(x, y))
+            u = sum(kept.add(self.adapter, self.state(), seed=k).received.double() for k in range(24)) / 24
+            v = sum(plain.add(self.adapter, self.state(), seed=k).received.double() for k in range(24)) / 24
+            w = sum(plain.add(self.adapter, self.state(), seed=100 + k).received.double() for k in range(24)) / 24
+            off, noise = float((u - v).abs().sum() / v.sum()), float((w - v).abs().sum() / v.sum())
+            print(f"lamps alone, box at {x}, {y}: light kept over asked anew {float(u.sum() / v.sum()):.4f}, by patch {off:.4f} (two askings: {noise:.4f})")
+            self.assertLess(abs(float(u.sum() / v.sum()) - 1), .01)
+            self.assertLess(off, 2.5 * noise + .005)
+
+    def test_a_lamp_that_moves_is_asked_anew_and_one_that_stands_is_kept(self):
+        """Two emitters and no environment: with the lamp among the moving shapes the sign's light is kept and the lamp's asked at every build; and when the lamp goes, its light goes with it."""
+        moving = sk.KernelScene(self.adapter, self.carrier, loose=["lamp"])
+        self.assertTrue(moving.lights_move and not self.kernels.lights_move)
+        a, b = (DirectSource(self.carrier, scene=moving, rays=2) for _ in range(2))
+        a.sky = sm.SkyMap(a, SkyLight(moving))
+        a.standing = StandingLight(a, passes=64)
+        try:
+            for _ in range(58):
+                u = a.add(self.adapter, self.state())
+            self.assertTrue(a.standing.whole and a._kept.fresh[-1].lamps.asks and a._kept.fresh[-1].mark == 1)
+            mean = lambda: sum(b.add(self.adapter, self.state(), seed=k).received for k in range(32)) / 32
+            v = mean()
+            print("lamps alone, a lamp that moves", float(u.received.sum() / v.sum()), float((u.received - v).abs().sum() / v.sum()))
+            self.assertLess(abs(float(u.received.sum() / v.sum()) - 1), .005)
+            self.assertLess(float((u.received - v).abs().sum() / v.sum()), .03)
+            before, shift = u.received, np.eye(4)
+            shift[:3, 3] = .3, 0, -.4
+            self.adapter.place(self.carrier, dict(lamp=shift))
+            u, v = a.add(self.adapter, self.state()).received, mean()
+            print("..", float((u - v).abs().sum() / v.sum()), float((before - v).abs().sum() / v.sum()))
+            self.assertLess(float((u - v).abs().sum() / v.sum()), .03)
+            self.assertGreater(float((before - v).abs().sum() / v.sum()), 5 * float((u - v).abs().sum() / v.sum()))
+        finally:
+            self.adapter.place(self.carrier, dict(lamp=np.eye(4)))
 
 
 if __name__ == "__main__":

@@ -553,7 +553,7 @@ def worth(carrier, patches, albedo, strayed, numbers, price):
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None, every=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
@@ -562,7 +562,8 @@ class SplitResponse:
         the light is kept by every form; a patch that holds the flux alone answers like a diffuse one of the mean albedo of its response. None: all directions that the response tells apart.
         unseen: [NP] bool, or None: patches whose state is never looked at, whatever the view (the surfaces on which the paths of a camera go on: DeltaChains.unread). With a price they hold the flux alone. What they send in
         a wrong direction shows only in what it lights, spread over all that lies there; and the light of the sources, which they mirror sharply, the chains carry. So does the boundary of a domain that is unseen and
-        whose operator can say what it does with flux alone (``by_flux``: coflo.transport.domain_factor.CompiledDomain)."""
+        whose operator can say what it does with flux alone (``by_flux``: coflo.transport.domain_factor.CompiledDomain).
+        every: [NP] bool, or None: patches that hold every direction their response tells apart, whatever the price (for a comparison: worklog 165)."""
         car = self.carrier = carrier
         self.domains = [d for d in domains if getattr(d, "forms", ())]
         thin = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
@@ -601,6 +602,8 @@ class SplitResponse:
             few = next((k for k, (op, _) in enumerate(forms) if op.numbers == 1), None)
             if unseen is not None and few is not None:
                 pick = torch.where(unseen[patches], few, pick)
+            if every is not None:
+                pick = torch.where(every[patches], len(forms) - 1, pick)
             for k, (op, _) in enumerate(forms):
                 on = torch.zeros_like(needs[g])
                 on[patches[pick == k]] = True

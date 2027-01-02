@@ -177,14 +177,16 @@ class KeptRays:
             self._find(x.kinds, seed, NOW, x.rays, x.lamps)
         state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, wholes=len(split.full_patches), lands=None, flat=incident.flat if len(incident.flat) else None,
                            full=None if incident.full is None else incident.full.values, apart=None, moments=incident.moments)
-        box, which, singles, crowd, parts, asked = zeros(P * (NODES - 1) ** 2, BOX), self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
+        box = zeros(P * (NODES - 1) ** 2, BOX) if sky.has_sky else None                                       # (without an environment no ray goes to the sky, and there are no maps of it)
+        which, singles, crowd, parts, asked = self._which.clone(), self.singles.empty(), self.crowd.empty(), sky._parts(None), points.asked(None, 1)
         if self.count:
             run.deposit(wide, self.rays, self._stopped, stopped, 0, -1., asked, parts, state, incident.received, self.skies, None, which, 1, singles.given_to(run), self._blind)
         for k, x in enumerate(self.fresh):
             run.deposit(x.room, x.rays, None, x.tally, 0, 1., asked, parts, state, incident.received, self.skies, box, which, x.mark, crowd.given_to(run), self._blind)
             tally[2 + k:3 + k] = x.tally
-        sky.taken = which                                                                                       # (1: the map stays that past the shapes that stand, and the camera asks what the others take)
-        run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, self._which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
+        if sky.has_sky:
+            sky.taken = which                                                                                   # (1: the map stays that past the shapes that stand, and the camera asks what the others take)
+            run.settled(P * GROUP, None, points.side, box, 0, parts, self.skies, 1, self._which, sky.layers(*standing.maps), *FAR, sky.layers(sky.node, sky.block, sky.cosine))
         if incident.stood is not None:
             incident.stood.marks = which
         self._told = Told(tally, self._told)

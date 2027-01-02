@@ -180,7 +180,7 @@ class _Lines:
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1, unread="flux"):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -213,6 +213,8 @@ class FirstHitRenderer:
         price: how many directions the states hold (split states): a patch holds those that are worth it to its own area and material (coflo.transport.split_states.worth), and not one that puts right less than this
         share of the light that falls on a nominal patch. The links of a surface whose patches all hold their flux alone are no finer than those of a diffuse one. The camera and the chains go on as the responses
         themselves say. The chain surfaces hold the flux alone: no camera reads their state. None: every direction that the responses tell apart, for a comparison: a frame of the Dining Room then takes 120 ms in place of 46.
+        unread: what the states hold on the chain surfaces, whose rows no camera reads (with a price). "flux" (default): the flux alone, and the boundary of a compiled dielectric answers flux with flux.
+        For comparisons (worklog 165): "rule": what the price says, as on every other patch; "all": every direction that their responses tell apart. The links to these surfaces: ``clusters`` (unseen, coarse).
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
         scene, else Mitsuba), "mitsuba" (always the former way), "kernels" (scene_kernel.Unsupported with the reason where they do not), or a KernelScene of this
         adapter and carrier that the caller has (with the shapes that will move named: the first edit is then as cheap as the later ones).
@@ -250,8 +252,11 @@ class FirstHitRenderer:
                 self.chains = None
         self.states = None
         if able and split is not False:
+            if unread not in ("flux", "rule", "all"):
+                raise ValueError("unread must be 'flux', 'rule' or 'all'")
+            dull = None if self.chains is None else self.chains.unread
             self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
-                                        price=price, unseen=None if self.chains is None else self.chains.unread)
+                                        price=price, unseen=dull if unread == "flux" else None, every=dull if unread == "all" and price is not None else None)
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if self.states is not None:                     # the camera continues its paths on the chain surfaces: no rows there
             self.read = self.states.readout(None if self.chains is None else self.chains.unread, borders=curved)
@@ -378,11 +383,11 @@ class FirstHitRenderer:
             self.unmapped = f"Mitsuba traces ({self.untraced})"
         elif self.points is None:
             self.unmapped = "the source state does not come from points"
-        elif self.tracer.parts.sky is None:
-            self.unmapped = "the scene has no environment"
+        elif self.tracer.parts.sky is None and not len(self.tracer.parts.emitters):
+            self.unmapped = "the scene has no light"
         if self.unmapped:
             if self._sky != "auto":
-                raise ValueError(f"the sky from the points of the source state needs an environment, the scene for kernels and a source state from points: {self.unmapped}")
+                raise ValueError(f"the light from the points of the source state in two parts needs the scene for kernels and a source state from points: {self.unmapped}")
             return
         settings = dict(self._sky) if isinstance(self._sky, dict) else {}
         taken = lambda *names: {k: settings.pop(k) for k in names if k in settings}
@@ -608,7 +613,7 @@ class FirstHitRenderer:
 
     def _camera(self, view, chains):
         """The camera of a view, by kernels."""
-        return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None else self.points.sky, middle=view["middle"], batch=view["batch"],
+        return KernelCamera(view["adapter"], self.carrier, view["spp"], view["seed"], scene=self.tracer, sky=None if self.points is None or self.points.sky is None or not self.points.sky.has_sky else self.points.sky, middle=view["middle"], batch=view["batch"],
                             material=self._material(), chains=chains, shots=bool(view["reconstructor"]), apart=getattr(view["reconstructor"], "by_samples", False), through=self._passes, paths=self.paths)
 
     def _read_by_camera(self):

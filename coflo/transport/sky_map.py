@@ -74,6 +74,9 @@ class SkyMap:
             raise ValueError(f"the cells of a patch must divide into {BLOCKS} blocks and {NODES - 1} intervals along an axis, and be {MOST_ROWS} at most")
         self.points, self.light, self.rays, self.fine, self.look, self.again, self.open = points, light, int(rays), int(fine), int(look), int(again), float(open)
         self.suns = int(suns) if suns is not None else 4 if light.sun_cells else 2
+        self.has_sky = bool(getattr(light, "has_sky", True))                        # False: a scene without an environment (SkyLight): no ray goes to the sky, no map is made, and no camera reads one
+        if not self.has_sky:
+            self.rays = self.fine = 0
         car, new = points.car, lambda *shape: torch.zeros(shape, dtype=torch.float32, device=points.car.device)
         self.P = P = int(car.NP)
         self.view, self.node, self.block, self.cosine = None, new(P, NODES ** 2, 3), new(P, BLOCKS ** 2, 3), new(P)
@@ -99,6 +102,10 @@ class SkyMap:
     def aim(self):
         """Brings the shares of the fields and the parts of the patches to the present poses."""
         car = self.points.car
+        if not self.has_sky:                                                    # (nothing to look at: no field sends light)
+            if self.view is None:
+                self.view = torch.zeros((self.P, self.light.fields), dtype=torch.float32, device=car.device)
+            return
         worlds = [world for world, _ in car.world]
         if self.view is None:
             self.view, self._found = (torch.empty((self.P, self.light.fields), dtype=torch.float32, device=car.device) for _ in range(2))
@@ -212,11 +219,15 @@ class SkyMap:
     def take(self, part, patches, suns, rays):
         """The maps of the patches (int32; None: all) from what the rays of a launch brought to their points (DirectSource.ask_apart: flux, bin, place in the bin), of which the first
         ``suns`` of a point did not go to the sky."""
+        if not self.has_sky:
+            return
         self.smooth(patches, rays - suns, self.gather(part, patches, suns, rays), (self.node, self.block, self.cosine))
 
     def gather(self, part, patches, suns, rays, rows=None, parts=None, into=None):
         """All that a map needs of these rays: sums over the cells between four neighbouring nodes (direct_source.cu, boxes_of). rows: where the rays of these patches lie in ``part``
         (None: one after the other). parts: (apart, parted), the cells that are left out (default: the map's own). into: such sums of all patches, to which these are added."""
+        if not self.has_sky:
+            return into
         run, many, boxes = self.points.program, self.P if patches is None else len(patches), (NODES - 1) ** 2
         light = run.struct("Light", side=self.points.side, rays=rays, patches=patches, rows=rows, scale=1., **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
         box = self.empty_boxes(many) if into is None else into
@@ -232,12 +243,16 @@ class SkyMap:
     def smooth(self, patches, skies, box, onto, parts=None):
         """The map of the patches (None: all) from the sums of gather(), of ``skies`` rays a point, onto (node, block, cosine) of all patches. Returns the planes, [patches of the scene, 9], written for
         these patches."""
+        if not self.has_sky:
+            return None
         many, plane = self.P if patches is None else len(patches), torch.empty((self.P, 9), dtype=torch.float32, device=self.points.car.device)
         self.points.program.settled(many * GROUP, patches, self.points.side, box, 1, self._parts(parts), None, skies, None, self.layers(), *FAR, self.layers(*onto, plane))
         return plane
 
     def less(self, part, patches, suns, rays, rows, stood):
         """The maps of the patches: ``stood``, (node, block, cosine, plane) of all patches, past the shapes that stand, less what these rays bring, which moving shapes take of it."""
+        if not self.has_sky:
+            return
         if self._taken is None:
             self._taken = torch.ones(self.P, dtype=torch.uint8, device=self.points.car.device)
         box = self.gather(part, patches, suns, rays, rows)
@@ -255,6 +270,8 @@ class SkyMap:
         """The maps at the carrier's present poses, for a camera that looks at a state from before an edit: asks the sky alone."""
         if self.revision == self.points.car.pose_revision:
             return
+        if not self.has_sky:
+            return self.finish()
         self.aim()
         self.take(self.points.ask_apart(seed, None, 0, self.rays), None, 0, self.rays)
         self.finish()

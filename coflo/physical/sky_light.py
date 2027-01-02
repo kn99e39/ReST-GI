@@ -15,8 +15,11 @@ places of the environment that fill this share are the sun. ``share`` says how w
 disk of 3.6 degrees around its middle. An environment without bright spots loses next to nothing by the rule, since then a thousandth of the sphere sends a thousandth of
 the light. share=0: there is no sun, nor is there one in an environment of one colour; share=1: a map is all sun, and towards_sun draws what tracer::towards draws.
 
-    light = SkyLight(kernel_scene)                      # coflo.physical.scene_kernel.KernelScene; ValueError without an environment
+    light = SkyLight(kernel_scene)                      # coflo.physical.scene_kernel.KernelScene
     given = light.given(program)                        # the kernels' ``SkyLight`` for a program whose source includes sky_light.cuh
+
+A scene without an environment has a light of this kind all the same (``has_sky`` False): no sun, a sky that sends nothing, and the emitters that are no environment as before. Who keeps the light of
+the sources past the shapes that stand, or the rays that bring it (coflo.transport.standing_light, kept_rays), asks the light in these two parts, and so does it in a room lit by lamps as under a sky (worklog 166).
 
 The sky's directions are drawn field by field: the map is divided into down x across fields, and who knows how much light a patch gets from each of them hands over
 the shares (tracer::from_sky). Within a field they follow the luminance of the map, cut at the level.
@@ -51,14 +54,12 @@ class SkyLight:
     def __init__(self, scene, share=1e-3, fields=(32, 16)):
         """share: how much of the sphere the sun fills, at most (see the module text). fields: the fields of the map, around and down."""
         parts = scene.parts
-        if parts.sky is None:
-            raise ValueError("a scene without an environment has no sky")
-        self.scene, self.share = scene, float(share)
+        self.scene, self.share, self.has_sky = scene, float(share), parts.sky is not None
         glow = parts.members["glow"].cpu().numpy()
-        map_ = getattr(parts, "_map", None)
-        if map_ is None:                                                        # the same radiance from everywhere: a map of its own, for the directions alone
+        map_ = getattr(parts, "_map", None) if self.has_sky else None
+        if map_ is None:                                                        # the same radiance from everywhere (none without an environment): a map of its own, for the directions alone
             H, W = 65, 129
-            radiance = float(glow[parts.sky, 1:4] @ LUMINANCE)
+            radiance = float(glow[parts.sky, 1:4] @ LUMINANCE) if self.has_sky else 0.
             luminance, turn = np.full((H, W), radiance), torch.eye(3, device="cuda").repeat(2, 1, 1).contiguous()
         else:
             luminance, turn = map_["data"].astype(np.float64) @ LUMINANCE * map_["scale"], parts.members["sky_turn"]
@@ -76,7 +77,7 @@ class SkyLight:
         self.sun_total = float(light.sum() / ((H - 1) * (W - 1)))
         self.sun_cells = len(cells) if self.sun_total > 0 else 0
         chance = glow[:, G_CHANCE].astype(np.float64).copy()
-        if not self.sun_cells:
+        if not self.sun_cells and self.has_sky:
             chance[parts.sky] = 0
             chance /= chance.sum() if chance.sum() > 0 else 1
         # the sky: its density by the luminance cut at the level, field after field
@@ -110,7 +111,7 @@ class SkyLight:
             level=min(self.level, 3e38))
         # what towards_sun can draw: the sun, and the emitters that are no environment
         self.asks = bool(chance.sum() > 0)
-        self.others = bool((np.delete(chance, parts.sky) > 0).any())
+        self.others = bool(((np.delete(chance, parts.sky) if self.has_sky else chance) > 0).any())
         self._given, self._among = {}, {}
 
     def among(self, lights):
@@ -120,7 +121,7 @@ class SkyLight:
             out, chance = copy.copy(self), np.where(lights, self.members["chance"].cpu().numpy().astype(np.float64), 0.)
             total, out._given, out._among = chance.sum(), {}, {}
             out.members = dict(self.members, chance=upload(np.ascontiguousarray(chance / (total if total > 0 else 1), dtype=np.float32), torch.float32))
-            out.asks, out.others = bool(total > 0), bool((np.delete(chance, self.scene.parts.sky) > 0).any())
+            out.asks, out.others = bool(total > 0), bool(((np.delete(chance, self.scene.parts.sky) if self.has_sky else chance) > 0).any())
             self._among[key] = out
         return self._among[key]
 

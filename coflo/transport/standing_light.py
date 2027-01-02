@@ -17,7 +17,8 @@ ask all their light at every build, as before.
 The gathering. ``first`` passes over the points (one ray a point to the whole, or one to the sun and one to the sky) when the division is new, and one more at every build until there are ``passes``.
 The state then is the sum of the passes over their number; the maps of the sky (coflo.transport.sky_map) are smoothed anew from the sums of all passes.
 
-Where an emitter is among the moving shapes, the light past the standing ones is no steady thing: nothing is kept then.
+Where an emitter is among the moving shapes and the light is asked as one whole (no ``sky`` on the points), the light past the standing ones is no steady thing: nothing is kept then. Asked in two parts
+(coflo.physical.sky_light, with or without an environment) the light of the emitters that stand is kept, and that of those that move is asked at every build.
 """
 
 import numpy as np
@@ -95,7 +96,7 @@ class StandingLight:
         self.sum.received = torch.zeros(int(car.NP), dtype=torch.float32, device=car.device)
         if sky is not None:
             sky.divide(stands)
-            self._boxes = sky.empty_boxes(sky.P).zero_()
+            self._boxes = sky.empty_boxes(sky.P).zero_() if sky.has_sky else None
             self.maps = None
 
     def _pass(self, unread, sky):
@@ -106,9 +107,10 @@ class StandingLight:
                 part = points._ask(seed, some, 1, STOOD)
                 points._lay(self.sum, part, some, 1, landing, flat=rays == 1)
             else:
-                part = points.ask_apart(seed, some, suns, 1, STOOD, self.found, self.light_of(True))
-                points._lay(self.sum, part, some, suns + 1, landing, flat=rays == 1)
-                sky.gather(part, some, suns, suns + 1, parts=sky.within, into=self._boxes)
+                skies = 1 if sky.has_sky else 0
+                part = points.ask_apart(seed, some, suns, skies, STOOD, self.found, self.light_of(True))
+                points._lay(self.sum, part, some, suns + skies, landing, flat=rays == 1)
+                sky.gather(part, some, suns, suns + skies, parts=sky.within, into=self._boxes)
             del part
             if landing is not None:
                 self.sum.take(landing)
@@ -117,6 +119,8 @@ class StandingLight:
 
     def _settle(self, sky):
         """The maps of the sky from the sums of all passes."""
+        if not sky.has_sky:
+            return
         if self.maps is None:
             self.maps = tuple(torch.zeros_like(x) for x in (sky.node, sky.block, sky.cosine)) + (None,)
         plane = sky.smooth(None, self.count, self._boxes / self.count, self.maps[:3], parts=sky.within)
@@ -145,7 +149,7 @@ class StandingLight:
         if incident.moments is not None:
             torch.mul(sum.moments, share, out=incident.moments)
         incident.received = sum.received * share
-        if sky is not None:
+        if sky is not None and sky.has_sky:
             for x, y in zip((sky.node, sky.block, sky.cosine), self.maps):
                 x.copy_(y)
 
