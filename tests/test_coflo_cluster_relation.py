@@ -18,13 +18,15 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 
 from coflo.geometry.surfaces import SurfaceCarrier                      # noqa: E402
 from coflo.physical import scene_kernel                                 # noqa: E402
+from coflo.physical.cuda_kernel import Kernel                           # noqa: E402
 from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter  # noqa: E402
 from coflo.physical.response_sampling import point_response             # noqa: E402
 from coflo.physical.scene_kernel import KernelScene                     # noqa: E402
 from coflo.rendering.first_hit import FirstHitRenderer                  # noqa: E402
-from coflo.transport.cluster_relation import ClusterRelation, middles_of  # noqa: E402
+from coflo.transport.cluster_relation import ClusterRelation, Pairs, middles_of  # noqa: E402
 from coflo.transport.clusters import Clusters                           # noqa: E402
 from coflo.transport.exposure import scene_exposure                     # noqa: E402
+from coflo.transport.generator import GlobalGenerator                   # noqa: E402
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling  # noqa: E402
 from coflo.transport.lobes import Columns, Mirror                       # noqa: E402
 from coflo.transport.operator import AngularCompiler, SpatialWeights    # noqa: E402
@@ -280,6 +282,126 @@ class ClusterRelationTest(unittest.TestCase):
         F, G = (r.shares(self.carrier.NP) for r in (a, b))
         torch.testing.assert_close(F, G, rtol=0, atol=2e-6)
         self.assertTrue(torch.equal(a.data[:a.count], b.data[:b.count]))
+
+    def old_table(self, rel):
+        """F [P, P] by the kernels that fill the table, on zeros: what shares() of a relation gave before it knew pairs without a table."""
+        run, C, (list_, tally, open_), P = rel.program, rel._given[1], rel._reviewed, rel.P
+        F = torch.zeros((P, P), dtype=torch.float32, device="cuda")
+        run.far_factors(rel.stood, C, rel._stood_links, F)
+        run.near_factors(rel.wide, rel.data, rel.NB, P, rel._projected, F)
+        run.far_changes(open_, C, rel.links, list_, tally, F)
+        run.far_factors(rel.wide_links - rel.stood, C, rel.links[rel.stood:], F)
+        return F
+
+    def test_the_pairs_without_their_table_give_its_products_and_sums(self):
+        """ClusterRelation(pairs="sparse"): shares() holds the places of the table that something fills and never the table. The table made from them, F @ x and F.sum(1) are those of the dense one but for the order in which
+        numbers are added, at rest and through edits; what the links between standing things bring is kept through an edit, by the same tensors; the relation itself is the same to the last bit. The default is the table,
+        made as before and by none of the new kernels."""
+        P, g = self.carrier.NP, torch.Generator(device="cuda").manual_seed(5)
+        x, z = torch.randn((P, 128), generator=g, device="cuda"), torch.randn((P, 5), generator=g, device="cuda")
+        dense, sparse = self.relation(["ball", "block"]), self.relation(["ball", "block"], pairs="sparse")
+        self.assertEqual((dense.pairs, ClusterRelation.__init__.__defaults__[-1]), ("dense", "dense"))
+        asked, launch, kept = [], Kernel.__call__, None
+
+        def watched(kernel, *args):
+            asked.append(kernel.name)
+            return launch(kernel, *args)
+        for k, step in enumerate(({}, dict(ball=shift(.4, .2, 0)), dict(ball=shift(.5, .3, 0), block=shift(.3, -.5, 0, 30)), dict(ball=shift(1., .3, .2), block=shift(.3, -.5, 0, 30)), {})):
+            self.put(**step)
+            dense.update(), sparse.update()
+            self.same(dense, sparse)
+            with mock.patch.object(Kernel, "__call__", watched):
+                F = dense.shares(P)
+            self.assertEqual(set(asked), {"far_factors", "near_factors", "far_changes"})
+            asked.clear()
+            self.assertIs(F, dense._F)
+            self.assertIsNone(dense._sparse)
+            torch.testing.assert_close(F, self.old_table(dense), rtol=0, atol=2e-6)
+            S = sparse.shares(P)
+            self.assertIsInstance(S, Pairs)
+            self.assertIs(S, sparse.shares(P))
+            self.assertTrue(sparse._F is None and sparse._far is None)
+            self.assertTrue(sparse.settle())
+            filled = int((F != 0).sum())
+            self.assertGreater(filled, .1 * P * P)
+            self.assertGreaterEqual(S.places, filled)                                               # (a pair can have an entry in two direction bins)
+            self.assertLess(S.nbytes(), 6 * 1.3 * S.places + 64 * P + 64000)                        # six bytes a place, room for an eighth more twice over, and the rows
+            torch.testing.assert_close(S.dense(), F, rtol=0, atol=2e-6)
+            torch.testing.assert_close(S @ x, F @ x, rtol=0, atol=2e-5)
+            torch.testing.assert_close(S @ z, F @ z, rtol=0, atol=2e-5)                           # (five columns: the kernel of one number a lane)
+            torch.testing.assert_close(S.sum(1), F.sum(1), rtol=0, atol=2e-5)
+            self.assertIs(S.to("cuda"), S)
+            if k == 0:
+                kept = S.val0, S.val0.clone(), S.col0.clone(), S.begin0.clone(), S.begin1.clone()
+            else:                                                                                   # what stands: the same tensors with the same numbers; what moved is made anew
+                self.assertIs(S.val0, kept[0])
+                self.assertTrue(torch.equal(S.val0, kept[1]) and torch.equal(S.col0, kept[2]) and torch.equal(S.begin0, kept[3]))
+                if step:
+                    self.assertFalse(torch.equal(S.begin1, kept[4]))
+        self.assertGreater(S.stood, 0)
+        with self.assertRaises(RuntimeError), torch.enable_grad():
+            S @ x.clone().requires_grad_(True)
+        with self.assertRaises(ValueError):
+            self.relation(pairs="half")
+
+    def test_pairs_that_had_too_little_room_are_asked_for_again(self):
+        """After an update that does not wait for the device the places of shares() have the room of the last ones and an eighth: settle() says when that was too little, counts the relation as another one, and the next
+        shares() has room."""
+        P = self.carrier.NP
+        self.put(ball=shift(.4, .2, 0))
+        rel, dense = self.relation(["ball"], pairs="sparse"), self.relation(["ball"])
+        S = rel.shares(P)
+        self.assertTrue(rel.settle())
+        room, places = len(S.col1), S.places - S.stood
+        self.assertGreater(places, 8192)
+        self.put(ball=shift(.9, .1, -.1))
+        rel.update(wait=False), dense.update()
+        S.total, S.col1, S.val1 = 0, None, None                                                     # as if the last update had found next to nothing
+        version = rel.version
+        self.assertIs(rel.shares(P), S)
+        self.assertLess(len(S.col1), min(room, places))
+        self.assertFalse(rel.settle())
+        self.assertFalse(rel.settle())                                                              # (until they are asked for again)
+        self.assertEqual(rel.version, version + 1)
+        rel.shares(P)
+        self.assertTrue(rel.settle())
+        self.assertEqual(rel.version, version + 1)
+        rel.update()
+        self.same(rel, dense)
+        F = dense.shares(P)                                                                         # (the table of a relation that went through the same edit: that of a new start differs from it in two places by 3e-4, dense as well)
+        torch.testing.assert_close(rel.shares(P).dense(), F, rtol=0, atol=2e-6)
+        torch.testing.assert_close(rel.shares(P).sum(1), F.sum(1), rtol=0, atol=2e-5)
+
+    def test_the_renderer_makes_the_same_state_with_pairs_without_their_table(self):
+        """FirstHitRenderer(clusters=dict(pairs="sparse")) with a generator: the relation never holds a table, and the state is that of the default but for the rounding of the tokens (the products with the table go
+        through the tensor cores, whose factors have ten bits), at rest and as things move."""
+        with tempfile.TemporaryDirectory() as folder:
+            adapter, car = room(folder, lit=True)
+            groups, operators = MaterialGroups(adapter, car), {}
+            for g, points in groups.representatives(per_group=1, seed=1).items():
+                patch, q, scale = points[0]
+                operators[g] = AngularCompiler(car.nz, car.nphi, 7, 11).compile([point_response(adapter, car, patch, q, scale, seed=17)], 64, seed=5 + g)
+            spatial = SpatialWeights(car, 7, 5, groups.group_scale, per_node=64, seed=2, stratified=True)
+            torch.manual_seed(3)
+            net, local = GlobalGenerator().to("cuda").eval(), (torch.rand((car.NP, 16), device="cuda"), ((0., 0., 1.5), 3.))
+            made = [FirstHitRenderer(adapter, car, operators, spatial, net, local, links=LINKS, factors=1e-9, reconstructor=None, **way) for way in ({}, dict(clusters=dict(pairs="sparse")))]
+            self.assertEqual([r.coupling.rel.pairs for r in made], ["dense", "sparse"])
+            for step in ({}, dict(ball=shift(.8, -.4, .3)), dict(ball=shift(1., -.4, .3), block=shift(0, -.6, 0, 40)), dict(ball=shift(1.1, -.4, .3), block=shift(0, -.6, 0, 40))):
+                adapter.place(car, dict({s.shape_id: np.eye(4) for s in car.specs}, **step))
+                for r in made:
+                    r.update()
+                a, b = (r.state.values.double() for r in made)
+                self.assertLess(float((a - b).norm() / a.norm()), 5e-3)
+                geometry = [r.coupling.patch_geometry(*r.local) for r in made]
+                self.assertIsInstance(geometry[0].F, torch.Tensor)
+                self.assertIsInstance(geometry[1].F, Pairs)
+                torch.testing.assert_close(geometry[1].x, geometry[0].x, rtol=0, atol=2e-5)          # (its last column is the open share, from the sums of the rows)
+                rel = made[1].coupling.rel
+                self.assertTrue(rel._F is None and rel._far is None)
+                light = [r.image(16, 3)[1]["H"].sum(1).double() for r in made]
+                self.assertLess(float((light[0] - light[1]).norm() / light[0].norm()), 5e-3)
+            made = r = rel = geometry = None
+            gc.collect()
 
     def split_of(self, lobed):
         """Split states with the ball by the columns of a lobe and as a mirror on some of its patches, the cup as a mirror; or without a direction anywhere."""
