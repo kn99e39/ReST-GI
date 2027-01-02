@@ -2,8 +2,8 @@
 
 Append-only record. A suffix of WL166: two things that worklog 166 left unmeasured (its section 5), measured on the code as it is. The owner classifies.
 
-- Date: 2027-01-02, 19:28, to 2027-01-03, 01:00 (interim: list i of worklog 166A waits for the card), in four attempts: two ended when the PC stopped with a blue screen (01-02, 21:32 and 22:18), the third at about 23:04 before it was committed; the fourth (01-03, from 00:38) ran what was left (the look in the other order, section 4.4) and wrote sections 5 to 7. What was checked and taken again after the stops: section 2. Machine: the local PC only (RTX 5080 16 GB, Windows 11), environment `external/8dna26/.venv-cu128`; one program at a time through `results/coflo150a/gpu.sh`, each under a bound of 30 GB on its memory; torch may take 85 % of the card (13.5 GiB), in one run 75 %.
-- Authority: the owner's directive of 2027-01-02 (`evaluation/164/sources/00_directive.txt`) and "계속 진행 부탁해"; the item was given to this working tree by the optimisation session's controller.
+- Date: 2027-01-02, 19:28, to 2027-01-03, 01:18, in four attempts: two ended when the PC stopped with a blue screen (01-02, 21:32 and 22:18), the third at about 23:04 before it was committed; the fourth (01-03, from 00:38) ran what was left (the look in the other order, section 4.2, and the runs of section 4.4) and wrote sections 4.4 to 7. What was checked and taken again after the stops: section 2. Machine: the local PC only (RTX 5080 16 GB, Windows 11), environment `external/8dna26/.venv-cu128`; one program at a time through `results/coflo150a/gpu.sh`, each under a bound of 30 GB on its memory; torch may take 85 % of the card (13.5 GiB), in one run 75 %.
+- Authority: the owner's directive of 2027-01-02 (`evaluation/164/sources/00_directive.txt`) and "계속 진행 부탁해" ("계속 진행해줘" for the last attempt); the item was given to this working tree by the optimisation session's controller.
 - **What kind of progress this is:** a measurement of a **Runtime Optimization** that is already the default (worklog 166, commit `42bac9e5`: a scene without an environment keeps the light of its lamps). Nothing of the learned Global factors is reused more or less: their selective update is not touched; Lego has no generator at all.
 - **No default changes and `coflo/` is not changed by this record** (the repair of worklog 179 in the same commit touches the choice of a representative patch only; no representative of LR3 or of Lego's kept responses changes with it).
 - Code: `e1db7ce2` (on `eba26ba3`; branch `worktree-wf_ff805404-069-2`, which continues `60e1d7f8` of the branch `worktree-wf_631177d4-bb4-3`; `coflo/` is the same in both, and the log of every run names the working tree whose `coflo` it used). Evaluation: `evaluation/166A/`. Scripts: `experiments/coflo166a/`. Raw data: `results/coflo166a/` (not tracked).
@@ -39,7 +39,7 @@ Append-only record. A suffix of WL166: two things that worklog 166 left unmeasur
 - An asking more is a pass more of the gathering, so the passes at every image and state are given: the image of the first frame has the 8 passes of that frame, the state asked after it has 9.
 - No path-traced image of these placements was made: among our own the arm that asks every point anew is the reference, and only for what the kept light changes.
 - `guarded`: a trial, after the default was found to stop when the lamp begins to move (section 4.3). Nothing of `coflo/` is changed: the script replaces `KeptRays._find` from outside by one that skips a kind of patches that has no ray to ask. It is there to see what lies behind the stop, and is no proposal.
-- The look of the default was also run in the order table, sofa, lamp (section 4.2): a thing's frames have the same placements in either order, so they are held against the same images of `sky=None`.
+- The look of the default was also run in the order table, sofa, lamp (section 4.2): a thing's frames have the same placements in either order, so they are held against the same images of `sky=None`. And once more with `stay` (section 4.4): the thing that moved before stays where its last frame left it; these placements got their own runs of `sky=None`.
 
 **After the two stops of the PC** (21:32 and 22:18): every raw file of `results/coflo166a` was read again at 22:45 (json parses, npz loads whole and is finite, every log has its last line, no NUL bytes). All were whole but the log of the look of the default, which was running at 22:18. Taken again or for the first time after 22:18 (one taking of the lock, 22:53 to 22:57): the look of the default, the times and the look of `guarded`, Lego `every`, the two short runs at 75 %. The look in the other order was put into the queue at 23:01 and never ran (that attempt ended at about 23:04); it ran on 2027-01-03, 00:48 to 00:49, and the runs of section 4.4 after it. The files written between 21:20 and 21:32 (look of `anew` and `anew1`) are whole and were not taken again.
 
@@ -236,7 +236,26 @@ The trial `guarded` (the kinds of patches without a ray to ask are skipped, from
 
 List i: the order table, sofa with `stay` (`first_frame.py`): the table stays where its last frame left it (turned by 16 degrees) when the sofa begins, so nothing but the sofa changes its place in the sofa's first frame. Three arms (`kept`, `anew`, `anew1`), since these placements had no image. Written to `results/coflo179/PROGRESS.md` before the run: if that frame needs a moving shape that changes its place together with the new division, the sofa's first frame is as two askings here (about 0.04 % of the pixels); if the new division alone makes it while a shape already moves, it stays near 1 %. A check of the run: the table's frames are those of the other order's look.
 
-INTERIM: list i was in the queue of the card since 00:55 of 01-03 when this was committed; it had not run.
+Ran 2027-01-03, 01:14 to 01:16, one taking of the lock. The default against `sky=None`, beside `sky=None` with seed 1 against `sky=None`, all three at these placements (256 samples, the same numbers of the camera):
+
+| thing | begins as | frame after it began | passes | `kept` / `anew`: light | pixels, % | blocks, % | largest block | `anew1` / `anew`: light | pixels, % | blocks, % | largest block |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| table | 1st | 1 | 8 | 1.0000 | 0.02 | 0.02 | .0007 | 0.9999 | 0.04 | 0.03 | .0013 |
+| table | 1st | 2 | 10 | 1.0000 | 0.02 | 0.02 | .0007 | 0.9999 | 0.04 | 0.03 | .0013 |
+| table | 1st | 8 | 17 | 0.9999 | 0.03 | 0.02 | .0006 | 0.9999 | 0.04 | 0.03 | .0013 |
+| table | 1st | 32 | 42 | 0.9998 | 0.03 | 0.02 | .0007 | 0.9999 | 0.04 | 0.03 | .0013 |
+| table | 1st | 70 | 64 | 0.9998 | 0.03 | 0.02 | .0006 | 0.9999 | 0.04 | 0.03 | .0013 |
+| sofa, the table stays turned | 2nd | 1 | 8 | **1.0056** | **1.23** | **1.19** | **.0341** | 0.9999 | 0.04 | 0.03 | .0013 |
+| sofa | 2nd | 2 | 10 | 1.0000 | 0.04 | 0.04 | .0033 | 0.9999 | 0.04 | 0.03 | .0013 |
+| sofa | 2nd | 8 | 17 | 0.9999 | 0.04 | 0.03 | .0021 | 0.9999 | 0.04 | 0.03 | .0013 |
+| sofa | 2nd | 32 | 42 | 0.9999 | 0.04 | 0.04 | .0021 | 0.9999 | 0.04 | 0.03 | .0013 |
+| sofa | 2nd | 70 | 64 | 0.9999 | 0.04 | 0.04 | .0025 | 0.9999 | 0.04 | 0.03 | .0013 |
+
+- The check of the run holds: the table's five frames of this run against those of the look in the order table, sofa, lamp (section 4.2) differ by 0.0002 to 0.002 % of the pixels: the same run, made again.
+- **The frame is off all the same: 1.23 % of the pixels with the table staying where it was, 1.25 % with the table going back** (light 1.0056 and largest block .0341 in both). It does not take the thing that moved before to change its place. It comes when a thing begins to move while another shape is already among the moving ones: a second new division of the scene. This is the second of the two outcomes written down before the run.
+- Its size goes with the thing that begins: the sofa (250 patches) 1.23 and 1.25 %, the table (32 patches) 0.17 %.
+- What bounds the place where it arises, without finding it: the first new division (all stood before) has no such frame; the light that stands has 8 passes in the frames that are off and in those that are not; the source state asked once more after the frame is not off (section 4.2); the second frame is as two askings. The build of that one frame was not taken apart. `sky=None` has no such frame by its making: it keeps nothing between builds.
+- Figures 07 (the table goes back) and 08 (the table stays): the same picture of the difference.
 
 ## 5. Verdict
 
@@ -264,7 +283,7 @@ By the condition as it was written **the default is a defect on Lego in the thir
 
 **The first moving frame is a defect by the condition**: it costs 72 to 102 ms more than the frame that asks everything anew at the same moment, which is above what two runs of one first frame differ by. What it costs more is the source state of that build (119 to 147 ms against 70 to 72). Beside it: from the second frame on the default is ahead (42 to 55 ms against 57 to 62), and the sum of the frames is lower from frame 5 to 8 on.
 
-**Beyond the condition: one frame whose image is off.** The first frame of the thing that begins to move second differs from asking anew by 0.17 and 1.25 % of the pixels (largest block .0065 and .0341 of the shown range), where two askings differ by 0.04 % (.0013); the frames before and after it do not (section 4.2). Whether it takes the earlier thing going back in that frame: section 4.4, not yet run.
+**Beyond the condition: one frame whose image is off.** The first frame of the thing that begins to move second differs from asking anew by 0.17 and 1.25 % of the pixels (largest block .0065 and .0341 of the shown range), where two askings differ by 0.04 % (.0013); the frames before and after it do not (section 4.2). It does not take the earlier thing going back in that frame (section 4.4: 1.23 % with it staying): it comes when a thing begins to move while another shape already moves. Its cause was not found. It is held against `sky=None` at the same placement, not against path tracing.
 
 **Beyond the condition: the renderer stops** (`ZeroDivisionError`) at the first frame in which the room's only emitter is among the moving shapes (section 4.3), in all five runs of the default that came to it. `sky=None` renders these frames. A guard patched in from outside lets it run and shows a first frame that is 4.7 % too bright.
 
@@ -278,6 +297,7 @@ By the condition as it was written **the default is a defect on Lego in the thir
 - No path-traced image of the LR3 placements was made. Among our own the arm that asks every point anew is the reference, and only for what the kept light changes; which of the two is nearer to path tracing at a first frame was not measured.
 - The state of the moving thing (2.2 to 2.9 % off at one asking) was not separated into the share of the points and the kept light; worklog 166 did that at one placement.
 - The times are without the Reconstructor (`reconstructor=None`), as in worklog 166: a frame of the default configuration costs its time more in both arms.
+- The one frame whose image is off was seen in three runs of one scene (two orders, and the order table, sofa with the table staying), with two things; a third thing to begin, other things, other scenes and Lego were not run for it.
 - `guarded` is a trial made from outside the package to see what lies behind the stop. It is no arm of the renderer and no proposal.
 - Every run had the card alone (the lock), but the arms of a comparison were not always in one taking of the lock. LR3: `kept` and `anew` of one order and number of samples ran one after the other in one taking; `guarded` ran two hours later (22:55). Lego: `kept` at 20:34, `anew` and `anew1` at 21:14 and 21:15 (one taking), `every` at 22:56. What the display or another program of the PC did to a frame between these times is not in the noise given; the two runs of `sky=None` on Lego, one taking, are 3.0 ms apart.
 
@@ -285,6 +305,7 @@ By the condition as it was written **the default is a defect on Lego in the thir
 
 - The stop when the only emitter moves was not repaired: this record changes nothing in `coflo/`. No test was added for a scene in which no emitter stands.
 - What the 4.7 % of the guarded first frame are (section 4.3) was not looked for.
+- The cause of the one frame that is off when a second thing begins to move (sections 4.2 and 4.4) was not looked for beyond the runs of section 4.4; nothing was repaired and no test was added for it.
 - Why a patch that moves asks a share of its points where the light is kept, and what that costs in the image against path tracing on a scene where it can be told apart, is worklog 166's; here only its size on Lego (section 3.2).
 - `fast_lego.py` was not run as worklog 159B ran it (torch at 75 %: neither arm fits today, section 3.1).
 - BMW27 and the three Spaceship scenes were not measured for a first moving frame; the Dining Room has an environment.
@@ -294,5 +315,5 @@ By the condition as it was written **the default is a defect on Lego in the thir
 ## 8. Files
 
 - `experiments/coflo166a/`: `lego_light.py` (an arm of Lego), `first_frame.py` (LR3: times and look), `report166a.py`, `batches.sh` (the lists of runs), `many.sh` (several runs under one taking of the lock), `first.py`, `run.sh`.
-- `results/coflo166a/` (not tracked): `lego_*.json`, `.npz`, logs; `lr3_time_*.json`, `lr3_look_*.json`, `.npz`, `_states.npz`, logs; `lists/`.
+- `results/coflo166a/` (not tracked): `lego_*.json`, `.npz`, logs; `lr3_time_*.json`, `lr3_look_*.json`, `.npz`, `_states.npz`, logs (`_B`: the order table, sofa, lamp; `_stay`: section 4.4); `lists/` (a to i: the runs of each taking of the lock).
 - `evaluation/166A/`: figures, `index.html`, `index.pdf`, `summary.json`, `manifest.json`.
