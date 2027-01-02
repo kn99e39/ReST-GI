@@ -197,7 +197,7 @@
 | Living Room 3 (7,152 patches) | Rug (10 of 17 edits); else Floor, Sofa_0003, Sofa_0002 | 0.02 | 0.0 | 16 | 0.188 | 20.7 | 5 of 17 | 3 of 17 |
 | Spaceship among pillars (8,228 patches) | Backdrop_0001 (18 of 18 edits) | 0.13 | 25.0 | 61 | 0.035 | 3.4 | 18 of 18 | 0 of 18 |
 | Spaceship among pillars, floor of 0.5 (8,228 patches) | Backdrop_0001 (18 of 18 edits) | 0.13 | 11.2 | 57 | 0.013 | 1.2 | 18 of 18 | 0 of 18 |
-| Dining Room (4,107 patches) | WhiteMarble (6 of 14 edits); else Ceramic_0006, Walls_0001, FrostedGlass_0002 | 0.04 | 0.6 | 25 | 0.287 | 12.6 | 4 of 14 | 6 of 14 |
+| Dining Room (4,107 patches) | WhiteMarble (6 of 14 edits); else Ceramic_0006, FrostedGlass_0002, Walls_0001 | 0.04 | 0.6 | 25 | 0.287 | 12.6 | 4 of 14 | 6 of 14 |
 
 ### Selective update of the learned Global factors: the image (one source state for all arms, no camera noise, no Reconstructor)
 

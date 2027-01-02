@@ -84,7 +84,7 @@ rows = []
 for s, v in verdict.items():
     got = [f for f in v["first"] if f]
     if not got: continue
-    names_ = sorted({f["surface"] for f in got}, key=lambda n: -sum(f["surface"] == n for f in got)); top1 = [f for f in got if f["surface"] == names_[0]]
+    names_ = sorted({f["surface"] for f in got}, key=lambda n: (-sum(f["surface"] == n for f in got), n)); top1 = [f for f in got if f["surface"] == names_[0]]
     rows.append([TITLE[s], f"{names_[0]} ({len(top1)} of {len(got)} edits)" + (f"; else {', '.join(names_[1:4])}" if len(names_) > 1 else ""), f"{100 * med([f['area_share'] for f in got]):.2f}", f"{100 * med([f['share_of_E_squared'] for f in got]):.1f}",
                  f"{100 * med([f['share_of_the_error'] for f in got]):.0f}", f"{med([f['change'] for f in got]):.3f}", f"{100 * med([f['own_relative'] for f in got]):.1f}", f"{sum(f['held_by_the_rule'] for f in got)} of {len(got)}", f"{sum(f['moves'] for f in got)} of {len(got)}"])
 if rows:
@@ -99,7 +99,9 @@ for ax, s in zip(axes[0], scenes):
         for n in E: ax.plot(x, [100 * max(E[n]["curve"][k][kind], 1e-9) for k in shares], color=colour, lw=.6, alpha=.35)
         ax.plot(x, [100 * med([E[n]["curve"][k][kind] for n in E]) for k in shares], color=colour, lw=2.4, label=dict(rule="largest change of the token first (the rule)", oracle="oracle: largest true error of E first", operator_abs="oracle that knows no light: largest change of the patch's operator a P first")[kind] + ", median of the edits")
     ax.plot([100 * med([E[n]["rule"]["0.1"]["again"] for n in E])], [100 * med([E[n]["rule"]["0.1"]["l2"] for n in E])], "k*", ms=13, label="the rule at 0.1 (medians)")
-    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("patches whose c and a are made again, %"); ax.set_ylabel("E off all four factors made anew, L2 %"); ax.set_title(TITLE[s], fontsize=10.5, loc="left"); ax.grid(alpha=.3, which="both"); ax.legend(fontsize=7.5)
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("patches whose c and a are made again, %"); ax.set_ylabel("E off all four factors made anew, L2 %"); ax.set_title(TITLE[s], fontsize=10.5, loc="left"); ax.grid(alpha=.3, which="both")
+handles, labels = axes[0][0].get_legend_handles_labels()                 # one legend under the panels: a legend in each panel ran over into its neighbour
+fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.5, .02), ncol=2, fontsize=10, frameon=False)
 f = "01_deviation_of_E_against_the_share_made_again.png"; fig.savefig(out / f, dpi=80, bbox_inches="tight"); plt.close(fig)
 figs.append((f, "The deviation of E from all four factors made anew against the share of the patches whose c and a are made again, in the rule's order, in the oracle's and in that of an oracle that knows no light; thin lines: the single edits. Selective update of the learned factors; no time is in this figure."))
 
