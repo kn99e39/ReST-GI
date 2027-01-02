@@ -4,7 +4,7 @@ full path in the main checkout).
     load(name)          name: lr3 | pillars | original | floor | dining | bmw27. Returns a Loaded:
       .renderer(pairs)  the first-hit renderer as it is by default, with the scene's generator and no Reconstructor; pairs: "dense" (nothing is passed) or "sparse" (clusters=dict(pairs="sparse"))
       .place(k)         the k-th arrangement of a motion that repeats after ``period`` frames (one object moves; every frame is an edit)
-      .rest()           everything where the scene file has it
+      .rest()           everything where the scene file has it (Mitsuba's scene too: the renderer is made there)
       .reference(k)     the path-traced image of arrangement k where one is on this PC, else None
 """
 import gc, json, math, os, sys, time
@@ -77,7 +77,7 @@ def load(name):
         out.renderer = lambda pairs="dense", **k: room.renderer(model, links=P["links"], rays=P["rays"], reconstructor=None, **_pairs(pairs), **k)
         path = lambda k: [.5 + .5 * math.sin(2 * math.pi * (n * (k % 48) / 48 + p)) for n, p in ((1, 0.), (1, .25), (2, .1), (1, .4), (1, .9))]          # every group goes to and fro (experiments/coflo150/profile_moving.py)
         out.place = lambda k, mitsuba=False: put(path(k), mitsuba=mitsuba)
-        out.rest, out.scene, out.carrier, out.adapter, out.generator = (lambda: put([.5] * 5)), room, room.carrier, room.adapter, os.environ["COFLO153_MODEL"]
+        out.rest, out.scene, out.carrier, out.adapter, out.generator = (lambda: put([.5] * 5, mitsuba=True)), room, room.carrier, room.adapter, os.environ["COFLO153_MODEL"]
         out.reference = lambda k: None
     else:
         import three as T
@@ -89,7 +89,7 @@ def load(name):
         out.period = 48
         out.renderer = lambda pairs="dense", **k: s.renderer(model, medium=d, chains=dict(count=1 << 20), reconstructor=None, **_pairs(pairs), **k)
         out.place = lambda k, mitsuba=False: s.place(S.path_of(k % 48), mitsuba=mitsuba)
-        out.rest, out.scene, out.carrier, out.adapter, out.generator = (lambda: s.place(S.path_of(0))), s, s.carrier, s.adapter, os.environ["COFLO158_GENERATOR"]
+        out.rest, out.scene, out.carrier, out.adapter, out.generator = (lambda: s.place(S.path_of(0), mitsuba=True)), s, s.carrier, s.adapter, os.environ["COFLO158_GENERATOR"]
         refs = {}
 
         def reference(k):

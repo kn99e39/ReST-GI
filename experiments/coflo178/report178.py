@@ -1,12 +1,12 @@
 """report178.py --out evaluation/178 --commit abc: worklog 178: the tables, the figures and the reviewer package: the relation's pair table dense against sparse. Reads C:/Projects/ReST-GI/results/coflo178
-(probe_lr3.json, frames_<scene>.json and frames_<scene>_<arm>.npz of frames.py). The arms have the same patches: no partition is drawn."""
+(probe_lr3.json, frames_<scene>.json and frames_<scene>_<arm>.npz of frames.py, tables_bmw27.json of tables.py). The arms have the same patches: no partition is drawn."""
 import argparse, hashlib, json, sys
 from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parent / "coflo156"), str(HERE.parent / "coflo158")]
 from report156 import STYLE, plt, print_pdf, table                      # noqa: E402
 from measures import measures, shown                                    # noqa: E402
-LOG = "docs/worklogs/178_WORKLOG_SPARSE_PAIR_TABLES_SAVE_THE_MEMORY_OF_THE_TABLES_AND_COST_LR3_THREE_MILLISECONDS.md"
+LOG = "docs/worklogs/178_WORKLOG_PAIR_TABLES_HELD_SPARSE_SAVE_THEIR_MEMORY_AND_COST_LR3_THREE_MILLISECONDS_A_FRAME.md"
 TITLE = dict(lr3="Living Room 3", pillars="Spaceship among pillars", dining="Dining Room", bmw27="BMW27")
 WAYS = dict(dense="dense tables (the default)", sparse="sparse pairs", exact="control: dense tables, products in full float32")
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Path); ap.add_argument("--commit", required=True); ap.add_argument("--log", default=LOG); a = ap.parse_args(); out = a.out; out.mkdir(parents=True, exist_ok=True)
@@ -73,7 +73,8 @@ for s in scenes:
     rows = rows_of(s); src.append(O / f"frames_{s}.json"); e = summary[s] = dict(rows=rows); P = rows[0]["patches"]
     stages = [k for k in ("made", "rest", "image", "first edit", "frames 4", "frames 1", "steps", "images") if any(k in r["peaks"] for r in rows)]
     last = [k for k in reversed(stages) if all(by_way(rows, lambda r: r["peaks"][k]["allocated"])[w] for w in ("dense", "sparse"))]
-    ms4, ms1, tok, prod, fill, tabs = (by_way(rows, lambda r, k=k: r[k] if r["fits"] else None) for k in ("ms_4", "ms_1", "tokens_ms", "product_ms", "shares_ms", "tables_mb"))
+    ms4, ms1, tok, prod, fill = (by_way(rows, lambda r, k=k: r[k] if r["fits"] else None) for k in ("ms_4", "ms_1", "tokens_ms", "product_ms", "shares_ms"))
+    tabs = by_way(rows, lambda r: r["tables_mb"])
     both = by_way(rows, lambda r: sum(v for k, v in r["steps"].items()))
     peak = by_way(rows, lambda r: r["peaks"][last[0]]["allocated"]) if last else {w: [] for w in WAYS}
     reserved = by_way(rows, lambda r: r["peaks"][last[0]]["reserved"]) if last else {w: [] for w in WAYS}
@@ -99,6 +100,30 @@ tb += ("<h2>Selective update of the learned Global factors: patches whose factor
 if rest:
     tb += ("<h2>Against path tracing at rest: error of the image in debiased blocks, % +- standard error (two halves of 64 samples); light, %</h2>"
            + table(["scene", *(f"error: {w}" for w in WAYS), "light: dense", "light: sparse"], rest))
+
+# ---------------------------------------------------------------------------------------------------- the tables alone in BMW27's renderer (tables.py): the place that both arms reach
+if (O / "tables_bmw27.json").is_file():
+    rows = sorted(json.loads((O / "tables_bmw27.json").read_text()), key=lambda r: (r["pairs"], r["run"])); src.append(O / "tables_bmw27.json")
+    d, sp = ([r for r in rows if r["pairs"] == w and r["fits"] and "edits" in r] for w in ("dense", "sparse"))
+    e = summary["bmw27_tables"] = dict(rows=rows)
+    if d and sp:
+        P = d[0]["patches"]
+        e.update(dense_tables_gib=8 * P * P / GIB, fall_held_at_rest_gib=d[0]["rest"]["rise_gib"] - sp[0]["rest"]["rise_gib"], fall_peak_at_rest_gib=d[0]["rest"]["peak_rise_gib"] - sp[0]["rest"]["peak_rise_gib"],
+                 fall_held_through_edits_gib=d[0]["edits"]["rise_gib"] - sp[0]["edits"]["rise_gib"], fall_peak_through_edits_gib=d[0]["edits"]["peak_rise_gib"] - sp[0]["edits"]["peak_rise_gib"],
+                 sparse_gib=sp[0]["tables_mb"] * 1e6 / GIB)
+    three = lambda f: [f(r) if r["fits"] and "edits" in r else f"out of memory at: {r.get('failed_at')}" for r in rows]
+    tb += (f"<h2>BMW27 with its generator: what the tables alone add to the device memory of the renderer, GiB (the relation brought up to date and the generator's geometry asked, nothing else of a build; the car at rest and through "
+           f"twelve edits). The dense arm of a whole build runs out of memory: this is the place that both arms reach</h2>"
+           + table(["", *(r["arm"] for r in rows)], [
+               ["allocated before the tables (renderer made, relation up to date)", *(f"{r.get('base_gib', float('nan')):.3f}" for r in rows)],
+               ["at rest: allocated more with the tables; the peak above the level before", *three(lambda r: f"{r['rest']['rise_gib']:.3f}; {r['rest']['peak_rise_gib']:.3f}")],
+               ["after twelve edits: allocated more; the peak above the level before", *three(lambda r: f"{r['edits']['rise_gib']:.3f}; {r['edits']['peak_rise_gib']:.3f}")],
+               ["what the tables or the sparse form hold, MB", *three(lambda r: f"{r['tables_mb']:,.1f}")],
+               ["places: filled in the table / held sparse; of them of standing links", *three(lambda r: f"{r['filled']:,} of {r['patches'] ** 2:,} ({100 * r['filled'] / r['patches'] ** 2:.2f} %)" if "filled" in r else f"{r['places']:,}; {r['places_standing']:,}")],
+               ["one product F @ x of 128 columns / the generator's tokens / filling at an update, ms", *three(lambda r: f"{r['product_ms']:.2f} / {r['tokens_ms']:.2f} / {r['shares_ms']:.2f}" if "shares_ms" in r else "-")]]))
+    if d and sp:
+        tb += (f"<p>The two dense tables are {e['dense_tables_gib']:.3f} GiB. The peak above the level before the tables falls by {e['fall_peak_through_edits_gib']:.3f} GiB with the sparse form (through twelve edits; at rest "
+               f"{e['fall_peak_at_rest_gib']:.3f}); what is held falls by {e['fall_held_through_edits_gib']:.3f} GiB. The sparse form itself holds {e['sparse_gib']:.3f} GiB.</p>")
 
 # ---------------------------------------------------------------------------------------------------- memory by stage, and failures
 for s in scenes:
