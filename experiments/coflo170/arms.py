@@ -163,5 +163,5 @@ for arm in arms:
     except (torch.OutOfMemoryError, ValueError) as e:                   # (more than the card has; or a budget below the flux alone)
         print(f"{scene} {arm} does not fit: {str(e)[:300]}", flush=True); row = dict(arm=arm, fits=False, settings={k: v for k, v in settings.items()}, why=str(e)[:300])
     rows.append(row); json.dump(rows, open(out + ".json", "w"), indent=1); here += 1
-    r = sp = said = None; gc.collect(); torch.cuda.empty_cache()
+    r = sp = said = standing = part = laps = kept = None; gc.collect(); torch.cuda.empty_cache()     # (nothing of this script keeps the arm's renderer; what stays allocated all the same is the next arm's base_gb. Until 20:38 ``standing`` and ``part`` were not cleared here: LR3, which ran after, has the same rest)
 print("done", flush=True); sys.stdout.flush(); os._exit(0)

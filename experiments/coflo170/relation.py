@@ -1,4 +1,5 @@
-"""relation.py [GB]: worklog 170, no GPU: do the floats held and the largest memory follow one relation? Reads results/coflo170/{dining,lr3,pillars}.json (arms.py), writes relation.json and prints it.
+"""relation.py [GB]: worklog 170, no GPU: do the floats held and the largest memory follow one relation? Reads results/coflo170/{dining_mem,pillars_mem,lr3}.json (arms.py: the launches in which an arm leaves nothing
+of its renderer behind; dining.json and pillars.json, whose arms did, are read where a clean launch is missing, and always for the list of the same forms at several places), writes relation.json and prints it.
 
   one line      peak = c + b x floats over all arms of all scenes (the stated rule: every arm within 1.0 GB)
   a c a scene   the same slope b, a constant for every scene
@@ -9,9 +10,11 @@ import json, sys
 from pathlib import Path
 import numpy as np
 O = Path("C:/Projects/ReST-GI/results/coflo170"); want = float(sys.argv[1]) if len(sys.argv) > 1 else 12.
-rows = [dict(r, scene=s) for s in ("dining", "lr3", "pillars") if (O / f"{s}.json").exists() for r in json.loads((O / f"{s}.json").read_text()) if r.get("fits")]
+read = lambda stem, s: [dict(r, scene=s, launch=stem) for r in json.loads((O / f"{stem}.json").read_text()) if r.get("fits")] if (O / f"{stem}.json").exists() else []
+rows = [r for s in ("dining", "lr3", "pillars") for r in (read(f"{s}_mem", s) or read(s, s))]; early = [r for s in ("dining", "pillars") for r in read(s, s) if (O / f"{s}_mem.json").exists()]
 for r in rows: r.setdefault("first", r["base_gb"] <= min(q["base_gb"] for q in rows if q["scene"] == r["scene"]) + .05)      # (the first arm of a process: nothing left by earlier arms)
-scenes = sorted({r["scene"] for r in rows}); x = np.array([r["held"] for r in rows], float) / 1e6; out = dict(arms=len(rows), scenes=scenes, unit="GB and millions of floats")
+for r in early: r.setdefault("first", r["base_gb"] <= min(q["base_gb"] for q in early if q["scene"] == r["scene"]) + .05)
+scenes = sorted({r["scene"] for r in rows}); x = np.array([r["held"] for r in rows], float) / 1e6; out = dict(arms=len(rows), scenes=scenes, launches=sorted({r["launch"] for r in rows}), unit="GB and millions of floats")
 
 
 def fit(y, name, on=None):
@@ -44,9 +47,9 @@ fit([r["gb"] - r["base_gb"] for r in rows], "torch, largest allocation less what
 fit([r["reserved"] for r in rows], "torch, largest reserved")
 fit([r["card_peak"] - r["card_first"] for r in rows], "the card, in use after a frame at most, less what it held before the process")
 same = {}
-for r in rows:                                                           # the same forms at several places of a process: what the place alone does
+for r in [*rows, *early]:                                                           # the same forms at several places of a process: what the place alone does
     key = (r["scene"], r["held"], tuple(map(tuple, r["parts"])), r["settings"].get("seed", 0)); same.setdefault(key, []).append(r)
-out["same_forms"] = [dict(scene=k[0], held=k[1], arms=[(r["arm"], "first of its process" if r["first"] else "later", round(r["gb"], 3), round(r["base_gb"], 3), round(r["reserved"], 3)) for r in v], spread=float(np.ptp([r["gb"] for r in v])), spread_less_base=float(np.ptp([r["gb"] - r["base_gb"] for r in v])))
+out["same_forms"] = [dict(scene=k[0], held=k[1], arms=[(r["launch"] + ": " + r["arm"], "first of its process" if r["first"] else "later", round(r["gb"], 3), round(r["base_gb"], 3), round(r["reserved"], 3)) for r in v], spread=float(np.ptp([r["gb"] for r in v])), spread_less_base=float(np.ptp([r["gb"] - r["base_gb"] for r in v])))
                      for k, v in same.items() if len(v) > 1]
 print("\nthe same forms measured more than once in a process (arm, place in the process, peak GB, left by earlier arms, reserved):")
 for e in out["same_forms"]: print(f"  {e['scene']} {e['held'] / 1e6:.2f} M: {e['arms']}; peak differs by {e['spread']:.2f} GB, less what was left {e['spread_less_base']:.2f}")

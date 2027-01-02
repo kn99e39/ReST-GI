@@ -100,11 +100,36 @@ TESTS_TO_FILL
 
 ### 4.4 LR3, 640 x 360 (no images)
 
-LR3_TO_FILL
+| arm | floats held | patches with directions (parts) | price found; steps dealt; floats left | frame, 4 samples, ms (two runs) | frame, 1 sample, ms (two runs) | build, steps one after the other, ms | torch at most, GB | less what earlier arms left, GB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| price 4e-5 (the default) | 84,856,170 | 2,599 (4) |  | 25.68 (25.66, 25.70) | 24.50 (24.53, 24.46) | 23.54 | 8.16 (first of its process) | 6.84 |
+| budget 84,856,170 | 84,856,170 | 2,599 (4) | 3.98e-5; 0; 0 | 25.80 (25.80, 25.81) | 24.53 (24.45, 24.61) | 23.38 | 8.22 | 5.59 |
+| budget 84,856,170, holds=0 | 84,855,726 | 3,090 (7) | 5.85e-5; 3; 444 | 27.32 (27.45, 27.20) | 26.25 (26.32, 26.17) | 25.31 | 8.40 | 5.75 |
+| budget 63,642,127 (0.75) | 63,641,628 | 2,363 (5) | 7.23e-5; 3; 499 | 23.83 (23.75, 23.91) | 22.68 (22.50, 22.85) | 21.64 | 7.96 | 5.29 |
+| budget 169,712,340 (2) | 131,450,640 | 3,441 (5) | 0; 0; 38,261,700 | 41.63 (41.71, 41.55) | 40.03 (39.45, 40.61) | 28.15 | 9.23 | 6.54 |
+| budget 169,712,340, holds=0 | 131,450,640 | 3,441 (5) | 0; 0; 38,261,700 | 40.90 (40.91, 40.88) | 39.15 (39.24, 39.07) | 28.57 | 9.26 | 6.54 |
+
+- The budget of the default's floats gives the default's forms and its time (25.80 against 25.68 ms).
+- **`holds=0` is slower** at equal floats: 27.32 against 25.68 and 25.80 ms (+1.6 and +1.5 ms; at 1 sample +1.7), where the two runs of an arm differ by 0.01 to 0.25 ms at 4 samples. It gives directions to 3,090 patches in place of 2,599.
+- Three quarters of the floats: 23.83 ms (1.9 ms less than the default). No image was compared in this scene, so nothing is said of what that costs.
+- Twice the default's floats is more than the scene can hold: with every direction that the responses tell apart LR3 holds 131.5 M floats, and the budget leaves 38.3 M unused. That layout takes 41.6 ms a frame (40.9 the second time: the two arms are the same layout).
 
 ### 4.5 Floats held against the peak memory
 
-MEMORY_TO_FILL
+`relation.py`, `results/coflo170/relation.json`; 28 arms (Dining Room 15, pillars 7, LR3 6). GB are 2^30 bytes.
+
+| quantity | one line for all scenes | one slope, a constant a scene | a line a scene |
+| --- | --- | --- | --- |
+| **torch's largest allocation (the stated quantity)** | 5.38 GB + 31.6 bytes a float; **worst arm 2.59 GB off** (pillars, twice the floats, holds=0); rms 1.29 | Dining Room 4.47, LR3 6.53, pillars 7.35 GB + 22.2 bytes a float; worst 1.24 GB | Dining Room 4.49 GB + 20.9 B (worst 0.71); LR3 6.61 GB + 21.3 B (0.14); pillars 6.61 GB + 191.5 B (1.10) |
+| the same less what earlier arms of the process had left allocated | 2.91 GB + 32.6 B; worst 1.62 GB | 2.49, 4.44, 4.03 GB + 18.3 B; worst 0.95 GB | 2.07 GB + 52.0 B (0.42); 4.65 GB + 16.0 B (0.93); 3.73 GB + 87.3 B (0.60) |
+| the same, without the first arm of a process | 2.83 GB + 31.5 B; worst 1.29 GB | 2.38, 3.92, 3.93 GB + 21.8 B; worst 0.31 GB | 2.07 GB + 46.5 B (0.17); 4.11 GB + 19.8 B (0.08); 3.49 GB + 119.9 B (0.01) |
+| torch's largest reservation | 8.11 GB + 26.9 B; worst 3.09 GB | 6.98, 10.21, 10.71 GB + 8.6 B; worst 1.69 GB | Dining Room 7.45 GB - 28.4 B (0.92); LR3 10.07 GB + 10.1 B (0.59); pillars 10.22 GB + 121.6 B (1.59) |
+| the card: in use after a frame at most, less what it held before the process | 8.34 GB + 26.2 B; worst 2.09 GB | 7.64, 9.05, 9.83 GB + 20.8 B; worst 0.97 GB | 8.25 GB - 28.4 B (0.92); 8.82 GB + 23.4 B (0.92); 9.60 GB + 72.1 B (0.82) |
+
+- **One relation for all scenes does not hold.** The scenes differ by what they hold beside the states: the Dining Room needs 4.1 GB at 14.6 M floats, the pillars 6.2 GB at 3.7 M, LR3 8.2 GB at 84.9 M (first arm of a process each). The floats of the two states are 58 MB, 15 MB and 339 MB of that: 1.3 %, 0.2 % and 3.9 %.
+- **Within a scene the peak rises with the floats, at another rate in every scene:** 46.5 bytes a float in the Dining Room, 19.8 in LR3, 119.9 among the pillars (the peak less what was left, without first arms). A float held is 4 bytes in one state; a build holds several states, and the patches that hold directions bring structures of their own. At equal floats `holds=0`, which gives directions to more patches, needs 0.13 to 0.22 GB more in the Dining Room (2.69 against 2.53; 2.52 against 2.39; 2.66 against 2.44), 0.16 GB more in LR3 and 0.01 to 0.02 GB more among the pillars, and 0.12 GB less in the Dining Room at the floats of 2e-5, where it has two parts for four. So the floats alone do not fix the peak within a scene either; there the differences are 0.1 to 0.3 GB.
+- **The place of an arm in its process moves the stated quantity.** After a renderer is dropped (no reference of the script is left, `gc.collect()`, `empty_cache()`), 1.2 to 2.0 GB stay allocated (Dining Room 0.86 -> 2.1 GB, pillars 1.54 -> 3.5, LR3 1.32 -> 2.6), and a later arm stands on them. The same forms as first arm and as a later one: 4.06 and 4.66 GB (Dining Room), 6.18 and 7.42 (pillars), 8.16 and 8.22 (LR3). Two later arms of the same forms agree to 0.02 to 0.09 GB, and to 0.01 GB less what was left; the first arm of two processes agrees to the megabyte (4.057 GB twice). Whether what stays is kept for reuse by the scene's adapter and carrier or is lost was not looked into.
+- Reserved memory and the memory of the card follow the floats less well than the allocation does (they keep what earlier builds reserved).
 
 ### 4.6 BMW27: the forms, the responses alone
 
@@ -112,15 +137,32 @@ BMW_TO_FILL
 
 ## 5. Verdict by the stated rule
 
-VERDICT_TO_FILL
+The rule names three conditions; one of them is enough.
+
+| condition | what was found | by the rule |
+| --- | --- | --- |
+| R1: the budget's layout worse against path tracing than the price's at equal floats, by more than seeds differ | with `HOLDS` kept (the default of the new argument) the layout **is** the price's, at every count tried (Dining Room at the floats of 2e-5, 4e-5, 7e-5; pillars; LR3). With `holds=0`: Dining Room +0.004, +0.004, +0.005, -0.009 dB against 0.014 dB between seeds; pillars +0.003, -0.010 dB against 0.10 dB | not met |
+| R2: or slower, by more than two timings of one arm differ | with `HOLDS` kept: the same forms; 13.92 against 13.89 ms, 22.38 against 22.56, 25.80 against 25.68 (two runs of an arm differ by 0.3 ms in the median). With `holds=0`: **slower** among the pillars (+1.7 to +2.8 ms) and in LR3 (+1.5 ms), far beyond what runs differ by; in the Dining Room +0.23 to +0.76 ms at four of five counts, which is at or beyond what runs differ by there (0.06 to 0.77), and 0.5 to 0.7 ms faster at one | not met with `HOLDS` kept; **met with `holds=0`** |
+| R3: or the peak memory does not follow the floats held, every arm within 1.0 GB of one line over all scenes | the worst arm is 2.59 GB off the one line; with a constant for every scene 1.24 GB off (0.31 GB by the peak less what was left, without first arms), at rates of 20 to 120 bytes a float from scene to scene | **met** |
+
+**By the stated rule the hypothesis is rejected, on R3:** a budget of floats does not say how much of the card a scene takes, so a budget in bytes cannot be honoured from the floats alone, and a budget of floats does not keep a scene inside the card. What the rule does not reject: the budget as a way to find the price. It is met and never exceeded, it gives back the forms of a price from that price's count, and with `HOLDS` kept it costs neither image nor time at equal floats. Ordering by the memory alone (`holds=0`) is rejected on R2 in two of three scenes.
 
 ## 6. Own assessment (not a verdict)
 
-ASSESS_TO_FILL
+- My margin for R3 asked for one line over all scenes. That was the strict reading of "one relation across scenes", and it was bound to fail once the scenes' fixed parts were seen: they differ by 2 to 3 GB, while the states that a budget moves are 15 to 340 MB. I do not loosen it afterwards. The fact that a later reader may want beside it: with the scene's own constant the peak is predicted to 0.3 GB in these three scenes, but the constant is known only after the scene was built once, and the rate differs sixfold between scenes.
+- In these three scenes the states are 0.2 to 4 % of the peak. A budget on them is a handle on frame time (LR3: 23.8, 25.7, 41.6 ms at 64, 85, 131 M floats) more than on memory. BMW27 is the scene where the states are a large part (section 4.6), and it was not composed here.
+- `HOLDS` does under a budget what it does under a price: it keeps directions off many small patches. The three scenes agree on that (more patches with directions at equal floats: slower, no better image). This is evidence for keeping a fee of that kind; it says nothing on whether 230 is the right number.
+- The budget moved the pictures against path tracing by less than seeds do in both scenes that had a reference, also at three quarters and at twice the default's floats. That is the finding of worklog 156 again (the price hardly shows against path tracing in the whole image), not a new one, and it says nothing of single patches (the armrest of LR3, worklog 164 section 4.3, was not looked at).
 
 ## 7. Limits, and what was not done
 
-LIMITS_TO_FILL
+- **Memory.** One process a scene, several arms a process: the stated quantity depends on the place of an arm (section 4.5). No arm ran in a process of its own but the first of each launch. torch's counters only: what OptiX, Dr.Jit and the driver hold outside torch is in the card's number alone, which was sampled after frames and is not a peak.
+- **Images** in two scenes, three frames each, one seed pair; LR3 has none. The judge is the whole image; no patch or region was judged apart.
+- **Times** inside launches that had the card alone, 2 x 30 frames an arm; other agents' launches ran between mine, none beside.
+- **BMW27** was not composed: the forms only. Its chain surfaces are not known without a renderer, so none is pinned to its flux there. The budgets "for 12 GB" rest on a record of another batch (14.2 GB at 4e-5) and on rates measured in other scenes or taken from records; none of them was checked on BMW27.
+- **The rule itself.** Only corners of a patch's lower hull are taken; the order among equal steps is the order of the patches in the carrier, so of two equal chairs the first in the scene file gets the directions first. No other order was tried. The rest of a budget goes to whoever's step fits, also far down the order.
+- **Not done:** a budget in bytes; an image check of LR3; the worst patch beside the mean (worklog 164, 4.3, "the more important point"); assets that come and go; a run of the code before the change for an image comparison of the default (the forms are shown equal by the tests; two runs of one code differ by 2.6e-6, so images cannot show more than that); Lego and the other two Spaceship scenes; the Reconstructor was off everywhere.
+- **The default** is unchanged and nothing here is adopted.
 
 ## 8. Files
 

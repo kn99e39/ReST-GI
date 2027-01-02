@@ -14,6 +14,7 @@ show = lambda v: np.where((v := np.clip(v, 0, 1)) <= .0031308, 12.92 * v, 1.055 
 blocks = lambda v: v[:v.shape[0] // 8 * 8, :v.shape[1] // 8 * 8].reshape(v.shape[0] // 8, 8, v.shape[1] // 8, 8, 3).mean((1, 3))
 tag = lambda arm: arm.replace("=", "_").replace(",", "_").replace("@", "at")
 R = {s: [r for r in json.loads((O / f"{s}.json").read_text()) if r.get("fits")] for s in TITLE if (O / f"{s}.json").exists()}; src += [O / f"{s}.json" for s in R]
+MEM = {s: [r for r in json.loads((O / f"{s}_mem.json").read_text()) if r.get("fits")] if (O / f"{s}_mem.json").exists() else R[s] for s in R}; src += [O / f"{s}_mem.json" for s in R if (O / f"{s}_mem.json").exists()]      # the launches whose memory is clean
 
 
 def name(r):
@@ -75,17 +76,20 @@ for s, rows in R.items():
             if len(some) < 2: some = pick[-2:]
             p = f"{len(figs) + 1:02d}_{s}_patches_and_the_directions_they_hold_{i // 3 + 1}.png"; held_figure(patch, {short(r): npz(s, r)["held"] for r in some}, out / p)
             figs.append((p, f"{TITLE[s]}: the patches as the camera sees them and how many directions their states hold. The partition is the same in every arm; what differs is the form of a patch."))
+rows = [[TITLE[s].split(" (")[0], name(r), f"{r['held'] / 1e6:.2f}", f"{r['lobed']:,}", f"{r['gb']:.2f}", f"{r['base_gb']:.2f}", f"{r['reserved']:.2f}", f"{r['card_peak'] - r['card_first']:.2f}"] for s in MEM if (O / f"{s}_mem.json").exists() for r in MEM[s]]
+if rows: tb += "<h2>Memory, in the launches where an arm leaves nothing of its renderer behind</h2>" + table(["scene", "arm", "floats held, millions", "patches with directions", "torch at most, GB", "allocated before the arm, GB", "reserved at most, GB", "the card at most, less what it held before the process, GB"], rows)
+summary["memory_launches"] = {s: MEM[s] for s in MEM if (O / f"{s}_mem.json").exists()}
 # floats against memory and against time: one chart a measure, a panel a scene where the scales differ
 Q = json.loads((O / "relation.json").read_text()) if (O / "relation.json").exists() else None; src += [O / "relation.json"] if Q else []
 if R:
     fig, ax = plt.subplots(figsize=(9.5, 6)); key = "torch, largest allocation (the stated quantity)"
-    for s, rows in R.items():
+    for s, rows in MEM.items():
         for kind, mark, label in ((False, "o", "by a price"), (True, "s", "by a budget")):
             some = [r for r in rows if bool(r.get("budgeted")) == kind]
             ax.scatter([r["held"] / 1e6 for r in some], [r["gb"] for r in some], s=64, marker=mark, facecolor=COLOUR[s] if not kind else "white", edgecolor=COLOUR[s], linewidth=2, zorder=3, label=f"{TITLE[s].split(' (')[0]}, {label}")
         top = max(rows, key=lambda r: r["held"]); ax.annotate(TITLE[s].split(" (")[0], (top["held"] / 1e6, top["gb"]), textcoords="offset points", xytext=(8, 6), fontsize=10, color="#191919")
     if Q:
-        line = Q[key]["one_line"]; xs = np.array([0, max(r["held"] for rows in R.values() for r in rows) / 1e6 * 1.05]); ax.plot(xs, line["c"] + line["gb_per_million"] * xs, color="#666666", linewidth=2, zorder=2, label=f"one line for all: {line['c']:.2f} GB + {line['bytes_per_float']:.0f} bytes a float")
+        line = Q[key]["one_line"]; xs = np.array([0, max(r["held"] for rows in MEM.values() for r in rows) / 1e6 * 1.05]); ax.plot(xs, line["c"] + line["gb_per_million"] * xs, color="#666666", linewidth=2, zorder=2, label=f"one line for all: {line['c']:.2f} GB + {line['bytes_per_float']:.0f} bytes a float")
         ax.fill_between(xs, line["c"] + line["gb_per_million"] * xs - 1, line["c"] + line["gb_per_million"] * xs + 1, color="#efefef", zorder=1, label="within 1.0 GB of it (the margin stated beforehand)")
     ax.set_xlabel("floats that an incident and an outgoing state hold, millions"); ax.set_ylabel("torch's largest allocation over builds and frames, GB"); ax.grid(color="#e5e5e5", linewidth=.8); ax.set_axisbelow(True)
     for side in ("top", "right"): ax.spines[side].set_visible(False)
