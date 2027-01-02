@@ -180,7 +180,7 @@ class _Lines:
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1, unread="flux"):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, tracer="auto", sky="auto", curved=True, clusters="auto", reconstructor="auto", price=PRICE, paths=1, unread="flux", budget=None, holds=None):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -213,6 +213,9 @@ class FirstHitRenderer:
         price: how many directions the states hold (split states): a patch holds those that are worth it to its own area and material (coflo.transport.split_states.worth), and not one that puts right less than this
         share of the light that falls on a nominal patch. The links of a surface whose patches all hold their flux alone are no finer than those of a diffuse one. The camera and the chains go on as the responses
         themselves say. The chain surfaces hold the flux alone: no camera reads their state. None: every direction that the responses tell apart, for a comparison: a frame of the Dining Room then takes 120 ms in place of 46.
+        budget: in place of a price that somebody chose, the floats that an incident and an outgoing state may hold together (StateSplit.held): the price is then the least one that keeps them within it, and what is
+        left is dealt out (coflo.transport.split_states.within; ``states.budgeted`` says what was found). holds: what holding directions at all costs beside them under a budget (None: HOLDS; 0: the memory alone).
+        None (default): the price as given. All that depends on "a price" (the chain surfaces, the links) is as with one; price=None with a budget is a ValueError.
         unread: what the states hold on the chain surfaces, whose rows no camera reads (with a price). "flux" (default): the flux alone, and the boundary of a compiled dielectric answers flux with flux.
         For comparisons (worklog 165): "rule": what the price says, as on every other patch; "all": every direction that their responses tell apart. The links to these surfaces: ``clusters`` (unseen, coarse).
         tracer: who traces the rays of the camera, the chains and the source state (see the module text): "auto" (this package's kernels where they know the
@@ -254,9 +257,12 @@ class FirstHitRenderer:
         if able and split is not False:
             if unread not in ("flux", "rule", "all"):
                 raise ValueError("unread must be 'flux', 'rule' or 'all'")
+            if budget is not None and price is None:
+                raise ValueError("a budget finds the price: price=None asks for every direction")
             dull = None if self.chains is None else self.chains.unread
             self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
-                                        price=price, unseen=dull if unread == "flux" else None, every=dull if unread == "all" and price is not None else None)
+                                        price=price, unseen=dull if unread == "flux" else None, every=dull if unread == "all" and price is not None else None,
+                                        **({} if budget is None else dict(budget=budget, holds=holds)))
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if self.states is not None:                     # the camera continues its paths on the chain surfaces: no rows there
             self.read = self.states.readout(None if self.chains is None else self.chains.unread, borders=curved)
