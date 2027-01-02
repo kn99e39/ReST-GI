@@ -1,9 +1,10 @@
-"""lego_light.py ARM OUT [SHARE]: worklog 166A: Lego (an area light, no environment; experiments/coflo159/lego.py, the partition in force, no generator, no Reconstructor) with the light of its lamp kept, which is the default since
+"""lego_light.py ARM OUT [SHARE [short]]: worklog 166A: Lego (an area light, no environment; experiments/coflo159/lego.py, the partition in force, no generator, no Reconstructor) with the light of its lamp kept, which is the default since
 worklog 166, against every point asked anew at every build (sky=None). One arm a process (a second renderer does not find the charts' tables that Lego.lean has sent to the host):
 
   kept    FirstHitRenderer as it is by default (sky="auto")
   anew    sky=None
   anew1   sky=None, seed=1 of the renderer: what two askings differ by
+  every   kept, at every point of every patch (DirectSource.step = 1) in place of a build's share of them: which part of what kept differs by is the share of the points
 
 The run, the same in every arm: the model placed at frame 0 of its motion (it rises by 0.15 and turns by 30 degrees; its base stands), the renderer made; the first build and its image; the builds of frames 0, 16, 32 (the
 second to fourth build); 80 frames in motion, each timed (4 samples); frames 0, 16, 32 again; then the time of a frame in motion: 48 frames at 4 samples and 48 at 1 sample (from the edit to the idle device, the camera's
@@ -18,7 +19,7 @@ import lego as L                                                        # noqa: 
 from lego import Lego, path_of, say                                     # noqa: E402
 import numpy as np                                                      # noqa: E402
 import torch                                                            # noqa: E402
-ARM, OUT = sys.argv[1], Path(sys.argv[2]); HOW = dict(kept={}, anew=dict(sky=None), anew1=dict(sky=None, seed=1))[ARM]
+ARM, OUT, SHORT = sys.argv[1], Path(sys.argv[2]), len(sys.argv) > 4; HOW = dict(kept={}, every={}, anew=dict(sky=None), anew1=dict(sky=None, seed=1))[ARM]
 SIZE, FRAMES, FINE, AS159 = 512, (0, 16, 32), [1000 + 7 * j for j in range(16)], range(50, 58)
 sync, now = torch.cuda.synchronize, time.perf_counter
 row, images = dict(arm=ARM, fits=True, share=float(os.environ["COFLO159_DEVICE"]), coflo=str(Path(sys.modules["coflo"].__file__).resolve())), {}
@@ -34,7 +35,9 @@ try:
     s = Lego(SIZE).compile(); parts = [s.medium(), *s.glass()]
     s.place(path_of(0), mitsuba=True)
     r = s.renderer(None, parts, chains=dict(count=1 << 20), reconstructor=None, **HOW); s.lean()
-    p = r.points; passes = lambda: None if getattr(p, "standing", None) is None else int(p.standing.count)
+    p = r.points
+    if ARM == "every": p.step = np.ones_like(p.step)                   # (as experiments/coflo166/image_check.py: every point of every patch, also of those that move)
+    passes = lambda: None if getattr(p, "standing", None) is None else int(p.standing.count)
     row.update(patches=int(s.carrier.NP), two_parts=p.sky is not None, has_sky=None if p.sky is None else bool(p.sky.has_sky), standing=p.standing is not None, unmapped=r.unmapped,
                points_a_build=int(sum((p.side // k) ** 2 for k in p.step)), points=int(s.carrier.NP) * int(p.cells), loose=[str(r.tracer.shape_ids[q]) for q in r.tracer.loose], setup_gb=torch.cuda.max_memory_allocated() / 1e9)
     say(ARM, "| two parts:", row["two_parts"], "| a sky:", row["has_sky"], "| standing light:", row["standing"], "| points a build", row["points_a_build"], "of", row["points"], "| moving shapes:", len(row["loose"]), "|", r.unmapped or "-")
@@ -52,6 +55,8 @@ try:
     for f in FRAMES:
         s.place(path_of(f)); r.update(); row["early_passes"][f] = passes(); images[f"early_{f}"] = shot(FINE, 16)
     write()
+    if SHORT:                                                           # (only whether it fits: twelve frames in motion, and the end)
+        row["motion"] = [dict(frame=k, ms=frame(k), passes=passes()) for k in range(12)]; raise StopIteration
     row["motion"] = [dict(frame=k % 48, ms=frame(k % 48), passes=passes()) for k in range(80)]
     m = [e["ms"] for e in row["motion"]]
     say(f"80 frames in motion at 4 samples: first {m[0]:.1f} ms, frames 2 to 12 median {np.median(m[1:12]):.1f}, 13 to 50 {np.median(m[12:50]):.1f}, 51 to 80 {np.median(m[50:]):.1f}; passes at the end {passes()}")
@@ -76,8 +81,11 @@ try:
     if p.standing is not None:
         row.update(kept_mb=(p.standing.nbytes() + p._kept.nbytes()) / 2 ** 20, passes=passes(), near=p._kept.near, stopped=p._kept.stopped, rays_kept=getattr(p._kept, "count", 0))
         say(f"kept: {row['kept_mb']:.0f} MB, {row['rays_kept']} rays, near a moving shape's box {row['near']}, stopped {row['stopped']}")
+except StopIteration:
+    say("short run: it fits; 12 frames in motion, median", float(np.median([e["ms"] for e in row["motion"]])), "ms")
 except torch.OutOfMemoryError as e:
-    row.update(fits=False, error=str(e)[:400]); say("DOES NOT FIT:", str(e)[:300])
+    import traceback
+    row.update(fits=False, error=str(e)[:400], where=[f"{Path(f.filename).name}:{f.lineno} {f.name}" for f in traceback.extract_tb(e.__traceback__)[-6:]]); say("DOES NOT FIT:", str(e)[:300], "|", row["where"])
 write()
 say(f"memory: torch allocated at most {row['memory']['torch_allocated']:.2f} GB, reserved at most {row['memory']['torch_reserved']:.2f} GB of a bound of {row['memory']['bound']:.2f}; the card now {row['memory']['card_now']:.1f} GB in use")
 sys.stdout.flush(); os._exit(0)

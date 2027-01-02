@@ -11,6 +11,8 @@ ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Pat
 O, figs, src, SCALE, LARGE = Path("C:/Projects/ReST-GI/results/coflo166a"), [], [], .03, 100.
 f64 = lambda v: np.asarray(v, np.float64); summary, tb = {}, ""
 ARMS = dict(kept="the lamp's light kept (the default)", anew="every point anew (sky=None)", anew1="every point anew, seed 1 of the renderer")
+MORE = dict(every="the lamp's light kept, at every point of every patch", kept_75="the lamp's light kept, torch at most 75 % of the card (lego.py by itself)", anew_75="every point anew, torch at most 75 % of the card, 12 frames",
+            kept_75b="the lamp's light kept, torch at most 75 % of the card, 12 frames (a second run)")
 
 
 def read(name):
@@ -45,36 +47,43 @@ def panels(name, items, caption, size=(17, 15.5), shape=(3, 2)):
 L = {arm: read(f"lego_{arm}.json") for arm in ARMS if (O / f"lego_{arm}.json").is_file()}
 GIB = 2 ** 30 / 1e9
 if L:
-    if (O / "lego_kept_75.json").is_file(): L["kept_75"] = read("lego_kept_75.json"); ARMS["kept_75"] = "the lamp's light kept, torch at most 75 % of the card (lego.py by itself)"
-    Z = {arm: np.load(O / f"lego_{arm}.npz") for arm in L if arm != "kept_75" and (O / f"lego_{arm}.npz").is_file()}; src += [O / f"lego_{arm}.npz" for arm in Z]
+    for q in MORE:
+        if (O / f"lego_{q}.json").is_file(): L[q] = read(f"lego_{q}.json")
+    NAMES = {**ARMS, **MORE}
+    Z = {arm: np.load(O / f"lego_{arm}.npz") for arm in L if "75" not in arm and (O / f"lego_{arm}.npz").is_file()}; src += [O / f"lego_{arm}.npz" for arm in Z]
     ref = {k: np.load(f"C:/Projects/NRC_Scenes/Scenes/runs/reference_lego_{k}.npz")[f"frame_{k}"].astype(np.float64) for k in (0, 16, 32)}
     rows = []
     for arm, r in L.items():
         t, m = r.get("times", {}), r["memory"]; mo = [e["ms"] for e in r.get("motion", [])]
-        rows.append([ARMS[arm], ("yes" if r["fits"] else "NO") + f" ({m['bound'] / GIB:.2f})", "yes" if r.get("two_parts") else "no", f"{r.get('points_a_build', 0):,} of {r.get('points', 0):,}", *(f"{t[k]['ms']:.1f} ({t[k]['quartiles'][0]:.1f} to {t[k]['quartiles'][1]:.1f}; {t[k]['halves'][0]:.1f}, {t[k]['halves'][1]:.1f})" if k in t else "-" for k in ("4", "1")),
-                     f"{r['as159_ms']['state']:.1f} + {r['as159_ms']['camera']:.1f}" if "as159_ms" in r else "-", f"{r['steps'].get('source', 0):.1f}" if "steps" in r else "-", f"{mo[0]:.0f}; {np.median(mo[1:56]):.1f}; {np.median(mo[60:]):.1f}" if mo else "-",
+        rows.append([NAMES[arm], ("yes" if r["fits"] else "NO: " + "; ".join(r.get("where", [])[-2:])) + f" ({m['bound'] / GIB:.2f})", "yes" if r.get("two_parts") else "no", f"{r.get('points_a_build' if r.get('two_parts') else 'points', 0):,} of {r.get('points', 0):,}", *(f"{t[k]['ms']:.1f} ({t[k]['quartiles'][0]:.1f} to {t[k]['quartiles'][1]:.1f}; {t[k]['halves'][0]:.1f}, {t[k]['halves'][1]:.1f})" if k in t else "-" for k in ("4", "1")),
+                     f"{r['as159_ms']['state']:.1f} + {r['as159_ms']['camera']:.1f}" if "as159_ms" in r else "-", f"{r['steps'].get('source', 0):.1f}" if "steps" in r else "-", f"{mo[0]:.0f}; {np.median(mo[1:56]):.1f}; {np.median(mo[60:]):.1f}" if len(mo) > 60 else f"{np.median(mo):.1f} (12 frames)" if mo else "-",
                      f"{m['torch_allocated'] / GIB:.2f} / {m['torch_reserved'] / GIB:.2f}", f"{r.get('kept_mb', 0):.0f}" if r.get("standing") else "-"])
     tb += "<h2>Lego: time and memory (512 x 512, no generator, no Reconstructor; the model moving, its base standing)</h2>" + table(
         ["arm", "fits (the bound on torch, GiB)", "light in two parts", "points a build", "frame in motion, 4 samples, ms (quartiles; the two halves)", "1 sample", "as worklog 159B times it: state + camera, 4 samples", "source state, ms",
          "80 frames from the first build on: first; 2 to 56; 61 to 80, ms", "torch allocated / reserved at most, GiB", "kept light and rays, MB"], rows)
     summary["lego"] = dict(runs=L, image={}, reference={})
     if all(k in Z for k in ("kept", "anew", "anew1")):
-        rows = []
+        rows, every = [], []
         for key in ("first_0", "early_0", "early_16", "early_32", "settled_0", "settled_16", "settled_32"):
             ok = np.all([np.isfinite(f64(Z[q][key])).all(2) & (f64(Z[q][key]).max(2) < LARGE) for q in Z], 0)
             e, n = apart(Z["kept"][key], Z["anew"][key], ok), apart(Z["anew1"][key], Z["anew"][key], ok); summary["lego"]["image"][key] = dict(kept=e, noise=n)
+            if "every" in Z: summary["lego"]["image"][key]["every"] = apart(Z["every"][key], Z["anew"][key], ok); every.append([f"{key.replace('_', ', frame ')}", *cells(summary["lego"]["image"][key]["every"]), *cells(e), *cells(n)])
             when, f = key.split("_"); passes = L["kept"]["first_passes"] if when == "first" else L["kept"]["early_passes"][f] if when == "early" else L["kept"].get("passes", 64)
             rows.append([f"{dict(first='the first build', early='build 2 to 4', settled='after 80 frames')[when]}, frame {f}", passes, *cells(e), *cells(n), e["left_out"]])
         tb += "<h2>Lego: the image with the light kept against every point anew, beside what two askings differ by (256 samples, the same numbers of the camera)</h2>" + table(
             ["", "passes of the light that stands", "kept / anew: light", "pixels, %", "blocks of 8 x 8, %", "shown, dB", "largest block, shown range", "anew seed 1 / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block", "pixels left out (a value over 100 or not finite)"], rows)
+        if every:
+            tb += "<h2>Lego: which part of that is the share of the points: the light kept at every point, against every point anew</h2>" + table(
+                ["", "kept at every point / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block", "kept, a build's share (the default) / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block",
+                 "anew seed 1 / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block"], every)
         rows = []
         for key, f in (("as159_first_0", 0), ("as159_0", 0), ("as159_16", 16), ("as159_32", 32), ("first_0", 0), ("settled_0", 0), ("settled_16", 16), ("settled_32", 32)):
             y = ref[f]; on = y.sum(-1) > 1e-6; e = {}
             for arm in Z:
                 d = (shown(f64(Z[arm][key])) - shown(y)) ** 2; e[arm] = dict(model=float(-10 * np.log10(d[on].mean())), frame=float(-10 * np.log10(d.mean())))
             summary["lego"]["reference"][key] = e
-            rows.append([("8 x 4 samples as worklog 159B" if key.startswith("as159") else "256 samples") + (", the first build" if "first" in key else ", after 80 frames") + f", frame {f}", *(f"{e[arm]['model']:.2f} / {e[arm]['frame']:.2f}" for arm in ("kept", "anew", "anew1"))])
-        tb += "<h2>Lego against path tracing (Mitsuba, the reference of worklog 159B): PSNR of the shown image, pixels of the model / whole frame, dB</h2>" + table(["", *(ARMS[q] for q in ("kept", "anew", "anew1"))], rows)
+            rows.append([("8 x 4 samples as worklog 159B" if key.startswith("as159") else "256 samples") + (", the first build" if "first" in key else ", after 80 frames") + f", frame {f}", *(f"{e[arm]['model']:.2f} / {e[arm]['frame']:.2f}" for arm in Z)])
+        tb += "<h2>Lego against path tracing (Mitsuba, the reference of worklog 159B): PSNR of the shown image, pixels of the model / whole frame, dB</h2>" + table(["", *(NAMES[q] for q in Z)], rows)
         for i, (key, f, title) in enumerate((("first_0", 0, "the first build"), ("settled_16", 16, "after 80 frames in motion"))):
             y, k, n, n1 = ref[f], f64(Z["kept"][key]), f64(Z["anew"][key]), f64(Z["anew1"][key])
             panels(f"0{i + 1}_lego_frame_{f}_{key.split('_')[0]}.png", [(f"path traced (the reference of worklog 159B), frame {f}", shown(y), None), (f"ours, the lamp's light kept (the default), {title}, 256 samples", shown(k), None),
@@ -96,6 +105,23 @@ if T:
                          f"{(q['steps_first'] or {}).get('source', 0):.1f} / {(q['steps_last'] or {}).get('source', 0):.1f}", f"{(q['steps_first'] or {}).get('update', 0):.1f} / {(q['steps_last'] or {}).get('update', 0):.1f}"])
     tb += "<h2>Living Room 3: the frames after a thing that stood begins to move (640 x 360, the generator, no Reconstructor; from the edit to the idle device)</h2>" + table(
         ["thing", "samples", "arm", "begins as the .. thing of its run", "first frame, ms", "second", "frames 2 to 56, median", "frames 61 to 80, median", "passes of the light that stands: after frame 1 .. at the end", "source state: first / 80th build, ms", "relation: first / 80th, ms"], rows)
+    rows, even = [], {}
+    for name, r in T.items():                                           # the first frame against the frame of the arm that asks anew at the same moment, and from which frame on the light kept is ahead in sum
+        other = T.get(name.replace("kept", "anew"))
+        if r["arm"] != "kept" or other is None: continue
+        for thing, e in r["phases"].items():
+            o = other["phases"].get(thing, {})
+            if "first" not in e or "first" not in o: continue
+            ck, ca = np.cumsum(e["ms"]), np.cumsum(o["ms"]); ahead = np.flatnonzero(ck <= ca)
+            even[f"{thing}, {name}"] = q = dict(first_kept=e["first"], first_anew=o["first"], more=e["first"] - o["first"], anew_in_motion=float(np.median(o["ms"][1:])), ahead_from=int(ahead[0]) + 1 if len(ahead) else None,
+                                                sum_kept=float(ck[-1]), sum_anew=float(ca[-1]), source_first_kept=e["steps_1"].get("source"), source_first_anew=o["steps_1"].get("source"))
+            rows.append([thing, r["spp"], name.split("_")[1], f"{q['first_kept']:.1f}", f"{q['first_anew']:.1f}", f"{q['more']:+.1f}", f"{q['source_first_kept']:.1f} / {q['source_first_anew']:.1f}", f"{q['anew_in_motion']:.1f}",
+                         f"{q['first_kept'] / q['anew_in_motion']:.1f}", q["ahead_from"] or "never in 80", f"{q['sum_kept'] / 1e3:.2f} / {q['sum_anew'] / 1e3:.2f}"])
+    if rows:
+        tb += "<h2>Living Room 3: the first frame with the light kept against the frame that asks every point anew at the same moment (runs of the same order and samples)</h2>" + table(
+            ["thing", "samples", "order (A: sofa, table, lamp; B: table, sofa, lamp)", "first frame, kept, ms", "first frame, anew, ms", "kept costs more by, ms", "of it the source state: kept / anew, ms", "anew, a frame in motion (median of frames 2 to 80), ms",
+             "kept's first frame in frames of anew in motion", "kept is ahead in the sum of all frames from frame", "80 frames in sum, s: kept / anew"], rows)
+        summary["lr3_first_frame"] = even
     if stops:
         tb += "<h2>Living Room 3: where the renderer stops</h2>" + table(["thing that begins to move", "samples", "arm", "run", "what happens"], stops); summary["lr3_stops"] = stops
     summary["lr3_times"] = {f"{thing}, {spp} sample(s), {arm}": runs for (thing, spp, arm), runs in S.items()}; summary["lr3_runs"] = {k: dict(rest=r["rest"], memory=r.get("memory"), points_a_build=r["points_a_build"], points=r["points"]) for k, r in T.items()}
@@ -110,8 +136,9 @@ if T:
         np.atleast_1d(axes)[0].set_ylabel("ms a frame, 4 samples (logarithmic)"); np.atleast_1d(axes)[0].legend(fontsize=9)
         f = "03_lr3_frame_times_after_a_thing_begins_to_move.png"; fig.savefig(out / f, dpi=80, bbox_inches="tight"); plt.close(fig)
         figs.append((f, "Living Room 3: the time of every frame after the sofa, then the table, then the lamp begins to move (one run of each arm, order sofa, table, lamp; 4 samples)."))
-K = {arm: read(f"lr3_look_{arm}.json") for arm in ARMS if (O / f"lr3_look_{arm}.json").is_file()}
-if all(q in K for q in ARMS):
+THREE = ("kept", "anew", "anew1")
+K = {arm: read(f"lr3_look_{arm}.json") for arm in THREE if (O / f"lr3_look_{arm}.npz").is_file()}
+if all(q in K for q in THREE):
     Z = {arm: np.load(O / f"lr3_look_{arm}.npz") for arm in K}; src += [O / f"lr3_look_{arm}.npz" for arm in K]; rows = []; summary["lr3_image"] = {}
     if (O / "lr3_look_guarded.npz").is_file(): K["guarded"], Z["guarded"] = read("lr3_look_guarded.json"), np.load(O / "lr3_look_guarded.npz"); src.append(O / "lr3_look_guarded.npz")
     for arm in ("kept", "guarded"):
@@ -122,16 +149,17 @@ if all(q in K for q in ARMS):
             rows.append([thing + (" (the trial with a guard)" if arm == "guarded" else ""), k, summary["lr3_image"][f"{key}, {arm}"]["passes"], *cells(e), *cells(n)])
     tb += "<h2>Living Room 3: the image of these frames, the light kept against every point anew, beside what two askings differ by (256 samples, the same numbers of the camera)</h2>" + table(
         ["thing that began to move", "frame after it began", "passes of the light that stands", "kept / anew: light", "pixels, %", "blocks of 8 x 8, %", "shown, dB", "largest block, shown range", "anew seed 1 / anew: light", "pixels, %", "blocks, %", "shown, dB", "largest block"], rows)
-    for i, key in enumerate(("sofa_1", "table_1")):
-        if key not in Z["kept"].files: continue
-        k, n, n1 = f64(Z["kept"][key]), f64(Z["anew"][key]), f64(Z["anew1"][key]); thing = key.split("_")[0]
-        panels(f"0{4 + i}_lr3_first_frame_of_the_{thing}.png", [("every point anew (sky=None), 256 samples", shown(n), None), (f"the lamp's light kept (the default): the first frame after the {thing} began to move", shown(k), None),
+    for i, key in enumerate(("sofa_1", "table_1", "lamp_1")):
+        arm = "kept" if key in Z["kept"].files else "guarded" if "guarded" in Z and key in Z["guarded"].files else None
+        if arm is None: continue
+        k, n, n1 = f64(Z[arm][key]), f64(Z["anew"][key]), f64(Z["anew1"][key]); thing = key.split("_")[0]; what = "the lamp's light kept (the default)" if arm == "kept" else "kept, with a guard patched in from outside (a trial; the default stops here)"
+        panels(f"0{4 + i}_lr3_first_frame_of_the_{thing}{'' if arm == 'kept' else '_trial_with_a_guard'}.png", [("every point anew (sky=None), 256 samples", shown(n), None), (f"{what}: the first frame after the {thing} began to move", shown(k), None),
                ("kept - every point anew", shown(k) - shown(n), 1), ("every point anew with seed 1 - every point anew (what two askings differ by)", shown(n1) - shown(n), 1),
                ("kept - every point anew, ten times enlarged", 10 * (shown(k) - shown(n)), 1), ("seed 1 - every point anew, ten times enlarged", 10 * (shown(n1) - shown(n)), 1)], f"Living Room 3, the first frame after the {thing} began to move, 640 x 360. No path-traced image of these placements was made.", size=(17, 15.5))
     if (O / "lr3_look_kept_states.npz").is_file() and (O / "lr3_look_anew_states.npz").is_file():
         A, B = dict(np.load(O / "lr3_look_kept_states.npz")), np.load(O / "lr3_look_anew_states.npz"); src += [O / "lr3_look_kept_states.npz", O / "lr3_look_anew_states.npz"]; rows = []; summary["lr3_state"] = {}; trial = set()
         if (O / "lr3_look_guarded_states.npz").is_file():
-            G = np.load(O / "lr3_look_guarded_states.npz"); src.append(O / "lr3_look_guarded_states.npz"); trial = {q for q in G.files if q not in A}; A.update({q: G[q] for q in trial})
+            G = np.load(O / "lr3_look_guarded_states.npz"); src.append(O / "lr3_look_guarded_states.npz"); trial = {q for q in G.files if q not in A}; A.update({q: G[q] for q in G.files if q in trial})
         off = lambda x, y, on: float(100 * np.linalg.norm((x - y)[on]) / max(np.linalg.norm(y[on]), 1e-30))
         for key in [q for q in A if q not in ("stands", "sofa", "table")]:
             thing, k = key.split("_"); x, ys = f64(A[key]).sum(1), f64(B[key]); mean = ys.mean(0); lit = mean > 1e-4 * mean.max(); e = dict(passes=K["guarded" if key in trial else "kept"]["phases"][thing]["look"][k]["state_passes"], trial=key in trial)
