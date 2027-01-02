@@ -87,13 +87,16 @@ for s, rows in times.items():
         ["segments, rays (the launch)", "frame at 4 samples, ms", "frame at 1 sample, ms", "of it the step update, ms", "peak device memory, GB", "the relation with bits and segment ends, GB", "links", "entries"],
         [[f"{NAME.get(r['arm'], r['arm'])} ({r['launch']})", f"{r['ms_4']:.1f}", f"{r['ms_1']:.1f}", f"{r['steps_4'].get('update', 0.):.1f}", f"{r['gb']:.2f}", f"{r['relation_gb'] + r['masks_gb'] + r['spots_gb']:.2f}", f"{r['stats']['links']:,}", f"{r['stats']['entries']:,}"] if r.get("fits")
          else [f"{NAME.get(r['arm'], r['arm'])} ({r['launch']})", "does not fit", "", "", "", "", "", ""] for r in rows])
-for n in ("room_before.log", "room_now.log", "tests_samples.log", "tests_cluster_relation.log", "tests_others.log"):
-    if (O / n).is_file(): src.append(O / n); summary[n] = (O / n).read_text(encoding="utf8", errors="replace").splitlines()[-12:]
+for n in ("room_before.log", "room_now.log", "room_final.log", "tests_samples.log", "tests_cluster_relation.log", "tests_others.log", "tests_first_hit.log", "tests_links.log"):
+    if (O / n).is_file(): src.append(O / n); summary[n] = (O / n).read_text(encoding="utf8", errors="replace").splitlines()[-40:]
 pics = "".join(f'<figure><img src="{p}" alt="{q}"><figcaption>{q}</figcaption></figure>' for p, q in figs)
 (out / "index.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL174: sixteen fixed samples</title><style>{STYLE}</style></head><body><h1>WL174: the sixteen fixed samples of the relation against finer sets</h1>'
     f'<p>{a.date}, local RTX 5080, code {a.commit} (a worktree on Canonical CoFLO eba26ba3). A link is tested by 16 segments and a direction bin by 16 rays, without a random number. Here both numbers are arguments '
     f'(ClusterRelation(segments=, rays=)); the finer sets hold the sixteen. Every order is composed (16), so no generator is in the images; 256 samples, no Reconstructor; every arm is built anew at the state. The arms share every random number '
     f'but for the arm with seed 1. No arm has other patches than the default: there is no other partition to show. Numbers, conditions and limits: {LOG}.</p>{tb}{pics}</body></html>', encoding="utf-8")
 print_pdf(out / "index.html", out / "index.pdf")
-(out / "summary.json").write_text(json.dumps(dict(worklog=LOG, commit=a.commit, date=a.date, machine="local RTX 5080", states=summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+RULE = ("'16 is a visible defect' is rejected when the finer arm is not nearer to path tracing than 16 by more than the camera's noise-free seeds differ, in the whole image and in the regions lit through gaps "
+        "(results/coflo174/PROGRESS.md, 19:36 on 2027-01-02, before the first number). Verdict by it: each cell of states[..].gain[arm][region].nearer; the worklog's section 9 reads them: mixed")
+if (O / "tables.md").is_file(): src.append(O / "tables.md"); summary["tables.md"] = (O / "tables.md").read_text(encoding="utf8").splitlines()
+(out / "summary.json").write_text(json.dumps(dict(worklog=LOG, commit=a.commit, date=a.date, machine="local RTX 5080", rejection_condition=RULE, states=summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 (out / "manifest.json").write_text(json.dumps(dict(worklog=LOG, files={p.name: sha(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}, made_from={str(p).replace("\\", "/"): sha(p) for p in src}), indent=1)); print("OK")
