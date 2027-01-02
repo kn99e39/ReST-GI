@@ -24,6 +24,7 @@ elif scene == "lr3":
     import generators as G
 else:
     sys.path[1:1] = [E + "coflo162"]
+    os.environ.setdefault("COFLO158_GENERATOR", open(f"C:/Projects/ReST-GI/results/coflo162/three/{scene}.generator").read().strip()); os.environ.setdefault("COFLO158_DEVICE", ".85"); os.environ["THREE_SCENE"] = scene
     import three as T
 import numpy as np, torch
 assert os.path.abspath(coflo.__file__).lower().startswith(os.path.abspath(ROOT).lower()) and sys.modules["coflo"] is coflo
