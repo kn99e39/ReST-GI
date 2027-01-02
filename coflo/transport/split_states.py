@@ -240,6 +240,10 @@ class StateSplit:
         s = spatial ** 2
         return len(self.flat_patches) * s, len(self.full_patches) * self.carrier.NB * s * angular ** 2, *(len(p) * p.numbers(angular) * s for p in self.parts)
 
+    def held(self):
+        """The floats that an incident and an outgoing state hold together (worklog 156: "the numbers a build holds"): what a budget bounds (SplitResponse(budget=))."""
+        return 3 * (sum(self.sizes(*INCIDENT)) + sum(self.sizes(*OUTGOING)))
+
     def keeps(self, *states):
         """Whether states with these nodes (spatial, angular) may be kept from build to build, to answer or to add up what differs alone: the light that stands (Stood), its numbers from the chains. A state of the
         Dining Room takes gigabytes with all its patches as their responses say, and the device then has no room for more of them than a build needs; the ways without them give the same light."""
@@ -528,7 +532,7 @@ def mean_albedo(operator):
     return (operator.spectrum.to(torch.complex128)[:, 0].real.sum(1) * m_in).sum(1) / m_in.sum()
 
 
-def worth(carrier, patches, albedo, strayed, numbers, price):
+def worth(carrier, patches, albedo, strayed, numbers, price, holds=None):
     """[len(patches)] (long): which of several forms of a response each of these patches takes: the one at which
 
         (area of the patch / area of a nominal patch) x albedo x strayed  +  price x (numbers + HOLDS where it is more than the flux)
@@ -536,12 +540,14 @@ def worth(carrier, patches, albedo, strayed, numbers, price):
     is least. Of light that comes evenly from all sides the first term is what a patch sends in a wrong direction with that form, in units of what falls on a nominal patch (a square of the carrier's least patch size,
     the length by which its owner chose how finely light is resolved). So a direction is held where it puts right more than ``price`` of such a unit. The patch's own area and its material alone enter: no light, no
     pose, and nothing of the other surfaces.
-    strayed, numbers: of every form. On an analytic surface all patches take the form of the largest number that one of them asks for: its assembly joins patches that hold the same."""
+    strayed, numbers: of every form. On an analytic surface all patches take the form of the largest number that one of them asks for: its assembly joins patches that hold the same.
+    holds: another number than HOLDS (``within``: 0 where the memory alone is counted); None: HOLDS."""
     dev = carrier.device
     nominal = min(float(s.patch_size) for s in carrier.specs) ** 2
     strayed, numbers = (torch.as_tensor(v, dtype=DT, device=dev) for v in (strayed, numbers))
     wrong = (carrier.patch_area[patches].to(DT) / nominal * float(albedo))[:, None] * strayed[None]
-    pick = (wrong + float(price) * (numbers + HOLDS * (numbers > 1))[None]).argmin(1)
+    fee = HOLDS * (numbers > 1) if holds is None else float(holds) * (numbers > 1).to(DT)
+    pick = (wrong + float(price) * (numbers + fee)[None]).argmin(1)
     for i, spec in enumerate(carrier.specs):
         if spec.kind != "mesh":
             on = carrier.patch_surface[patches] == i
@@ -550,10 +556,131 @@ def worth(carrier, patches, albedo, strayed, numbers, price):
     return pick
 
 
+PAIR = 3 * (INCIDENT[0] ** 2 + OUTGOING[0] ** 2)    # the floats of an incident and an outgoing state for one number of a patch: its flux, or one direction of a surface's response
+
+
+class Rows:
+    """What the states hold beside the forms that ``within`` chooses, for its count: base [NP] bool: the patches that are flat when they hold no direction (the others are full then); shared [NP] bool: those that
+    hold their flux beside any direction (a diffuse response shares them); apart [NP] bool: the boundaries of domains whose numbers the states hold; fixed: the floats of these; full: the floats of a full patch."""
+
+    def __init__(self, base, shared, apart, fixed, full):
+        self.base, self.shared, self.apart, self.fixed, self.full = base, shared, apart, int(fixed), int(full)
+
+    def held(self, groups, picks):
+        """The floats of an incident and an outgoing state (StateSplit.held) when the patches of every group take these forms."""
+        lobed, plain = torch.zeros(len(self.base), dtype=torch.long, device=self.base.device), torch.zeros_like(self.base)
+        for (patches, _, _, numbers, _), pick in zip(groups, picks):
+            n = torch.as_tensor(numbers, dtype=torch.long, device=pick.device)[pick]
+            lobed.index_add_(0, patches, torch.where(n > 1, n, 0))
+            plain[patches[n == 1]] = True
+        some = lobed > 0
+        rows = int((lobed + (self.shared | plain))[some].sum()) + int((~some & self.base).sum())
+        return PAIR * rows + self.full * int((~some & ~self.base & ~self.apart).sum()) + self.fixed
+
+
+def within(carrier, budget, groups, rows, holds=None):
+    """(the forms of every group's patches, [len(patches)] long each; what was done, a dict): the forms that ``worth`` chooses at the least price at which an incident and an outgoing state hold no more than ``budget``
+    floats, and then, in the order in which a falling price would bring them, every further step of a patch to its next form that still fits. So the budget is never exceeded, and what is left of it is less than
+    the cheapest step that anybody could still take, or than the step of the next in line that did not fit.
+
+    groups: of every response that is not diffuse (patches, albedo, strayed, numbers, pinned): as ``worth`` takes them; pinned [len(patches)] long: the form of a patch that does not choose (the chain surfaces,
+    which hold their flux alone; those that hold everything), -1 elsewhere. They are counted as they are. rows: Rows. holds: as in ``worth``: what holding directions at all costs beside them, in directions. It is
+    a fit of frame time (HOLDS), no memory: with 0 the order is that of the memory alone.
+    The price is the same unknown for all patches, so the nominal area, which only scales it, does not matter. Patches of equal area and material change their form at the same price: the order among them, and
+    among all steps, is by the price at which a step would come (its gain in what strays by its cost in numbers, times the patch's area and albedo), and for equal ones by the index of the patch in the carrier.
+    An analytic surface is one chooser: its largest patch decides, as in ``worth``, and its step costs what all its patches hold. Only area, material and the order of the patches enter: no light, no pose."""
+    budget, fee = int(budget), HOLDS if holds is None else float(holds)
+
+    def at(price):
+        raw = [worth(carrier, patches, albedo, strayed, numbers, price, holds=holds) for patches, albedo, strayed, numbers, _ in groups]
+        picks = [torch.where(g[4] >= 0, g[4], pick) for g, pick in zip(groups, raw)]
+        return raw, picks, rows.held(groups, picks)
+    nominal = min(float(s.patch_size) for s in carrier.specs) ** 2
+    scales = [on_host(carrier.patch_area[patches].to(DT)) / nominal * float(albedo) for patches, albedo, *_ in groups]
+    high = 2 * max([float(s.max()) * max(strayed) for s, (_, _, strayed, _, _) in zip(scales, groups) if len(s)], default=0.) + 1e-300
+    raw, picks, held = at(high)
+    if held > budget:
+        raise ValueError(f"the states hold {held:,} floats with the flux alone on every patch that chooses: a budget of {budget:,} cannot be met")
+    low, free = 0., at(0.)
+    if free[2] <= budget:
+        high, (raw, picks, held) = 0., free
+    for _ in range(1100):                                                       # the least price that meets the budget, to the last bit: the count falls as the price rises
+        mid = .5 * (low + high)
+        if not low < mid < high:
+            break
+        got = at(mid)
+        if got[2] <= budget:
+            high, (raw, picks, held) = mid, got
+        else:
+            low = mid
+    # what is left: the steps that a lower price would bring, in its order
+    state = dict(lobed=np.zeros(carrier.NP, dtype=np.int64), plain=np.zeros(carrier.NP, dtype=np.int64))
+    base, shared, apart = (on_host(v) for v in (rows.base, rows.shared, rows.apart))
+    chosen, moves, units, least, wheres = [on_host(p).copy() for p in picks], [], [], None, [on_host(g[0]) for g in groups]
+    for g, ((patches, _, strayed, numbers, pinned), scale) in enumerate(zip(groups, scales)):
+        d, n, where, first = np.asarray(strayed, dtype=np.float64), np.asarray(numbers, dtype=np.int64), on_host(patches), on_host(raw[g])
+        m = n + fee * (n > 1)
+        np.add.at(state["lobed"], where, np.where(n[chosen[g]] > 1, n[chosen[g]], 0))
+        np.add.at(state["plain"], where, n[chosen[g]] == 1)
+        onward, slope = np.full(len(n), -1), np.zeros(len(n))                   # of every form: the next one that a falling price brings, and the price of it for a patch of scale one
+        for j in range(len(n)):
+            for k in range(j + 1, len(n)):
+                if m[k] > m[j] and d[k] < d[j] and (d[j] - d[k]) / (m[k] - m[j]) >= slope[j]:
+                    onward[j], slope[j] = k, (d[j] - d[k]) / (m[k] - m[j])
+        choosers, surface, loose = [], on_host(carrier.patch_surface[patches]), on_host(pinned) < 0
+        for i, spec in enumerate(carrier.specs):
+            on = np.flatnonzero(surface == i)
+            if not len(on) or not loose[on].any():
+                continue
+            if spec.kind == "mesh":
+                choosers += [(on[[a]], scale[on[a]], first[on[a]]) for a in np.flatnonzero(loose[on])]
+            else:
+                choosers.append((on[loose[on]], scale[on].max(), first[on[0]]))
+        for mine, size, j in choosers:
+            step, u = 0, len(units)
+            units.append((g, mine))
+            while onward[j] >= 0:
+                k = onward[j]
+                moves.append((size * slope[j], int(where[mine[0]]), step, u, int(j), int(k), PAIR * int(n[k] - n[j]) * len(mine)))
+                least = moves[-1][6] // len(mine) if least is None else min(least, moves[-1][6] // len(mine))
+                j, step = k, step + 1
+    left, dealt, refused = budget - held, [], 0
+    if moves and left >= least:
+        M = np.array([(a[0], a[1], a[2], a[3], a[6]) for a in moves])
+        stop = np.full(len(units), 1 << 30)
+        np.minimum.at(stop, M[:, 3].astype(np.int64), np.where(M[:, 4] > left, M[:, 2], 1 << 30).astype(np.int64))     # a step that cannot fit ends its patch
+        order = [i for i in np.lexsort((M[:, 2], M[:, 1], -M[:, 0])) if M[i, 2] < stop[int(M[i, 3])]]
+        ended = np.zeros(len(units), dtype=bool)
+
+        def floats(p):
+            return np.where(state["lobed"][p] > 0, PAIR * (state["lobed"][p] + (shared[p] | (state["plain"][p] > 0))), np.where(base[p], PAIR, np.where(apart[p], 0, rows.full))).sum()
+        for i in order:
+            price, _, step, u, j, k, _ = moves[i]
+            if ended[u]:
+                continue
+            g, mine = units[u]
+            n, p = groups[g][3], wheres[g][mine]
+            before = floats(p)
+            state["lobed"][p] += n[k] - (n[j] if n[j] > 1 else 0)
+            state["plain"][p] -= n[j] == 1
+            more = int(floats(p) - before)
+            if more <= left:
+                left, chosen[g][mine] = left - more, k
+                dealt.append((g, int(p[0]), len(p), int(n[j]), int(n[k]), float(price)))
+            else:
+                state["lobed"][p] -= n[k] - (n[j] if n[j] > 1 else 0)
+                state["plain"][p] += n[j] == 1
+                ended[u], refused = True, refused + 1
+            if left < least:
+                break
+    picks = [upload(c, torch.long) for c in chosen]
+    return picks, dict(budget=budget, holds=fee, price=high, at_price=held, counted=budget - left, dealt=dealt, refused=refused)
+
+
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None, every=None):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), price=None, unseen=None, every=None, budget=None, holds=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
@@ -563,13 +690,20 @@ class SplitResponse:
         unseen: [NP] bool, or None: patches whose state is never looked at, whatever the view (the surfaces on which the paths of a camera go on: DeltaChains.unread). With a price they hold the flux alone. What they send in
         a wrong direction shows only in what it lights, spread over all that lies there; and the light of the sources, which they mirror sharply, the chains carry. So does the boundary of a domain that is unseen and
         whose operator can say what it does with flux alone (``by_flux``: coflo.transport.domain_factor.CompiledDomain).
-        every: [NP] bool, or None: patches that hold every direction their response tells apart, whatever the price (for a comparison: worklog 165)."""
+        every: [NP] bool, or None: patches that hold every direction their response tells apart, whatever the price (for a comparison: worklog 165).
+        budget: the floats that an incident and an outgoing state may hold together (StateSplit.held: 4 bytes each; a build holds several such states, and what else it holds is not counted here). The price is
+        then not given but found: the least one at which the states hold no more, the same for all patches, and what is left is dealt out in the order of that price (``within``); ``price`` itself is only read as
+        "not None". ``unseen`` and ``every`` keep their patches as without a budget, and they are counted. ``budgeted``: what was found (price, held, left, dealt). ValueError where the flux alone is more.
+        holds: with a budget, what holding directions at all costs a patch beside them, in directions; None: HOLDS, a fit of frame time; 0: the memory alone decides the order."""
         car = self.carrier = carrier
+        if budget is None and holds is not None:
+            raise ValueError("holds is read with a budget alone")
+        priced = price is not None or budget is not None
         self.domains = [d for d in domains if getattr(d, "forms", ())]
         thin = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
         self._by_flux = []                                                      # (domain, its patches, its matrix on the flux at their nodes [1 or 3, outgoing nodes, incident nodes])
         for d in domains:
-            if price is not None and unseen is not None and hasattr(d, "by_flux") and not getattr(d, "forms", ()) and bool(unseen[d.patches].all()):
+            if priced and unseen is not None and hasattr(d, "by_flux") and not getattr(d, "forms", ()) and bool(unseen[d.patches].all()):
                 self._by_flux.append((d, d.patches, d.by_flux()))
                 thin[d.patches] = True
         self.spatial, self.tolerance = spatial, float(tolerance)
@@ -589,21 +723,47 @@ class SplitResponse:
         for g, patches in [*further, *((g, spatial.groups[g][0]) for g in used)]:
             needs[g][patches] = True
         self.forms = []                                                         # (group with a lobe, its operator as some patches hold it (coflo.transport.lobes), [NP] bool: these patches)
+
+        def shorter_forms(g, whole):
+            """(the forms of this group, the fewest numbers first and the whole response last; the patches that need it; its mean albedo; the flux alone among the forms)."""
+            forms = [(op, strayed) for op, strayed in shorter(rotation[g]) if op.numbers < whole.numbers] + [(whole, 0.)]
+            return forms, torch.nonzero(needs[g])[:, 0], mean_albedo(rotation[g]), next((k for k, (op, _) in enumerate(forms) if op.numbers == 1), None)
+        self.budgeted, ready = None, {}
+        if budget is not None:                                                  # one price for all groups: their forms first
+            ready = {g: shorter_forms(g, lobe(K, float(reduce))) for g, K in rotation.items() if bool(needs[g].any())}
+            asked = []
+            for forms, patches, albedo, few in ready.values():
+                pinned = torch.full((len(patches),), -1, dtype=torch.long, device=car.device)
+                if unseen is not None and few is not None:
+                    pinned = torch.where(unseen[patches], few, pinned)
+                if every is not None:
+                    pinned = torch.where(every[patches], len(forms) - 1, pinned)
+                asked.append((patches, float(albedo.mean()), [s for _, s in forms], [op.numbers for op, _ in forms], pinned))
+            held = [d for d in domains if getattr(d, "forms", ())]
+            apart = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
+            for d in held:
+                apart[d.patches] = True
+            rows = Rows((primary >= 0) | thin, torch.stack([apart & False, *(needs[g] for g in self.albedo)]).any(0), apart,
+                        3 * sum(len(d.patches) * (INCIDENT[0] ** 2 * form.numbers + OUTGOING[0] ** 2 * form.leaving) for d in held for form in d.forms),
+                        3 * car.NB * (INCIDENT[0] ** 2 * INCIDENT[1] ** 2 + OUTGOING[0] ** 2 * OUTGOING[1] ** 2))
+            picks, self.budgeted = within(car, budget, asked, rows, holds)
+            ready = {g: (*made, pick) for (g, made), pick in zip(ready.items(), picks)}
         for g, K in rotation.items():
             if not bool(needs[g].any()):
                 continue
-            whole = lobe(K, float(reduce))
-            if price is None:
-                self.forms.append((g, whole, needs[g]))
-                continue
-            forms = [(op, strayed) for op, strayed in shorter(K) if op.numbers < whole.numbers] + [(whole, 0.)]
-            patches, albedo = torch.nonzero(needs[g])[:, 0], mean_albedo(K)
-            pick = worth(car, patches, albedo.mean(), [s for _, s in forms], [op.numbers for op, _ in forms], price)
-            few = next((k for k, (op, _) in enumerate(forms) if op.numbers == 1), None)
-            if unseen is not None and few is not None:
-                pick = torch.where(unseen[patches], few, pick)
-            if every is not None:
-                pick = torch.where(every[patches], len(forms) - 1, pick)
+            if g in ready:
+                forms, patches, albedo, few, pick = ready[g]
+            else:
+                whole = lobe(K, float(reduce))
+                if price is None:
+                    self.forms.append((g, whole, needs[g]))
+                    continue
+                forms, patches, albedo, few = shorter_forms(g, whole)
+                pick = worth(car, patches, albedo.mean(), [s for _, s in forms], [op.numbers for op, _ in forms], price)
+                if unseen is not None and few is not None:
+                    pick = torch.where(unseen[patches], few, pick)
+                if every is not None:
+                    pick = torch.where(every[patches], len(forms) - 1, pick)
             for k, (op, _) in enumerate(forms):
                 on = torch.zeros_like(needs[g])
                 on[patches[pick == k]] = True
@@ -623,6 +783,10 @@ class SplitResponse:
         lists = len(parts)                                                      # (behind them those of the domains, to which no surface responds)
         parts += [(form, d.patches) for d in self.domains for form in d.forms]
         self.split = split = StateSplit(car, (primary >= 0) & ~lobed | thin, parts)
+        if self.budgeted is not None:
+            self.budgeted.update(held=split.held(), left=int(budget) - split.held())
+            if split.held() > int(budget):
+                raise RuntimeError(f"the states hold {split.held():,} floats, more than the budget of {int(budget):,}: the count of split_states.within is not that of the states")
         self._by_flux = [(d, run(on_host(split.row[patches])), M) for d, patches, M in self._by_flux]
         self._thin = thin if self._by_flux else None
         self.part_of, surfaces = split.part_of[:len(self.forms)], len(set(split.part_of[:lists]))        # of every form: the part of the state that holds its numbers
