@@ -51,9 +51,9 @@ A plain engineering threshold is accepted as well when it is stated: ReSTIR reje
 
 `coflo/transport/split_states.py` (`PRICE`, `HOLDS`, `worth`), `coflo/transport/lobes.py` (`STEPS`, `HATS`)
 
-- **Role.** On a glossy patch a state can hold the light by direction, or only its sum. Each patch takes the form for which *(its area / area of a nominal patch) x albedo x share of light sent in a wrong direction + price x (numbers held + 230)* is least. `price` says how much a wrong direction may cost; 230 is the fixed cost of a patch that holds directions, in numbers.
+- **Role.** On a glossy patch a state can hold the light by direction, or only its sum. Each patch takes the form for which *(its area / area of a nominal patch) x albedo x share of light sent in a wrong direction + price x (numbers held + 230)* is least; the 230 are charged only to a form that holds more than the flux. `price` says how much a wrong direction may cost; 230 is the fixed cost of a patch that holds directions, in numbers. The nominal patch is a square of the least patch size of the whole carrier, so that much of the other surfaces enters.
 - **How it was chosen.** 4e-5 on the Dining Room, from picture error against frame time (worklog 156); 230 from the frame times of four rules on the same scene. When it became the default LR3 had been looked at in part, BMW27 and the Spaceship not at all (156A).
-- **Can it be defended?** The form, yes: it is the Lagrangian form of rate-distortion optimisation, and it reads no light and no pose. The value, not as it stands. In LR3 the rounded edge of the sofa's armrest is 15.2 % too bright with 4e-5 and 0.4 % too dark with 2e-5, at 2.5 % more memory; the error of the whole picture hardly shows it (7.75 against 7.69 %; light scattered twice, development measurement of 2026-12-30, not in a worklog yet). There is a cause in the form as well: the error counts by the patch's area, so small patches may be far off, and silhouettes are made of small patches.
+- **Can it be defended?** The form, yes: it is the Lagrangian form of rate-distortion optimisation, and it reads no light and no pose. The value, not as it stands. In LR3 the rounded edge of the sofa's armrest is 15.2 % too bright with 4e-5 and 0.4 % too dark with 2e-5, at 2.5 % more memory; the error of the whole picture hardly shows it (7.75 against 7.69 %; light scattered twice, worklog 158A section 4). There is a cause in the form as well: the error counts by the patch's area, so small patches may be far off, and silhouettes are made of small patches.
 - **Cite.** Ortega and Ramchandran [5] for the trade by a Lagrange multiplier, and for finding it from a budget instead of by hand. Ng et al. [6] for keeping the largest terms of light in a basis. Lightcuts [1] if the value is turned into a bound on a visible error.
 - **Missing.** Values of a half and of twice on every scene, with the worst patch beside the mean. If the argument of [1] is wanted: how an error on a patch relates to an error in the picture. Its 2 % is a share of the pixel, ours is a share of what falls on a nominal patch.
 
@@ -139,7 +139,7 @@ Set by the scene's protocol: 0.25 in LR3, BMW27 and the Spaceship, 0.2 in Lego, 
 
 ### 3.10 Size of the Global generator
 
-`coflo/transport/generator.py`: tokens of 128 numbers, 3 rounds of messages, 16 channels, rank 24, 16 place modes, 10 octaves of the position
+`coflo/transport/generator.py` (defaults of `GlobalGenerator`): tokens of 128 numbers, 3 rounds of messages, 16 channels, rank 24, 16 place modes. Set by the training drivers and kept in each scene's weights, not a default of `coflo/` (there `octaves=0`, `by_place=False`): 10 octaves of the position, place modes by patch (`experiments/coflo140d/train.py`, `coflo140e/train.py`, `DEFAULTS`)
 
 - **Role.** What the learned part can express: rank and channels bound how much light can be told apart on its way through the common latent; octaves say how finely places are told apart.
 - **How it was chosen.** Taken over from the scalar ECRO recipe and worklog 139; ten octaves in 140A, where patches a thousandth of the scene apart had to be told apart.
@@ -149,7 +149,7 @@ Set by the scene's protocol: 0.25 in LR3, BMW27 and the Spaceship, 0.2 in Lego, 
 
 ### 3.11 Training
 
-`coflo/training/global_training.py`: Adam at 1e-3 falling to 1e-5, clip 10, `floor` 0.05 in the loss, `shares` (0.95, 8), loss divided by the prediction; 6,000 steps on 1,500 placements drawn from a range
+`coflo/training/global_training.py`: `floor` 0.05 in the loss (its default), the normalisers and `shares` as arguments. Set by the training drivers (`experiments/coflo140d/train.py`, `coflo140e/train.py`, `DEFAULTS`): Adam at 1e-3 falling to 1e-5, clip 10, `shares` (0.95, 8), loss divided by the prediction; 6,000 steps, 4 a record, on 1,500 placements drawn from a range
 
 - **Role.** `floor` keeps dark patches from dominating a relative loss. `shares`: every step compares the patches that hold 95 % of the light and an eighth of the others in turn, with the same mean loss. The range says how far objects move in the training.
 - **How it was chosen.** Schedule and floor from the scalar ECRO recipe; normaliser and shares in worklog 140A after trainings had collapsed; the ranges by hand for each scene (140B, 150).
@@ -181,7 +181,7 @@ Set by the scene's protocol: 0.25 in LR3, BMW27 and the Spaceship, 0.2 in Lego, 
 
 `coflo/transport/cluster_relation.py` (`COARSE`, `ClusterRelation(unseen=, coarse=)`), `coflo/transport/cluster_relation.cu` (`Rule.times`)
 
-- **Role.** One link stands for all light between two things as long as neither fills more than one direction bin of the other (section 5). Where the receiver is a chain surface (polished metal, glass), whose state no camera reads, it may be four bins. Fewer links are made again after an edit.
+- **Role.** One link stands for all light between two things as long as neither fills more than one direction bin of the other (section 5). Where the receiver is a chain surface (polished metal, glass), whose state no camera reads, both limits are four times as large: the receiver's bin and the sender's lobe. Beside it, a surface whose states hold no direction anywhere (3.15) counts as a sender without a lobe (`first_hit.py`, where the lobes of the scene are taken). Fewer links are made again after an edit.
 - **How it was chosen.** Worklog 158E, on the Spaceship: 1, 4 and 16 were measured. With 4 the image without noise differs from that with 1 by 95 dB, at 22.6 in place of 23.9 ms a frame; with 16 by 62 dB, and .1 % of the light is lost, at 22.2 ms. Worklog 165, among pillars (12 and 18 % of the light scattered twice): 4 against 1 changes the image without noise by 0.1 % (67 dB), and a frame from 24.0 to 22.5 ms.
 - **Can it be defended?** The direction, yes: such a patch holds no direction (3.15), so the bin, which gives the limit elsewhere, says nothing about it. The value, no: four does not follow from anything, and it takes away what makes the rule of section 5 strong, that its angle is not set by hand. In the Spaceship 1.4 % of the light is scattered twice and more, and this is the light that the links carry, so the image could hardly show an error.
 - **Cite.** Barnes and Hut [12] for an opening angle as a parameter that trades error for time.
