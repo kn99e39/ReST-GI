@@ -77,8 +77,9 @@ try:
         row.update(links=rel.held, links_standing=rel.stood, entries=rel.count)
         if pairs == "sparse":
             row.update(places=g.F.places, places_standing=g.F.stood)
-        else:
-            row["filled"] = int((g.F != 0).sum())
+        else:                                                           # (row by row: (F != 0).sum() makes P x P numbers of 64 bits, 2.35 GiB for BMW27, and that, not the renderer, ran out of memory at 01:02)
+            stage = "counting the filled places (the script's own)"
+            row["filled"] = sum(int(torch.count_nonzero(g.F[i:i + 1024])) for i in range(0, P, 1024))
         json.dump(rows, open(out, "w"), indent=1)
         stage = "the products"
         before, torch.backends.cuda.matmul.allow_tf32 = torch.backends.cuda.matmul.allow_tf32, True          # (as KeptFactors asks for the tokens)

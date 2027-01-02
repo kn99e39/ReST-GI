@@ -1,5 +1,5 @@
 """report178.py --out evaluation/178 --commit abc: worklog 178: the tables, the figures and the reviewer package: the relation's pair table dense against sparse. Reads C:/Projects/ReST-GI/results/coflo178
-(probe_lr3.json, frames_<scene>.json and frames_<scene>_<arm>.npz of frames.py, tables_bmw27.json of tables.py). The arms have the same patches: no partition is drawn."""
+(probe_lr3.json, frames_<scene>.json and frames_<scene>_<arm>.npz of frames.py, tables_bmw27.json and tables_lr3.json of tables.py). The arms have the same patches: no partition is drawn."""
 import argparse, hashlib, json, sys
 from pathlib import Path
 import numpy as np
@@ -101,26 +101,36 @@ if rest:
     tb += ("<h2>Against path tracing at rest: error of the image in debiased blocks, % +- standard error (two halves of 64 samples); light, %</h2>"
            + table(["scene", *(f"error: {w}" for w in WAYS), "light: dense", "light: sparse"], rest))
 
-# ---------------------------------------------------------------------------------------------------- the tables alone in BMW27's renderer (tables.py): the place that both arms reach
-if (O / "tables_bmw27.json").is_file():
-    rows = sorted(json.loads((O / "tables_bmw27.json").read_text()), key=lambda r: (r["pairs"], r["run"])); src.append(O / "tables_bmw27.json")
-    d, sp = ([r for r in rows if r["pairs"] == w and r["fits"] and "edits" in r] for w in ("dense", "sparse"))
-    e = summary["bmw27_tables"] = dict(rows=rows)
+# ---------------------------------------------------------------------------------------------------- the tables alone in a renderer (tables.py): BMW27, where the dense arm of a whole build runs out of memory, and
+# Living Room 3 as a check with a known answer (the whole frame's peak falls by 0.330 GiB there)
+for s in ("bmw27", "lr3"):
+    if not (O / f"tables_{s}.json").is_file():
+        continue
+    rows = sorted(json.loads((O / f"tables_{s}.json").read_text()), key=lambda r: (r["pairs"], r["run"])); src.append(O / f"tables_{s}.json")
+    d, sp = ([r for r in rows if r["pairs"] == w and "edits" in r] for w in ("dense", "sparse"))          # (a row has its levels once the edits were measured, whatever came after)
+    e = summary[f"{s}_tables"] = dict(rows=rows)
     if d and sp:
         P = d[0]["patches"]
         e.update(dense_tables_gib=8 * P * P / GIB, fall_held_at_rest_gib=d[0]["rest"]["rise_gib"] - sp[0]["rest"]["rise_gib"], fall_peak_at_rest_gib=d[0]["rest"]["peak_rise_gib"] - sp[0]["rest"]["peak_rise_gib"],
                  fall_held_through_edits_gib=d[0]["edits"]["rise_gib"] - sp[0]["edits"]["rise_gib"], fall_peak_through_edits_gib=d[0]["edits"]["peak_rise_gib"] - sp[0]["edits"]["peak_rise_gib"],
                  sparse_gib=sp[0]["tables_mb"] * 1e6 / GIB)
-    three = lambda f: [f(r) if r["fits"] and "edits" in r else f"out of memory at: {r.get('failed_at')}" for r in rows]
-    tb += (f"<h2>BMW27 with its generator: what the tables alone add to the device memory of the renderer, GiB (the relation brought up to date and the generator's geometry asked, nothing else of a build; the car at rest and through "
-           f"twelve edits). The dense arm of a whole build runs out of memory: this is the place that both arms reach</h2>"
+    def three(f):
+        cells = []
+        for r in rows:
+            try:
+                cells.append(f(r))
+            except KeyError:
+                cells.append(f"out of memory at: {r.get('failed_at')}" if not r["fits"] else "-")
+        return cells
+    tb += (f"<h2>{TITLE[s]} with its generator: what the tables alone add to the device memory of the renderer, GiB (the relation brought up to date and the generator's geometry asked, nothing else of a build; at rest and through "
+           f"twelve edits)." + (" The dense arm of a whole build runs out of memory: this is the place that both arms reach" if s == "bmw27" else " A check: the peak of whole frames falls by as much (the table of the memory above)") + "</h2>"
            + table(["", *(r["arm"] for r in rows)], [
                ["allocated before the tables (renderer made, relation up to date)", *(f"{r.get('base_gib', float('nan')):.3f}" for r in rows)],
                ["at rest: allocated more with the tables; the peak above the level before", *three(lambda r: f"{r['rest']['rise_gib']:.3f}; {r['rest']['peak_rise_gib']:.3f}")],
                ["after twelve edits: allocated more; the peak above the level before", *three(lambda r: f"{r['edits']['rise_gib']:.3f}; {r['edits']['peak_rise_gib']:.3f}")],
                ["what the tables or the sparse form hold, MB", *three(lambda r: f"{r['tables_mb']:,.1f}")],
                ["places: filled in the table / held sparse; of them of standing links", *three(lambda r: f"{r['filled']:,} of {r['patches'] ** 2:,} ({100 * r['filled'] / r['patches'] ** 2:.2f} %)" if "filled" in r else f"{r['places']:,}; {r['places_standing']:,}")],
-               ["one product F @ x of 128 columns / the generator's tokens / filling at an update, ms", *three(lambda r: f"{r['product_ms']:.2f} / {r['tokens_ms']:.2f} / {r['shares_ms']:.2f}" if "shares_ms" in r else "-")]]))
+               ["one product F @ x of 128 columns / the generator's tokens / filling at an update, ms", *three(lambda r: f"{r['product_ms']:.2f} / {r['tokens_ms']:.2f} / {r['shares_ms']:.2f}")]]))
     if d and sp:
         tb += (f"<p>The two dense tables are {e['dense_tables_gib']:.3f} GiB. The peak above the level before the tables falls by {e['fall_peak_through_edits_gib']:.3f} GiB with the sparse form (through twelve edits; at rest "
                f"{e['fall_peak_at_rest_gib']:.3f}); what is held falls by {e['fall_held_through_edits_gib']:.3f} GiB. The sparse form itself holds {e['sparse_gib']:.3f} GiB.</p>")
@@ -212,10 +222,10 @@ if images:
            + table(["", "sparse - dense", "dense - dense (two processes)", "sparse - sparse (two processes)", "sparse - control", "control - dense", "brightest pixel", "PSNR against path tracing, dB"], images))
 pics = "".join(f'<figure><img src="{p}" alt="{q}"><figcaption>{q}</figcaption></figure>' for p, q in figs)
 (out / "index.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL178: sparse pair tables</title><style>{STYLE}</style></head><body><h1>WL178: the relation\'s pair tables held sparse, never built dense</h1>'
-    f'<p>2027-01-02, local RTX 5080, code {a.commit}. With a generator the relation among the patches holds the share of every patch\'s directions that every other one fills in two tables of P x P numbers. '
+    f'<p>2027-01-02 and 01-03, local RTX 5080, code {a.commit}. With a generator the relation among the patches holds the share of every patch\'s directions that every other one fills in two tables of P x P numbers. '
     f'ClusterRelation(pairs="sparse") (in the renderer: clusters=dict(pairs="sparse")) holds the places that something fills alone, six bytes each, filled from the links without ever making a table; the default is unchanged. '
     f'Below: what that changes in memory, in the time of a frame and in the image. The control arm has the dense tables and makes the three products in full float32, as the sparse form does: what it differs by from the default is '
     f'the rounding of the tensor cores, not the storage. Numbers, conditions, the rejection condition and limits: {a.log}.</p>{tb}{pics}</body></html>', encoding="utf-8")
 print_pdf(out / "index.html", out / "index.pdf")
-(out / "summary.json").write_text(json.dumps(dict(worklog=a.log, commit=a.commit, date="2027-01-02", machine="local RTX 5080", scenes=summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+(out / "summary.json").write_text(json.dumps(dict(worklog=a.log, commit=a.commit, date="2027-01-02 to 2027-01-03", machine="local RTX 5080", scenes=summary), indent=1)); sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 (out / "manifest.json").write_text(json.dumps(dict(worklog=a.log, files={p.name: sha(p) for p in sorted(out.iterdir()) if p.name != "manifest.json"}, made_from={str(p).replace("\\", "/"): sha(p) for p in src}), indent=1)); print("OK")

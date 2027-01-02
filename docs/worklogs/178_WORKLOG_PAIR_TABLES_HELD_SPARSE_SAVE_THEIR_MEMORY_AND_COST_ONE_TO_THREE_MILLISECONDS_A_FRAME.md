@@ -2,7 +2,7 @@
 
 Append-only record. Item A2 of the owner's directive (`evaluation/164/sources/00_directive.txt`) and of worklog 164 (section 5, "A2 No dense relation matrix"; section 9, row A2; section 10, "non-zero share of F; storage without the matrix"). The owner classifies.
 
-- Date: 2027-01-02, 19:28, to 2027-01-03, @@END@@ (clock of the PC). Machine: the local PC only (RTX 5080 16 GB, driver 610.88, Windows 11), environment `external/8dna26/.venv-cu128` (torch 2.8.0+cu128, Mitsuba 3.5.1, Dr.Jit 0.4.6); one GPU program at a time through `results/coflo150a/gpu.sh` (five agents of the optimisation session shared the lock), each under a bound of 30 GB on its host memory and of 0.85 of the card on torch's device memory: 13.5 GiB (2^30 bytes; the "13.6 GB" of the task).
+- Date: 2027-01-02, 19:28, to 2027-01-03, 01:45 (clock of the PC). Machine: the local PC only (RTX 5080 16 GB, driver 610.88, Windows 11), environment `external/8dna26/.venv-cu128` (torch 2.8.0+cu128, Mitsuba 3.5.1, Dr.Jit 0.4.6); one GPU program at a time through `results/coflo150a/gpu.sh` (five agents of the optimisation session shared the lock), each under a bound of 30 GB on its host memory and of 0.85 of the card on torch's device memory: 13.5 GiB (2^30 bytes; the "13.6 GB" of the task).
 - **What kind of progress this is: Runtime Optimization (memory).** The formulation, the states, the estimator and the values of F are what they were. The selective update of the learned Global factors is not touched: its rule and its tolerance are the same, and section 6 reports what it did in each arm, apart from the times.
 - **No default changes.** `ClusterRelation(pairs="dense")` is the default and makes the two tables with the kernels that made them before. The new behaviour is behind `pairs="sparse"` (in the renderer: `FirstHitRenderer(clusters=dict(pairs="sparse"))`).
 - Code: branch `worktree-wf_ff805404-069-1` (a worktree on `Canonical_CoFLO` `eba26ba3`; it continues the branch `worktree-wf_631177d4-bb4-2` of the first three attempts), commits `6a0cce28` (the form, tests, scripts), `a006aca2` (the repair of section 7), `59054287` (scripts) and the commit that brings this worklog. Evaluation: `evaluation/178/`. Scripts: `experiments/coflo178/`. Raw data: `C:/Projects/ReST-GI/results/coflo178/` (not tracked).
@@ -72,15 +72,33 @@ The renderer as it is by default but for the price, weights `results/coflo140d/b
 
 - **With the car moving BMW27 does not stay below 13.5 GiB, with or without the tables.** With the sparse form it gets through what the dense arm cannot do at all on this card: the builds at rest and an image at rest, whose error against path tracing (1.87 +- 0.13 %) is the one that `results/bmw_memory` reports for its lean runs.
 - **What is largest at the failure of the sparse arm** (6e-5; tensors reached from the renderer, MB): `factors.full` 1,167 (the learned factor a of the 5,937 patches that hold directions, float32), `factors.c` 1,091, `points._tables[0]` 828, the relation's `_stood_spots` 318, `points.standing.sum.flat` 272, `state.readout.response._weighs[0].product` 244, `state.readout.lobes[0].weigh.product` 203, `clusters.seen` 189, `state.readout.response.matrix` and `._uneven` 174 each, `points._kept.held['start']` and `['along']` 158 each, the relation's `hits_stood` and `hits` 145 each. In the dense arm the two tables stand above all of these with 1,261 each. None of the others was touched: they belong to the other session's work on BMW27's memory.
-- **R1 cannot be read off BMW27**: the dense arm has no peak to compare. What can be said: at the builds at rest the dense arm had 13.25 GiB allocated at most before it failed and the sparse arm peaked at 12.39, so the fall is at least 0.86 GiB; by what is held it is 2.349 - 0.182 = 2.167 GiB. Where both arms fit, that arithmetic was measured (section 6: Living Room 3, fall 0.330 GiB, tables 0.381, sparse form 0.062).
+- **The peak of a whole frame cannot be compared on BMW27**: the dense arm has none. At the builds at rest the dense arm had 13.25 GiB allocated at most before it failed and the sparse arm peaked at 12.39, which bounds the fall from below by 0.86 GiB and says no more. The tables were therefore measured by themselves in the same renderer, in a place that both arms reach (next).
 
-@@TABLES@@
+### The tables alone in BMW27's renderer (`tables.py`; `results/coflo178/tables_bmw27.json`, and `tables_lr3.json` as a check with a known answer)
+
+The renderer is made as above. Then nothing of a build is done but what the tables need: the relation is brought up to date (`LinkCoupling.update`) and the generator's geometry is asked (`patch_geometry`, which asks `shares`), at rest and then through twelve edits (the car goes on by two centimetres each time). The level before is torch's allocated memory with the renderer made and the relation up to date; the peak is the largest allocation since. One process an arm. GiB.
+
+| | BMW27 dense | BMW27 sparse | **fall** | Living Room 3 dense | Living Room 3 sparse | fall |
+| --- | --- | --- | --- | --- | --- | --- |
+| allocated before the tables | 8.492 | 8.492 | | 4.886 | 4.886 | |
+| at rest: held more / the peak above the level before | 2.364 / 2.432 | 0.197 / 0.265 | 2.167 / **2.167** | 0.388 / 0.415 | 0.057 / 0.084 | 0.331 / 0.331 |
+| through twelve edits: held more / the peak above the level before | 2.826 / 3.243 | 0.634 / 1.077 | 2.192 / **2.166** | 0.531 / 0.717 | 0.212 / 0.386 | 0.319 / 0.331 |
+| the highest level reached | 11.735 | 9.569 | | 5.603 | 5.272 | |
+| what the tables or the sparse form hold | 2.349 | 0.182 at rest, 0.222 with the car moved | | 0.381 | 0.062 | |
+| places filled in the table / held sparse (of them of standing links), car moved | 30,256,291 of 315,311,049 (9.60 %) | 34,344,706 (14,735,061) | | 8,624,260 (16.9 %) | 10,369,082 (7,374,062) | |
+| one product F @ x, 128 columns / the generator's tokens / filling at an update, ms | 1.79 / 6.11 / 4.72 | 3.80 / 11.99 / 3.26 | | 0.30 / 1.24 / 0.80 | 1.29 / 4.29 / 0.87 | |
+
+- **On BMW27 the peak falls by 2.166 GiB with the car moving (2.167 at rest). The tables are 2.349 GiB.** The fall is what the tables hold less what the sparse form holds (0.182 GiB at rest), to the megabyte at rest: no table and nothing else of size P^2 is made on the way.
+- The check holds: in Living Room 3 the tables alone give a fall of 0.331 GiB, and whole frames gave 0.330 (section 6).
+- "Held more" after the edits contains what the relation's own update allocates once a shape moves (0.42 to 0.46 GiB on BMW27, the same in both arms); it is not of the tables.
+- **The time at BMW27's size** (the parts by themselves; no frame can be timed there): the three products cost 11.99 ms in place of 6.11, and filling costs 3.26 ms in place of 4.72 (the dense way copies 1.26 GB at every update). Together 4.4 ms more an update.
+- The first run of the dense arm (01:02) gave its levels and then ran out of memory in the script's own count of the filled places (`(F != 0).sum()` makes P^2 numbers of 64 bits, 2.35 GiB); the count now goes row by row and the arm was run again (01:24): the levels are the same to the megabyte (the peak 11.735 both times; "held more" after the edits 2.786 the first time and 2.826 the second). The first rows: `results/coflo178/first/tables_bmw27_0102_dense_without_its_count.json`.
 
 ## 6. Living Room 3, the Spaceship among pillars, the Dining Room: time, memory, image (`frames.py`; `results/coflo178/frames_lr3.json`, `frames_pillars.json`, `frames_dining.json` and the images `frames_<scene>_<arm>.npz`)
 
 The renderer as it is by default with the scene's generator and no Reconstructor. Scenes, carriers and weights as the worklogs 163, 165 and 166 load them, all on the partition in force: Living Room 3 (`scene_lr3_shelf.xml`, `results/coflo140d/shelf`, 7,152 patches; the sofa goes back by a centimetre a frame and returns after twelve), the Spaceship among pillars (`experiments/coflo162/three.py`, generator `results/coflo140e/trained/pillars_many_1.pt`, 8,228 patches; the ship on its path of 48 placements), the Dining Room (`experiments/coflo152/dining.py`, generator `results/coflo141b/dining_nofit_1/generator.pt`, 4,107 patches, which is the count behind the 0.135 GB of worklog 164; its five groups go to and fro, 48 arrangements). Every frame is an edit.
 
-Three arms, each in a process of its own, several of them one after the other under one hold of the GPU lock: **dense** (the default), **sparse**, and a **control** that has the dense tables but makes the three products in full float32, as the sparse form does. The dense product goes through the tensor cores, whose factors have ten bits; what the control differs by from the default is that rounding and not the storage. Dense and sparse ran twice; the number in brackets beside a difference is the larger of what the two runs of one arm differ by.
+Three arms, each in a process of its own, several of them one after the other under one hold of the GPU lock: **dense** (the default), **sparse**, and a **control** that has the dense tables but makes the three products in full float32, as the sparse form does. The dense product goes through the tensor cores, whose factors have ten bits; what the control differs by from the default is that rounding and not the storage. Dense and sparse ran twice (among the pillars four times: see below); a difference is that of the means of the runs, and the number in brackets beside it is the largest of what the runs of one arm differ by.
 
 **Why one arm a process.** The first launch ran four arms in one process. What a renderer leaves behind there made the frames of the next arm 8 ms slower (dense 25.6 ms as the first arm, 33.5 as the third) and added 2.5 GiB to its peak (`frames_lr3_one_process.json`, kept as evidence; none of its times or peaks is used).
 
@@ -88,25 +106,25 @@ Three arms, each in a process of its own, several of them one after the other un
 
 | | Living Room 3 | Spaceship among pillars | Dining Room |
 | --- | --- | --- | --- |
-| 4 samples, ms: dense (two runs) | 25.49 / 25.51 | 24.10 / 22.66 | 13.63 / 13.73 |
-| .. sparse (two runs) | 28.52 / 28.62 | 24.96 / 25.01 | 15.48 / 15.44 |
+| 4 samples, ms: dense (the runs) | 25.49 / 25.51 | 24.10 / 22.66 / 22.73 / 22.77 | 13.63 / 13.73 |
+| .. sparse (the runs) | 28.52 / 28.62 | 24.96 / 25.01 / 24.97 / 25.76 | 15.48 / 15.44 |
 | .. control | 25.84 | 23.36 | 13.74 |
-| **sparse - dense** (two runs of one arm differ by) | **+3.07** (0.10) | +1.61 (1.44) | **+1.78** (0.09) |
-| control - dense | +0.33 (0.02) | -0.02 (1.44) | +0.06 (0.09) |
-| 1 sample, ms: dense | 24.25 / 24.26 | 23.09 / 20.80 | 12.87 / 13.01 |
-| .. sparse | 27.27 / 27.31 | 23.45 / 23.39 | 14.09 / 14.16 |
+| **sparse - dense** (runs of one arm differ by) | **+3.07** (0.10) | **+2.11** (1.44) | **+1.78** (0.09) |
+| control - dense | +0.33 (0.02) | +0.30 (1.44) | +0.06 (0.09) |
+| 1 sample, ms: dense | 24.25 / 24.26 | 23.09 / 20.80 / 20.96 / 20.95 | 12.87 / 13.01 |
+| .. sparse | 27.27 / 27.31 | 23.45 / 23.39 / 23.22 / 24.23 | 14.09 / 14.16 |
 | .. control | 24.56 | 21.31 | 12.92 |
-| **sparse - dense** (runs) | **+3.04** (0.04) | +1.47 (2.30) | **+1.19** (0.13) |
-| the steps of an update one after the other, sum, ms: dense / sparse | 23.33, 23.44 / 26.08, 25.86 | 20.23, 20.01 / 22.00, 21.78 | 11.92, 11.98 / 13.45, 13.31 |
-| .. sparse - dense (runs) | +2.58 (0.22) | +1.77 (0.22) | +1.43 (0.14) |
-| the generator's tokens by themselves (three products), ms: dense / sparse / control | 1.24, 1.25 / 4.21, 4.25 / 1.56 | 1.62, 1.60 / 3.79, 3.77 / 2.01 | 0.75, 0.75 / 2.40, 2.39 / 0.80 |
-| .. sparse - dense (runs) | +2.98 (0.04) | +2.18 (0.03) | +1.64 (0.01) |
+| **sparse - dense** (runs) | **+3.04** (0.04) | **+2.12** (2.30) | **+1.19** (0.13) |
+| the steps of an update one after the other, sum, ms: dense / sparse | 23.33, 23.44 / 26.08, 25.86 | 20.23, 20.01, 19.79, 19.83 / 22.00, 21.78, 21.84, 22.06 | 11.92, 11.98 / 13.45, 13.31 |
+| .. sparse - dense (runs) | +2.58 (0.22) | +1.95 (0.45) | +1.43 (0.14) |
+| the generator's tokens by themselves (three products), ms: dense / sparse / control | 1.24, 1.25 / 4.21, 4.25 / 1.56 | 1.62, 1.60, 1.60, 1.61 / 3.79, 3.77, 3.75, 3.81 / 2.01 | 0.75, 0.75 / 2.40, 2.39 / 0.80 |
+| .. sparse - dense (runs) | +2.98 (0.04) | +2.18 (0.06) | +1.64 (0.01) |
 | one product F @ x, 128 columns, ms: dense / sparse | 0.30 / 1.26 | 0.39 / 1.15 | 0.13 / 0.69 |
 | filling at an update, ms: dense / sparse | 0.80 / 0.90 | 1.09 / 1.07 | 0.30 / 0.49 |
 
 - **The sparse form makes a frame slower in all three scenes**, by what the three products cost more. Living Room 3: 3.07 ms at 4 samples and 3.04 at 1, thirty times what two runs differ by. Dining Room: 1.78 and 1.19 ms.
-- **Among the pillars the frame itself does not show it.** The two dense runs differ by 1.44 ms at 4 samples and by 2.30 at 1 (the ship's 48 placements cost between 22 and 31 ms a frame, and the first process of the launch was the slowest), and the sparse arm is 1.61 and 1.47 ms above their mean. The parts measured by themselves do show it: the tokens cost 2.18 ms more (runs 0.03), the steps of an update one after the other 1.77 (0.22).
-- The control says how much of this the tensor cores earn for the dense tables: 0.33 ms a frame in Living Room 3, nothing that can be told in the other two. The rest is the scattered reading of the sparse product (section 4).
+- **Among the pillars two runs did not show it, four do.** In the first launch (00:40) the two dense runs differed by 1.44 ms at 4 samples and by 2.30 at 1, as much as sparse differed from their mean (+1.61, +1.47): the first process of that launch, a dense one, was the slow one (24.10 ms; the ship's 48 placements cost between 22 and 31 ms a frame). Two more runs of each arm were therefore made (01:26, a sparse one first). The other three dense runs lie within 0.11 ms of each other (22.66 to 22.77), the four sparse ones within 0.80 (24.96 to 25.76), and every sparse run is slower than every dense one, at 4 samples by 0.86 ms at least and at 1 sample by 0.13 at least. The means differ by 2.11 and 2.12 ms. The parts measured by themselves agree: the tokens cost 2.18 ms more (runs 0.06), the steps of an update one after the other 1.95 (0.45). All eight runs are in the table; none is left out of a mean.
+- The control says how much of this the tensor cores earn for the dense tables: 0.33 ms a frame in Living Room 3, nothing that can be told in the other two (0.30 among the pillars is within what the dense runs differ by). The rest is the scattered reading of the sparse product (section 4).
 - Filling is not where the time goes: the sparse form fills in 0.1 to 0.2 ms more than the dense one in two scenes and in the same time among the pillars.
 
 ### Memory: the peak of torch's device memory over the whole run of an arm (renderer made, builds at rest, images, frames at 4 and 1 samples), GiB
@@ -115,8 +133,8 @@ Three arms, each in a process of its own, several of them one after the other un
 | --- | --- | --- | --- |
 | the two dense tables (8 P^2 bytes) | 0.381 | 0.504 | 0.126 |
 | the sparse form; its places (as a share of P^2; a pair can stand twice) | 0.062; 10,369,082 (20.3 %) | 0.066; 10,337,382 (15.3 %) | 0.035; 5,858,332 (34.7 %) |
-| peak allocated: dense (two runs) | 8.295 / 8.295 | 7.080 / 7.084 | 5.085 / 5.085 |
-| .. sparse (two runs) | 7.965 / 7.965 | 6.645 / 6.640 | 4.996 / 4.996 |
+| peak allocated: dense (the runs) | 8.295 / 8.295 | 7.080 / 7.084 / 7.082 / 7.082 | 5.085 / 5.085 |
+| .. sparse (the runs) | 7.965 / 7.965 | 6.645 / 6.640 / 6.645 / 6.644 | 4.996 / 4.996 |
 | **sparse - dense** (runs) | **-0.330** (0.000) | **-0.439** (0.005) | **-0.088** (0.000) |
 | the tables less the sparse form | 0.319 | 0.438 | 0.091 |
 | peak reserved: dense / sparse | 10.80 / 10.39, 10.35 | 9.05 / 8.79 | 6.78 / 6.73 |
@@ -144,12 +162,12 @@ Three arms, each in a process of its own, several of them one after the other un
 
 ### Selective update of the learned Global factors (apart from the runtime): patches whose factors c and a an edit made again, mean of 20 builds; the rule and its tolerance (0.1) are untouched
 
-| | dense (two runs) | sparse (two runs) | control |
+| | dense (the runs) | sparse (the runs) | control |
 | --- | --- | --- | --- |
 | Living Room 3, of 7,152: made again at a build | 156.15 / 156.15 | 156.05 / 156.05 | 156.05 |
 | .. mean distance of the kept ones, % | 1.135 / 1.135 | 1.136 / 1.136 | 1.136 |
-| Spaceship among pillars, of 8,228 | 783.1 / 783.1 | 783.1 / 783.1 | 783.15 |
-| .. mean distance, % | 2.809 / 2.809 | 2.807 / 2.807 | 2.805 |
+| Spaceship among pillars, of 8,228 | 783.1 in all four | 783.1 / 783.1 / 783.15 / 783.05 | 783.15 |
+| .. mean distance, % | 2.809 in all four | 2.807 / 2.807 / 2.806 / 2.809 | 2.805 |
 | Dining Room, of 4,107 | 213.3 / 213.3 | 213.2 / 213.25 | 213.25 |
 | .. mean distance, % | 0.533 / 0.533 | 0.538 / 0.537 | 0.535 |
 
@@ -160,16 +178,23 @@ The sparse form keeps the same factors as the dense tables: the counts differ by
 - **The defect.** The first launch of Living Room 3 with one arm a process (20:40) gave sparse - dense = 2.2e-3 in relative L2 (largest 0.019 of 1.32), two hundred times the 8e-6 of the control against dense in the same launch: so not the tensor cores' rounding. The learned factors differed too: 154.65 patches made again at a build against 156.15, and a mean distance of the kept ones of 1.59 % against 1.13 %. Cause, by reading the code: at the first edit the places of the moving part grow about sevenfold; the room of the update before was too small; the renderer composed once more; and `KeptFactors` kept, within its tolerance, factors that it had made from the composition that was cut short. The dense tables go through fewer such compositions.
 - **The repair** (`a006aca2`): `Pairs.forget()`: the host asks for the number of places, and waits, when what stands has changed and after the relation itself was made anew (`settle`), so that no composition is made from places that were cut short where the count can be known. With it sparse - dense is 9e-6, what two dense processes differ by (section 6), and the factors made again are the control's. The figure `04_lr3_first_form_of_the_sparse_update_against_dense.png` shows the defect; the rows of that launch are in `results/coflo178/first/` and `frames_lr3_first_sparse.*`.
 - **Why the test did not notice.** The test of the renderer compared the states of the two modes within 5e-3, a bound that had to hold the tensor cores' rounding of the tokens and the tolerance of the kept factors; the defect (2e-3 in the image) was below it. The control arm is what told the two apart. The test is unchanged in its bound; the room-too-small case has a test of its own (`test_pairs_that_had_too_little_room_are_asked_for_again`), which compares an updated sparse relation with an updated dense one, 9e-8. An updated dense table itself differs from a new start by 2 places of 432,964 on that scene (2.8e-4; `tests_room_diagnosis.log`): that is of the relation's update as it was before this work, not of the sparse form.
-- **Taken again.** Living Room 3: all five arms once more in one launch with the repaired form (22:49 to 22:53); every number of section 6 is of that launch. The Spaceship among pillars: the launch of 21:21 failed in five seconds in every arm (the loader placed the ship before the renderer was made without telling Mitsuba's scene: `scenes178.py`, repaired); the launch of 22:16 was in its first arm when the PC stopped at 22:18, and its `frames_pillars.json` was left as 855 NUL bytes (kept as `first/frames_pillars_damaged_2218.json`); all five arms were taken whole on 01-03, 00:40 to 00:48, together with the Dining Room, which had not run before. BMW27 (20:56 to 21:21) was not taken again: its rows are of the builds at rest and of the failure at the first edit, before any place of an update is asked twice.
+- **Taken again.** Living Room 3: all five arms once more in one launch with the repaired form (22:49 to 22:53); every number of section 6 is of that launch. The Spaceship among pillars: the launch of 21:21 failed in five seconds in every arm (the loader placed the ship before the renderer was made without telling Mitsuba's scene: `scenes178.py`, repaired); the launch of 22:16 was in its first arm when the PC stopped at 22:18, and its `frames_pillars.json` was left as 855 NUL bytes (kept as `first/frames_pillars_damaged_2218.json`); all five arms were taken whole on 01-03, 00:40 to 00:48, together with the Dining Room, which had not run before, and two more runs of dense and of sparse at 01:26 to 01:29 (section 6). BMW27 (20:56 to 21:21) was not taken again: its rows are of the builds at rest and of the failure at the first edit, before any place of an update is asked twice.
 - **The two stops of the PC (21:32, 22:18).** Every file of `results/coflo178/` was read again on 01-03: no NUL byte but in the one file named above, every json parses, every npz loads. Written between 21:20 and 21:32: `frames_bmw27_8e-5.*` (21:20, 21:21; whole) and `chain.log`. Written between 22:13 and 22:19: the copies in `first/` (whole) and the damaged file. No number of this worklog is read from a file that was being written at a stop.
 
 ## 8. Verdict against the rejection condition
 
-@@VERDICT@@
+The condition, as section 2 has it: sparse storage is not worth an option if (R1) on BMW27 the peak does not fall by at least the size of the tables it replaces, or (R2) the frame of Living Room 3 becomes slower by more than 0.3 ms; in the case of R2 it stays an option for scenes that do not fit otherwise.
+
+- **R2 is met.** The frame of Living Room 3 is slower by 3.07 ms at 4 samples and by 3.04 at 1 (two runs of an arm differ by 0.10 and 0.04): ten times the 0.3 ms. The Dining Room (+1.78, +1.19) and the Spaceship among pillars (+2.11, +2.12) are slower as well.
+- **R1, read by the letter, is met too.** On BMW27 the peak falls by 2.166 GiB with the car moving and by 2.167 at rest (the tables alone, section 5), and the tables are 2.349 GiB: 0.18 GiB, or 8 %, short of their size. By the second reading that was written down with the condition (the fall and what the sparse form holds together against the tables) it is not met: 2.167 + 0.182 = 2.349 at rest, 2.166 + 0.222 = 2.388 with the car moving. What is short is the sparse form itself and nothing else. The fall of a whole frame's peak could not be measured on BMW27, because the dense arm builds no frame there (section 5); where both arms build frames the whole frame's peak falls by the tables less the sparse form as well (0.330 of 0.381 GiB, 0.439 of 0.504, 0.088 of 0.126).
+- **So, by the condition as written, sparse storage is not worth an option for its own sake**, and by the condition's own second half it stays one for scenes that do not fit otherwise. `pairs="sparse"` is an argument; the default is the dense tables and makes what it made.
+- **What it does for the one scene that does not fit.** With the dense tables BMW27 with its generator runs out of memory in its first build at rest. With the sparse form it builds at rest and gives its image at rest (peak 12.39 GiB; error against path tracing 1.87 +- 0.13 %). It does **not** stay below 13.5 GiB with the car moving: the first edit runs out of memory with 12.08 GiB in use (section 5 lists what is largest then).
+- **At which patch count it starts to pay in memory.** The form holds less than the tables at every count measured, and the peak falls by the difference: 0.088 GiB at 4,107 patches (70 % of the tables), 0.330 at 7,152 (87 %), 0.439 at 8,228 (87 %), 2.167 at 17,757 (92 %). The three scenes that fit have 5 GiB and more to spare below the 13.5 (peaks 5.1, 8.3, 7.1 GiB), so the fall buys them nothing, and costs 1.2 to 3.1 ms a frame. It decides something only where a scene's peak with the tables is above the card's limit and within the fall of it: of the scenes measured that is BMW27 (17,757 patches) at rest alone. No scene between 8,228 and 17,757 patches was measured; by arithmetic the two tables pass 1 GiB at 11,586 patches and 2 GiB at 16,384.
+- **The image** is not a ground for either arm: sparse and dense agree to what two processes of one arm differ by or to the tensor cores' rounding (largest difference of a pixel 2.7e-4 of 1.32), and path tracing does not tell them apart (38.4112 dB in every arm among the pillars). By the owner's rule the faster one stays where both fit: the dense tables.
 
 ## 9. Own assessment (not a verdict)
 
-- The hypothesis of worklog 164 was "worth it for memory, not for time", and that is what came out, with a number on each side: the form gives back nine tenths of the tables' memory at BMW27's size and costs three products their tensor cores.
+- The hypothesis of worklog 164 was "worth it for memory, not for time", and that is what came out, with a number on each side: the form gives back nine tenths of the tables' memory at BMW27's size (2.17 of 2.35 GiB) and costs the three products their tensor cores (3 ms a frame in Living Room 3, 6 ms an update at BMW27's size, of which the cheaper filling gives 1.5 back).
 - The cost is not in the form's upkeep. Filling it from the links costs what copying and filling the tables costs. It is in `F @ x`: at 10 to 35 % of the places filled, 128 columns wide, the sparse product reads 512 bytes of x for every place, and cuSPARSE does no better on the same table (section 4).
 - For BMW27 the tables were the largest single thing the renderer held, and without them it still does not get through its first edit: what is left is many allocations of 0.15 to 1.2 GB, and a tenth of the reserved memory that no allocation of 262 MiB fitted into.
 
@@ -178,12 +203,12 @@ The sparse form keeps the same factors as the dense tables: the counts differ by
 - One card, one driver. Memory is what torch allocates (and reserves); what Dr.Jit and OptiX hold beside it is not in these numbers, and is the same in both arms.
 - BMW27's dense arm never builds a frame on this card, so the fall of the whole frame's peak cannot be measured there; section 5 gives the tables alone in BMW27's renderer, and the three scenes of section 6 give the whole frame where both arms fit.
 - No path-traced reference of the measured motion for Living Room 3 (at rest only) and the Dining Room. The arms' images agree to 1e-5 and better there, so no judge was needed to tell which is nearer.
-- Among the pillars two runs of the dense arm differ by 1.4 ms a frame; the frame's difference there stands on the parts measured by themselves. More runs were not made.
+- Among the pillars one of four dense runs is 1.4 ms slower than the other three, which lie within 0.11 ms; why that process was slow is not known (it was the first after another session's launch).
 - The sparse form has no gradient (`F @ x` refuses an x that asks for one): training keeps the dense tables. The number of a sending patch has 16 bits.
 - Not measured: a patch count between 8,228 and 17,757; the Spaceship's other two scenes; Lego; a relation without a generator (it holds no table in either mode).
 - Not tried: any other form that keeps the tensor cores' product with less than two tables (one dense table filled from sparse standing places at every update; a table in half precision). Whether one of them gives most of the memory back without the three milliseconds is open.
 - Not repaired, because it belongs to the other session's work on BMW27's memory: everything else that BMW27's renderer holds (section 5).
-- Tests: `tests/test_coflo_cluster_relation.py` whole (18 tests) with the code as committed (`tests_relation_final.log`)@@TESTS@@
+- Tests: `tests/test_coflo_cluster_relation.py` whole (18 tests) with the code as committed (`tests_relation_final.log`), `tests/test_coflo_relation_generator.py` (19) and `tests/test_coflo_kept_factors.py` (9) in `tables_bmw27.log`, `tests/test_coflo_first_hit_renderer.py` (4) in `tables_bmw27_b.log`: all pass, one file a process. The other test files were not run.
 
 ## 11. Files
 
