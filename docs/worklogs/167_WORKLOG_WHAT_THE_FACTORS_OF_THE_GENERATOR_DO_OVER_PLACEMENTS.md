@@ -105,3 +105,28 @@ How many directions hold 99 % and 99.9 % of the energy, mean of the colours, at 
 
 - `experiments/coflo167/`: `subspaces.py`, `report167.py`, `run.sh` (LR3), `run_ship.sh`, `run_bmw.sh` (stops for lack of memory on this card).
 - `results/coflo167/` (not tracked): `subspaces_{lr3,pillars,floor}.json` and logs; `probe_bmw.log`.
+
+## Added 2027-01-02, 17:45: BMW27, on LabServer69
+
+The owner, 17:05: "bmw scene 확인이 힘들면 69번이나 70번 3090을 빌려쓰도록 해. 기존 사용 세션에게 메세지로 양해 구하고". The session that trains NeLT on LabServer69's RTX 3090 agreed (both together under 22 GB, done before 20:30 server time); its job went on beside this one. Four runs there, 17:06:35 to 17:33:14 server time, the last one the measurement; code `1c2ce50f` with `subspaces.py` as committed with this addendum (`SUB_LIGHT`: the relation and the source state are brought to the poses and no state is composed; the composition of BMW27 does not fit the 18 GB that torch was given there either). Copy on the server: `~/rest_coflo167`. Weights `results/coflo140d/bmw27/repaired_1.pt` (sha256 da4c70e5..), 17,757 patches, the car at rest and at 48 placements inside its trained range (x +-1.0, z +-0.6, turn +-25 degrees), 40 patches a group.
+
+| | the car | .. its metal and glass | stands, near the car | stands, far |
+| --- | --- | --- | --- | --- |
+| token moved (relative), frame turned (rad), medians | 0.10, 0.17 | 0.10, 0.17 | 0.18, 0 | 0.01, 0 |
+| kept by the present rule, % of patch-placements | 17 | 16 | 30 | 100 |
+| what the rule leaves, mean (0 where a is made anew), % | 2.5 | 2.9 | 4.8 | **4.1** |
+| a of the rest pose held as it is, median (ninth decile), % | 15.8 (42) | 17.6 (49) | 38.1 (105) | 2.8 (9.2) |
+| a held, P adapted: median (ninth decile; mean), % | 5.9 (17.1; 8.2) | 6.8 (15.2; 8.2) | **29.1** (67.6; 34.5) | 1.1 (5.9; 2.3) |
+| directions for 99.9 % and 99.99 % of the energy: a | 15, 34 | 13, 30 | 72, 122 | 13, 16 |
+| .. the receiver's operator a P | 15, 33 | 15, 33 | **42, 80** | 8, 11 |
+| .. the light a P g | 4, 10 | 5, 10 | 8, 13 | 1, 2 |
+| outside the best 16 directions, % (amplitude): a P | 2.9 | 2.9 | **11.4** | 0.4 |
+
+- The car's own patches behave as the table of LR3 and the ship do: the best 16 directions leave 3 % of the receiver's operator.
+- **The patches that stand near the car are where a fixed a fails.** Their frames do not turn and their tokens move by 0.18, yet their receiver's operator needs 42 directions for 99.9 % over the placements, and the best 16 leave 11 %: what reaches them changes with where the car stands. A fixed a per patch cannot give that, with any P.
+- **Where BMW27's cost of reuse lies.** The rule leaves more on the patches that stand (4.8 % near, 4.1 % far, in the mean) than on the car (2.5 %). Far from the car every patch is kept, its token has moved by 0.01, and its generated light is 2.8 % off in the median and 9 % in the ninth decile. That is a held against a made anew at the same poses and light, so no noise of a tracing is in it. c, which the rule holds as well, was made anew here: the rule's true deviation is not smaller.
+- The thing turned, 4 patches that face up: a against a of the rest pose 8.8 / 23.9 / 15.8 % at 22.5 / 45 / -22.5 degrees as it is, 11.8 to 13.9 / 27.6 to 34.3 / 18.5 to 22.1 % with the sectors shifted: nearer to the patch than to the world here too.
+- The latent: the receivers' side uses 18 directions for 99 % and 23.3 of 24 for 99.9 %; the senders' 6.3 and 15.3. In this scene the 24 are used up.
+- The non-negative fit is not valid for this run (the scipy of the server returns zero for unscaled input; the script scales it since this addendum).
+
+What this adds to section 4. The first point stands for BMW27 too (a held and P adapted leaves 8 % on the car and 35 % near it in the mean, the rule 2.5 and 4.8 %). The second needs a limit: a fixed a has no room on standing patches near a thing that moves in BMW27. And for the tolerance of 0.1 (worklog 164, B3), on a large scene: the deviation of reuse sits on patches whose tokens hardly move, which is what a rule by the token's distance cannot see. The section "Limits" no longer holds where it says that BMW27 was not run.

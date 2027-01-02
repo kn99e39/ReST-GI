@@ -5,10 +5,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE.parent / "coflo156")]
 from report156 import STYLE, plt, print_pdf, table                      # noqa: E402
 LOG = "docs/worklogs/167_WORKLOG_WHAT_THE_FACTORS_OF_THE_GENERATOR_DO_OVER_PLACEMENTS.md"
-TITLE = dict(lr3="Living Room 3: the table, shifts and turns of +-45 degrees", pillars="Spaceship among pillars: the ship, any turn", floor="Spaceship, floor of 0.5: the ship, any turn")
+TITLE = dict(lr3="Living Room 3: the table, shifts and turns of +-45 degrees", pillars="Spaceship among pillars: the ship, any turn", floor="Spaceship, floor of 0.5: the ship, any turn", bmw27="BMW27: the car, shifts and turns of +-25 degrees (LabServer69)")
+TITLE = {s: t for s, t in TITLE.items() if (Path("C:/Projects/ReST-GI/results/coflo167") / f"subspaces_{s}.json").is_file()}
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True, type=Path); ap.add_argument("--commit", required=True); a = ap.parse_args(); out = a.out; out.mkdir(parents=True, exist_ok=True)
 O = Path("C:/Projects/ReST-GI/results/coflo167"); src = [O / f"subspaces_{s}.json" for s in TITLE]; D = {s: json.loads(p.read_text()) for s, p in zip(TITLE, src)}; pc = lambda v: f"{100 * v:.1f}"
-KS = (1, 4, 8, 16, 24, 32); fig, axes = plt.subplots(1, 3, figsize=(18, 5.2), sharey=True, gridspec_kw=dict(wspace=.05))
+KS = (1, 4, 8, 16, 24, 32); fig, axes = plt.subplots(1, len(D), figsize=(6 * len(D), 5.2), sharey=True, gridspec_kw=dict(wspace=.05))
 for ax, (s, d) in zip(axes, D.items()):
     g = next(iter(d["groups"].values()))["spectra"]
     for q, name, c in (("a", "a", "#eb6834"), ("aP", "a P, the receiver's operator", "#2a78d6"), ("light", "a P g, the light", "#1baf7a")):
@@ -19,7 +20,7 @@ fig.savefig(out / "01_directions_over_placements.png", dpi=100, bbox_inches="tig
 rows, ranks, turns = [], [], []
 for s, d in D.items():
     for name, g in d["groups"].items():
-        sp = g["spectra"]; rows.append([f"{s}: {name}", pc(g["kept_by_the_rule"]), pc(g["rule"]["mean"]), pc(g["held"]["median"]), f"{pc(g['light']['median'])} ({pc(g['light']['ninth'])}; {pc(g['adapted_mean'])})", pc(g["adapted_nonnegative"]["median"]),
+        sp = g["spectra"]; rows.append([f"{s}: {name}", pc(g["kept_by_the_rule"]), pc(g["rule"]["mean"]), pc(g["held"]["median"]), f"{pc(g['light']['median'])} ({pc(g['light']['ninth'])}; {pc(g['adapted_mean'])})", pc(g["adapted_nonnegative"]["median"]) if g["adapted_nonnegative"]["median"] < .999 else "-",
                                         " / ".join(f"{sp[q]['for_999']:.0f}, {sp[q]['for_9999']:.0f}" for q in ("a", "aP", "light")), " / ".join(f"{100 * (1 - sp[q]['within_16']) ** .5:.1f}" for q in ("a", "aP"))])
     ranks.append([s, *(f"{d['rank'][q]['for_99']:.1f} / {d['rank'][q]['for_999']:.1f}" for q in ("receivers", "senders", "latent_over_placements"))])
     for deg, t in d["turned"].items(): turns.append([s, deg, str(t["patches"]), pc(t["to_the_patch"]), " / ".join(pc(v) for k, v in t.items() if k.startswith("sectors"))])

@@ -23,9 +23,9 @@ if SCENE in ("lr3", "bmw27"):
     import generators as G
     THING = dict(lr3="table", bmw27="car")[SCENE]
     s = Scene(SCENE).compile(); s.place({}); model = G.load(sys.argv[1])[0].requires_grad_(False); car = s.carrier
-    if SCENE == "lr3":
+    if SCENE == "lr3" or not os.environ.get("SUB_LEAN"):               # (BMW27: 14 GB of states at the default price; it needs a card of 24 GB)
         r = FirstHitRenderer(s.adapter, car, s.operators, s.spatial, model, (s.features, s.frame), clusters=True, reconstructor=None)
-    else:                                                               # BMW27's states do not fit this card beside the factors: the relation and the source state alone, as its training made them (scene.Lean)
+    else:                                                               # the relation and the source state alone, as the training made them (scene.Lean; it does not run on the relation of the present code)
         lean = Lean(s); r = lean.r
     body, others = s.objects[THING], [on for on in s.objects.values()]; middle = s.middle[THING]; centre = s.centres(); NAME = "the " + THING
     place = lambda v: s.place({} if v is None else {THING: ([v[0], 0., v[2]], v[3])}, mitsuba=False)
@@ -47,15 +47,19 @@ else:
 import torch.nn.functional as Fn                                       # noqa: E402  (after coflo, which sets the environment of Dr.Jit)
 from scipy.optimize import nnls                                       # noqa: E402
 PLACES, EACH, D = int(os.environ.get("SUB_PLACES", 48)), int(os.environ.get("SUB_EACH", 64)), torch.float64
-NP, NB = int(car.NP), int(car.NB); place(None)
-if lean is None: r.update()
+NP, NB = int(car.NP), int(car.NB); place(None); LIGHT = bool(os.environ.get("SUB_LIGHT"))     # SUB_LIGHT: no state is composed, only the relation and the source state are brought to the poses (BMW27: its composition does not fit 18 GB)
+if lean is None and not LIGHT: r.update()
 
 
 def inputs_now():
     """(PatchGeometry, bin moments of the source state [NP, NB, 5, 3]) at the present poses."""
     if lean is not None:
         geo, src = lean.inputs(); return geo, src.moments.view(NP, NB, 5, 3)
-    r.update(); geo = r.coupling.patch_geometry(*r.local)
+    if LIGHT:
+        r._follow(); r.coupling.update()
+    else:
+        r.update()
+    geo = r.coupling.patch_geometry(*r.local)
     return geo, r.points.add(r.adapter, r.states.incident(moments=True), r.seed, None if r.chains is None else r.chains.patches).moments.view(NP, NB, 5, 3)
 
 K, RHO, R = model.K, model.RHO, model.R_out
@@ -66,7 +70,8 @@ gen = torch.Generator(device="cuda").manual_seed(167)
 def some(mask, n=EACH): k = torch.nonzero(mask)[:, 0]; return k[torch.randperm(len(k), generator=gen, device="cuda")[:n]].sort().values
 near = ~moving & (away < torch.quantile(away[~moving], .08)); far = ~moving & (away > torch.quantile(away[~moving], .5))
 GROUPS = {NAME: some(table), "stands, near": some(near), "stands, far": some(far)}
-if lean is None and SCENE != "lr3": GROUPS = {NAME: GROUPS[NAME], "the ship, metal and glass": some(moving & r.chains.unread), **{k: v for k, v in GROUPS.items() if k != NAME}}
+if lean is None and SCENE != "lr3" and r.chains is not None:      # (the Spaceship: the ship's patches that no camera reads; BMW27: those of the car, which are also among "the car")
+    GROUPS = {NAME: GROUPS[NAME], ("the car's metal and glass" if SCENE == "bmw27" else "the ship, metal and glass"): some(moving & r.chains.unread), **{k: v for k, v in GROUPS.items() if k != NAME}}
 patches = torch.cat(list(GROUPS.values())); part = np.cumsum([0] + [len(v) for v in GROUPS.values()])
 
 
@@ -124,7 +129,7 @@ for (name, _), a0, a1 in zip(GROUPS.items(), part[:-1], part[1:]):
     for i in range(1, len(places), max(1, (len(places) - 1) // 6)):
         for n in range(0, a1 - a0, max(1, (a1 - a0) // 8)):
             for c in range(3):
-                z, e = nnls(Ag[0, n, c].numpy(), E[i, n, c].numpy()); nn.append(e / float(E[i, n, c].norm()))
+                scale = float(E[i, n, c].norm()); z, e = nnls((Ag[0, n, c] / Ag[0, n, c].norm()).numpy(), (E[i, n, c] / scale).numpy()); nn.append(e)      # (scaled to 1: scipy 1.14 returns zero for small numbers as they are)
     row["adapted_nonnegative"] = dict(median=float(np.median(nn)), ninth=float(np.quantile(nn, .9)), count=len(nn))
     # spectra of a patch over the placements
     sp = {}
