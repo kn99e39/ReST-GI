@@ -2,7 +2,7 @@
 
 Append-only record. A new number: item B2 of the owner's directive (`evaluation/164/sources/00_directive.txt`), worklog 164 section 4.3 and its diagnosis "floats against memory across scenes" (section 10). The owner classifies.
 
-- Date: 2027-01-02, 19:28 to 21:10 (system clock). Machine: the local PC only (RTX 5080 16 GB, Windows 11), environment `external/8dna26/.venv-cu128` (torch 2.8 cu128, Mitsuba 3.5.1, Dr.Jit 0.4.6); torch may take 13.6 GB (`set_per_process_memory_fraction(.85)`), one GPU program at a time through `results/coflo150a/gpu.sh`, the process's memory bounded by `results/coflo150a/capped.py`.
+- Date: 2027-01-02, 19:28 to 21:27 (system clock); about 29 minutes of the GPU in nine launches, the rest waiting for the lock that five agents shared. Machine: the local PC only (RTX 5080 16 GB, Windows 11), environment `external/8dna26/.venv-cu128` (torch 2.8 cu128, Mitsuba 3.5.1, Dr.Jit 0.4.6); torch may take 13.6 GB (`set_per_process_memory_fraction(.85)`), one GPU program at a time through `results/coflo150a/gpu.sh`, the process's memory bounded by `results/coflo150a/capped.py`.
 - Authority: the owner's directive of 2027-01-02 (B2, priority 1 of part B), given to this agent by the controller of the optimisation session as one item of ten.
 - **What kind of progress this is:** a new option and a measurement. **Runtime optimisation** (how large the states are) only; the **selective update of the learned Global factors** is not touched by any arm and was not measured. No default changes, nothing is retrained, no new architecture.
 - Code: `coflo/` of `eba26ba3` (Canonical_CoFLO) with the commits of the branch `worktree-wf_631177d4-bb4-1` (worktree `.claude/worktrees/wf_631177d4-bb4-1`); the measurements ran on `33d20906` and `1e22dcf7`, whose `coflo/` is the same. Not merged, not pushed.
@@ -53,7 +53,23 @@ A patch with a glossy response takes the form k of its states with the least
 
 ### 4.1 Tests
 
-TESTS_TO_FILL
+`tests/test_coflo_budget.py`, new, 8 tests (`experiments/coflo170/one_test.py`, one process):
+
+- `within` on a small carrier (a mesh of twelve patches, four of them equal, one that does not choose; an analytic surface of four): for budgets from the flux alone to everything, 9,973 floats apart, the count is that of the forms, never above the budget, never falls as the budget grows, and nobody's next form fits into what is left; the same budget gives the same forms twice; a budget below the flux alone is a `ValueError`.
+- The count of a price brings its forms back: 9 prices, with `HOLDS` and with `holds=0`, nothing dealt.
+- Four equal patches and a budget for two: the first two in the carrier's order get the step, and it is said which; with one float less the second, which holds its flux beside, does not fit and the third does.
+- Other patch sizes of the carrier (the nominal area): the same forms, the price found 9 times smaller. `holds=0` gives other forms.
+- `SplitResponse` on a room with a mesh: **without a budget the forms are those of the rule as it was written before** (written out again in the test), at the prices of a list at which the patches of the mesh do not all hold the same, at 0 and at 1e3, with and without chain surfaces, and `worth` gives what it gave; `holds` without a budget is a `ValueError`.
+- `SplitResponse(budget=)`: the states hold what `within` counted, at budgets from the flux alone to twice everything, with both `holds`; what it holds, given as a budget, gives the same forms again; a budget above everything gives the forms of price 0.
+- The count of a price as a budget: the same forms, and **the same answers to the bit** (`respond` on a random state), with and without chain surfaces, which keep their flux alone.
+- No pose enters: the ball moved and turned, the same forms.
+
+| log | files | result |
+| --- | --- | --- |
+| `tests_1.log`, 19:44, before the first commit | test_coflo_budget, test_coflo_split_states | 7 of 8 (one assertion of the test itself was wrong, see section 3), 23 of 23 |
+| `tests_2.log`, 21:23, on the committed code | test_coflo_budget 8, test_coflo_split_states 23, test_coflo_borders 7, test_coflo_medium_numbers 9, test_coflo_first_hit_tracer 11 | 58 tests, no failure, no error |
+
+The other test files of `tests/` were not run.
 
 ### 4.2 Dining Room, 512 x 512
 
@@ -94,7 +110,7 @@ TESTS_TO_FILL
 | budget 7,442,328, holds=0 | 7,441,884 | 480 (19) | 2.12e-5; 2; 444 | 27.86 (27.83, 27.89) | 27.90 (27.25, 28.55) | 26.09 | 8.18 | 4.33 | 38.932 | 5.323 | 1.054 |
 
 - 3,078 of the 8,228 patches are chain surfaces; they hold their flux alone in every arm and are counted. The flux of 8,228 patches alone is 1.83 M floats: half of what the default holds.
-- The budget of the default's floats gives the default's forms. Two seeds differ by 0.10 dB.
+- The budget of the default's floats gives the default's forms. Its image differs from the default's by at most 7.8e-4 at a pixel (0.6 % of the image mean; blocks 0.000 %): two runs of one layout are not equal to the bit here either. Two seeds differ by 0.10 dB against path tracing, and by 0.68 % of blocks among themselves; `holds=0` differs from the price's arm of equal floats by 0.05 %, twice the floats by 0.11 %, three quarters by 0.07 %.
 - **`holds=0` is slower**: 24.25 against 22.56 and 22.38 ms at equal floats (+1.7 and +1.9 ms, at 1 sample +2.2 and +1.9), and 27.86 against 25.06 ms at twice the floats (+2.8), where two runs of one arm differ by 0.01 to 0.63 ms at 4 samples (median 0.32) and by up to 1.30 ms at 1 sample. Its image is not better: +0.003 dB and -0.010 dB.
 - Neither twice the floats nor three quarters of them changes the image against path tracing beyond what seeds differ by (38.942 and 38.933 against 38.945 dB); twice the floats costs 2.5 ms of a frame.
 
@@ -133,7 +149,22 @@ TESTS_TO_FILL
 
 ### 4.6 BMW27: the forms, the responses alone
 
-BMW_TO_FILL
+`bmw.py`, `results/coflo170/bmw.json`, `bmw.log`. 17,757 patches, 19 materials. Nothing was composed: these are the forms and their floats, no time, no memory of a build, no image. A response with its forms is made in 4.8 to 5.1 s by a price and in 5.2 to 5.5 s by a budget.
+
+| arm | floats held (MB of the two states) | patches with directions | material 1 (rough plastic, 4,608 patches): directions a patch | what the budget found |
+| --- | --- | --- | --- | --- |
+| price 4e-4 (as it was drawn) | 19,356,846 (74) | 856 | flux alone | |
+| price 6e-5 | 167,387,112 (639) | 8,087 | 64 on all | |
+| price 4e-5 (the default; 14.2 GB by the record) | 488,769,630 (1,865) | 8,659 | 354 on all | |
+| budget 167,387,112 (the floats of 6e-5) | 167,387,112 | 8,087 | 64 on all | price 6.00e-5; the forms of 6e-5; nothing dealt, nothing left |
+| budget 291,916,962 | 291,916,902 | 8,391 | 256 on 2,586, 64 on 2,022 | price 4.809e-5, at which the states hold 183,733,194; 2,541 steps dealt, 2,538 of them at one price; 60 floats left |
+| budget 291,916,962, holds=0 | 291,916,902 | 10,745 | 256 on 2,074, 64 on 2,534 | price 4.809e-5, at it 205,550,688; 2,031 steps dealt, 2,026 at one price; 60 left |
+| budget 381,395,447 | 381,395,334 | 8,454 | 256 on all | price 4.523e-5, at it 381,374,688; 6 steps dealt; 113 left |
+| budget 469,084,363 | 469,084,224 | 8,517 | 354 on 3,935, 256 on 673 | price 4.374e-5, at it 384,436,734; 3,896 steps dealt, 3,890 at one price; 139 left |
+
+- **The tie of worklog 164 (4.3, "discrete choice") is there, and it is large.** Material 1 has 4,608 patches. Just above the price 4.8087e-5 the states hold 183.7 M floats; at that price the budget of 292 M gave 256 directions in place of 64 to 2,538 patches whose step has exactly one price, before it was used up, and 2,022 more patches of the material still held 64. At 4.523e-5 all 4,608 hold 256 and the states hold 381.4 M floats: almost 200 M floats lie between two neighbouring answers of a price. The next step, from 256 to 354 directions at 4.3742e-5, is of the same kind (3,890 steps of one price dealt for the budget of 469 M). The budgets of 292 M and 469 M fall into these gaps; they are met to 60 and 139 floats by giving the step to the equal patches in the order of the carrier.
+- **Which budget "fits 12 GB" is not known.** The three budgets are 488.8 M floats less 2.2 GB (what 4e-5 needs above 12 GB by the record, 14.2 GB) at three rates: 12 bytes a float (three states of float32; near what the records of `results/bmw_memory` give between 6e-5 and 4e-5), 22 (the common rate of this batch, section 4.5) and 120 (the pillars' own). They give 292 M, 381 M and 469 M floats. The rates of section 4.5 differ sixfold between scenes and none was measured on BMW27, so each of the three is an assumption, and none of these layouts was built into a renderer.
+- `holds=0` gives directions to 10,745 patches in place of 8,391 at the same floats.
 
 ## 5. Verdict by the stated rule
 
@@ -142,7 +173,7 @@ The rule names three conditions; one of them is enough.
 | condition | what was found | by the rule |
 | --- | --- | --- |
 | R1: the budget's layout worse against path tracing than the price's at equal floats, by more than seeds differ | with `HOLDS` kept (the default of the new argument) the layout **is** the price's, at every count tried (Dining Room at the floats of 2e-5, 4e-5, 7e-5; pillars; LR3). With `holds=0`: Dining Room +0.004, +0.004, +0.005, -0.009 dB against 0.014 dB between seeds; pillars +0.003, -0.010 dB against 0.10 dB | not met |
-| R2: or slower, by more than two timings of one arm differ | with `HOLDS` kept: the same forms; 13.92 against 13.89 ms, 22.38 against 22.56, 25.80 against 25.68 (two runs of an arm differ by 0.3 ms in the median). With `holds=0`: **slower** among the pillars (+1.7 to +2.8 ms) and in LR3 (+1.5 ms), far beyond what runs differ by; in the Dining Room +0.23 to +0.76 ms at four of five counts, which is at or beyond what runs differ by there (0.06 to 0.77), and 0.5 to 0.7 ms faster at one | not met with `HOLDS` kept; **met with `holds=0`** |
+| R2: or slower, by more than two timings of one arm differ | with `HOLDS` kept: the same forms; 13.92 against 13.89 ms, 22.38 against 22.56, 25.80 against 25.68 (two runs of an arm differ by 0.3 ms in the median). With `holds=0`: **slower** among the pillars (+1.7 to +2.8 ms) and in LR3 (+1.5 to +1.6 ms), far beyond what runs differ by; in the Dining Room +0.23 to +0.76 ms at three of the four counts tried, which is within or at the edge of what runs differ by there (0.06 to 0.77), and 0.5 to 0.7 ms faster at the fourth | not met with `HOLDS` kept; **met with `holds=0`** |
 | R3: or the peak memory does not follow the floats held, every arm within 1.0 GB of one line over all scenes | the worst arm is 2.59 GB off the one line; with a constant for every scene 1.24 GB off (0.31 GB by the peak less what was left, without first arms), at rates of 20 to 120 bytes a float from scene to scene | **met** |
 
 **By the stated rule the hypothesis is rejected, on R3:** a budget of floats does not say how much of the card a scene takes, so a budget in bytes cannot be honoured from the floats alone, and a budget of floats does not keep a scene inside the card. What the rule does not reject: the budget as a way to find the price. It is met and never exceeded, it gives back the forms of a price from that price's count, and with `HOLDS` kept it costs neither image nor time at equal floats. Ordering by the memory alone (`holds=0`) is rejected on R2 in two of three scenes.

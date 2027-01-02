@@ -13,6 +13,8 @@ COLOUR = dict(dining="#257de0", lr3="#f47230", pillars="#00b894")       # three 
 show = lambda v: np.where((v := np.clip(v, 0, 1)) <= .0031308, 12.92 * v, 1.055 * np.maximum(v, .0031308) ** (1 / 2.4) - .055)
 blocks = lambda v: v[:v.shape[0] // 8 * 8, :v.shape[1] // 8 * 8].reshape(v.shape[0] // 8, 8, v.shape[1] // 8, 8, 3).mean((1, 3))
 tag = lambda arm: arm.replace("=", "_").replace(",", "_").replace("@", "at")
+kind = lambda r: 0 if not r.get("budgeted") else 2 if r["budgeted"]["holds"] == 0 else 1
+KINDS = ((0, "o", "by a price"), (1, "s", "by a budget"), (2, "D", "by a budget, holds=0"))       # filled: a price; hollow: a budget
 R = {s: [r for r in json.loads((O / f"{s}.json").read_text()) if r.get("fits")] for s in TITLE if (O / f"{s}.json").exists()}; src += [O / f"{s}.json" for s in R]
 MEM = {s: [r for r in json.loads((O / f"{s}_mem.json").read_text()) if r.get("fits")] if (O / f"{s}_mem.json").exists() else R[s] for s in R}; src += [O / f"{s}_mem.json" for s in R if (O / f"{s}_mem.json").exists()]      # the launches whose memory is clean
 
@@ -34,7 +36,8 @@ def npz(s, r):
 def twin(s, r):
     """The arm by a price that holds the same floats, with the same seed, if there is one; else the arm of the default price."""
     same = [q for q in R[s] if "budgeted" not in q and "again" not in q["arm"] and q["settings"].get("seed", 0) == r["settings"].get("seed", 0)]
-    return next((q for q in same if q["held"] == r["held"]), next((q for q in same if q["settings"].get("price") == 4e-5), None))
+    near = min(same, key=lambda q: abs(q["held"] - r["held"]), default=None)                        # (a budget may leave some floats: within a hundredth)
+    return near if near is not None and abs(near["held"] - r["held"]) <= .01 * r["held"] else next((q for q in same if q["settings"].get("price") == 4e-5), None)
 
 
 tb, summary = "", {}
@@ -46,10 +49,16 @@ for s, rows in R.items():
             x, y = npz(s, r), npz(s, t); ks = [k for k in x.files if k.startswith("image_")]
             e["against_price_arm"] = dict(arm=t["arm"], blocks=float(np.mean([100 * np.linalg.norm(blocks(x[k].astype(np.float64)) - blocks(y[k].astype(np.float64))) / np.linalg.norm(blocks(y[k].astype(np.float64))) for k in ks])),
                                           db=float(np.mean([-10 * np.log10(((show(x[k].astype(np.float64)) - show(y[k].astype(np.float64))) ** 2).mean() + 1e-30) for k in ks])), same_forms=r["parts"] == t["parts"] and r["held"] == t["held"])
+        if have and r["arm"] != "price=4e-5":                            # among our own images (not the judge): every arm against the default of seed 0, and what two runs of the same forms differ by
+            x, y = npz(s, r), npz(s, rows[0]); ks = [k for k in x.files if k.startswith("image_")]; f64 = lambda v: v.astype(np.float64)
+            e["against_default"] = dict(blocks=float(np.mean([100 * np.linalg.norm(blocks(f64(x[k])) - blocks(f64(y[k]))) / np.linalg.norm(blocks(f64(y[k]))) for k in ks])), l2=float(np.mean([100 * np.linalg.norm(f64(x[k]) - f64(y[k])) / np.linalg.norm(f64(y[k])) for k in ks])),
+                                        largest_pixel=float(max(np.abs(f64(x[k]) - f64(y[k])).max() for k in ks)), largest_pixel_of_mean=float(max(np.abs(f64(x[k]) - f64(y[k])).max() / f64(y[k]).mean() for k in ks)), same_forms=r["parts"] == rows[0]["parts"] and r["held"] == rows[0]["held"])
         summary[s].append(e)
         cells.append([name(r), f"{r['held'] / 1e6:.2f}", f"{r['lobed']:,}", "" if not b else f"{b['price']:.3g}; {b['dealt']}; {b['left']:,}", f"{r['ms_4']:.2f} ({r['ms_4_runs'][0]:.2f}, {r['ms_4_runs'][1]:.2f})",
                       f"{r['ms_1']:.2f} ({r['ms_1_runs'][0]:.2f}, {r['ms_1_runs'][1]:.2f})", f"{r['build_ms']:.2f}", f"{r['gb']:.2f} ({r['base_gb']:.2f})", f"{r['reserved']:.2f}",
                       *([f"{r['error']['db']:.3f}", f"{r['error']['l2']:.3f}", f"{r['error']['blocks']:.3f}", "" if "against_price_arm" not in e else ("the same forms" if e["against_price_arm"]["same_forms"] else "") + f" {e['against_price_arm']['blocks']:.3f}"] if have else [])])
+    d4, d1 = ([abs(r[f"ms_{n}_runs"][0] - r[f"ms_{n}_runs"][1]) for r in rows] for n in (4, 1))
+    summary[s + "_two_runs_differ_ms"] = dict(at_4=dict(least=min(d4), median=float(np.median(d4)), most=max(d4)), at_1=dict(least=min(d1), median=float(np.median(d1)), most=max(d1)))
     tb += f"<h2>{TITLE[s]}</h2>" + table(["arm", "floats held, millions", "patches with directions", "budget: price found; steps dealt; floats left", "frame at 4 samples, ms (two runs)", "frame at 1 sample, ms (two runs)", "build, steps one after the other, ms",
                                           "torch at most, GB (left by earlier arms)", "reserved, GB", *(["against path tracing: PSNR, dB", "relative L2, %", "blocks of 8 x 8, %", "against the price's arm of equal floats (else of 4e-5): blocks, %"] if have else [])], cells)
     if not have: continue
@@ -84,9 +93,9 @@ Q = json.loads((O / "relation.json").read_text()) if (O / "relation.json").exist
 if R:
     fig, ax = plt.subplots(figsize=(9.5, 6)); key = "torch, largest allocation (the stated quantity)"
     for s, rows in MEM.items():
-        for kind, mark, label in ((False, "o", "by a price"), (True, "s", "by a budget")):
-            some = [r for r in rows if bool(r.get("budgeted")) == kind]
-            ax.scatter([r["held"] / 1e6 for r in some], [r["gb"] for r in some], s=64, marker=mark, facecolor=COLOUR[s] if not kind else "white", edgecolor=COLOUR[s], linewidth=2, zorder=3, label=f"{TITLE[s].split(' (')[0]}, {label}")
+        for k, mark, label in KINDS:
+            some = [r for r in rows if kind(r) == k]
+            ax.scatter([r["held"] / 1e6 for r in some], [r["gb"] for r in some], s=64, marker=mark, facecolor=COLOUR[s] if not k else "white", edgecolor=COLOUR[s], linewidth=2, zorder=3, label=f"{TITLE[s].split(' (')[0]}, {label}")
         top = max(rows, key=lambda r: r["held"]); ax.annotate(TITLE[s].split(" (")[0], (top["held"] / 1e6, top["gb"]), textcoords="offset points", xytext=(8, 6), fontsize=10, color="#191919")
     if Q:
         line = Q[key]["one_line"]; xs = np.array([0, max(r["held"] for rows in MEM.values() for r in rows) / 1e6 * 1.05]); ax.plot(xs, line["c"] + line["gb_per_million"] * xs, color="#666666", linewidth=2, zorder=2, label=f"one line for all: {line['c']:.2f} GB + {line['bytes_per_float']:.0f} bytes a float")
@@ -94,16 +103,16 @@ if R:
     ax.set_xlabel("floats that an incident and an outgoing state hold, millions"); ax.set_ylabel("torch's largest allocation over builds and frames, GB"); ax.grid(color="#e5e5e5", linewidth=.8); ax.set_axisbelow(True)
     for side in ("top", "right"): ax.spines[side].set_visible(False)
     ax.legend(frameon=False, fontsize=9, loc="lower right"); p = f"{len(figs) + 1:02d}_floats_held_against_largest_memory.png"; fig.savefig(out / p, dpi=110, bbox_inches="tight"); plt.close(fig)
-    figs.append((p, "Every arm of the three scenes: the floats held against the largest memory. Filled: forms by a price; hollow squares: by a budget."))
+    figs.append((p, "Every arm of the three scenes: the floats held against the largest memory. Filled: forms by a price; hollow squares: by a budget; hollow diamonds: by a budget with holds=0 (the order of the memory alone)."))
     fig, axes = plt.subplots(1, len(R), figsize=(5.6 * len(R), 4.6))
     for ax, (s, rows) in zip(np.atleast_1d(axes), R.items()):
-        for kind, mark in ((False, "o"), (True, "s")):
-            some = [r for r in rows if bool(r.get("budgeted")) == kind]
-            ax.scatter([r["held"] / 1e6 for r in some], [r["ms_4"] for r in some], s=64, marker=mark, facecolor=COLOUR[s] if not kind else "white", edgecolor=COLOUR[s], linewidth=2, zorder=3, label="by a price" if not kind else "by a budget")
+        for k, mark, label in KINDS:
+            some = [r for r in rows if kind(r) == k]
+            ax.scatter([r["held"] / 1e6 for r in some], [r["ms_4"] for r in some], s=64, marker=mark, facecolor=COLOUR[s] if not k else "white", edgecolor=COLOUR[s], linewidth=2, zorder=3, label=label)
             for r in some: ax.plot([r["held"] / 1e6] * 2, r["ms_4_runs"], color=COLOUR[s], linewidth=2, zorder=2)
         ax.set_title(TITLE[s].split(" (")[0], loc="left", fontsize=11); ax.set_xlabel("floats held, millions"); ax.set_ylabel("frame at 4 samples, ms (bar: two runs)"); ax.grid(color="#e5e5e5", linewidth=.8); ax.set_axisbelow(True); ax.legend(frameon=False, fontsize=9)
         for side in ("top", "right"): ax.spines[side].set_visible(False)
-    fig.tight_layout(); p = f"{len(figs) + 1:02d}_floats_held_against_frame_time.png"; fig.savefig(out / p, dpi=110, bbox_inches="tight"); plt.close(fig); figs.append((p, "The frame in motion at 4 samples against the floats held, a panel a scene (their scales differ)."))
+    fig.tight_layout(); p = f"{len(figs) + 1:02d}_floats_held_against_frame_time.png"; fig.savefig(out / p, dpi=110, bbox_inches="tight"); plt.close(fig); figs.append((p, "The frame in motion at 4 samples against the floats held, a panel a scene (their scales differ). Hollow diamonds: holds=0."))
 if Q:
     rows = []
     for k, v in Q.items():
